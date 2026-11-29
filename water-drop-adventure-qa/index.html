@@ -1,0 +1,263 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>水滴の大冒険</title><style>
+*{box-sizing:border-box}body{margin:0;background:#dceff4;color:#183b50;font:16px system-ui,sans-serif}main{max-width:480px;margin:auto;height:var(--app-height,100dvh);min-height:0;display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom));background:#f5fbff}header,nav,.row{display:flex;align-items:center;gap:8px;justify-content:space-between}header{flex:none;font-size:13px}#title a,#result a{display:block}section{flex:1;min-height:0;overflow:auto}[hidden]{display:none!important}h1,h2,p{margin:8px 0}h1{font-size:32px}h2{font-size:21px}p{line-height:1.65}button ruby,a ruby{display:inline-ruby}rt{color:inherit}ruby{ruby-position:over}rt{font-size:.58em}button,a{font:inherit;min-height:44px;min-width:44px;padding:7px 12px;border-radius:13px;border:1px solid #aacdd7;background:#fff;color:#184d65;text-decoration:none;font-weight:bold;line-height:1.5;cursor:pointer;text-align:center;align-content:center}button.primary{background:#146b8c;color:white;border-color:#146b8c}button:disabled{opacity:.45}button:focus-visible,a:focus-visible{outline:3px solid #e4a52f}#title{padding-top:8px}.card{padding:16px;background:white;border:1px solid #c8e3ed;border-radius:20px;margin:10px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hero{font-size:75px;text-align:center}#play{display:flex;flex-direction:column;gap:5px}#scene{width:100%;flex:1 1 0;min-height:120px;max-height:320px;border-radius:16px;background:#c5eaf9}#msg{margin:0;min-height:42px;font-size:15px}#controls{flex:none}#heat{width:100%;height:44px;accent-color:#df942b;margin:0}.meter{height:9px;background:#dce9ef;border-radius:8px;overflow:hidden}.meter i{display:block;height:100%;background:#258bb3;width:0%}#result p{font-size:16px}dialog{width:min(92vw,420px);max-height:85dvh;border:1px solid #a2c7da;border-radius:18px;padding:16px;color:inherit}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}dialog::backdrop{background:#123b5277}#measure{font-variant-numeric:tabular-nums;font-size:14px}.row button{flex:1}@media(max-height:650px){h1{font-size:26px}.hero{font-size:50px}.card{padding:12px}#msg{font-size:14px}#scene{max-height:220px}}
+.extra{display:flex;flex-direction:column;gap:7px}.extra h2{margin:0;font-size:21px}.extra .land{width:100%;flex:1 1 0;min-height:115px;max-height:300px;border-radius:16px}.extra p{margin:0;min-height:46px}.extra button{flex-shrink:0}.extra nav{flex:none}.extra .row button{min-width:0}.extra .row{flex:none}</style></head><body><main><header><span>アルパカすく〜るラボ・<ruby>開発中<rt>かいはつちゅう</rt></ruby></span><button id="sound" aria-label="音をオフにする" aria-pressed="false">🔊 ON</button></header>
+<section id="title"><nav><a href="https://lab.alpaca-school.okinawa/">← ラボ <ruby>一覧<rt>いちらん</rt></ruby></a></nav><div class="card"><div class="hero" aria-hidden="true">💧☀️</div><h1><ruby>水滴<rt>すいてき</rt></ruby>の <ruby>大冒険<rt>だいぼうけん</rt></ruby></h1><p>ぼくは <ruby>海<rt>うみ</rt></ruby>の しずく。<ruby>太陽<rt>たいよう</rt></ruby>の <ruby>熱<rt>ねつ</rt></ruby>で <ruby>空<rt>そら</rt></ruby>へ <ruby>旅<rt>たび</rt></ruby>に <ruby>出<rt>で</rt></ruby>よう！</p><div class="grid"><button id="start" class="primary" disabled>はじめる</button><button class="help">あそび <ruby>方<rt>かた</rt></ruby></button></div><p id="preview-note">ゲームを あそぶには JavaScript が ひつようだよ。ボタンが おせないときは Safari などで ひらいてね。</p></div></section>
+<section id="play" hidden><nav><button class="home" aria-label="タイトル画面にもどる">⌂</button><b id="stars">☆ 0 / 3</b><button class="help">あそび <ruby>方<rt>かた</rt></ruby></button></nav><svg id="scene" viewBox="0 0 360 220" role="img" aria-label="海、太陽、雲の模式図"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a6def8"/><stop offset="1" stop-color="#eafaff"/></linearGradient></defs><rect width="360" height="220" fill="url(#sky)"/><circle id="sun" cx="58" cy="53" r="24" fill="#ffd46b"/><g stroke="#edb547" stroke-width="3" stroke-linecap="round"><path d="M58 17V9M58 97V89M22 53H14M102 53H94M32 27L26 21M84 27L90 21M32 79L26 85M84 79L90 85"/></g><path d="M0 164Q50 152 100 164T200 164T300 164T400 164V220H0Z" fill="#3199cc"/><path d="M0 185Q50 173 100 185T200 185T300 185T400 185" fill="none" stroke="#87d6ed" stroke-width="3"/><g id="cloud" opacity=".18" fill="white" stroke="#c3dce7"><ellipse cx="235" cy="49" rx="52" ry="22"/><circle cx="215" cy="40" r="25"/><circle cx="249" cy="35" r="28"/></g><g id="trail" stroke="#f8ffff" stroke-width="2" stroke-dasharray="5 7" fill="none"><path d="M180 155Q166 98 229 59"/></g><g id="drop" transform="translate(180 170)"><path d="M0 -22C-7 -10 -17 -1 -17 9A17 17 0 0 0 17 9C17 -1 7 -10 0 -22Z" fill="#147eae" stroke="#fff" stroke-width="2"/><circle cx="-5" cy="7" r="2" fill="white"/><circle cx="5" cy="7" r="2" fill="white"/><path d="M-4 13Q0 17 4 13" fill="none" stroke="white" stroke-width="1.5"/></g></svg><p id="msg" role="status"></p><div id="controls"><div class="row"><label for="heat"><ruby>太陽<rt>たいよう</rt></ruby>の <ruby>熱<rt>ねつ</rt></ruby></label><b id="heatLabel"></b></div><input id="heat" type="range" min="1" max="3" step="1" value="1"><div class="row" id="measure"><span><ruby>蒸発<rt>じょうはつ</rt></ruby>の <ruby>目安<rt>めやす</rt></ruby></span><span id="percent">0 / 100</span></div><div class="meter"><i id="bar"></i></div><div class="row" style="margin-top:7px"><button id="run" class="primary"><ruby>観察<rt>かんさつ</rt></ruby>する</button><button id="next" disabled><ruby>次<rt>つぎ</rt></ruby>へ →</button></div></div></section>
+<section id="rain" hidden class="extra"><nav><button class="home" aria-label="タイトル画面にもどる">⌂</button><b id="rainStars">★ 1 / 3</b><button class="help">あそび <ruby>方<rt>かた</rt></ruby></button></nav><h2>2. <ruby>雲<rt>くも</rt></ruby>から <ruby>雨<rt>あめ</rt></ruby>へ</h2><svg class="land" viewBox="0 0 360 210" role="img" aria-label="雲と山の模式図"><rect width="360" height="210" fill="#bee7fa"/><path d="M0 170L95 75 160 142 225 88 360 180V210H0Z" fill="#76ad83"/><path d="M0 180Q170 160 360 190V210H0Z" fill="#5299bb"/><g id="rainCloud" fill="white" stroke="#a9cbd7"><ellipse cx="180" cy="48" rx="72" ry="26"/><circle cx="150" cy="38" r="27"/><circle cx="200" cy="30" r="30"/></g><g id="rainDrops" stroke="#247eb7" stroke-width="3" stroke-linecap="round" opacity="0"><path d="M130 80l-6 13M165 80l-6 13M200 80l-6 13M235 80l-6 13M145 111l-6 13M180 111l-6 13M215 111l-6 13M160 142l-6 13M195 142l-6 13"/></g></svg><p id="rainMsg" role="status"><ruby>空気<rt>くうき</rt></ruby>を <ruby>冷<rt>ひ</rt></ruby>やして みよう。</p><div class="row"><button id="warm">あたたかい</button><button id="cool" class="primary"><ruby>冷<rt>ひ</rt></ruby>やす</button></div><button id="fall" disabled class="primary"><ruby>水滴<rt>すいてき</rt></ruby>を <ruby>集<rt>あつ</rt></ruby>める</button><button id="toGround" disabled><ruby>次<rt>つぎ</rt></ruby>へ →</button></section>
+<section id="ground" hidden class="extra"><nav><button class="home" aria-label="タイトル画面にもどる">⌂</button><b id="groundStars">★★ 2 / 3</b><button class="help">あそび <ruby>方<rt>かた</rt></ruby></button></nav><h2>3. <ruby>海<rt>うみ</rt></ruby>へ <ruby>帰<rt>かえ</rt></ruby>ろう</h2><svg class="land" viewBox="0 0 360 210" role="img" aria-label="地面、川、地下水の模式図"><rect width="360" height="210" fill="#c9eafb"/><path d="M0 65L100 40 205 100 270 122 360 122V210H0Z" fill="#c5a07c"/><path d="M0 65L100 40 205 100 270 122" fill="none" stroke="#71a868" stroke-width="10"/><path d="M270 122H360V210H270Z" fill="#4fa8d6"/><g fill="none" stroke-linecap="round" stroke="#2388ca"><path id="surfaceFlow" d="M100 48L205 108 270 130 335 142" stroke-width="5"/><path id="underFlow" d="M100 55L125 160Q200 185 280 170L335 150" stroke-width="5" stroke-dasharray="7 5"/></g><g stroke="#2488ba" stroke-width="3"><path d="M70 10l-5 15M100 6l-5 15M130 10l-5 15"/></g><circle id="traveler" cx="100" cy="48" r="8" fill="#0879b5" stroke="white" stroke-width="2"/></svg><p id="groundMsg" role="status"><ruby>地面<rt>じめん</rt></ruby>の しみこみやすさを <ruby>比<rt>くら</rt></ruby>べよう。</p><div class="row"><button id="sand" class="primary"><ruby>砂地<rt>すなじ</rt></ruby></button><button id="hard"><ruby>水<rt>みず</rt></ruby>を <ruby>通<rt>とお</rt></ruby>しにくい</button></div><div class="row"><span><ruby>川<rt>かわ</rt></ruby>へ</span><b id="surfaceNum">—</b><span><ruby>地下<rt>ちか</rt></ruby>へ</span><b id="underNum">—</b></div><button id="finish" disabled class="primary"><ruby>結果<rt>けっか</rt></ruby>へ</button></section>
+<section id="result" hidden><div class="card"><h2>★★★ <ruby>星<rt>ほし</rt></ruby>を ゲット！</h2><p><ruby>弱<rt>よわ</rt></ruby>い <ruby>熱<rt>ねつ</rt></ruby>と <ruby>強<rt>つよ</rt></ruby>い <ruby>熱<rt>ねつ</rt></ruby>を <ruby>比<rt>くら</rt></ruby>べたね。</p><p id="comparison"></p><p><ruby>雲<rt>くも</rt></ruby>の <ruby>粒<rt>つぶ</rt></ruby>が <ruby>大<rt>おお</rt></ruby>きくなると <ruby>雨<rt>あめ</rt></ruby>などに なって <ruby>落<rt>お</rt></ruby>ちるよ。<ruby>雨水<rt>あまみず</rt></ruby>は <ruby>川<rt>かわ</rt></ruby>や <ruby>地下水<rt>ちかすい</rt></ruby>として <ruby>海<rt>うみ</rt></ruby>に もどることが あるよ。</p><p><ruby>砂地<rt>すなじ</rt></ruby>は <ruby>水<rt>みず</rt></ruby>が しみこみやすいね。<ruby>地下水<rt>ちかすい</rt></ruby>の <ruby>移動<rt>いどう</rt></ruby>には <ruby>長<rt>なが</rt></ruby>い <ruby>時間<rt>じかん</rt></ruby>が かかることも あるよ。</p><p><ruby>水<rt>みず</rt></ruby>が <ruby>蒸発<rt>じょうはつ</rt></ruby>すると、<ruby>目<rt>め</rt></ruby>に <ruby>見<rt>み</rt></ruby>えない <ruby>水蒸気<rt>すいじょうき</rt></ruby>になるよ。<ruby>空<rt>そら</rt></ruby>で <ruby>冷<rt>ひ</rt></ruby>えると、<ruby>小<rt>ちい</rt></ruby>さな <ruby>水滴<rt>すいてき</rt></ruby>などに なって <ruby>雲<rt>くも</rt></ruby>が できるよ。</p><p>※ <ruby>数字<rt>すうじ</rt></ruby>は ゲームの <ruby>目安<rt>めやす</rt></ruby>で、<ruby>実際<rt>じっさい</rt></ruby>の <ruby>蒸発量<rt>じょうはつりょう</rt></ruby>や <ruby>浸透量<rt>しんとうりょう</rt></ruby>では ないよ。</p><div class="grid"><button id="retry" class="primary">もう <ruby>一度<rt>いちど</rt></ruby></button><button class="home">⌂ タイトル</button><button class="help">あそび <ruby>方<rt>かた</rt></ruby></button><a href="https://lab.alpaca-school.okinawa/">ラボ <ruby>一覧<rt>いちらん</rt></ruby></a></div></div></section></main><dialog id="dialog"><h2>あそび <ruby>方<rt>かた</rt></ruby></h2><p><ruby>太陽<rt>たいよう</rt></ruby>の <ruby>熱<rt>ねつ</rt></ruby>を <ruby>弱<rt>よわ</rt></ruby>くしたり <ruby>強<rt>つよ</rt></ruby>くしたりして、<ruby>同<rt>おな</rt></ruby>じ <ruby>時間<rt>じかん</rt></ruby>で どれだけ <ruby>蒸発<rt>じょうはつ</rt></ruby>するか <ruby>比<rt>くら</rt></ruby>べよう。<ruby>弱<rt>よわ</rt></ruby>い <ruby>熱<rt>ねつ</rt></ruby>と <ruby>強<rt>つよ</rt></ruby>い <ruby>熱<rt>ねつ</rt></ruby>の <ruby>両方<rt>りょうほう</rt></ruby>を <ruby>観察<rt>かんさつ</rt></ruby>すると <ruby>星<rt>ほし</rt></ruby>が もらえるよ。</p><p>2. <ruby>空気<rt>くうき</rt></ruby>を <ruby>冷<rt>ひ</rt></ruby>やし、<ruby>雲<rt>くも</rt></ruby>の <ruby>粒<rt>つぶ</rt></ruby>を <ruby>集<rt>あつ</rt></ruby>めよう。3. 2つの <ruby>地面<rt>じめん</rt></ruby>で <ruby>水<rt>みず</rt></ruby>の <ruby>流<rt>なが</rt></ruby>れを <ruby>比<rt>くら</rt></ruby>べよう。</p><p><ruby>点線<rt>てんせん</rt></ruby>と しずくは <ruby>水<rt>みず</rt></ruby>の <ruby>移動<rt>いどう</rt></ruby>を <ruby>表<rt>あらわ</rt></ruby>す ゲームの しるしだよ。</p><button id="close"><ruby>閉<rt>と</rt></ruby>じる</button></dialog>
+<script>
+"use strict";
+
+(() => {
+  const state = {
+    muted: false,
+    audioContext: null
+  };
+
+  function syncVisualViewport() {
+    const vv = window.visualViewport;
+    if (vv && Math.abs((vv.scale || 1) - 1) > 0.01) return;
+    const height = vv ? vv.height : window.innerHeight;
+    if (!height) return;
+    document.documentElement.style.setProperty("--app-height", Math.round(height) + "px");
+  }
+
+  function resetReadingScroll(screen) {
+    if (!screen) return;
+    const scroller = screen.querySelector("[data-reading-scroll]");
+    if (scroller) scroller.scrollTop = 0;
+    screen.scrollTop = 0;
+  }
+
+  function showScreen(id) {
+    const next = document.getElementById(id);
+    if (!next) throw new Error("Unknown screen: " + id);
+
+    document.querySelectorAll("[data-screen]").forEach((screen) => {
+      screen.classList.toggle("active", screen === next);
+    });
+
+    resetReadingScroll(next);
+
+    requestAnimationFrame(() => {
+      const heading = next.querySelector("h1,h2,[tabindex='-1']");
+      if (heading && typeof heading.focus === "function") {
+        heading.focus({ preventScroll: true });
+      }
+    });
+  }
+
+  function appendRubyNodes(parent, text) {
+    const pattern = /([\u3040-\u30ff\u3400-\u9fff々〆ヵヶー]+)《([^》\n]+)》/g;
+    let cursor = 0;
+    let match;
+
+    while ((match = pattern.exec(text)) !== null) {
+      if (match.index > cursor) {
+        parent.appendChild(document.createTextNode(text.slice(cursor, match.index)));
+      }
+
+      const ruby = document.createElement("ruby");
+      ruby.appendChild(document.createTextNode(match[1]));
+      const rt = document.createElement("rt");
+      rt.textContent = match[2];
+      ruby.appendChild(rt);
+      parent.appendChild(ruby);
+
+      cursor = match.index + match[0].length;
+    }
+
+    if (cursor < text.length) {
+      parent.appendChild(document.createTextNode(text.slice(cursor)));
+    }
+  }
+
+  function renderRubyText(element, text, options = {}) {
+    if (!element) return;
+    element.replaceChildren();
+
+    const container = options.budoux
+      ? document.createElement("budoux-ja")
+      : document.createDocumentFragment();
+
+    String(text ?? "").split("\n").forEach((line, index) => {
+      if (index > 0) container.appendChild(document.createElement("br"));
+      appendRubyNodes(container, line);
+    });
+
+    element.appendChild(container);
+  }
+
+  function getAudioContext() {
+    if (state.audioContext) return state.audioContext;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    state.audioContext = new AudioContextClass();
+    return state.audioContext;
+  }
+
+  function beep(kind = "tap") {
+    if (state.muted) return;
+
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    if (ctx.state === "suspended") {
+      ctx.resume().catch(() => {});
+    }
+
+    const frequencies = {
+      tap: 420,
+      start: 520,
+      success: 660,
+      error: 190
+    };
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const now = ctx.currentTime;
+
+    osc.type = kind === "error" ? "sawtooth" : "sine";
+    osc.frequency.setValueAtTime(frequencies[kind] || frequencies.tap, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.08, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.13);
+  }
+
+  function toggleMute(button) {
+    state.muted = !state.muted;
+
+    if (button) {
+      button.setAttribute("aria-pressed", String(state.muted));
+      button.setAttribute("aria-label", state.muted ? "音をオンにする" : "音をオフにする");
+      const icon = button.querySelector("[aria-hidden='true']");
+      if (icon) icon.textContent = state.muted ? "🔇" : "🔊";
+    }
+
+    if (!state.muted) beep("tap");
+    return state.muted;
+  }
+
+  function registerServiceWorker(path = "./sw.js") {
+    if (!("serviceWorker" in navigator)) return;
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register(path).catch((error) => {
+        console.warn("Service worker registration skipped:", error);
+      });
+    }, { once: true });
+  }
+
+
+  function isFullyVisible(element, padding = 0) {
+    if (!element) return false;
+    const rect = element.getBoundingClientRect();
+    const vv = window.visualViewport;
+    const width = vv ? vv.width : window.innerWidth;
+    const height = vv ? vv.height : window.innerHeight;
+    return rect.left >= padding && rect.top >= padding &&
+      rect.right <= width - padding && rect.bottom <= height - padding;
+  }
+
+  function elementsOverlap(a, b, padding = 0) {
+    if (!a || !b) return false;
+    const A = a.getBoundingClientRect();
+    const B = b.getBoundingClientRect();
+    return !(
+      A.right + padding <= B.left ||
+      B.right + padding <= A.left ||
+      A.bottom + padding <= B.top ||
+      B.bottom + padding <= A.top
+    );
+  }
+
+  function watchCollisions(pairs = [], onCollision) {
+    const check = () => {
+      pairs.forEach(([a, b, padding = 0]) => {
+        const left = typeof a === "string" ? document.querySelector(a) : a;
+        const right = typeof b === "string" ? document.querySelector(b) : b;
+        if (elementsOverlap(left, right, padding) && typeof onCollision === "function") {
+          onCollision(left, right);
+        }
+      });
+    };
+    const schedule = () => requestAnimationFrame(() => requestAnimationFrame(check));
+    const observer = new MutationObserver(schedule);
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    window.addEventListener("orientationchange", schedule, { passive: true });
+    schedule();
+    return () => observer.disconnect();
+  }
+
+
+  function placeFloatingControl(control, options = {}) {
+    const el = typeof control === "string" ? document.querySelector(control) : control;
+    if (!el) return null;
+    const placements = options.placements || ["bottom-left", "top-left", "bottom-right", "top-right"];
+    const blockers = (options.blockers || []).map((item) =>
+      typeof item === "string" ? document.querySelector(item) : item
+    ).filter(Boolean);
+    const padding = options.padding ?? 8;
+    const collisionPadding = options.collisionPadding ?? 10;
+    let chosen = placements[0];
+
+    for (const placement of placements) {
+      el.dataset.placement = placement;
+      void el.offsetWidth;
+      const blocked = !isFullyVisible(el, padding) ||
+        blockers.some((blocker) => elementsOverlap(el, blocker, collisionPadding));
+      if (!blocked) {
+        chosen = placement;
+        break;
+      }
+    }
+    el.dataset.placement = chosen;
+    return chosen;
+  }
+
+  function init() {
+    syncVisualViewport();
+
+    window.addEventListener("resize", syncVisualViewport, { passive: true });
+    window.addEventListener("orientationchange", () => {
+      window.setTimeout(syncVisualViewport, 120);
+    }, { passive: true });
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncVisualViewport, { passive: true });
+    }
+  }
+
+  window.LabCore = Object.freeze({
+    init,
+    showScreen,
+    renderRubyText,
+    beep,
+    toggleMute,
+    registerServiceWorker,
+    syncVisualViewport,
+    isFullyVisible,
+    placeFloatingControl,
+    elementsOverlap,
+    watchCollisions
+  });
+})();
+
+</script><script>
+'use strict';const $=s=>document.getElementById(s);function ruby(el,text){el.replaceChildren();let at=0;for(const m of text.matchAll(/([\p{Script=Han}々]+)《([ぁ-ゖー]+)》/gu)){el.append(document.createTextNode(text.slice(at,m.index)));const r=document.createElement('ruby'),t=document.createElement('rt');r.append(document.createTextNode(m[1]));t.textContent=m[2];r.append(t);el.append(r);at=m.index+m[0].length}el.append(document.createTextNode(text.slice(at)))}window.LabCore.init();
+let screen='title',results={},frame=0,running=false,muted=false,audio,bus,timer,beat=0;function tone(f,d=.25,v=.04,delay=0){if(muted||audio?.state!=='running')return;const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+delay;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(bus);o.start(t);o.stop(t+d+.01)}function stopMusic(){clearInterval(timer);timer=null;if(bus)bus.gain.value=0}async function music(){if(muted||!['play','rain','ground'].includes(screen)||document.hidden||$('dialog').open)return;try{if(!audio){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audio=new A();bus=audio.createGain();bus.connect(audio.destination)}await audio.resume();if(muted||!['play','rain','ground'].includes(screen)||document.hidden||$('dialog').open||timer)return;bus.gain.value=.65;const notes=[262,330,392,440,392,330,294,349];timer=setInterval(()=>tone(notes[beat++%notes.length],.7,.025),650)}catch{}}function show(s){cancelAnimationFrame(frame);running=false;screen=s;for(const id of ['title','play','rain','ground','result']){$(id).hidden=id!==s;$(id).scrollTop=0}if(['play','rain','ground'].includes(s))music();else stopMusic()}
+const labels=['弱《よわ》い','ふつう','強《つよ》い'];function draw(p){$('percent').textContent=Math.round(p)+' / 100';$('bar').style.width=p+'%';$('drop').setAttribute('transform',`translate(${180+p*.55} ${170-p*1.08})`);$('cloud').setAttribute('opacity',.18+p*.008);$('sun').setAttribute('r',20+Number($('heat').value)*5)}function reset(){results={}; cooled=false; landed=false; soils.clear(); $('rainStars').textContent='★ 1 / 3'; $('groundStars').textContent='★★ 2 / 3'; $('rainDrops').setAttribute('opacity','0'); $('rainCloud').setAttribute('opacity','0.55'); $('rainCloud').setAttribute('fill','white'); $('traveler').setAttribute('cx','100'); $('traveler').setAttribute('cy','48'); $('surfaceFlow').setAttribute('stroke-width','5'); $('underFlow').setAttribute('stroke-width','5'); $('fall').disabled=true; $('toGround').disabled=true; $('finish').disabled=true; $('surfaceNum').textContent='—'; $('underNum').textContent='—'; ruby($('rainMsg'),'空気《くうき》を 冷《ひ》やして みよう。'); ruby($('groundMsg'),'地面《じめん》の しみこみやすさを 比《くら》べよう。');$('heat').value=1;$('heat').disabled=false;$('run').disabled=false;$('next').disabled=true;$('stars').textContent='☆ 0 / 3';ruby($('heatLabel'),labels[0]);ruby($('msg'),'熱《ねつ》を えらんで 観察《かんさつ》しよう。');draw(0);show('play')}function run(){if(running)return;draw(0);running=true;$('run').disabled=true;$('heat').disabled=true;$('next').disabled=true;const heat=Number($('heat').value),target=[30,55,80][heat-1],start=performance.now();ruby($('msg'),'同《おな》じ 時間《じかん》で どれだけ 蒸発《じょうはつ》するかな？');function tick(now){const f=Math.min(1,(now-start)/2400);draw(target*f);if(f<1){frame=requestAnimationFrame(tick);return}running=false;const hadStar=1 in results&&3 in results;results[heat]=target;$('run').disabled=false;$('heat').disabled=false;const done=1 in results&&3 in results;$('next').disabled=!done;$('stars').textContent=done?'★ 1 / 3':'☆ 0 / 3';ruby($('msg'),done?'比《くら》べられたね！ 結果《けっか》へ すすもう。':'つぎは 熱《ねつ》を 変《か》えて 観察《かんさつ》しよう。');if(done&&!hadStar)[523,659,784].forEach((n,i)=>tone(n,.3,.05,i*.1));else tone(440)}frame=requestAnimationFrame(tick)}$('heat').oninput=()=>{ruby($('heatLabel'),labels[Number($('heat').value)-1]);draw(0)};$('start').onclick=reset;$('retry').onclick=reset;$('run').onclick=run;$('next').onclick=()=>{if(!(1 in results&&3 in results))return;ruby($('comparison'),`弱《よわ》い 熱《ねつ》：${results[1]} / 100　強《つよ》い 熱《ねつ》：${results[3]} / 100`);show('rain')};document.querySelectorAll('.home').forEach(b=>b.onclick=()=>show('title'));document.querySelectorAll('.help').forEach(b=>b.onclick=()=>{$('dialog').showModal();stopMusic()});$('close').onclick=()=>$('dialog').close();$('dialog').addEventListener('close',music);$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'🔇 OFF':'🔊 ON';$('sound').setAttribute('aria-pressed',String(muted));$('sound').setAttribute('aria-label',muted?'音をオンにする':'音をオフにする');if(muted)stopMusic();else music()};document.addEventListener('visibilitychange',()=>document.hidden?stopMusic():music());addEventListener('pagehide',stopMusic);let cooled=false,landed=false;const soils=new Set();
+$('warm').onclick=()=>{if(landed)return;cooled=false;$('fall').disabled=true;$('rainCloud').setAttribute('opacity','.3');ruby($('rainMsg'),'まだ 雲《くも》の 粒《つぶ》が できにくいね。')};
+$('cool').onclick=()=>{if(landed)return;cooled=true;$('fall').disabled=false;$('rainCloud').setAttribute('opacity','1');ruby($('rainMsg'),'水蒸気《すいじょうき》が 冷《ひ》えて 小《ちい》さな 水滴《すいてき》に なったよ。');tone(440)};
+$('fall').onclick=()=>{if(!cooled||landed)return;landed=true;$('fall').disabled=true;$('rainDrops').setAttribute('opacity','1');$('rainCloud').setAttribute('fill','#a9bdc7');$('rainStars').textContent='★★ 2 / 3';$('toGround').disabled=false;ruby($('rainMsg'),'粒《つぶ》が 大《おお》きくなり、雨《あめ》が 降《ふ》ったよ！');[523,659,784].forEach((n,i)=>tone(n,.3,.05,i*.1))};
+$('toGround').onclick=()=>{if(landed)show('ground')};
+function soil(kind){const sand=kind==='sand',under=sand?70:20;const first=soils.size;soils.add(kind);$('surfaceNum').textContent=(100-under)+' / 100';$('underNum').textContent=under+' / 100';$('surfaceFlow').setAttribute('stroke-width',sand?4:10);$('underFlow').setAttribute('stroke-width',sand?10:4);$('traveler').setAttribute('cx','335');$('traveler').setAttribute('cy',sand?'150':'142');ruby($('groundMsg'),sand?'しみこむ 水《みず》が 多《おお》いね。':'地面《じめん》を 流《なが》れる 水《みず》が 多《おお》いね。');if(soils.size===2){$('groundStars').textContent='★★★ 3 / 3';$('finish').disabled=false;if(first===1)[523,659,784].forEach((n,i)=>tone(n,.3,.05,i*.1))}else tone(440)}
+$('sand').onclick=()=>soil('sand');$('hard').onclick=()=>soil('hard');$('finish').onclick=()=>{if(soils.size===2)show('result')};$('start').disabled=false;$('preview-note').hidden=true;
+</script></body></html>
