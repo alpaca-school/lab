@@ -1,0 +1,18 @@
+---
+name: alpaca-lab-release
+description: Run the approved Alpaca Lab release procedure with existing QA and catalog controls; resume from verified evidence without duplicate writes.
+version: "0.1"
+---
+# Alpaca Lab Release Skill v0.1 — pilot
+This is an agent procedure, not an autonomous CI deployment program. Read Obsidian Layer 1 release reform Ver1.0 (2026-11-30), release standard v2, CLAUDE.md and SECURITY.md before execution. Preserve G0–G6 and independent review. No implicit permission to bypass security or publish.
+
+## Procedure
+1. Identify game_id, title, target version, source, target commit, approval scope and recovery point. Resolve GitHub repo and Sheets exact URL via Drive search; read lab headers and matching game_id. Check duplicates and existing PRs. No writes on failed preflight. If Contents returns empty for large HTML, retrieve its blob SHA and fetch blob; verify nonempty complete content before editing.
+2. Reuse starter-kit/QA_CHECKLIST.md and qa/audit-layout.mjs. Start with 390×560, 390×650, 390×760 and 1280×800. Assert required selectors exist, actual touch targets >=44×44, visible bounds and no obstruction. For 3D also assess visible scene, target hit testing and representative/worst-case screens. 55% visible area is a pilot target, not a substitute for usability. Run syntax, dependencies, state/save regression and independent security/content review. Missing evidence = pending, not pass.
+3. Use separate branch and isolated preview; independent URL/save key, no debug exposure or personal data. Noindex is not access control. Do not publish preview until applicable security gates pass. Human checks actual iPhone browser, sound, touch, all phases and grants release approval for exact candidate. A previous version's approval does not validate a new candidate.
+4. Once gates pass and scope is approved, merge the exact reviewed head (verify expected SHA). Verify Pages workflow success and public URL before catalog visibility. Keep previous version and save key. Existing releases update only changed metadata; new games upsert by unique game_id. Never append blindly. Sheets lab is catalog state authority; fallback HTML is generated/updated only when necessary, never an independent source of truth. Use exact Drive search URL if raw ID returns 404. Read back values and check actual catalog after remote load. Do not change sharing permissions.
+5. Verify game, list, deployed commit, and actual device checks. Record source/commit/PR/Pages evidence, QA failures and exceptions, catalog row, timings and human interventions in Layer 1 via explicit authorized record request. If partial failure, record successful effects and resume at failed step; do not repeat writes. Preserve existing game and rollback by reviewed revert if necessary.
+## Stop conditions
+Missing required evidence, critical/high risk, unavailable required reviewer or actual device, tool/permission failure, ambiguous target, changed scope. Continue independent safe work; report exact blocker and next action. Never claim background progress.
+## Pilot metrics
+Count redundant instructions/approvals/writes, avoidable stops, UI defects, measured time from final device approval to verified release. Goals 1 publish instruction, 0 redundant actions, <=10 min typical (unproven). No new database/service.
