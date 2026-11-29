@@ -4279,9 +4279,73 @@ void main() {
 .hari-air-feedback{font-size:clamp(12px,3vw,16px);text-align:center;font-weight:800;min-height:1.5em;line-height:1.5;color:#625444}.hari-air-feedback.cover{color:#a75a23}.hari-air-feedback.blow{color:#176d96}
 
 .hari-quit-info{text-align:left;display:grid;gap:8px;margin:8px 0 14px;font-size:clamp(14px,3.8vw,17px);line-height:1.55}.hari-quit-info .hari-quit-lead{text-align:center;margin:0 0 4px}.hari-quit-info section{border-top:1px solid #e3d6c2;padding:8px 4px 0;display:grid;gap:3px}.hari-quit-info b{font-size:1em}.hari-quit-keep b{color:#327440}.hari-quit-lose b{color:#9c4d2e}.modal .card:has(.hari-quit-info){max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto}.hari-quit-info ruby{white-space:nowrap}
+
+/* v5 phone viewport: separate HUD and playable canvas */
+@media(max-width:580px){
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.app{height:var(--hari-vh,100dvh);bottom:auto}
+.app[data-play="active"] .cv{top:var(--hari-top,140px);bottom:auto;height:var(--hari-scene,220px)}
+.ui>.topbar.play,.ui>.steps,.ui>.order{flex:none}
+.topbar.play{gap:4px;padding:calc(4px + env(safe-area-inset-top)) 6px 4px}
+.topbar.play .icon-btn{width:44px;height:44px;flex:none;font-size:17px}
+.topbar.play .sndbtns{gap:3px;flex:none}
+.topbar.play .ttl{min-width:0;font-size:12px;line-height:1.25;white-space:normal;gap:1px}
+.steps{padding:2px 6px;gap:4px}
+.steps>span{flex:1;min-width:0;padding:4px 2px;font-size:12px;line-height:1.2;text-align:center;white-space:nowrap;border-radius:10px}
+.steps>span .jp{white-space:nowrap;overflow-wrap:normal}
+.steps>span .jp,.steps>span ruby{background:none;box-shadow:none}
+.order{padding:3px 6px;gap:4px;align-items:center}
+.cust{width:25px;height:25px;font-size:16px}
+.bub{padding:3px 6px;gap:1px;font-size:12px;line-height:1.35;min-width:0}
+.bub:before{display:none}
+.bub-row{gap:4px}
+.bub-row b{font-size:12px;line-height:1.45;min-width:0;max-height:3em;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.bub-row .mini-btn{width:44px;height:44px;padding:0;flex:none}
+.who{font-size:10px}.hint{font-size:11px;line-height:1.35;max-height:3em;overflow-y:auto}
+.sheet{gap:4px;padding:5px 7px calc(8px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0;max-height:48%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.sheet>*{flex-shrink:0}
+.sheet-h{font-size:12px;line-height:1.4}
+.sheet .btn,.sheet .btn.big,.sheet .btn.hold{min-height:44px;font-size:15px;padding:0 6px;box-shadow:0 3px #bda181,0 4px 6px #0002}
+.sheet .btn.big{box-shadow:0 3px #b85a14,0 4px 6px #0002}
+.gchips{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.gchips .chip{min-height:44px;padding:2px 0;gap:0;border-radius:6px}
+.gchips .inventory-top{gap:1px}
+.gchips .inventory-icon{width:15px;height:15px}
+.gchips .chip b{font-size:11px}
+.gchips .inventory-name{font-size:9px;line-height:1.15}
+.gchips .inventory-name rt{font-size:7px}
+.mix-inventory{grid-template-columns:repeat(6,minmax(0,1fr))}
+.gchips .chip.btnchip{min-height:44px;padding:2px 0}
+.bowl-row{gap:3px;min-height:24px;max-height:76px;overflow-y:auto}
+.bowl-row .chip.mini{min-height:44px;padding:2px 4px;font-size:10px;gap:2px}
+.bowl-row .inventory-icon{width:17px;height:17px}
+.bowl-row .mini-btn{min-height:44px;padding:2px 5px;font-size:11px}
+.lbl,.gloss,.gauge-l{font-size:11px;line-height:1.3}
+.bar,.bar.air{height:19px}.bar span{font-size:10px}.bar.air .ptr{border-top-width:19px}
+.zones{font-size:10px;margin-top:0}
+.hari-air-feedback{font-size:11px;line-height:1.3;min-height:0}
+.logs{font-size:20px;gap:3px}.logs .inventory-icon{width:23px;height:23px}
+.row2{gap:6px}
+.sheet.result{gap:4px}.sheet.result p{font-size:12px;line-height:1.5}.res-t{font-size:16px}
+.sheet.result .newtag{font-size:12px;padding:2px 8px}
+.toast{font-size:12px;padding:4px 8px;max-width:95%;z-index:4}
+.sheet>.toast{position:sticky;bottom:auto;left:auto;top:0;transform:none;margin:auto;animation:none}
+.panel-full .list{min-height:0;flex:1;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+.modal{padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}
+.modal .card{max-height:100%;overflow-y:auto;padding:12px;gap:7px;border-radius:18px}
+.modal .card p{font-size:14px;line-height:1.5}.modal .card .btn{min-height:44px;font-size:15px;padding:0 8px}
+.title-wrap{padding:calc(50px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));gap:8px;overflow-y:auto}
+.title-btns{gap:7px}.title-btns .btn{min-height:44px;font-size:16px}
+.logo h1{font-size:clamp(26px,8vw,38px)}.logo-sub{font-size:14px}
+.snd{top:calc(4px + env(safe-area-inset-top));right:6px}
+}
+@media(max-width:350px){.gchips:not(.mix-inventory){grid-template-columns:repeat(4,minmax(0,1fr))}.mix-inventory{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <div id="root"></div>
+<script>
+(()=>{const root=document.documentElement;let frame=0;function size(){frame=0;const h=Math.floor(window.visualViewport?.height||window.innerHeight);root.style.setProperty('--hari-vh',h+'px');const app=document.querySelector('.app');if(!app)return;const ui=app.querySelector('.ui'),sheet=ui?.querySelector(':scope > .sheet');if(!sheet||!matchMedia('(max-width:580px)').matches){app.removeAttribute('data-play');return}app.dataset.play='active';const bounds=app.getBoundingClientRect();const top=Math.max(0,...Array.from(ui.querySelectorAll(':scope > .topbar.play,:scope > .steps,:scope > .order')).map(el=>el.getBoundingClientRect().bottom-bounds.top));const bottom=sheet.getBoundingClientRect().top-bounds.top;app.style.setProperty('--hari-top',Math.ceil(top)+'px');app.style.setProperty('--hari-scene',Math.max(1,Math.floor(bottom-top))+'px');}function queue(){if(!frame)frame=requestAnimationFrame(size)}function bind(){const ui=document.querySelector('.ui');if(!ui){requestAnimationFrame(bind);return}const obs=new ResizeObserver(queue),seen=new Set();obs.observe(ui);const refresh=()=>{const current=new Set(ui.querySelectorAll(':scope > .topbar,:scope > .steps,:scope > .order,:scope > .sheet'));for(const el of seen)if(!current.has(el)){obs.unobserve(el);seen.delete(el)}for(const el of current)if(!seen.has(el)){obs.observe(el);seen.add(el)}queue()};new MutationObserver(refresh).observe(ui,{childList:true,subtree:true});refresh();}window.addEventListener('resize',queue);window.visualViewport?.addEventListener('resize',queue);bind();})();
+</script>
 </body>
 </html>
