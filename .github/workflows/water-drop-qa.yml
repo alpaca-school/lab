@@ -1,0 +1,26 @@
+name: Water drop QA
+on:
+  push:
+    branches: [qa/water-drop-adventure-20261129]
+  pull_request:
+    paths:
+      - 'water-drop-adventure-qa/**'
+      - '.github/workflows/water-drop-qa.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts @playwright/test@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Exact source regression
+        run: |
+          git rev-parse HEAD:water-drop-adventure-qa/index.html
+          python3 -m http.server 8765 >/tmp/water-http.log 2>&1 &
+          npx playwright test water-drop-adventure-qa/qa/game.spec.mjs --workers=1 --reporter=list
