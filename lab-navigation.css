@@ -1,0 +1,4 @@
+/* Temporary catalog navigation pause. Remove this rule to restore. */
+a:is([href="https://lab.alpaca-school.okinawa/"],[href="https://lab.alpaca-school.okinawa"],[href="/"],[href="../"],[href="../index.html"]) {
+  display: none !important;
+}
