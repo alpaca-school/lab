@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>なかまの電池地図｜アルパカすく〜るラボ</title>
+<title>こころの電池地図｜アルパカすく〜るラボ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🔋%3C/text%3E%3C/svg%3E">
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="こころとからだの電池を、なかまといっしょに一日たどる学習ゲーム。減る理由・じゅうでん方法・3つのメガネ（場所・時間・役わり）。">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -57,6 +58,17 @@ p{font-size:15px;line-height:1.8;margin:2px 0 6px}
 .b.g{background:#1e9e4f}.b.o{background:#e0640f}.b.p{background:#6b44b0}.b.r{background:#cf3f2a}
 .b.bl{background:#2f7fd6}.b.y{background:#ffcf33;color:var(--ink);text-shadow:none}.b.w{background:#fff;color:var(--ink);text-shadow:none}
 .b.sm{font-size:14px;padding:5px 4px}
+/* 見切れ対策：アイコンを左、文字を右に並べてボタンを低くする */
+.b.ic{display:flex;align-items:center;gap:8px;text-align:left;padding:6px 10px;min-height:48px}
+.b.ic .em{font-size:22px;flex:none}.b.ic .t{flex:1;min-width:0}
+.pick .b.ic{justify-content:center;text-align:center}.pick .b.ic .em{display:none}
+/* 本文が下に続くときの合図 */
+#panel .more{flex:none;display:none;margin:2px auto 0;font-size:13px;font-weight:bold;background:#fff3c4;border:2px solid var(--ink);border-radius:999px;padding:2px 12px;cursor:pointer;animation:bob 1.2s ease-in-out infinite}
+#panel .more.show{display:block}
+#panel .pbody.fade{-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
+@keyframes bob{50%{transform:translateY(2px)}}
+#panel .b{min-height:44px}
+@media (max-height:720px){.b{font-size:15px}.b small{font-size:11.5px;line-height:1.4}.b.ic{min-height:44px;padding:5px 9px}}
 .drain{font-size:19px;font-weight:bold;color:#cf3f2a;text-align:center;margin:0}
 .gain{font-size:19px;font-weight:bold;color:#1e9e4f;text-align:center;margin:0}
 .say{display:flex;gap:6px;align-items:flex-start;background:#fff;border:2px solid rgba(46,36,32,.2);border-radius:12px;padding:5px 8px;margin:4px 0;font-size:14.5px;line-height:1.75}
@@ -221,11 +233,17 @@ function show(html,opts={}){
     const tmp=document.createElement('div');tmp.innerHTML=R(html);
     const nav=[];let last=tmp.lastElementChild;
     while(last&&last.matches('.btns,.grid')){nav.unshift(last);last=last.previousElementSibling}
-    p.innerHTML='<div class="pbody"></div><div class="pnav"></div>';
+    p.innerHTML='<div class="pbody"></div><div class="more" role="button" tabindex="0">▼ したに つづきが あるよ</div><div class="pnav"></div>';
     const pb=p.firstChild,pn=p.lastChild;
     nav.forEach(n=>pn.appendChild(n));while(tmp.firstChild)pb.appendChild(tmp.firstChild);
     if(!nav.length)pn.remove();
+    pn.querySelectorAll('.b').forEach(b=>{const em=b.querySelector(':scope>.em');if(!em)return;
+      const t=document.createElement('span');t.className='t';[...b.childNodes].forEach(n=>{if(n!==em)t.appendChild(n)});
+      b.appendChild(t);b.classList.add('ic')});
     p.className=opts.cls||'';p.classList.toggle('tall',!!opts.tall);pb.scrollTop=0;
+    p.querySelector('.more').addEventListener('click',()=>pb.scrollBy({top:pb.clientHeight*.8,behavior:RM?'auto':'smooth'}));
+    pb.addEventListener('scroll',updateMore,{passive:true});
+    fitPanel();
     p.querySelectorAll('[data-go]').forEach(b=>{
       b.addEventListener('click',()=>{
         if(b._done)return;b._done=true;b.classList.add('press');sfx.tap();
@@ -236,6 +254,19 @@ function show(html,opts={}){
     if(opts.after)opts.after();
   },260);
 }
+// 本文が見切れないよう、パネルの高さを少しずつ広げる。それでも入らないときは「つづき」の合図を出す
+function fitPanel(){
+  const p=$('panel'),pb=p.querySelector('.pbody');if(!pb)return;
+  p.style.maxHeight='';
+  const steps=p.classList.contains('tall')?[]:[60,68,76,84];
+  for(const h of steps){if(pb.scrollHeight<=pb.clientHeight+1)break;p.style.maxHeight=h+'%'}
+  updateMore();
+}
+function updateMore(){
+  const p=$('panel'),pb=p.querySelector('.pbody'),m=p.querySelector('.more');if(!pb||!m)return;
+  const more=pb.scrollHeight-pb.clientHeight-pb.scrollTop>1;
+  m.classList.toggle('show',more);pb.classList.toggle('fade',more);
+}
 const btn=(go,label,cls='',arg='')=>`<button class="b ${cls}" data-go="${go}" data-arg="${arg}">${label}</button>`;
 const say=(txt,face)=>`<div class="say"><span class="face">${face||C().em}</span><span><b>${C().name}</b>：${txt}</span></div>`;
 const obaa=txt=>`<div class="say obaa"><span class="face">${OBAA}</span><span><b>シズおばぁ</b>：${txt}</span></div>`;
@@ -244,7 +275,7 @@ const obaa=txt=>`<div class="say obaa"><span class="face">${OBAA}</span><span><b
 const ACTIONS={
   title(){
     $('hud').classList.add('hide');setScene('home');setSky(9);showChar('harly');energy=.8;
-    show(`<h1>🔋 なかまの{電池地図|でんちちず} 🗺️</h1>
+    show(`<h1>🔋 こころの{電池地図|でんちちず} 🗺️</h1>
       <p class="sub" style="text-align:center">こころと からだの {電池|でんち}を しらべよう</p>
       ${`<div class="say obaa"><span class="face">${OBAA}</span><span><b>シズおばぁ</b>：こころと からだには「{電池|でんち}」が あるさ。{使|つか}うと へって、{休|やす}むと もどるよ。</span></div>`}
       <div class="btns">${btn('pick','はじめる ▶','g')}</div>
@@ -363,7 +394,7 @@ const ACTIONS={
       <h1 style="font-size:19px">つかれない ことが、ゴールじゃない。</h1>
       ${say(`{明日|あした}は「${choice}」を ためしてみるね！`)}
       ${obaa('あなたは どんな ときに {電池|でんち}が へって、どうすると {元気|げんき}が もどる？ {話|はな}したくない ことは、{話|はな}さなくても いいさ。')}
-      <div class="src">📖 このゲームは {授業|じゅぎょう}「こころとからだのワーク」を もとに {作|つく}りました。<br>{参考|さんこう}：『こころとからだの{理解|りかい}』すいみん・{休養|きゅうよう}（68・69ページ）、{注意|ちゅうい}・{集中|しゅうちゅう}（90ページ {表|ひょう}1）、{資料|しりょう}1「マズローの よっきゅう だんかい」（13ページ）<br>なかまの {性格|せいかく}や {一日|いちにち}の できごとは、ゲームの ための つくり{話|ばなし}です。</div>
+      <div class="src">📖 このゲームは {嘉手納|かでな}{高校|こうこう}で {行|おこな}った {授業|じゅぎょう}「こころとからだのワーク」を もとに {作|つく}りました。<br>{参考|さんこう}：『こころとからだの{理解|りかい}』すいみん・{休養|きゅうよう}（68・69ページ）、{注意|ちゅうい}・{集中|しゅうちゅう}（90ページ {表|ひょう}1）、{資料|しりょう}1「マズローの よっきゅう だんかい」（13ページ）<br>なかまの {性格|せいかく}や {一日|いちにち}の できごとは、ゲームの ための つくり{話|ばなし}です。</div>
       <div class="btns">${btn('pick',rest.length?`🔁 ほかの なかまでも あそぶ（あと${rest.length}{人|にん}）`:'🔁 もう{一度|いちど} あそぶ','g')}</div>`,{tall:true});
   }
 };
@@ -522,9 +553,9 @@ function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setS
   camera.fov=w/h<.7?52:42;camera.updateProjectionMatrix();camera.position.set(0,2.6,10.5);camera.lookAt(0,.15,0)}
 window.addEventListener('resize',resize);
 // LAB: Visual Viewport同期（ピンチズーム中は同期しない）
-function syncVV(){const v=window.visualViewport;if(v&&v.scale>1.01)return;const h=v?v.height:innerHeight;document.documentElement.style.setProperty('--app-h',h+'px');resize()}
+function syncVV(){const v=window.visualViewport;if(v&&v.scale>1.01)return;const h=v?v.height:innerHeight;document.documentElement.style.setProperty('--app-h',h+'px');resize();fitPanel()}
 if(window.visualViewport){visualViewport.addEventListener('resize',syncVV);visualViewport.addEventListener('scroll',syncVV)}
-window.addEventListener('orientationchange',()=>setTimeout(syncVV,250));syncVV();
+window.addEventListener('orientationchange',()=>setTimeout(syncVV,250));syncVV();if(document.fonts)document.fonts.ready.then(fitPanel);
 function loop(now){
   const t=(now-t0)/1000,e=energy;
   scene.background.lerp(skyTarget,.05);
