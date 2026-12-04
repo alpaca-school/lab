@@ -28,7 +28,7 @@
 .lbi-nav{display:flex;gap:10px;margin-top:10px}
 .lbi-nav button{flex:1;min-height:48px;font:inherit;font-size:17px;font-weight:800;border-radius:999px;border:2px solid #23314a;cursor:pointer;padding:0 12px}
 .lbi-back{background:#fff;color:#23314a}.lbi-go{background:#1f9d55;color:#fff}
-.lbi-adult{pointer-events:auto!important;position:relative;z-index:5;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;font:inherit;font-weight:800;cursor:pointer}
+.lbi-adult{pointer-events:auto!important;position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;font:inherit;font-weight:800;cursor:pointer}
 .lbi-adult.lbi-default{grid-column:1/-1;flex:0 0 auto;white-space:nowrap;max-width:100%;margin:10px auto 0;padding:0 18px;font-size:15px;background:rgba(255,255,255,.92);color:#23314a;border:2px solid #23314a;border-radius:999px}
 @media (prefers-reduced-motion:no-preference){.lbi-ov{animation:lbi-in .2s ease-out}.lbi-more.show{animation:lbi-bob 1.2s ease-in-out infinite}}
 @keyframes lbi-in{from{opacity:0}}@keyframes lbi-bob{50%{transform:translateY(3px)}}
