@@ -22,7 +22,7 @@
    - prefers-reduced-motion 対応
    - noindex・🧪検証版ラベル
    - 終了画面に出典（授業「こころとからだのワーク」、『こころとからだの理解』68・69ページ／90ページ表1／13ページ資料1）と「キャラ・できごとはつくり話」の注記
-   - ラボ一覧へのリンク：2026-12-04 終了画面に「🏠 ラボの一覧へ もどる」を追加
+   - ラボ一覧へのリンク：2026-12-04 いったん追加したが、依頼者の指示で今は出さない（削除済み）
 7. キャラ設定を alpaca-school/www `characters.html`（性格は正・変更禁止）に準拠
    - テーマカラー：ハーリー赤／サラバンジ青／カーギー紫／ガンジュー緑
    - ハーリーの一人称「オレ」、毛色を白っぽいグレーに
@@ -36,7 +36,7 @@
 
 ## 公開記録（2026-12-04）
 - 依頼者の指示「アルパカスクールラボの開発中に公開してください」により、開発中ステータスで公開
-- main に harly-denchi-chizu/ を追加、index.html のフォールバックカードを追加
+- main に harly-denchi-chizu/ を追加、index.html のフォールバックカードを追加（ゲーム内のラボ一覧リンクは出さない）
 - カタログ（Sheets lab）に game_id=harly-denchi-chizu、status=開発中、sort_order=220 で登録
 - 公開URL：https://lab.alpaca-school.okinawa/harly-denchi-chizu/
 
