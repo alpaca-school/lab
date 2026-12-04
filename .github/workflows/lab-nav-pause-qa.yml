@@ -1,0 +1,33 @@
+name: Lab common CSS / nav pause QA
+# ラボ一覧ボタン一時停止（lab-common/lab-common.css）の検査。
+# - 全ゲームページの lab-common.css 読み込み漏れ（新規ゲーム・React再ビルド）を検出
+# - 停止モード・復旧モード（LAB-NAV-PAUSE ブロック削除）の両方で表示を確認
+on:
+  pull_request:
+    paths: ['**/*.html', 'lab-common/**', 'qa/lab-nav-pause.spec.mjs', 'qa/playwright.lab-nav-pause.config.mjs', '.github/workflows/lab-nav-pause-qa.yml']
+  push:
+    branches: [main]
+    paths: ['**/*.html', 'lab-common/**', 'qa/lab-nav-pause.spec.mjs', 'qa/playwright.lab-nav-pause.config.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Playwright
+        run: |
+          npm install --no-save --ignore-scripts @playwright/test@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Pause / restore QA
+        run: npx playwright test -c qa/playwright.lab-nav-pause.config.mjs --workers=2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab-nav-pause-results
+          path: test-results/
