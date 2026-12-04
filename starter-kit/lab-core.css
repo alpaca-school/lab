@@ -287,3 +287,4 @@ rt{font-size:.55em;font-weight:700;color:#60777f}
 .lab-floating-control[data-placement="top-left"]{left:14px;right:auto;top:calc(72px + var(--safe-top));bottom:auto}
 .lab-floating-control[data-placement="bottom-right"]{right:14px;left:auto;top:auto;bottom:calc(14px + var(--safe-bottom))}
 .lab-floating-control[data-placement="top-right"]{right:14px;left:auto;top:calc(72px + var(--safe-top));bottom:auto}
+.intro-steps{margin:8px 0 8px 1.4em;padding:0;line-height:1.9}.intro-steps li{margin:4px 0}

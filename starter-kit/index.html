@@ -23,8 +23,50 @@
       <p class="lead">ここを新しい教材ゲームのタイトルと説明に置き換えます。</p>
       <div class="demo-object" aria-hidden="true">🦙</div>
       <button class="btn btn-primary btn-wide" id="start-btn" type="button">はじめる</button>
+      <button class="btn btn-secondary btn-wide" style="margin-top:12px" type="button" data-go="screen-adult">👪 おとなの方へ</button>
       <p class="microcopy">見える・読める・押せる・最後まで進める・戻れる</p>
     </div>
+  </section>
+
+
+  <!-- 第2版 §13.4：はじめるの次に「このゲームのお話」。全ゲーム必須 -->
+  <section id="screen-intro" class="screen reading-screen" data-screen>
+    <div class="safe-top"></div>
+    <div class="reading-scroll" data-reading-scroll>
+      <article class="reading-card">
+        <p class="eyebrow">はじめに</p>
+        <h2 tabindex="-1">📖 このゲームの お話</h2>
+        <p id="intro-text" class="story-text"></p>
+        <ol class="intro-steps">
+          <li id="intro-step1"></li>
+          <li id="intro-step2"></li>
+          <li id="intro-step3"></li>
+        </ol>
+        <p id="intro-safe" class="story-text"></p>
+      </article>
+    </div>
+    <nav class="nav nav-sticky safe-bottom" aria-label="お話ページの操作">
+      <button class="btn btn-secondary" type="button" data-go="screen-title">◀ 戻る</button>
+      <button class="btn btn-primary" type="button" id="intro-go">はじめる ▶</button>
+    </nav>
+  </section>
+
+  <!-- 第2版 §13.4：タイトルから開く「おとなの方へ」。全ゲーム必須、長さは内容で変える -->
+  <section id="screen-adult" class="screen reading-screen" data-screen>
+    <div class="safe-top"></div>
+    <div class="reading-scroll" data-reading-scroll>
+      <article class="reading-card">
+        <p class="eyebrow">保護者・先生・支援者の方へ</p>
+        <h2 tabindex="-1">👪 おとなの方へ</h2>
+        <p id="adult-origin" class="story-text"></p>
+        <p id="adult-learn" class="story-text"></p>
+        <p id="adult-talk" class="story-text"></p>
+        <p id="adult-note" class="story-text"></p>
+      </article>
+    </div>
+    <nav class="nav nav-sticky safe-bottom" aria-label="おとなの方へページの操作">
+      <button class="btn btn-primary" type="button" data-go="screen-title">◀ 戻る</button>
+    </nav>
   </section>
 
   <section id="screen-play" class="screen play-screen" data-screen>
@@ -115,12 +157,33 @@ document.addEventListener("DOMContentLoaded", () => {
   const story = "沖縄《おきなわ》の 子《こ》どもたちが、意味《いみ》の まとまりを 読《よ》みやすい 長文《ちょうぶん》ページの 見本《みほん》です。改行《かいぎょう》は CSS だけに 任《まか》せず、必要《ひつよう》な 場合《ばあい》は BudouX を 使《つか》います。";
   const finalText = "遊《あそ》んだ あとに、もっと 知《し》りたいことへ 進《すす》める 導線《どうせん》を 作《つく》ります。最後《さいご》の 3〜4個《こ》の ボタンは、本文《ほんぶん》に 近《ちか》づきすぎないよう 通常《つうじょう》フローで 配置《はいち》します。";
 
+  // ここを各ゲームの内容に置き換える（5年生までの漢字はルビ、それ以上はひらがな）
+  const INTRO = {
+    text: "ここに、子《こ》どもが「自分《じぶん》のことかも」と 思《おも》える 一言《ひとこと》と、ゲームの お話《はなし》を 書《か》きます。",
+    steps: ["〇〇を えらぶ", "〇〇を ためして、変化《へんか》を 見《み》る", "さいごに 〇〇を まとめる"],
+    safe: "まちがえても だいじょうぶ。何回《なんかい》でも ためせるよ。"
+  };
+  const ADULT = {
+    origin: "このゲームは、〇〇（授業・講演・活動）を もとに 作《つく》りました。",
+    learn: "学《まな》べること：〇〇（教科・単元の目安）。",
+    talk: "遊《あそ》んだ あとに「〇〇は どうだった？」と 話《はな》してみてください。",
+    note: "※ 必要《ひつよう》に 応《おう》じて、配慮《はいりょ》（こころ・からだを扱う場合は「しんだん・ちりょうの ための ものでは ありません」等）を 書《か》きます。"
+  };
+  const put = (id, t) => core.renderRubyText(document.getElementById(id), t, { budoux: true });
+  put("intro-text", INTRO.text);
+  INTRO.steps.forEach((t, i) => put("intro-step" + (i + 1), t));
+  put("intro-safe", INTRO.safe);
+  ["origin", "learn", "talk", "note"].forEach((k) => put("adult-" + k, ADULT[k]));
+  document.getElementById("intro-go").addEventListener("click", () => {
+    core.beep("start");
+    core.showScreen("screen-play");
+  });
+
   core.renderRubyText(document.getElementById("story-text"), story, { budoux: true });
   core.renderRubyText(document.getElementById("final-text"), finalText, { budoux: true });
 
   document.getElementById("start-btn").addEventListener("click", () => {
-    core.beep("start");
-    core.showScreen("screen-play");
+    core.showScreen("screen-intro");
   });
 
   document.getElementById("sound-btn").addEventListener("click", (event) => {
