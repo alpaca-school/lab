@@ -14,6 +14,39 @@
  */
 (function () {
   "use strict";
+
+  // ── 音のロック解除（2026-12-04）────────────────────────────
+  // iPhone では、ゲームの「スタート」を あとから再生（el.click）すると、
+  // 本物のタップと みなされず BGM が鳴らないことがある。
+  // そこで「はじめる ▶」の本物のタップの中で、
+  //  1) すでにある AudioContext を resume し、
+  //  2) 新しい AudioContext を1つ作って resume しておき、
+  //     直後（2秒以内）にゲームが new AudioContext() したら、それを渡す。
+  const NativeAC = window.AudioContext || window.webkitAudioContext;
+  const liveACs = [];
+  let primed = null, primedUntil = 0;
+  if (NativeAC) {
+    const Wrapped = function (opts) {
+      if (primed && Date.now() < primedUntil && primed.state !== "closed") { const c = primed; primed = null; return c; }
+      const c = opts === undefined ? new NativeAC() : new NativeAC(opts);
+      liveACs.push(c); return c;
+    };
+    Wrapped.prototype = NativeAC.prototype;
+    try { Object.setPrototypeOf(Wrapped, NativeAC); } catch (e) {}
+    if (window.AudioContext) window.AudioContext = Wrapped;
+    if (window.webkitAudioContext) window.webkitAudioContext = Wrapped;
+  }
+  function unlockAudioInGesture() {
+    if (!NativeAC) return;
+    liveACs.forEach(c => { try { if (c.state === "suspended") c.resume(); } catch (e) {} });
+    try {
+      const c = new NativeAC();
+      const o = c.createOscillator(), g = c.createGain();
+      g.gain.value = 0.0001; o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + 0.02);
+      c.resume && c.resume();
+      liveACs.push(c); primed = c; primedUntil = Date.now() + 2000;
+    } catch (e) {}
+  }
   const CSS = `
 .lbi-ov{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));background:rgba(10,20,40,.55);font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic",system-ui,sans-serif}
 .lbi-card{box-sizing:border-box;width:min(520px,100%);max-height:calc(var(--lbi-h,100dvh) - 24px);display:flex;flex-direction:column;background:#fffdf6;color:#23314a;border:3px solid #23314a;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:18px 18px 14px}
@@ -121,7 +154,7 @@
     if (e.type !== trigger) return;
     e.preventDefault();
     introSeen = true; swallowUntil = Date.now() + 800;
-    showIntro(() => replay(el));
+    showIntro(() => { unlockAudioInGesture(); replay(el); });
   }
 
   function placeAdult() {
