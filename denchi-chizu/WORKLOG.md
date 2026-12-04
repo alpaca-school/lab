@@ -1,6 +1,6 @@
-# こころの電池地図（harly-denchi-chizu）作業記録
+# こころの電池地図（denchi-chizu）作業記録
 
-- ゲームID：harly-denchi-chizu
+- ゲームID：denchi-chizu（2026-12-04 harly-denchi-chizu から変更。旧URLは新URLへ転送）
 - タイトル：こころの電池地図｜アルパカすく〜るラボ（2026-12-04 「なかまの電池地図」から改名）
 - 状態：**開発中として公開（2026-12-04、ラボ一覧「ただいま開発中」に掲載）**／noindex・🧪検証版ラベル付き
 - 題材：アルパカすく〜るが2026-12-03に行った出前授業「こころとからだのワーク」（電池・3つのメガネ・電池地図・行動計画）
@@ -37,8 +37,8 @@
 ## 公開記録（2026-12-04）
 - 依頼者の指示「アルパカスクールラボの開発中に公開してください」により、開発中ステータスで公開
 - main に harly-denchi-chizu/ を追加、index.html のフォールバックカードを追加（ゲーム内のラボ一覧リンクは出さない）
-- カタログ（Sheets lab）に game_id=harly-denchi-chizu、status=開発中、sort_order=220 で登録
-- 公開URL：https://lab.alpaca-school.okinawa/harly-denchi-chizu/
+- カタログ（Sheets lab）に game_id=denchi-chizu、status=開発中、sort_order=220 で登録
+- 公開URL：https://lab.alpaca-school.okinawa/denchi-chizu/
 
 ## 次にやること
 - iPhone実機チェック（文字・タッチ・音・全フェーズ）→ 「公開中」への昇格判断
