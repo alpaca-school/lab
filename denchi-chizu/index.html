@@ -290,17 +290,10 @@ const ACTIONS={
         document.querySelectorAll('[data-go=choose]').forEach(b=>b.addEventListener('pointerdown',()=>showChar(b.dataset.arg)));
       }});
   },
-  choose(k){reset(k);showChar(k);ACTIONS.pose()},
-  pose(){
-    show(`<span class="tag">じゅんび たいそう</span><h2>しせいの じっけん</h2>
-      <p>{同|おな}じことを {考|かんが}えながら、AとBを ためそう。</p>
-      <div class="grid g2"><button class="b o sm" data-pose="1"><span class="em">🙌</span>A <small>{手|て}を {開|ひら}く・{上|うえ}を {見|み}る</small></button><button class="b p sm" data-pose="-1"><span class="em">🙇</span>B <small>うでを {組|く}む・{下|した}を {見|み}る</small></button></div>
-      <div class="btns">${btn('sleep','つぎへ ▶','w')}</div>`);
-  },
+  choose(k){reset(k);showChar(k);ACTIONS.sleep()},
   sleep(){
     $('hud').classList.remove('hide');setScene('home');setClock(6);setBattery(70,true);
     show(`<span class="tag">{朝|あさ} 6:00</span><h2>きのうの {夜|よる}、{何時|なんじ}に ねた？</h2>
-      ${obaa('ねむりは {電池|でんち}の {土台|どだい}だよ。')}
       <div class="grid">${btn('wake','🌙<br>21{時|じ}','g sm','90')}${btn('wake','🌙<br>23{時|じ}','y sm','65')}${btn('wake','📱<br>{夜中|よなか}1{時|じ}','r sm','35')}</div>`);
   },
   wake(v){
@@ -345,7 +338,7 @@ const ACTIONS={
     const miss=S.tries.filter(t=>!t.match).length;
     show(`<div class="gain">🔋 +${gain}</div>
       ${say(match?`{元気|げんき}が もりもり もどった！ ${C().me}に {合|あ}ってるかも！`:C().miss)}
-      ${!match&&miss>=2?obaa('{同|おな}じ ことでも、{人|ひと}に よって ちがうさ。ほかの メガネも ためしてごらん。'):''}
+      ${!match&&miss>=2&&!S.hinted&&(S.hinted=true)?obaa('{同|おな}じ ことでも、{人|ひと}に よって ちがうさ。ほかの メガネも ためしてごらん。'):''}
       <div class="btns">${btn('next','つぎの {時間|じかん}へ ▶','g')}</div>`);
   },
   next(){S.slot++;S.slot<SLOTS.length?ACTIONS.event():ACTIONS.dream()},
