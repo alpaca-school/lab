@@ -200,3 +200,11 @@ Starter Kitは作品固有の物語本文を持ちません。共通の器とし
 探索・体験・収集型の新作では [星集めスキル登録入口](../.claude/skills/hoshiatsume-skill/SKILL.md) を利用できます。Starter Kitは共通コード、星集めスキルは制作実行手順です。実行手順の正本はObsidian Layer 2を参照し、現行の制作・公開標準、Security Gate、独立レビュー、実機QAを維持してください。
 
 中核体験を先に試作し、代表合格後に横展開します。収集機能は学習目標に合う場合のみ採用し、既存コードの一括移植や共通ライブラリの無条件な拡張は行いません。追加検査はQA_CHECKLISTのO節を参照してください。
+
+## 14. 「このゲームのお話」「おとなの方へ」（2026-12-04）
+
+全ゲーム必須（制作・公開標準 第2版 §13.4）。
+
+- 新作：このキットの `screen-intro`・`screen-adult` と `INTRO`・`ADULT` を書きかえて使う。QA_CHECKLIST の P 節で確認する。
+- 既存ゲームへの後付け：ゲーム本体を書きかえず、共通部品 `../lab-common/lab-intro.js` を `<head>` で読み込み、`LabIntro.init({ start, adultAnchor, intro:{lead, steps, safe}, adult:{lines} })` を呼ぶ。開始ボタンがないゲームは `autoIntro: true`。ルビは `{漢字|かな}`。
+- `start`・`adultAnchor` はタイトル画面にだけある要素へしぼる。共通部品を直したら全ゲームの `?v=` を上げる。
