@@ -1,11 +1,12 @@
 (function(){
 "use strict";
-const pages=[
+const PAGES=[
 {k:"わたしの夢つむぎ から",t:"まだ、外へ出るのが こわかったころ",b:["サラバンジにも、外《そと》へ出《で》たり、新《あたら》しいことを始《はじ》めたりするのを迷《まよ》っていた時期《じき》がありました。","「やってみたい。でも、うまくできるかな」——そんな気持《きも》ちを抱《かか》えながら、夢《ゆめ》つむぎの島《しま》で、いろいろな経験《けいけん》を重《かさ》ねてきました。"]},
 {k:"旅立ちの山",t:"一歩ずつ、山を こえて",b:["考《かんが》えたり、失敗《しっぱい》したり、もう一度《いちど》やってみたり。そうしてサラバンジは「旅立《たびだ》ちの山《やま》」をこえ、少《すこ》しずつ外《そと》の世界《せかい》へ出《で》かけるようになりました。","Q:「全部《ぜんぶ》わかってからじゃなくても、まず行《い》ってみよう！」"]},
 {k:"山の向こうの沖縄で",t:"ある夜、星を 見上げて",b:["旅《たび》をするようになったサラバンジは、沖縄《おきなわ》の夜空《よぞら》を見《み》て、またひとつ思《おも》いつきました。","Q:「沖縄《おきなわ》って、場所《ばしょ》が変《か》わったら、見《み》える星《ほし》も変《か》わるのかな？」","気《き》になったら、じっとしていられません。"]},
 {k:"サラバンジらしい作戦",t:"写真を 撮れば、わかるっしょ！",b:["Q:「とりあえず写真《しゃしん》を連写《れんしゃ》！ あとで見《み》れば何《なん》とかなるっしょ！」","ところが、あとで見返《みかえ》すと……。","Q:「あれ？ 何時《なんじ》？ どっち向《む》き？」","写真《しゃしん》だけでは、どこで見《み》た星《ほし》なのか、よく分《わ》かりません。"]},
-{k:"沖縄で星集め",t:"だったら、自分で 見に行こう！",b:["サラバンジは、すぐに次《つぎ》の作戦《さくせん》を思《おも》いつきました。","Q:「沖縄《おきなわ》のいろんなところを回《まわ》って、自分《じぶん》の目《め》で星《ほし》を見《み》ればいい！」","辺戸岬《へどみさき》から沖縄《おきなわ》の島々《しまじま》まで。場所《ばしょ》をめぐり、星《ほし》を見《み》つけ、星座《せいざ》をつないでいく新《あたら》しい旅《たび》の始《はじ》まりです。","さあ、サラバンジといっしょに、好《す》きな場所《ばしょ》から出《で》かけよう。"]}];
+{k:"沖縄で星集め",t:"だったら、自分で 見に行こう！",b:["サラバンジは、すぐに次《つぎ》の作戦《さくせん》を思《おも》いつきました。","Q:「沖縄《おきなわ》のいろんなところを回《まわ》って、自分《じぶん》の目《め》で星《ほし》を見《み》ればいい！」","辺戸岬《へどみさき》から沖縄《おきなわ》の島々《しまじま》まで。場所《ばしょ》をめぐり、星《ほし》を見《み》つけ、星座《せいざ》をつないでいく新《あたら》しい旅《たび》の始《はじ》まりです。","さあ、サラバンジといっしょに、好《す》きな場所《ばしょ》から出《で》かけよう。"]},
+{k:"あそびかた",t:"サラバンジと いっしょに 星を 集めよう",b:["1. 地図《ちず》の 星《ほし》を えらんで、沖縄《おきなわ》の 場所《ばしょ》へ 出《で》かける","2. 着《つ》いた 場所《ばしょ》の クイズに こたえる","3. 星《ほし》を 1から じゅんばんに タッチして、星座《せいざ》を つなぐ","12この 星座《せいざ》を 集《あつ》めたら、ひみつの 星《ほし》が まっているよ。まちがえても だいじょうぶ。何回《なんかい》でも ためせるよ。"]}];
  const KEY="okinawa-hoshiatsume-photos";
  const LEGACY_META={photo_id:"manzamo-taurus-v1",spot_id:1,place_name:"万座毛",municipality:"恩納村",constellation_id:"taurus",constellation_name:"おうし座",background_id:"manzamo-illustration-v1",card_version:1,kind:"game-illustration"};
  const stars=[[76,75],[52,60],[57,48],[22,23],[15,59],[88,43]],lines=[[0,1],[1,2],[2,3],[1,4]];
@@ -28,10 +29,12 @@ function dialog(className,html,onClose){
  const close=()=>{if(!el.isConnected)return;el.remove();root.inert=false;active=null;focus?.focus?.({preventScroll:true});onClose?.()};
  active={el,close};el.querySelector("button")?.focus({preventScroll:true});return active;
 }
-function story(openMenu){
- const d=dialog("storygate expanded",'<div class="storycard storypages"><div class="storyhead"><div class="storyeyebrow"></div><h2></h2></div><div class="storyscroll" data-reading-scroll></div><div class="storyfoot"><div class="storydots"></div><div class="storynav"><button class="storyprev">← まえ</button><button class="storynext">つぎへ →</button></div><button class="storyskip">お話を とじる</button></div></div>',openMenu);
- if(!d)return;let i=0;const el=d.el,body=el.querySelector(".storyscroll"),prev=el.querySelector(".storyprev"),next=el.querySelector(".storynext");
- function draw(){const p=pages[i];el.querySelector(".storyeyebrow").textContent=p.k;el.querySelector("h2").textContent=p.t;body.replaceChildren();p.b.forEach(x=>{const q=x.startsWith("Q:"),node=document.createElement("p");if(q)node.className="storyquote";LabCore.renderRubyText(node,q?x.slice(2):x);body.append(node)});body.scrollTop=0;el.querySelector(".storydots").textContent=pages.map((_,j)=>j===i?"●":"○").join(" ");prev.disabled=i===0;next.textContent=i===pages.length-1?"お話を とじる":"つぎへ →"}
+const adultPages=[{k:"保護者・先生・まわりの おとなへ",t:"👪 おとなの方へ",b:["このゲームは、アルパカすく〜るの キャラクター「サラバンジ」の お話《はなし》「わたしの 夢《ゆめ》つむぎ」の その後《ご》として 作《つく》りました。","外《そと》へ 出《で》ることや 新《あたら》しい ことを 始《はじ》めることに 迷《まよ》っていた サラバンジが、「全部《ぜんぶ》 わかってからじゃなくても、まず 行《い》ってみよう」と 一歩《いっぽ》ずつ 旅《たび》に 出《で》る お話《はなし》です。","学《まな》べること：黄道《こうどう》の 12星座《せいざ》と 南十字星《みなみじゅうじせい》、沖縄《おきなわ》の 場所《ばしょ》と 市町村《しちょうそん》の 名前《なまえ》、星《ほし》や 月《つき》の 見《み》え方《かた》が 日《ひ》にちや 時間《じかん》で 変《か》わること。","遊《あそ》んだ あとに「どの 星座《せいざ》が 好《す》きだった？」「行《い》ってみたい 場所《ばしょ》は？」と 話《はな》したり、いっしょに 本当《ほんとう》の 夜空《よぞら》を 見上《みあ》げたりしてみてください。","記録《きろく》は この スマホや タブレットの 中《なか》だけに 残《のこ》ります。名前《なまえ》などの 個人《こじん》の 情報《じょうほう》は 集《あつ》めていません。"]}];
+function adult(){return story(null,adultPages)}
+function story(openMenu,list){const pages=list||PAGES;
+ const d=dialog("storygate expanded",'<div class="storycard storypages"><div class="storyhead"><div class="storyeyebrow"></div><h2></h2></div><div class="storyscroll" data-reading-scroll></div><button type="button" class="storymore">▼ したに つづきが あるよ</button><div class="storyfoot"><div class="storydots"></div><div class="storynav"><button class="storyprev">← まえ</button><button class="storynext">つぎへ →</button></div><button class="storyskip">お話を とじる</button></div></div>',openMenu);
+ if(!d)return;let i=0;const el=d.el,body=el.querySelector(".storyscroll"),prev=el.querySelector(".storyprev"),next=el.querySelector(".storynext"),mo=el.querySelector(".storymore");function more(){mo.classList.toggle("show",body.scrollHeight-body.clientHeight-body.scrollTop>4)}body.addEventListener("scroll",more,{passive:true});mo.onclick=()=>body.scrollBy({top:body.clientHeight*.8,behavior:"smooth"});
+ function draw(){const p=pages[i];el.querySelector(".storyeyebrow").textContent=p.k;el.querySelector("h2").textContent=p.t;body.replaceChildren();p.b.forEach(x=>{const q=x.startsWith("Q:"),node=document.createElement("p");if(q)node.className="storyquote";LabCore.renderRubyText(node,q?x.slice(2):x);body.append(node)});body.scrollTop=0;requestAnimationFrame(more);el.querySelector(".storydots").textContent=pages.map((_,j)=>j===i?"●":"○").join(" ");prev.disabled=i===0;next.textContent=i===pages.length-1?(pages.length===1?"とじる":"お話を とじる"):"つぎへ →";if(pages.length===1){[prev,el.querySelector(".storyskip"),el.querySelector(".storydots")].forEach(x=>x.style.display="none")}}
  prev.onclick=()=>{if(i>0){i--;draw()}};next.onclick=()=>{if(i<pages.length-1){i++;draw()}else d.close()};el.querySelector(".storyskip").onclick=d.close;draw();
 }
 function photo(i){return '<div class="photo3-photo'+(i===1?'':' photo3-generic')+'"><div class="photo3-stars">'+svg(i)+'</div></div>'}
@@ -53,6 +56,6 @@ function layout(){
 }
 function schedule(){if(frame)return;frame=requestAnimationFrame(()=>{frame=0;layout()})}
 window.addEventListener("resize",schedule,{passive:true});window.visualViewport?.addEventListener("resize",schedule,{passive:true});
-window.HoshiUI={story,album,photograph,setStages,schedule,resetPhotos(){try{localStorage.removeItem(KEY)}catch{}}};
+window.HoshiUI={story,adult,album,photograph,setStages,schedule,resetPhotos(){try{localStorage.removeItem(KEY)}catch{}}};
 LabCore.init();
 })();
