@@ -1,0 +1,15 @@
+/* アルパカすく〜るラボ 共通CSS（2026-12-04）
+ * 各ゲームの <head> で ../lab-common/lab-common.css を読み込む。
+ * ■ ラボ一覧に戻るボタンを一旦すべて非表示（ユーザー指示 2026-12-04）
+ *   戻すときは、下のルールを消すだけでよい（各ゲームのボタン本体は残してある）。
+ */
+a[href="https://lab.alpaca-school.okinawa/"],
+a[href="https://lab.alpaca-school.okinawa"],
+a[href="https://lab.alpaca-school.okinawa/index.html"],
+a[href="../"],
+a[href="../index.html"],
+a[href="/"],
+.lab-home-global, .labTopBtn, .lab-home-link, .lab-result-home, .lab-result-back,
+.lab-back-link, .lab-back, .lab-return, .lab-top-right, .lablink, .labl {
+  display: none !important;
+}
