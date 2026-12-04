@@ -1,8 +1,17 @@
 /* アルパカすく〜るラボ 共通CSS（2026-12-04）
- * 各ゲームの <head> で ../lab-common/lab-common.css を読み込む。
+ * 各ゲームの <head> で ../lab-common/lab-common.css を読み込む（新規ゲーム・React再ビルド時も必須。CIが確認する）。
+ *
  * ■ ラボ一覧に戻るボタンを一旦すべて非表示（ユーザー指示 2026-12-04）
- *   戻すときは、下のルールを消すだけでよい（各ゲームのボタン本体は残してある）。
+ *   - 公開標準 第2版 §3.1 の時限例外。見直し日 2026-12-18（自動では復旧しない。人間が判断する）。
+ *   - 隠すのは「ゲームの中の一覧ボタン」だけ。ラボ一覧ページ・ブラウザの戻る・URL直接入力は止めない。
+ *   - 各ゲームのボタン本体は残してある。
+ *
+ * ■ 一括復旧の手順
+ *   下の「LAB-NAV-PAUSE:BEGIN」から「LAB-NAV-PAUSE:END」までの行を削除してコミットする。
+ *   （詳しくは lab-common/RESTORE.md。CI の qa/lab-nav-pause.spec.mjs が復旧後の表示も確認する）
  */
+
+/* LAB-NAV-PAUSE:BEGIN */
 a[href="https://lab.alpaca-school.okinawa/"],
 a[href="https://lab.alpaca-school.okinawa"],
 a[href="https://lab.alpaca-school.okinawa/index.html"],
@@ -13,3 +22,4 @@ a[href="/"],
 .lab-back-link, .lab-back, .lab-return, .lab-top-right, .lablink, .labl {
   display: none !important;
 }
+/* LAB-NAV-PAUSE:END */

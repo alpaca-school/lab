@@ -208,3 +208,9 @@ Starter Kitは作品固有の物語本文を持ちません。共通の器とし
 - 新作：このキットの `screen-intro`・`screen-adult` と `INTRO`・`ADULT` を書きかえて使う。QA_CHECKLIST の P 節で確認する。
 - 既存ゲームへの後付け：ゲーム本体を書きかえず、共通部品 `../lab-common/lab-intro.js` を `<head>` で読み込み、`LabIntro.init({ start, adultAnchor, intro:{lead, steps, safe}, adult:{lines} })` を呼ぶ。開始ボタンがないゲームは `autoIntro: true`。ルビは `{漢字|かな}`。
 - `start`・`adultAnchor` はタイトル画面にだけある要素へしぼる。共通部品を直したら全ゲームの `?v=` を上げる。
+
+## 15. ラボ共通CSS（2026-12-04）
+
+- すべてのゲームの `<head>` で `../lab-common/lab-common.css` を読み込む（Starter Kit には記載済み）。Reactゲームを再ビルドするときは、ビルド元の index.html にも入れる。
+- いまは「ラボ一覧に戻る」ボタンをこのCSSで一時的に隠している（第2版 §3.1 の時限例外、見直し日 2026-12-18）。ボタン本体は作ってよい。復旧手順は `lab-common/RESTORE.md`。
+- 読み込み漏れは CI（`.github/workflows/lab-nav-pause-qa.yml`）が止める。
