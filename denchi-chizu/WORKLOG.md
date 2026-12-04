@@ -36,6 +36,7 @@
 
 ## 公開記録（2026-12-04）
 - 依頼者の指示「アルパカスクールラボの開発中に公開してください」により、開発中ステータスで公開
+- 終了画面の「ラボの一覧へ もどる」ボタンはいったん追加したが、依頼者の指示で今は出さない（削除済み）
 - main に harly-denchi-chizu/ を追加、index.html のフォールバックカードを追加（ゲーム内のラボ一覧リンクは出さない）
 - カタログ（Sheets lab）に game_id=denchi-chizu、status=開発中、sort_order=220 で登録
 - 公開URL：https://lab.alpaca-school.okinawa/denchi-chizu/
@@ -54,3 +55,16 @@
 - タイトルを「こころの電池地図」（こころはひらがな）に変更、タブのアイコンを🔋に
 - 出典に「アルパカすく〜るが12月3日に行った出前授業」と追記（学校の正式な授業と誤解されないよう、学校名は出さない）
 - QA：390×625（iPhone+ブラウザのツールバー相当）／375×560／字幅を広げた負荷テストで全画面を点検
+- URL変更：harly-denchi-chizu → denchi-chizu（依頼者の指示で「harly-」を外す）
+  - 旧URL（/harly-denchi-chizu/）は noindex の転送ページを置き、新URLへ自動で移動
+  - ラボ一覧のフォールバックカード、カタログ（Sheets lab 28行目）の game_id・href・feedback_url も denchi-chizu に更新
+- 公開確認：GitHub Pages 反映後、https://lab.alpaca-school.okinawa/denchi-chizu/ で title「こころの電池地図｜アルパカすく〜るラボ」を確認
+- てぃあんだぁクラブ オープンチャット用のリリース案内文を作成（依頼者が投稿）
+  - 「アルパカすく〜るが12月3日に出前授業で行った『こころとからだのワーク』をもとに」と表記し、学校名は出さない
+
+## 関連コミット（main）
+- 7c0cba8 開発中として公開
+- 18cabdf ラボ一覧リンクを今は出さない
+- b4ed148 文字の見切れ対策・改名・出典追記
+- 191c0b0 出典を出前授業（12月3日）に修正
+- cb5cc9d URLを denchi-chizu に変更（旧URLは転送）
