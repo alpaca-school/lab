@@ -44,8 +44,9 @@ def run(size):
         try:
             check('title')
             pg.locator('.title .big').click(); pg.wait_for_timeout(500); check('dialog'); adv(); pg.wait_for_timeout(300); adv()
-            tp(-8, 8.3); check('night-roam'); abtn(); pg.wait_for_timeout(2300); adv()
-            pg.evaluate("() => { const g = window.__g; g.set({ task: { sleep: true, sun: 100, food: false, jump: 4 }, g: { sero: 80, dopa: 0, oxy: 0 } }) }")
+            tp(-10, 9.8); check('night-roam'); abtn(); pg.wait_for_timeout(2300); adv()
+            tp(-8, 8.4); check('morning-room'); abtn(); pg.wait_for_timeout(2400); adv()
+            pg.evaluate("() => { const g = window.__g; g.set(s => ({ task: { ...s.task, jump: 4 }, g: { ...s.g, sero: 80 } })) }")
             check('morning-tasks')
             tp(-4.8, 9.3); abtn(); pg.wait_for_timeout(800); adv(); tp(0, 6); abtn(); pg.wait_for_timeout(1500); adv(); pg.wait_for_timeout(1500)
             check('domino'); pg.locator('.center-btn .big').click(force=True); pg.wait_for_timeout(3200); adv(); pg.wait_for_timeout(400); adv()

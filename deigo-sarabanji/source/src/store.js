@@ -10,7 +10,7 @@ const init = () => ({
   progress: { harly: null, ganjuu: null, kagi: null },
   mistakes: { c2: 0, c3: 0, c4: 0 },
   stars: {}, badges: [], newBadge: null,
-  bloom: 0, night: false, fade: null,
+  bloom: 0, night: false, fade: null, win: false,
   dialog: null, choice: null, toast: null, near: null, mini: null,
   fruits: [1, 1, 1, 1, 1],
   run: null, overload: false,

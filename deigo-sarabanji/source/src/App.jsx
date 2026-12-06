@@ -124,7 +124,7 @@ function Joystick() {
   </div>
 }
 
-const NEAR_LABEL = { bed: '🛌 ねる', table: '🍚 たべる', harly: '💬 はなす', ganjuu: '💬 はなす', kagi: '💬 はなす', giveback: '🍍 わたす' }
+const NEAR_LABEL = { bed: '🛌 ねる', table: '🍚 たべる', window: '🪟 まどを あける', bask: '☀️ ひなたぼっこ', harly: '💬 はなす', ganjuu: '💬 はなす', kagi: '💬 はなす', giveback: '🍍 わたす' }
 function Controls() {
   const s = useStore()
   const roam = (s.scene === 'morning' || s.scene === 'town') && !s.dialog && !s.choice && !s.fade && (!s.mini || s.mini.type === 'help')
@@ -144,8 +144,9 @@ function TaskPanel() {
   const s = useStore()
   if (s.scene !== 'morning' || s.dialog) return null
   const t = s.task
-  const items = [['🛌', 'ねる', t.sleep], ['☀️', `あさの 光《ひかり》 ${t.sun}%`, t.sun >= 100], ['🍚', 'ごはん', t.food], ['🏃', `ジャンプ ${t.jump}/5`, t.jump >= 5]]
-  return <div className="tasks">{items.map(([i, l, ok]) => <div key={l} className={ok ? 'ok' : ''}>{ok ? '✅' : i} <R t={l} /></div>)}</div>
+  const items = [['🛌', 'ねる', t.sleep], ['☀️', 'まどを あけて 光《ひかり》', t.sun >= 100], ['🍚', 'ごはん', t.food], ['🏃', `ジャンプ ${t.jump}/5`, t.jump >= 5]]
+  return <div className="tasks">{items.map(([i, l, ok]) => <div key={l} className={ok ? 'ok' : ''}>{ok ? '✅' : i} <R t={l} /></div>)}
+    {t.sleep && t.sun < 100 && <div className="hint"><R t={'まど か、そとの 光《ひかり》へ'} /></div>}</div>
 }
 
 function TownPanel() {
@@ -233,7 +234,7 @@ function SmileGame() {
       })}
       <div className="me">😊</div>
     </div>
-    {low && <button className="opt warn" onClick={() => abortMini('ごきげんで いるには ☀️セロトニンが いるよ。はまべの 光《ひかり》の わで ためてから、もういちど ハーリーに はなしかけよう。')}><R t={'☀️ 光《ひかり》を あびに 行《い》く'} /></button>}
+    {low && <button className="opt warn" onClick={() => abortMini('ごきげんで いるには ☀️セロトニンが いるよ。ベンチで ひなたぼっこ して ためてから、もういちど ハーリーに はなしかけよう。')}><R t={'☀️ ひなたぼっこ に 行《い》く'} /></button>}
   </div>
 }
 

@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { get, set, rt, useSel } from './store'
 import { buildAlpaca, buildGanjuu, buildHuman, animateRig, emojiTex, LOOKS } from './chars'
-import { P, FRUITS, actBed, actFood, sunDone, addG, toast, talkNPC, finishMini, finishRun } from './flow'
+import { P, FRUITS, actBed, actFood, actWindow, actBask, outsideSun, sunDone, addG, toast, talkNPC, finishMini, finishRun } from './flow'
 import { sfx } from './audio'
 
 const CS = .72 // キャラの大きさ
@@ -131,42 +131,86 @@ function Island() {
     <Gajumaru p={[-15, 0, -2]} s={.9} />
     <Gajumaru p={[15.5, 0, 6.5]} s={.8} />
     {[[-17, -8], [-16, -10], [-14, -13], [-11, -16], [6, -17], [9, -16], [17, 0], [17.5, -3], [-18, 4], [-17, 7]].map(([x, z], i) => <Fukugi key={i} p={[x, 0, z]} />)}
+    <Room /><Bench />
+  </group>
+}
+// ===== じぶんの 家（かべを きりとった おうち） =====
+function Room() {
+  const win = useSel(s => s.win), night = useSel(s => s.night), scene = useSel(s => s.scene)
+  const sh = useRef([]), beam = useRef(), patch = useRef()
+  const g = useMemo(() => {
+    const h = new THREE.Group()
+    const box = (w, hh, d, x, y, z, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), M(c)); m.position.set(x, y, z); h.add(m); return m }
+    box(10.3, .06, 8, -8, .1, 10.4, '#c9955c')                       // ゆか
+    const WC = '#f3ead8'
+    // うしろの かべ（まどの あな つき）
+    box(3.95, 2.6, .3, -11.175, 1.3, 6.6, WC); box(3.95, 2.6, .3, -4.925, 1.3, 6.6, WC)
+    box(2.2, 1, .3, -8, .5, 6.6, WC); box(2.2, .6, .3, -8, 2.3, 6.6, WC)
+    box(2.5, .12, .5, -8, 1.02, 6.45, '#a0703f')                      // まどわく
+    // ひだり・みぎの かべ（みぎに とびら）
+    box(.3, 2.6, 7.9, -13, 1.3, 10.4, WC)
+    box(.3, 2.6, 3.55, -3, 1.3, 8.225, WC); box(.3, 2.6, 2.35, -3, 1.3, 13.175, WC); box(.3, .6, 2, -3, 2.3, 11, WC)
+    box(.3, .55, 7.9, -13, 2.9, 10.4, '#c9503a')                      // かわらの はし
+    box(10.3, .5, .3, -8, .25, 14.2, WC)                                // てまえの ひくい かべ
+    // しき物・玄関
+    const rug = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, .03, 24), M('#4aa8a0')); rug.position.set(-8, .16, 10.8); h.add(rug)
+    box(1.7, .03, 1, -2.2, .13, 11, '#7a5a40')
+    box(1.2, .08, 2.2, -1.7, .12, 11, '#b8b0a0')
+    // まどの よろいど
+    ;[[-9.1, 1], [-6.9, -1]].forEach(([x, dir], i) => {
+      const gr = new THREE.Group(); gr.position.set(x, 1.5, 6.62)
+      const p = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1, .08), M('#8a5a32')); p.position.x = dir * .55; gr.add(p)
+      gr.userData.dir = dir; h.add(gr); sh.current[i] = gr
+    })
+    return h
+  }, [])
+  const beamGeo = useMemo(() => new THREE.PlaneGeometry(2.1, 3.6), [])
+  useFrame((_, dt) => {
+    const k = 1 - Math.exp(-dt * 5), target = get().win ? 1.55 : 0
+    sh.current.forEach(gr => { if (gr) gr.rotation.y += (gr.userData.dir * target - gr.rotation.y) * k })
+    const on = get().win && !get().night
+    if (beam.current) { const t = rt.clock; beam.current.material.opacity += ((on ? .3 + Math.sin(t * 2) * .05 : 0) - beam.current.material.opacity) * k; patch.current.material.opacity = beam.current.material.opacity * 1.3 }
+  })
+  const vis = scene !== 'sns'
+  if (!vis) return null
+  return <group>
+    <primitive object={g} />
     <Bed /><Table />
+    <mesh ref={beam} position={[-8, 1.07, 8.1]} rotation={[2.12, 0, 0]} geometry={beamGeo}><meshBasicMaterial color="#fff2a0" transparent opacity={0} side={THREE.DoubleSide} depthWrite={false} /></mesh>
+    <mesh ref={patch} position={[-8, .17, 9.7]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[2.1, 2.2]} /><meshBasicMaterial color="#fff6b8" transparent opacity={0} depthWrite={false} /></mesh>
+    <pointLight position={[-8, 2.3, 10.4]} color="#ffd9a0" intensity={night ? 1.6 : 0} distance={13} />
+    {night && <sprite position={[-8, 2.4, 10.4]} scale={[.8, .8, 1]}><spriteMaterial transparent depthWrite={false} map={emojiTex('💡')} /></sprite>}
   </group>
 }
 function Bed() {
   return <group position={P.bed}>
-    <mesh position={[0, .15, 0]}><boxGeometry args={[1.6, .3, 2.2]} /><meshLambertMaterial color="#f4f4f4" /></mesh>
-    <mesh position={[0, .32, .35]}><boxGeometry args={[1.5, .14, 1.4]} /><meshLambertMaterial color="#e86a6a" /></mesh>
-    <mesh position={[0, .36, -.75]}><boxGeometry args={[.9, .2, .45]} /><meshLambertMaterial color="#ffffff" /></mesh>
+    <mesh position={[0, .22, 0]}><boxGeometry args={[1.6, .3, 2.2]} /><meshLambertMaterial color="#f4f4f4" /></mesh>
+    <mesh position={[0, .4, .35]}><boxGeometry args={[1.5, .14, 1.4]} /><meshLambertMaterial color="#e86a6a" /></mesh>
+    <mesh position={[0, .44, -.75]}><boxGeometry args={[.9, .2, .45]} /><meshLambertMaterial color="#ffffff" /></mesh>
   </group>
 }
 function Table() {
   return <group position={P.table}>
-    <mesh position={[0, .35, 0]}><boxGeometry args={[1.8, .14, 1.1]} /><meshLambertMaterial color="#a0703f" /></mesh>
-    {[[-.7, -.4], [.7, -.4], [-.7, .4], [.7, .4]].map(([x, z], i) => <mesh key={i} position={[x, .15, z]}><boxGeometry args={[.12, .3, .12]} /><meshLambertMaterial color="#7a5030" /></mesh>)}
-    <mesh position={[-.3, .55, 0]}><sphereGeometry args={[.25, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshLambertMaterial color="#ffffff" /></mesh>
-    <mesh position={[.35, .5, 0]}><cylinderGeometry args={[.22, .16, .2, 10]} /><meshLambertMaterial color="#c0392b" /></mesh>
+    <mesh position={[0, .45, 0]}><boxGeometry args={[1.8, .14, 1.1]} /><meshLambertMaterial color="#a0703f" /></mesh>
+    {[[-.7, -.4], [.7, -.4], [-.7, .4], [.7, .4]].map(([x, z], i) => <mesh key={i} position={[x, .25, z]}><boxGeometry args={[.12, .3, .12]} /><meshLambertMaterial color="#7a5030" /></mesh>)}
+    <mesh position={[-.3, .65, 0]}><sphereGeometry args={[.25, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshLambertMaterial color="#ffffff" /></mesh>
+    <mesh position={[.35, .6, 0]}><cylinderGeometry args={[.22, .16, .2, 10]} /><meshLambertMaterial color="#c0392b" /></mesh>
   </group>
 }
 
-// ===== 光の わ（あさの 光） =====
-function SunSpot() {
-  const scene = useSel(s => s.scene), night = useSel(s => s.night)
-  const ring = useRef(), beam = useRef()
-  useFrame(({ clock }) => {
-    if (!ring.current) return
-    const t = clock.elapsedTime
-    ring.current.scale.setScalar(1 + Math.sin(t * 3) * .06)
-    beam.current.material.opacity = .22 + Math.sin(t * 2) * .06
-  })
-  if (!((scene === 'morning' && !night) || scene === 'town')) return null
-  return <group position={P.sun}>
-    <mesh ref={ring} position={[0, .15, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[1.5, 1.9, 32]} /><meshBasicMaterial color="#ffd84a" /></mesh>
-    <mesh position={[0, .13, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[1.5, 32]} /><meshBasicMaterial color="#fff3a8" transparent opacity={.5} /></mesh>
-    <mesh ref={beam} position={[0, 4, 0]}><cylinderGeometry args={[1.2, 1.8, 8, 20, 1, true]} /><meshBasicMaterial color="#fff6b0" transparent opacity={.25} side={THREE.DoubleSide} depthWrite={false} /></mesh>
-    <sprite position={[0, 3.2, 0]} scale={[1.6, 1.6, 1]}><spriteMaterial transparent depthWrite={false} map={emojiTex('☀️')} /></sprite>
-  </group>
+// ===== ベンチ（ひなたぼっこ） =====
+function Bench() {
+  const scene = useSel(s => s.scene)
+  const g = useMemo(() => {
+    const h = new THREE.Group()
+    const b = (w, hh, d, x, y, z, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), M(c)); m.position.set(x, y, z); h.add(m) }
+    b(2, .12, .7, 0, .55, 0, '#b07a45'); b(2, .6, .1, 0, .95, -.3, '#b07a45'); b(.1, .5, .6, -.85, .27, 0, '#7a5030'); b(.1, .5, .6, .85, .27, 0, '#7a5030')
+    h.position.set(...P.sun); return h
+  }, [])
+  const sp = useRef()
+  useFrame(({ clock }) => { if (sp.current) sp.current.position.y = 2.6 + Math.sin(clock.elapsedTime * 2) * .15 })
+  if (scene !== 'town') return null
+  return <group><primitive object={g} /><sprite ref={sp} position={[P.sun[0], 2.6, P.sun[2]]} scale={[1.5, 1.5, 1]}><spriteMaterial transparent depthWrite={false} map={emojiTex('☀️')} /></sprite></group>
 }
 
 // ===== デイゴ =====
@@ -337,7 +381,7 @@ function Dominoes() {
     pivots.current.forEach((p, i) => { if (!p) return; const k = T < 0 ? 0 : Math.max(0, Math.min(1, (T - i * .38) / .4)); p.rotation.z = -k * 1.25 })
     if (star.current) { const k = Math.max(0, Math.min(1, (T - 2) / .5)); star.current.scale.setScalar(k * 2.6 + .001); star.current.position.y = 3.6 + Math.sin(clock.elapsedTime * 3) * .2 }
   })
-  if (scene !== 'domino' && scene !== 'morning') return null
+  if (scene !== 'domino') return null
   return <group position={P.domino}>
     {DOM.map(([e, l], i) => <group key={i}>
       <group ref={el => (pivots.current[i] = el)} position={[-3.6 + i * 1.5 + .2, 0, 0]}>
@@ -351,13 +395,29 @@ function Dominoes() {
 }
 
 // ===== サラバンジ（プレイヤー） =====
-const OBST = [[-10, 3.4, 2.8], [11.5, 1, 2.8], [-1.5, -14, 2.6], [14, -9, 2.5], [10.5, -10.5, 2], [-8, -11.5, 1.3], [-15, -2, 1.2], [15.5, 6.5, 1.1], [0, -4, 1.2], [P.yoshi[0], P.yoshi[2], .8], [P.table[0], P.table[2], 1]]
+const OBST = [[-10, 3.4, 2.8], [11.5, 1, 2.8], [-1.5, -14, 2.6], [14, -9, 2.5], [10.5, -10.5, 2], [-8, -11.5, 1.3], [-15, -2, 1.2], [15.5, 6.5, 1.1], [0, -4, 1.2], [P.yoshi[0], P.yoshi[2], .8]]
+// 家の かべ・かぐ・ベンチ（はこ形）[x0, x1, z0, z1]
+const WALLS = [[-13.15, -2.85, 6.45, 6.75], [-13.15, -12.85, 6.45, 14.35], [-3.15, -2.85, 6.45, 10], [-3.15, -2.85, 12, 14.35], [-13.15, -2.85, 14.05, 14.35], [-12.4, -10.8, 7.5, 9.7], [-6.1, -4.3, 7.85, 8.95], [4, 6, 10.1, 10.9]]
+function pushOut(p, r) {
+  for (const [x0, x1, z0, z1] of WALLS) {
+    const cx = Math.max(x0, Math.min(p[0], x1)), cz = Math.max(z0, Math.min(p[2], z1)), dx = p[0] - cx, dz = p[2] - cz, d = Math.hypot(dx, dz)
+    if (d >= r) continue
+    if (d > .0001) { p[0] = cx + dx / d * r; p[2] = cz + dz / d * r; continue }
+    const m = Math.min(p[0] - x0, x1 - p[0], p[2] - z0, z1 - p[2])
+    if (m === p[0] - x0) p[0] = x0 - r; else if (m === x1 - p[0]) p[0] = x1 + r; else if (m === p[2] - z0) p[2] = z0 - r; else p[2] = z1 + r
+  }
+}
+const outdoors = () => rt.pos[0] > -2.2 || rt.pos[2] < 6 || rt.pos[2] > 14.7 || rt.pos[0] < -13.6
 function interactables(s) {
   const L = []
   if (s.scene === 'morning') {
     if (!s.task.sleep) L.push({ id: 'bed', x: P.bed[0], z: P.bed[2], r: 2.4 })
-    else if (!s.task.food) L.push({ id: 'table', x: P.table[0], z: P.table[2], r: 2.4 })
+    else {
+      if (s.task.sun < 100 && !s.win) L.push({ id: 'window', x: P.window[0], z: P.window[2], r: 2.3 })
+      if (!s.task.food) L.push({ id: 'table', x: P.table[0], z: P.table[2], r: 2.4 })
+    }
   }
+  if (s.scene === 'town' && !s.mini && s.g.sero < 100) L.push({ id: 'bask', x: P.sun[0], z: P.sun[2], r: 2.6 })
   if (s.scene === 'town' && !s.mini) ['harly', 'ganjuu', 'kagi'].forEach(id => { if (!s.solved[id]) L.push({ id, x: P[id][0], z: P[id][2], r: 3.2 }) })
   if (s.scene === 'town' && s.mini?.type === 'help' && !s.fruits.some(f => f)) L.push({ id: 'giveback', x: P.ganjuu[0], z: P.ganjuu[2], r: 3.2 })
   return L
@@ -365,6 +425,8 @@ function interactables(s) {
 export function act(id) {
   if (id === 'bed') actBed()
   else if (id === 'table') actFood()
+  else if (id === 'window') actWindow()
+  else if (id === 'bask') actBask()
   else if (id === 'giveback') { addG('oxy', 45); toast('🤝 オキシトシン +45（ふたりとも！）'); finishMini('ganjuu') }
   else talkNPC(id)
 }
@@ -385,6 +447,7 @@ function Player() {
       const sp = 6.5 * mag; rt.pos[0] += ix / Math.hypot(ix, iy) * sp * dt; rt.pos[2] += iy / Math.hypot(ix, iy) * sp * dt
       rt.rotY = lerpAng(rt.rotY, Math.atan2(ix, iy), 1 - Math.exp(-dt * 10))
       for (const [ox, oz, r] of OBST) { const dx = rt.pos[0] - ox, dz = rt.pos[2] - oz, d = Math.hypot(dx, dz), m = r + .7; if (d < m && d > .001) { rt.pos[0] = ox + dx / d * m; rt.pos[2] = oz + dz / d * m } }
+      pushOut(rt.pos, .5)
       const R = Math.hypot(rt.pos[0], rt.pos[2]); if (R > 22) { rt.pos[0] *= 22 / R; rt.pos[2] *= 22 / R }
     }
     // ジャンプ
@@ -398,14 +461,9 @@ function Player() {
     const L = interactables(s); let best = null, bd = 99
     for (const o of L) { const d = Math.hypot(rt.pos[0] - o.x, rt.pos[2] - o.z); if (d < o.r && d < bd) { bd = d; best = o.id } }
     if (best !== s.near) set({ near: best })
-    // 光の わ
-    const inSun = Math.hypot(rt.pos[0] - P.sun[0], rt.pos[2] - P.sun[2]) < 1.9
-    if (inSun && ((s.scene === 'morning' && s.task.sleep && s.task.sun < 100) || (s.scene === 'town' && s.g.sero < 100))) {
-      rt.sunAcc += dt
-      if (rt.sunAcc > .3) {
-        rt.sunAcc = 0; addG('sero', 3)
-        if (s.scene === 'morning') { const v = Math.min(100, s.task.sun + 10); set({ task: { ...get().task, sun: v } }); if (v >= 100) sunDone() }
-      }
+    // そとの 光（家の そとに 出て しばらく いる）
+    if (s.scene === 'morning' && s.task.sleep && s.task.sun < 100) {
+      if (outdoors()) { rt.sunAcc += dt; if (rt.sunAcc > 1.2) { rt.sunAcc = 0; outsideSun() } } else rt.sunAcc = 0
     }
     // くだもの ひろい
     if (s.mini?.type === 'help') {
@@ -608,7 +666,8 @@ function CameraRig() {
           let px = dz, pz = -dx; if (pz < 0) { px = -px; pz = -pz }
           const ox = px * .8 + 0 * .2, oz = pz * .8 + .45, on = Math.hypot(ox, oz)
           p.current.set(mx + ox / on * 9, 4.8, mz + oz / on * 9); l.current.set(mx, 1.7, mz)
-        } else { p.current.set(rt.pos[0], 10, rt.pos[2] + 12); l.current.set(rt.pos[0], 1, rt.pos[2] - 1) }
+        } else if (s.scene === 'morning' && !outdoors()) { const cx = -8 + (rt.pos[0] + 8) * .35; p.current.set(cx, 11.5, 22.5); l.current.set(cx, .6, 9.6) }
+        else { p.current.set(rt.pos[0], 10, rt.pos[2] + 12); l.current.set(rt.pos[0], 1, rt.pos[2] - 1) }
       }
     }
     camera.position.lerp(p.current, k); look.current.lerp(l.current, k); camera.lookAt(look.current)
@@ -620,7 +679,7 @@ function IslandWorld() {
   const scene = useSel(s => s.scene)
   if (scene === 'sns') return null
   return <group>
-    <Sea /><Island /><Deigo /><SunSpot /><Dominoes /><Fruits /><Future />
+    <Sea /><Island /><Deigo /><Dominoes /><Fruits /><Future />
     <NPC id="harly" /><NPC id="ganjuu" /><NPC id="kagi" /><Yoshi />
     <Hanasaka />
   </group>

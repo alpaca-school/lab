@@ -31,7 +31,7 @@ export const BADGES = [
 
 // ===== 場所 =====
 export const P = {
-  deigo: [0, 0, -4], yoshi: [3, 0, -2], bed: [-8, 0, 6.6], table: [-4.8, 0, 7.6], sun: [5, 0, 10.5],
+  deigo: [0, 0, -4], yoshi: [3, 0, -2], bed: [-11.6, 0, 8.6], table: [-5.2, 0, 8.4], window: [-8, 0, 7.4], sun: [5, 0, 10.5],
   harly: [9.5, 0, 4], ganjuu: [-8, 0, -8.5], kagi: [8.5, 0, -7.5],
   domino: [-3, 0, 15.5]
 }
@@ -116,7 +116,7 @@ export function actBed() {
     addG('sero', 20); toast('🛌 ぐっすり ねた！ ☀️+20')
     say([
       ['yoshi', 'おはよう！ ねむると、からだが ととのうよ。'],
-      ['yoshi', 'つぎは ☀️あさの 光《ひかり》・🍚ごはん・🏃ジャンプ5回《かい》。すきな じゅんばんで どうぞ。']
+      ['yoshi', 'つぎは 🪟まどを あけて 光《ひかり》を あびる（そとに 出《で》ても いいよ）・🍚ごはん・🏃ジャンプ5回《かい》。すきな じゅんばんで どうぞ。']
     ], checkMorning)
   }, 1900)
 }
@@ -130,6 +130,18 @@ export function onJump() {
   const n = s.task.jump + 1
   set({ task: { ...s.task, jump: n } })
   if (n === 5) { addG('sero', 20); sfx('ok'); toast('🏃 からだを うごかした！ ☀️+20'); setTimeout(checkMorning, 600) }
+}
+export function actWindow() {
+  if (get().win) return
+  set({ win: true }); sfx('whoosh'); toast('🪟 まどを あけた！')
+  setTimeout(() => { set(s => ({ task: { ...s.task, sun: 100 } })); addG('sero', 30); sunDone() }, 1100)
+}
+export function outsideSun() {
+  set(s => ({ task: { ...s.task, sun: 100 } })); addG('sero', 30); sunDone()
+}
+export function actBask() {
+  const s = get(); if (s.g.sero >= 100) return
+  addG('sero', 25); sfx('ok'); toast('☀️ ひなたぼっこ… ☀️+25')
 }
 export function sunDone() { toast('☀️ あさの 光《ひかり》を あびた！'); sfx('ok'); setTimeout(checkMorning, 600) }
 function checkMorning() {
@@ -161,7 +173,7 @@ export function startTown() {
     ['narr', '第《だい》2章《しょう》　まちの こまった'],
     ['yoshi', '島《しま》の 3人《にん》に こまった雲《ぐも》が 出《で》ているよ。ちかづいて はなして みよう。'],
     ['yoshi', 'たすけかたは 3つ。👂きく・😊ごきげん・🤲May I help you？'],
-    ['yoshi', '☀️が へったら、はまべの 光《ひかり》の わで また ためられるよ。']
+    ['yoshi', '☀️が へったら、ベンチで ひなたぼっこ すれば また ためられるよ。']
   ])
 }
 export function talkNPC(id) {
