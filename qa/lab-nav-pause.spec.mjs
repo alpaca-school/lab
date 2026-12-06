@@ -3,7 +3,7 @@
 // - 復旧モード：lab-common.css から LAB-NAV-PAUSE ブロックを取り除いた版を配信（= RESTORE.md の手順を再現）。
 //   一覧リンクが表示に戻ること。
 // - 両モードで、一覧リンク以外のボタン・リンク（ゲーム内ホーム、リトライ、他ゲームへのリンク等）の表示が同じこと。
-// - 静的検査：全ゲームページが lab-common.css を読み込んでいること（新規ゲーム・React再ビルドの漏れ防止）。
+// - 静的検査（共通CSS・階層）は tools/lab_static_check.mjs に分離。ここはブラウザでの表示確認だけ。
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,25 +25,7 @@ const pages = fs.readdirSync(ROOT, { withFileTypes: true })
   .flatMap(d => fs.readdirSync(path.join(ROOT, d.name)).filter(f => f.endsWith('.html')).map(f => `${d.name}/${f}`))
   .sort();
 
-test('静的: 全ゲームページが ../lab-common/lab-common.css を読み込む', () => {
-  expect(pages.length).toBeGreaterThan(40);
-  const missing = pages.filter(p => !/href="\.\.\/lab-common\/lab-common\.css(\?[^"]*)?"/.test(fs.readFileSync(path.join(ROOT, p), 'utf8')));
-  expect(missing, '読み込み漏れのページ').toEqual([]);
-});
-
-test('静的: ゲームHTMLはフォルダ1階層目だけ（../ がラボ一覧を指す前提）', () => {
-  const deep = [];
-  const walk = (dir, depth) => {
-    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-      if (e.name.startsWith('.') || SKIP_DIRS.has(e.name)) continue;
-      const p = path.join(dir, e.name);
-      if (e.isDirectory()) walk(p, depth + 1);
-      else if (e.name.endsWith('.html') && depth > 1) deep.push(path.relative(ROOT, p));
-    }
-  };
-  walk(ROOT, 0);
-  expect(deep).toEqual([]);
-});
+// 共通CSS・階層の静的検査は tools/lab_static_check.mjs（Actions「静的構造チェック」）へ移した。
 
 test('静的: 停止ブロックの目印が対になっている', () => {
   expect(css.includes(BEGIN)).toBe(css.includes(END));

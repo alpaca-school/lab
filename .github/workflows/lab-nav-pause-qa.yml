@@ -1,12 +1,13 @@
 name: Lab common CSS / nav pause QA
 # ラボ一覧ボタン一時停止（lab-common/lab-common.css）の検査。
-# - 全ゲームページの lab-common.css 読み込み漏れ（新規ゲーム・React再ビルド）を検出
-# - 停止モード・復旧モード（LAB-NAV-PAUSE ブロック削除）の両方で表示を確認
+# - 静的構造チェック（job: static）：共通CSS読み込み漏れ等を、ブラウザ無しで数秒で検出。失敗すると下の動作チェックは走らない
+# - ブラウザ動作チェック（job: browser）：停止モード・復旧モード（LAB-NAV-PAUSE ブロック削除）の両方で表示を確認
 on:
   pull_request:
     paths:
       - "**/*.html"
       - "lab-common/**"
+      - "tools/lab_static_check.mjs"
       - "qa/lab-nav-pause.spec.mjs"
       - "qa/playwright.lab-nav-pause.config.mjs"
       - "qa/two-game-regressions.spec.mjs"
@@ -17,6 +18,7 @@ on:
     paths:
       - "**/*.html"
       - "lab-common/**"
+      - "tools/lab_static_check.mjs"
       - "qa/lab-nav-pause.spec.mjs"
       - "qa/playwright.lab-nav-pause.config.mjs"
       - "qa/two-game-regressions.spec.mjs"
@@ -26,7 +28,24 @@ on:
 permissions:
   contents: read
 jobs:
-  test:
+  static:
+    name: 静的構造チェック（共通CSS・階層）
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: 静的構造チェック
+        run: |
+          BASE="${{ github.event.pull_request.base.sha || github.event.before }}"
+          if git cat-file -e "$BASE" 2>/dev/null; then node tools/lab_static_check.mjs --changed "$BASE"; else node tools/lab_static_check.mjs; fi
+  browser:
+    name: ブラウザ動作チェック（表示・停止/復旧）
+    needs: static
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -38,7 +57,7 @@ jobs:
         run: |
           npm install --no-save --ignore-scripts @playwright/test@1.56.1
           npx playwright install --with-deps chromium
-      - name: Pause / restore QA
+      - name: ブラウザ動作（Pause / restore QA）
         run: |
           npx playwright test -c qa/playwright.lab-nav-pause.config.mjs --workers=2
           npx playwright test -c qa/playwright.two-game-regressions.config.mjs --workers=1
