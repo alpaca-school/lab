@@ -546,7 +546,7 @@ function Runner() {
     <group ref={pillars}>
       {Array.from({ length: 16 }, (_, i) => <mesh key={i} position={[i % 2 ? 5.5 : -5.5, 2, -56 + Math.floor(i / 2) * 8]}><boxGeometry args={[.5, 4, .5]} /><meshBasicMaterial color={i % 3 ? '#ff4fd8' : '#5ff2ff'} /></mesh>)}
     </group>
-    {[['💬', -8, 6, -30], ['📱', 8, 7, -36], ['🔔', -9, 4, -20], ['👍', 9, 4.5, -18]].map(([e, x, y, z], i) => <sprite key={i} position={[x, y, z]} scale={[3, 3, 1]}><spriteMaterial transparent depthWrite={false} map={emojiTex(e)} transparent opacity={.6} /></sprite>)}
+    {[['💬', -5.2, 6, -30, 3], ['📱', 5.2, 7, -36, 3], ['🔔', -3, 4.5, -20, 2.2], ['👍', 3, 5, -18, 2.2]].map(([e, x, y, z, sc], i) => <sprite key={i} position={[x, y, z]} scale={[sc, sc, 1]}><spriteMaterial transparent depthWrite={false} map={emojiTex(e)} transparent opacity={.6} /></sprite>)}
     <primitive object={wrap} />
     <primitive object={group} />
   </group>

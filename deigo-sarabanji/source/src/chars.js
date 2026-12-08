@@ -134,9 +134,14 @@ export function emojiTex(emoji, label = '', bg = null, fg = '#2b2a4a') {
   const S = 256, c = document.createElement('canvas'); c.width = S; c.height = S
   const x = c.getContext('2d')
   if (bg) { x.fillStyle = bg; x.beginPath(); x.roundRect ? x.roundRect(8, 8, S - 16, S - 16, 40) : x.rect(8, 8, S - 16, S - 16); x.fill() }
-  x.textAlign = 'center'; x.textBaseline = 'middle'
-  x.font = `${label ? 110 : 170}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`
-  x.fillText(emoji, S / 2, label ? S * .4 : S * .54)
+  x.textAlign = 'left'; x.textBaseline = 'middle'
+  const fam = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'
+  let fs = label ? 100 : 150
+  x.font = `${fs}px ${fam}`
+  let w = x.measureText(emoji).width
+  const maxW = S * .84
+  if (w > maxW) { fs = Math.floor(fs * maxW / w); x.font = `${fs}px ${fam}`; w = x.measureText(emoji).width }
+  x.fillText(emoji, (S - w) / 2, label ? S * .4 : S * .52)
   if (label) { x.fillStyle = fg; x.font = `900 ${label.length > 4 ? 34 : 44}px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif`; x.fillText(label, S / 2, S * .8) }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
   texCache.set(key, t); return t
