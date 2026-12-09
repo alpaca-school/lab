@@ -1,0 +1,52 @@
+name: Verify approved alpaca brand on live site
+on:
+  push:
+    branches: [qa/brand-live-check-2026-12-09]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check live HTML and images
+        run: |
+          python3 - <<'PY'
+          import struct
+          import time
+          import urllib.request
+
+          base = 'https://lab.alpaca-school.okinawa/'
+          icon = 'lab-alpaca-approved-icon-20261209.png'
+          og = 'lab-alpaca-approved-og-20261209.png'
+          pages = ['', 'index4.html', 'alpaca-lab-commons-flower.html']
+
+          def fetch(path):
+              req = urllib.request.Request(base + path, headers={'User-Agent': 'AlpacaBrandVerification/1.0'})
+              with urllib.request.urlopen(req, timeout=25) as response:
+                  if response.status != 200:
+                      raise AssertionError(f'HTTP {response.status}: {path}')
+                  return response.read()
+
+          for attempt in range(1, 7):
+              try:
+                  for path in pages:
+                      html = fetch(path).decode('utf-8')
+                      assert f'href="/{icon}"' in html, f'favicon tag missing in {path}'
+                      assert f'{base}{og}' in html, f'og:image missing in {path}'
+                      assert 'summary_large_image' in html, f'Twitter card missing in {path}'
+                      print(f'PASS page: {base}{path}', flush=True)
+                  for name, size in [(icon, (512, 512)), (og, (1200, 630))]:
+                      content = fetch(name)
+                      assert content[:8] == b'\x89PNG\r\n\x1a\n', f'not PNG: {name}'
+                      dims = struct.unpack('>II', content[16:24])
+                      assert dims == size, f'bad dimensions: {name} {dims}'
+                      print(f'PASS image: {base}{name} {dims} {len(content)} bytes', flush=True)
+                  print('LIVE_BRAND_VERIFIED', flush=True)
+                  break
+              except Exception as exc:
+                  print(f'Attempt {attempt}/6: {type(exc).__name__}: {exc}', flush=True)
+                  if attempt == 6:
+                      raise
+                  time.sleep(20)
+          PY
