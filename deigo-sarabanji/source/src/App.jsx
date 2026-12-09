@@ -48,12 +48,35 @@ function MuteBtn() {
 
 function Title() {
   const [got] = useState(() => { try { return JSON.parse(localStorage.getItem('chimu-deigo-badges') || '[]').length } catch (e) { return 0 } })
+  const [view, setView] = useState('title')
+  const go = () => { initAudio(); sfx('ok'); startGame() }
+  if (view === 'story') return <div className="title"><div className="tcard info">
+    <div className="tsub"><R t={'このゲームの お話《はなし》'} /></div>
+    <ScrollHint className="infoscroll">
+      <p className="itx"><R t={'デイゴの 花《はな》が さく 島《しま》に、こまった雲《ぐも》が 出《で》ているよ。\nサラバンジと いっしょに、島《しま》の 人《ひと》を 助《たす》けよう。'} /></p>
+      <p className="itx"><R t={'🎯 聞《き》く → ドーパミン\n☀️ ごきげん → セロトニン\n🤝 May I help you? → オキシトシン\n心《こころ》と 体《からだ》の ひみつを、あそびながら 知《し》ろう。'} /></p>
+      <p className="itx"><R t={'あそび方《かた》：左下《ひだりした》の 丸《まる》で 歩《ある》いて、ボタンを おすよ。'} /></p>
+    </ScrollHint>
+    <button className="big" onClick={go}>▶ はじめる</button>
+    <button className="sub" onClick={() => { sfx('tap'); setView('title') }}>もどる</button>
+  </div></div>
+  if (view === 'adult') return <div className="title"><div className="tcard info">
+    <div className="tsub"><R t={'👪 おとなの 方《かた》へ'} /></div>
+    <ScrollHint className="infoscroll">
+      <p className="itx"><R t={'このゲームは、「自分《じぶん》も 相手《あいて》も 大切《たいせつ》にして ともに 生《い》きる 力《ちから》」を 考《かんが》える 人権《じんけん》の 授業《じゅぎょう》を もとに 作《つく》った 学習《がくしゅう》ゲームです。'} /></p>
+      <p className="itx"><R t={'体《からだ》・気持《きも》ち・考《かんが》え・行動《こうどう》・結果《けっか》が ドミノの ように つながる ことを、ねむる・光《ひかり》を 浴《あ》びる・人《ひと》の 話《はなし》を 聞《き》く・助《たす》ける、といった 体験《たいけん》で 伝《つた》えます。'} /></p>
+      <p className="itx"><R t={'キャラクターと できごとは つくり話《ばなし》で、実在《じつざい》の 人《ひと》や 団体《だんたい》とは 関係《かんけい》ありません。医療《いりょう》の 診断《しんだん》や 助言《じょげん》では ありません。'} /></p>
+      <p className="itx"><R t={'個人《こじん》の 情報《じょうほう》は 集《あつ》めません。バッジの 記録《きろく》は、この 機器《きき》の 中《なか》だけに 残《のこ》ります。'} /></p>
+    </ScrollHint>
+    <button className="big" onClick={() => { sfx('tap'); setView('title') }}>もどる</button>
+  </div></div>
   return <div className="title">
     <div className="tcard">
       <div className="tsub">アルパカすく〜るラボ</div>
       <h1>サラバンジと<br /><span><R t={'デイゴの花《はな》'} /></span></h1>
-      <p className="tlead"><R t={'じぶんも あいても 大切《たいせつ》に。\nこまった雲《ぐも》を はらして、島《しま》に 花《はな》を さかせよう。'} /></p>
-      <button className="big" onClick={() => { initAudio(); sfx('ok'); startGame() }}>▶ はじめる</button>
+      <p className="tlead"><R t={'自分《じぶん》も 相手《あいて》も 大切《たいせつ》に。\nこまった雲《ぐも》を はらして、島《しま》に 花《はな》を さかせよう。'} /></p>
+      <button className="big" onClick={() => { sfx('tap'); setView('story') }}>▶ はじめる</button>
+      <button className="sub" onClick={() => { sfx('tap'); setView('adult') }}>{<R t={'👪 おとなの 方《かた》へ'} />}</button>
       {got > 0 && <div className="tgot">あつめた バッジ {got} / 8</div>}
     </div>
   </div>
@@ -96,12 +119,12 @@ function Choice() {
     <ScrollHint className="cpanel">
       <div className="ctitle"><R t={c.title} /></div>
       {c.sub && <div className="csub"><R t={c.sub} /></div>}
-      {c.type === 'chain' && <div className="chain">{c.chain.map(([e, l], i) => <div className="ch" key={i} style={{ animationDelay: i * .35 + 's' }}><div className="cb"><span>{e}</span><small>{l}</small></div>{i < c.chain.length - 1 && <i>→</i>}</div>)}</div>}
+      {c.type === 'chain' && <div className="chain">{c.chain.map(([e, l], i) => <div className="ch" key={i} style={{ animationDelay: i * .35 + 's' }}><div className="cb"><span>{e}</span><small><R t={l} /></small></div>{i < c.chain.length - 1 && <i>→</i>}</div>)}</div>}
       {c.type === 'threats' && <div className="threats">{c.threats.map(([e, l], i) => <div className="th" key={i}><span>{e}</span><div><R t={l} /></div></div>)}</div>}
       {c.type === 'formula' && <div className="formula"><span>🏃<small>こうどう</small></span><b>＋</b><span>💭<small>おもい</small></span><b>→</b><span>🌟<small>けっか</small></span></div>}
       <div className={'opts n' + c.options.length}>
         {c.options.map(o => <button key={o.value} className="opt" onClick={() => pick(o.value)}>
-          <span className="oi">{o.icon}</span><span className="ol"><R t={o.label} /></span>{o.sub && <span className="os">{o.sub}</span>}
+          <span className="oi">{o.icon}</span><span className="ol"><R t={o.label} /></span>{o.sub && <span className="os"><R t={o.sub} /></span>}
         </button>)}
       </div>
     </ScrollHint>
@@ -124,7 +147,7 @@ function Joystick() {
   </div>
 }
 
-const NEAR_LABEL = { bed: '🛌 ねる', table: '🍚 たべる', window: '🪟 まどを あける', bask: '☀️ ひなたぼっこ', harly: '💬 はなす', ganjuu: '💬 はなす', kagi: '💬 はなす', giveback: '🍍 わたす' }
+const NEAR_LABEL = { bed: '🛌 ねる', table: '🍚 食《た》べる', window: '🪟 まどを あける', bask: '☀️ ひなたぼっこ', harly: '💬 話《はな》す', ganjuu: '💬 話《はな》す', kagi: '💬 話《はな》す', giveback: '🍍 わたす' }
 function Controls() {
   const s = useStore()
   const roam = (s.scene === 'morning' || s.scene === 'town') && !s.dialog && !s.choice && !s.fade && (!s.mini || s.mini.type === 'help')
@@ -144,7 +167,7 @@ function TaskPanel() {
   const s = useStore()
   if (s.scene !== 'morning' || s.dialog) return null
   const t = s.task
-  const items = [['🛌', 'ねる', t.sleep], ['☀️', 'まどを あけて 光《ひかり》', t.sun >= 100], ['🍚', 'ごはん', t.food], ['🏃', `ジャンプ ${t.jump}/5`, t.jump >= 5]]
+  const items = [['🛌', 'ねる', t.sleep], ['☀️', 'まどを 開《あ》けて 光《ひかり》', t.sun >= 100], ['🍚', 'ご飯《はん》', t.food], ['🏃', `ジャンプ ${t.jump}/5`, t.jump >= 5]]
   return <div className="tasks">{items.map(([i, l, ok]) => <div key={l} className={ok ? 'ok' : ''}>{ok ? '✅' : i} <R t={l} /></div>)}
     {t.sleep && t.sun < 100 && <div className="hint"><R t={'まど か、そとの 光《ひかり》へ'} /></div>}</div>
 }
@@ -152,21 +175,21 @@ function TaskPanel() {
 function TownPanel() {
   const s = useStore()
   if (s.scene !== 'town' || s.dialog || s.choice || (s.mini && s.mini.type !== 'help')) return null
-  if (s.mini?.type === 'help') return <div className="tasks"><div>🍍 くだもの {5 - s.fruits.filter(Boolean).length}/5</div><div className="hint"><R t={s.fruits.some(Boolean) ? '光《ひか》る くだものへ あるこう' : 'ガンジューの ところへ もどろう'} /></div></div>
+  if (s.mini?.type === 'help') return <div className="tasks"><div>🍍 くだもの {5 - s.fruits.filter(Boolean).length}/5</div><div className="hint"><R t={s.fruits.some(Boolean) ? '光《ひか》る 果物《くだもの》へ 歩《ある》こう' : 'ガンジューの ところへ もどろう'} /></div></div>
   return <div className="tasks">{['harly', 'kagi', 'ganjuu'].map(id => <div key={id} className={s.solved[id] ? 'ok' : ''}>{s.solved[id] ? '✅' : '☁️'} {NPC[id].name}</div>)}</div>
 }
 
 // ===== きく ミニゲーム（カーギー） =====
 const LISTEN = [
-  'あしたの テスト、ぜんぜん じしんが ないの。',
+  '明日《あした》の テスト、全然《ぜんぜん》 自信《じしん》が ないの。',
   'れんしゅうでは できたのに、あせると まちがえるの。',
-  'まえがみも きまらないし…なんだか ぜんぶ うまく いかない。',
-  'ほんとは、だれかに きいて ほしかったんだ。',
-  'はなして いたら、すこし おちついて きたかも。',
-  'もういちど、ゆっくり やって みようかな。'
+  'まえがみも きまらないし…なんだか 全部《ぜんぶ》 うまく いかない。',
+  'ほんとは、だれかに 聞《き》いて ほしかったんだ。',
+  '話《はな》して いたら、すこし 落《お》ち着《つ》いて きたかも。',
+  'もう一度《いちど》、ゆっくり やって 見《み》ようかな。'
 ]
-const GOOD = ['うんうん、それで？', 'そうなんだ…', 'それは つらいね', 'うん、きいてるよ', 'そっか、そっか', 'いいね、やってみよう']
-const BAD = ['でもさ、それより きいて！', 'そんなの かんたんだよ', '📱（スマホを 見る）', 'こうすれば いいじゃん！', 'はいはい、つぎ つぎ']
+const GOOD = ['うんうん、それで？', 'そうなんだ…', 'それは つらいね', 'うん、聞《き》いてるよ', 'そっか、そっか', 'いいね、やって見《み》よう']
+const BAD = ['でもさ、それより 聞《き》いて！', 'そんなの かんたんだよ', '📱（スマホを 見る）', 'こうすれば いいじゃん！', 'はいはい、次《つぎ》 次《つぎ》']
 function ListenGame() {
   const [i, setI] = useState(0), [miss, setMiss] = useState(0), [sad, setSad] = useState(false), [heart, setHeart] = useState(0)
   const opts = useMemo(() => {
@@ -181,12 +204,12 @@ function ListenGame() {
     } else { sfx('ng'); setMiss(m => m + 1); setSad(true) }
   }
   return <div className="mini listen">
-    <div className="mhead">👂 さいごまで きこう　<span>{'💜'.repeat(heart)}{'🤍'.repeat(LISTEN.length - heart)}</span></div>
+    <div className="mhead"><R t={'👂 最後《さいご》まで 聞《き》こう'} />　<span>{'💜'.repeat(heart)}{'🤍'.repeat(LISTEN.length - heart)}</span></div>
     <div className={'bubble' + (sad ? ' sad' : '')}>
       <div className="bwho">🦙 カーギー</div>
-      {sad ? <div>……。（さいごまで きいて ほしいな）</div> : <div key={i} className="pop">{LISTEN[i]}</div>}
+      {sad ? <div><R t={'……。（最後《さいご》まで 聞《き》いて ほしいな）'} /></div> : <div key={i} className="pop"><R t={LISTEN[i]} /></div>}
     </div>
-    <div className="lopts">{opts.map(o => <button key={o.t} className="opt" onClick={() => pick(o)}><span className="ol">{o.t}</span></button>)}</div>
+    <div className="lopts">{opts.map(o => <button key={o.t} className="opt" onClick={() => pick(o)}><span className="ol"><R t={o.t} /></span></button>)}</div>
   </div>
 }
 
@@ -224,17 +247,17 @@ function SmileGame() {
   }
   const low = s.g.sero < 8
   return <div className="mini smile">
-    <div className="mhead"><R t={'😊 トゲトゲの ことばを タップして お花《はな》に！'} />　☀️{s.g.sero}</div>
+    <div className="mhead"><R t={'😊 トゲトゲの 言葉《ことば》を タップして お花《はな》に！'} />　☀️{s.g.sero}</div>
     <div className="field">
       {items.map(it => {
         const k = Math.min(1, (performance.now() - it.born) / 3600)
         const st = { left: it.x + '%', top: (8 + k * 62) + '%' }
         if (it.state !== 'spike') return <div key={it.id} className={'spike ' + it.state} style={st} aria-hidden="true">{it.state === 'flower' ? '🌼' : '💥'}</div>
-        return <button key={it.id} className="spike spike" style={st} onPointerDown={() => tap(it)}>🌵<small>{it.text}</small></button>
+        return <button key={it.id} className="spike spike" style={st} onPointerDown={() => tap(it)}>🌵<small><R t={it.text} /></small></button>
       })}
       <div className="me">😊</div>
     </div>
-    {low && <button className="opt warn" onClick={() => abortMini('ごきげんで いるには ☀️セロトニンが いるよ。ベンチで ひなたぼっこ して ためてから、もういちど ハーリーに はなしかけよう。')}><R t={'☀️ ひなたぼっこ に 行《い》く'} /></button>}
+    {low && <button className="opt warn" onClick={() => abortMini('ごきげんで いるには ☀️セロトニンが いるよ。ベンチで ひなたぼっこ して ためてから、もう一度《いちど》 ハーリーに 話《はな》しかけよう。')}><R t={'☀️ ひなたぼっこ に 行《い》く'} /></button>}
   </div>
 }
 
@@ -242,12 +265,12 @@ function RunnerHUD() {
   const s = useStore()
   const sw = useRef(null)
   if (s.scene !== 'sns' || s.sub !== 'run' || !s.run) return null
-  const r = s.run, SH = [['🛡️', 'あんしん'], ['🤝', 'しんらい'], ['👑', 'そんげん']]
+  const r = s.run, SH = [['🛡️', '安心《あんしん》'], ['🤝', 'しんらい'], ['👑', 'そんげん']]
   return <div className={'runner' + (r.over ? ' over' : '')}
     onPointerDown={e => { sw.current = e.clientX }}
     onPointerUp={e => { if (sw.current != null) { const dx = e.clientX - sw.current; if (Math.abs(dx) > 40) runMove(dx > 0 ? 1 : -1) } sw.current = null }}>
     <div className="rtop">
-      <div className="shields">{SH.map(([e, l], i) => <span key={l} className={i < r.shields ? '' : 'lost'}>{e}<small>{l}</small></span>)}</div>
+      <div className="shields">{SH.map(([e, l], i) => <span key={l} className={i < r.shields ? '' : 'lost'}>{e}<small><R t={l} /></small></span>)}</div>
       <div className="rtime">⏱ {Math.max(0, Math.ceil(30 - r.t))}</div>
     </div>
     <div className="likem"><span>❤️ いいね</span><div className="lb"><div className="lf" style={{ width: Math.min(100, r.like) + '%' }} /></div>{r.over && <b>もっと もっと…</b>}</div>
@@ -278,7 +301,7 @@ function Result() {
   if (s.scene !== 'result') return null
   const total = Object.values(s.stars).reduce((a, b) => a + b, 0)
   const pr = PROMISES.find(p => p.value === s.promise)
-  const ch = [['c1', 'じぶんを ととのえる'], ['c2', 'まちの こまった'], ['c3', 'スマホの 中《なか》'], ['c4', 'おもいの 灰《はい》']]
+  const ch = [['c1', '自分《じぶん》を 整《ととの》える'], ['c2', '町《まち》の こまった'], ['c3', 'スマホの 中《なか》'], ['c4', '思《おも》いの 灰《はい》']]
   return <div className="result">
     <ScrollHint className="rscroll" after={<div className="rbtns">
         <button className="big" onClick={() => { sfx('ok'); startGame() }}>🔁 もういちど</button>
@@ -290,8 +313,8 @@ function Result() {
       <div className="stars">{ch.map(([k, l]) => <div key={k}><R t={l} /><b>{'⭐'.repeat(s.stars[k] || 1)}{'☆'.repeat(3 - (s.stars[k] || 1))}</b></div>)}</div>
       <div className="rtotal">ほし {total} / 12</div>
       <div className="badges">{BADGES.map(b => <div key={b.id} className={s.badges.includes(b.id) ? 'on' : ''}><span>{b.icon}</span><small><R t={b.name} /></small></div>)}</div>
-      <div className="rmsg"><R t={'人権《じんけん》とは、じぶんも あいても 大切《たいせつ》に して、ともに 生《い》きる 力《ちから》。\nこまった ときは 👂きく・😊ごきげん・🤲May I help you？'} /></div>
-      <div className="credit"><R t={'もとに した 授業《じゅぎょう》：泊《とまり》高校《こうこう》 人権講話《じんけんこうわ》「自分も相手も尊重して 共に生きる力を育む」（佐渡山要）\nキャラクター・できごとは つくり話《ばなし》です。'} /></div>
+      <div className="rmsg"><R t={'人権《じんけん》とは、自分《じぶん》も 相手《あいて》も 大切《たいせつ》に して、ともに 生《い》きる 力《ちから》。\nこまった ときは 👂聞《き》く・😊ごきげん・🤲May I help you？'} /></div>
+      <div className="credit"><R t={'アルパカすく〜るが 行《おこな》った 人権《じんけん》の 授業《じゅぎょう》を もとに 作《つく》りました。\nキャラクター・できごとは 作《つく》り話《ばなし》です。'} /></div>
     </div>
     </ScrollHint>
   </div>

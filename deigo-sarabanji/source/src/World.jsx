@@ -371,7 +371,7 @@ function Fruits() {
 }
 
 // ===== ドミノ =====
-const DOM = [['🧘', 'からだ'], ['❤️', 'きもち'], ['🧠', 'かんがえ'], ['🏃', 'こうどう'], ['🌟', 'けっか']]
+const DOM = [['🧘', '体《からだ》'], ['❤️', '気持《きも》ち'], ['🧠', '考《かんが》え'], ['🏃', '行動《こうどう》'], ['🌟', '結果《けっか》']]
 function Dominoes() {
   const scene = useSel(s => s.scene)
   const pivots = useRef([]), star = useRef()
@@ -427,7 +427,7 @@ export function act(id) {
   else if (id === 'table') actFood()
   else if (id === 'window') actWindow()
   else if (id === 'bask') actBask()
-  else if (id === 'giveback') { addG('oxy', 45); toast('🤝 オキシトシン +45（ふたりとも！）'); finishMini('ganjuu') }
+  else if (id === 'giveback') { addG('oxy', 45); toast('🤝 オキシトシン +45（二人《ふたり》とも！）'); finishMini('ganjuu') }
   else talkNPC(id)
 }
 function Player() {
@@ -471,7 +471,7 @@ function Player() {
         if (s.fruits[i] && Math.hypot(rt.pos[0] - x, rt.pos[2] - zz) < 1.4) {
           const f = [...get().fruits]; f[i] = 0; set({ fruits: f }); sfx('coin')
           const left = f.filter(Boolean).length
-          toast(left ? `🍍 あと ${left}こ` : '🍍 ぜんぶ あつめた！ ガンジューに わたそう'); if (!left) set({ near: null })
+          toast(left ? `🍍 あと ${left}こ` : '🍍 全部《ぜんぶ》 集《あつ》めた！ ガンジューに わたそう'); if (!left) set({ near: null })
         }
       })
     }
@@ -484,12 +484,12 @@ function Player() {
 const KINDS = {
   thanks: { e: '💛', good: true, w: .3, label: 'ありがとう' },
   like: { e: '❤️', like: true, w: .26, label: 'いいね' },
-  insult: { e: '⚡', bad: true, w: .18, label: 'わるぐち' },
+  insult: { e: '⚡', bad: true, w: .18, label: '悪口《わるぐち》' },
   link: { e: '🔗', bad: true, w: .12, label: 'あやしい リンク' },
-  addr: { e: '📍', bad: true, w: .14, label: 'じゅうしょ' }
+  addr: { e: '📍', bad: true, w: .14, label: '住所《じゅうしょ》' }
 }
 function pickKind() { let r = Math.random(); for (const k in KINDS) { r -= KINDS[k].w; if (r <= 0) return k } return 'thanks' }
-const SH = ['あんしん', 'しんらい', 'そんげん']
+const SH = ['安心《あんしん》', 'しんらい', 'そんげん']
 function Runner() {
   const scene = useSel(s => s.scene)
   const rig = useMemo(() => buildAlpaca(LOOKS.sarabanji), [])
@@ -517,12 +517,12 @@ function Runner() {
     const sp = 15 + R.t * .15
     R.items.forEach(it => { it.z += sp * dt })
     R.like = Math.max(0, R.like - dt * 9); R.inv = Math.max(0, R.inv - dt)
-    if (R.over > 0) { R.over -= dt; if (R.over <= 0) toast('ふぅ…おちついた') }
+    if (R.over > 0) { R.over -= dt; if (R.over <= 0) toast('ふぅ…落《お》ち着《つ》いた') }
     R.items = R.items.filter(it => {
       if (it.z > -.7 && it.z < .7 && Math.abs(it.lane * 2.4 - R.x) < 1.1) {
         const K = KINDS[it.k]
         if (K.good) { addG('oxy', 3); sfx('coin') }
-        else if (K.like) { addG('dopa', 4); R.like += 24; sfx('coin'); if (R.like >= 100 && R.over <= 0) { R.over = 2.6; R.like = 40; set({ overloaded: true }); sfx('ng'); toast('🌀 もっと もっと…！ うごきが ぎゃくに！', 2200) } }
+        else if (K.like) { addG('dopa', 4); R.like += 24; sfx('coin'); if (R.like >= 100 && R.over <= 0) { R.over = 2.6; R.like = 40; set({ overloaded: true }); sfx('ng'); toast('🌀 もっと もっと…！ 動《うご》きが 逆《ぎゃく》に！', 2200) } }
         else if (R.inv <= 0 && R.shields > 0) { R.shields--; R.inv = 1; sfx('hit'); toast(`${K.e} ${K.label}！ ${SH[2 - R.shields]}が きずついた`, 1800) }
         else if (R.inv <= 0) { sfx('hit'); R.inv = 1 }
         return false

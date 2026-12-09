@@ -27,6 +27,8 @@ def run(size):
             pg.evaluate(lmq.SETTLE_JS, 3000)
             r = pg.evaluate(lmq.CHECK_JS, [name, lmq.TARGETS, '[data-qa-more]'])
             shot = os.path.join(OUT, f"{size}{'-wide' if WIDE else ''}-{name}.png"); pg.screenshot(path=shot); r['screenshot'] = shot
+            raw = pg.evaluate("()=>document.body.innerText.includes('《')")
+            if raw: r['ng'].append('ルビ記号《》が そのまま 表示されている: ' + pg.evaluate("()=>{const t=document.body.innerText;const i=t.indexOf('《');return t.slice(Math.max(0,i-15),i+15)}"))
             res['screens'].append(r)
         def st(e): return pg.evaluate(f'() => {{ const s = window.__g.get(); return {e} }}')
         def adv(n=40):
@@ -38,12 +40,12 @@ def run(size):
             L = pg.locator('.cpanel .opt')
             if i is not None: L.nth(i).click(force=True); pg.wait_for_timeout(300); return
             for j in range(L.count()):
-                if t in L.nth(j).inner_text(): L.nth(j).click(force=True); pg.wait_for_timeout(300); return
+                if t in L.nth(j).evaluate("e=>{const c=e.cloneNode(true);c.querySelectorAll('rt').forEach(x=>x.remove());return c.textContent}"): L.nth(j).click(force=True); pg.wait_for_timeout(300); return
             raise Exception('選択肢なし: ' + t)
         def abtn(): pg.locator('.abtn').click(force=True); pg.wait_for_timeout(300)
         try:
             check('title')
-            pg.locator('.title .big').click(); pg.wait_for_timeout(500); check('dialog'); adv(); pg.wait_for_timeout(300); adv()
+            pg.locator('.title .sub').click(); pg.wait_for_timeout(400); check('adult'); pg.locator('.title .big').click(); pg.wait_for_timeout(400); pg.locator('.title .big').click(); pg.wait_for_timeout(400); check('story'); pg.locator('.title .big').click(); pg.wait_for_timeout(500); check('dialog'); adv(); pg.wait_for_timeout(300); adv()
             tp(-10, 9.8); check('night-roam'); abtn(); pg.wait_for_timeout(2300); adv()
             tp(-8, 8.4); check('morning-room'); abtn(); pg.wait_for_timeout(2400); adv()
             pg.evaluate("() => { const g = window.__g; g.set(s => ({ task: { ...s.task, jump: 4 }, g: { ...s.g, sero: 80 } })) }")
@@ -51,13 +53,13 @@ def run(size):
             tp(-4.8, 9.3); abtn(); pg.wait_for_timeout(800); adv(); tp(0, 6); abtn(); pg.wait_for_timeout(1500); adv(); pg.wait_for_timeout(1500)
             check('domino'); pg.locator('.center-btn .big').click(force=True); pg.wait_for_timeout(3200); adv(); pg.wait_for_timeout(400); adv()
             check('town')
-            tp(8.5, -5.2); abtn(); adv(); check('cause'); opt('ストレス'); pg.wait_for_timeout(1300); check('chain'); opt(i=0); check('action'); opt('きく'); adv()
+            tp(8.5, -5.2); abtn(); adv(); check('cause'); opt('ストレス'); pg.wait_for_timeout(1300); check('chain'); opt(i=0); check('action'); opt('聞く'); adv()
             check('listen')
-            goods = ['うんうん、それで？', 'そうなんだ…', 'それは つらいね', 'うん、きいてるよ', 'そっか、そっか', 'いいね、やってみよう']
+            GOODS = ['うんうん、それで？', 'そうなんだ…', 'それは つらいね', 'うん、聞いてるよ', 'そっか、そっか', 'いいね、やって見よう']
             for _ in range(6):
                 L = pg.locator('.lopts .opt')
                 for j in range(L.count()):
-                    if L.nth(j).inner_text() in goods: L.nth(j).click(force=True); break
+                    if L.nth(j).evaluate("e=>{const c=e.cloneNode(true);c.querySelectorAll('rt').forEach(x=>x.remove());return c.textContent}").strip() in GOODS: L.nth(j).click(force=True); break
                 pg.wait_for_timeout(300)
             pg.wait_for_timeout(900); adv()
             tp(9.5, 6.3); abtn(); adv(); opt('ねぶそく'); pg.wait_for_timeout(300); opt(i=0); opt('ごきげん'); adv()
@@ -70,7 +72,7 @@ def run(size):
                     except Exception: pass
                 pg.wait_for_timeout(250)
             pg.wait_for_timeout(800); adv()
-            tp(-8, -6); abtn(); adv(); opt('ひとり'); pg.wait_for_timeout(300); opt(i=0); opt('May'); adv(); pg.wait_for_timeout(500); check('help')
+            tp(-8, -6); abtn(); adv(); opt('一人'); pg.wait_for_timeout(300); opt(i=0); opt('May'); adv(); pg.wait_for_timeout(500); check('help')
             for (x, z) in [[-11.5, -6], [-5, -12], [-12, -11], [-4, -6.5], [-9.5, -14]]: tp(x, z)
             tp(-8, -6); abtn(); pg.wait_for_timeout(500); adv(); pg.wait_for_timeout(300); adv()
             check('threats'); opt(i=0); adv(); pg.wait_for_timeout(1500); check('run')
@@ -83,12 +85,13 @@ def run(size):
                 pg.wait_for_timeout(700)
             adv(); check('quiz'); opt(i=0); adv(); pg.wait_for_timeout(500); adv()
             pg.wait_for_timeout(5000); adv(); pg.wait_for_timeout(5000); adv()
-            check('why'); opt('おもい'); check('formula'); opt(i=0); check('thought'); opt(i=0); opt(i=1); adv()
+            check('why'); opt('思い'); check('formula'); opt(i=0); check('thought'); opt(i=0); opt(i=1); adv()
             check('mine'); opt('えがお'); pg.wait_for_timeout(6500); adv(); pg.wait_for_timeout(1000); adv()
             check('future'); opt(i=2); adv(); check('promise'); opt(i=0); pg.wait_for_timeout(1500)
             check('result')
             pg.locator('.result').evaluate('e => e.scrollTo(0, e.scrollHeight)'); pg.wait_for_timeout(400); check('result-bottom')
         except Exception as e:
+            pg.screenshot(path=os.path.join(OUT,'fail.png')); res['errors'].append(str(e)[:600]); res['errors'].append(pg.inner_text('body')[:300])
             res['errors'].append('手順が進めない: ' + str(e).splitlines()[0])
         b.close()
     return res
