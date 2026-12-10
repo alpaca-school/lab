@@ -1,0 +1,11 @@
+{
+  "game_id": "imozuru-farm",
+  "title": "いもづる ふやし畑",
+  "folder": "/imozuru-farm/",
+  "category": "理科・生活（植物・さいばい）",
+  "icon": "🍠",
+  "status": "開発中",
+  "visible": false,
+  "sort_order": null,
+  "pwa": false
+}
