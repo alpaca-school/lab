@@ -10,5 +10,5 @@
 <circle cx="130" cy="125" r="9" fill="#ffd84a"/>
 </g>
 <g id="crank" style="transform-origin:130px 125px" stroke="#5a4636" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" ><path d="M130 125 L186 62" fill="none" stroke-width="7"/><circle cx="188" cy="60" r="10" fill="#ff7a6b"/></g>
-<g fill="#9ccf7a" stroke="#5a4636" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"><rect x="94" y="18" width="30" height="14" rx="7" transform="rotate(-12 109 25)"/><rect x="132" y="16" width="30" height="14" rx="7" transform="rotate(10 147 23)"/></g>
+<g fill="#9ccf7a" stroke="#5a4636" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" ><rect x="94" y="18" width="30" height="14" rx="7" transform="rotate(-12 109 25)"/><rect x="132" y="16" width="30" height="14" rx="7" transform="rotate(10 147 23)"/></g>
 </svg>

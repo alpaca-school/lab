@@ -87,7 +87,13 @@ h2{font-size:clamp(23px,7vw,32px);line-height:1.3;margin-bottom:10px}
 details{margin-top:12px}
 summary{font-weight:900;cursor:pointer}
 .source-list{font-size:13px;line-height:1.7;padding-left:18px}
-.source-list a{color:#69431f}
+.srcbox{max-height:132px;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:12px;background:#fffaf0;padding:2px 8px;margin-top:8px}
+details:not([open]) .srcbox,details:not([open]) .more{display:none}
+.more{display:none;text-align:center;font-size:12px;font-weight:700;color:#8a6a3a;padding:4px 0}
+.more.show{display:block}
+.source-list{list-style:none;padding-left:0;margin:0}
+.source-list li{margin:0}
+.source-list a{color:#69431f;display:flex;align-items:center;min-height:44px;padding:4px 2px}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-height:700px){
   .scene{min-height:250px;margin:10px 0}
@@ -326,6 +332,7 @@ summary{font-weight:900;cursor:pointer}
           <div class="fact" style="margin-top:10px">
             756年の東大寺献納目録『種々薬帳』には「蔗糖」の記録がある。沖縄黒糖はサトウキビの搾り汁を煮詰めて固める。
           </div>
+          <div class="srcbox" id="srcbox" role="region" aria-label="出典の一覧" tabindex="0">
           <ul class="source-list">
             <li><a target="_blank" rel="noopener noreferrer" href="https://www.alic.go.jp/koho/kikaku03_000078.html">ALIC「砂糖の歴史（日本への伝播）」</a></li>
             <li><a target="_blank" rel="noopener noreferrer" href="https://www.alic.go.jp/joho-s/joho07_000446.html">ALIC「内外の伝統的な砂糖製造法（8）」</a></li>
@@ -333,6 +340,8 @@ summary{font-weight:900;cursor:pointer}
             <li><a target="_blank" rel="noopener noreferrer" href="https://www8.cao.go.jp/okinawa/8/2023/okinawahukki50/content/industry02.html">内閣府「沖縄を代表する特産品“沖縄黒糖”」</a></li>
             <li><a target="_blank" rel="noopener noreferrer" href="https://shosointen-glossary.narahaku.go.jp/shujuyaku-cho/">奈良国立博物館『種々薬帳』解説</a></li>
           </ul>
+          </div>
+          <div class="more show" id="srcMore">▼ したに つづきが あるよ</div>
         </details>
         <p class="hint">本物の刃物・火・高温の液体を使うときは、大人や専門の人といっしょに。</p>
       </div>
@@ -363,6 +372,7 @@ function measure(){
 function cutCane(el){
   if(el.classList.contains('cut')) return;
   el.classList.add('cut');
+  el.disabled=true; el.setAttribute('aria-hidden','true');
   el.classList.remove('glow');
   const caneImg=el.querySelector('img');
   if(caneImg) caneImg.src='props/kattasatokibi.svg';
@@ -405,9 +415,17 @@ function cool(){
   document.getElementById('coolBtn').hidden=true;
   document.getElementById('finishBtn').hidden=false;
 }
+(function(){
+  const box=document.getElementById('srcbox'),more=document.getElementById('srcMore');
+  if(!box||!more) return;
+  const upd=()=>more.classList.toggle('show',box.scrollTop+box.clientHeight<box.scrollHeight-4);
+  box.addEventListener('scroll',upd);
+  document.querySelector('details').addEventListener('toggle',upd);
+  window.addEventListener('resize',upd);
+})();
 function restart(){
   cutCount=0;heated=false;
-  document.querySelectorAll('#canes .cane').forEach((c,i)=>{c.classList.remove('cut','glow'); const img=c.querySelector('img'); if(img) img.src='props/satokibi.svg'; if(i===0)c.classList.add('glow')});
+  document.querySelectorAll('#canes .cane').forEach((c,i)=>{c.classList.remove('cut','glow'); c.disabled=false; c.removeAttribute('aria-hidden'); const img=c.querySelector('img'); if(img) img.src='props/satokibi.svg'; if(i===0)c.classList.add('glow')});
   document.getElementById('cutNext').hidden=true;
   document.getElementById('cutMsg').textContent='光っている サトウキビを タップ';
   document.getElementById('juice').style.height='0';

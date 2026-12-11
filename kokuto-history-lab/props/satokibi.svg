@@ -6,6 +6,6 @@
 <path d="M33 66 Q26 30 33 4 Q40 30 33 66Z" fill="#9ccf7a"/>
 <rect x="22" y="60" width="22" height="162" rx="11" fill="#9ccf7a"/>
 </g>
-<path d="M24 70 q9 5 18 0" fill="none" stroke="#5a4636" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/><path d="M24 104 q9 5 18 0" fill="none" stroke="#5a4636" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/><path d="M24 138 q9 5 18 0" fill="none" stroke="#5a4636" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/><path d="M24 172 q9 5 18 0" fill="none" stroke="#5a4636" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/><path d="M24 206 q9 5 18 0" fill="none" stroke="#5a4636" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/>
+<path d="M24 70 q9 5 18 0" fill="none" stroke="#5a4636" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" /><path d="M24 104 q9 5 18 0" fill="none" stroke="#5a4636" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" /><path d="M24 138 q9 5 18 0" fill="none" stroke="#5a4636" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" /><path d="M24 172 q9 5 18 0" fill="none" stroke="#5a4636" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" /><path d="M24 206 q9 5 18 0" fill="none" stroke="#5a4636" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
 <rect x="28" y="72" width="4" height="140" rx="2" fill="#fff" opacity=".35"/>
 </svg>

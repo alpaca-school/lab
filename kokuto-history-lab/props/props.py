@@ -1,10 +1,14 @@
 # 砂糖ゲームの小物（SVG）を作るスクリプト。STYLE_GUIDE.md の色・線に合わせる。
 # 使い方: python3 props.py   → 同じフォルダにSVGを書き出す
-import os
+import os, re
 D = os.path.dirname(os.path.abspath(__file__))
 L = '#5a4636'; SW = 4
 INDIGO, CORAL, SAND, TEAL, YEL, LEAF, CANE, JUICE, KOKU = '#2f4f8a', '#ff7a6b', '#f4e3c3', '#2bb3a3', '#ffd84a', '#bfe3a6', '#9ccf7a', '#d9c25a', '#6b4e2d'
-def st(extra=''): return f'stroke="{L}" stroke-width="{SW}" stroke-linejoin="round" stroke-linecap="round" {extra}'
+def st(extra=''):
+    # extra に stroke-width があれば、それで上書き（属性の二重指定はSVGとして壊れる）
+    w = re.search(r'stroke-width="([^"]+)"', extra)
+    rest = re.sub(r'\s*stroke-width="[^"]+"', '', extra)
+    return f'stroke="{L}" stroke-width="{w.group(1) if w else SW}" stroke-linejoin="round" stroke-linecap="round" {rest}'
 def svg(name, w, h, body, label):
     s = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{label}">\n{body}\n</svg>\n'
     open(os.path.join(D, name + '.svg'), 'w', encoding='utf-8').write(s)

@@ -1,11 +1,19 @@
 # 作業記録：kokuto-history-lab
 
 ## 次の担当への依頼（いつも最新を上書き）
-- 担当：Claude
-- 内容：ここから引き継いでください。開始地点は「lab-mobile-qa の実ブラウザ通しQA → iPhone実機確認」です。公開には進まないでください。
+- 担当：佐渡山さん（iPhone実機確認）→ その後 ChatGPT
+- 内容：実ブラウザQAは完了（全サイズNG 0件）。次は「iPhone実機確認」です。Mac上で `work/kokuto-history-lab` をローカル配信し、下の「2. iPhone実機確認」の項目を見てください。結果をClaudeかChatGPTに伝えるとWORKLOGへ記録します。
+- 実機確認がOKなら、佐渡山さんから「点検・実機確認」の承認をもらう。公開（PR→main→一覧→ブランチ削除）は別途承認。
+- ★ 気づいた不足（要相談）：starter-kit 第2版の必須画面「このゲームのお話」「おとなの方へ」、noindex、LabCore 利用がまだ無い。公開前に追加するか佐渡山さんに決めてもらう。
 - 作業ブランチ：`work/kokuto-history-lab`
-- 最初に必ず `kokuto-history-lab/HANDOFF.md` とこの `WORKLOG.md` を読み直してください。
-- QA前に最新をfetch/pullし、他担当の変更を消さないでください。
+- 最初に必ず `kokuto-history-lab/HANDOFF.md` とこの `WORKLOG.md` を読み直し、最新をfetchしてから作業する。
+
+### QA結果（2026-12-12 Claude、lab-mobile-qa v1.1、全11画面の通しstepsで実行）
+- 通常：390×560 / 390×625 / 390×650 / 390×760 / 375×560 / 1280×800 → すべて NG 0、JSエラー 0
+- `--wide`：同6サイズ → すべて NG 0、JSエラー 0
+- `node tools/lab_static_check.mjs --changed origin/main`：kokuto-history-lab 自体の指摘なし（出たのは他ゲーム deigo-sarabanji と shared/characters/index.html のもので今回の対象外）
+- 修正した点：①小物SVG 2点（satokibi・kattasatokibi）が `stroke-width` 重複で img として壊れていた→生成スクリプトを直して11点すべて再生成（XMLとして有効）、②出典リンクが16pxで小さい→44px以上＋スクロール枠と「つづき」合図、③切ったサトウキビが操作対象として重なる→切ったら無効化＋aria-hidden、再スタートで元に戻す、④閉じた出典欄が計測対象にならないようにした
+- 注意：自動QAはiPhone実機確認の代わりにならない
 
 ### 1. 実ブラウザQA
 - 正本：Obsidian Layer 2 の lab-mobile-qa v1.1
@@ -67,3 +75,5 @@
 - 2026-12-12 ChatGPT：佐渡山さんから「小物の絵」承認「はい」を受領。HANDOFF.md の小物欄を ☑ 2026-12-12 に更新。次は「点検・実機確認」。現時点ではソース点検は実施済みだが、lab-mobile-qa の実ブラウザ通し実行とiPhone実機確認は未完了。
 
 - 2026-12-12 ChatGPT：佐渡山さんの依頼により、次担当をClaudeへ変更。引き継ぎ開始地点を「lab-mobile-qa実ブラウザ通しQA → iPhone実機確認」とし、公開承認前はPR/main反映・ラボ一覧追加・ブランチ削除へ進まないよう明記。
+
+- 2026-12-12 Claude：実ブラウザQAを完了（全サイズ通常・--wide ともにNG 0、JSエラー0）。小物SVG2点の壊れ（stroke-width重複）を修正し11点再生成。出典欄をスクロール枠化、切ったサトウキビを無効化。starter-kit必須画面（お話／おとなの方へ）・noindex・LabCoreが未実装であることを記録。次はiPhone実機確認。
