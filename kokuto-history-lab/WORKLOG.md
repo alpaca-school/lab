@@ -18,3 +18,6 @@
 - 2026-12-12 ChatGPT：作業Eとして `kokuto-history-lab/PROPS_REQUEST.md` を作成（commit `906efb9e280d8466ca968b12354b01c3b830b502`）。Claudeへの依頼を本WORKLOGの「次の担当への依頼」に記載。
 
 - 2026-12-12 Claude：小物のSVG11点を `kokuto-history-lab/props/` に追加（くすり壺・砂糖の小皿・天びん・サトウキビ・刈ったサトウキビ・しぼり機・汁を受ける容器・なべ・かまど・型・黒糖）。しぼり機はローラー数・牛を描かない簡略表現。キャラの顔と並べて絵柄を確認済み。HANDOFF.md に点検の義務と段階・承認表を追加、`tools/handoff-template.md`（共通の型）を追加。
+
+- 2026-12-12 ChatGPT：作業Fの公開前確認。lab-mobile-qa v1.1正本を確認し、判定条件に基づくソース点検を実施。サトウキビ操作の幅34pxを44pxへ修正し、390×560相当で会話追加後に詰まりにくい低画面高向けCSSを追加（commit `5b093b4b2ce23c594d18bcce49f756744a621194`）。`\\n`文字列は解消、共有キャラ参照は `shizu.svg` / `sarabanji.svg`、ハーリー不使用、ラボ一覧導線は共通CSSのLAB-NAV-PAUSE対象クラスを付与。ChatGPT実行環境では作業ブランチをPlaywright用ローカル作業領域へ取得できず、390×560 / 650 / 760 / 1280×800 の実ブラウザ通しQAは未実行。iPhone実機確認も未実施。自動QA・実機QAは公開判断時の未確認事項として残す。
+- 2026-12-12 ChatGPT：作業Aでmainへ反映した共有キャラ部品のPages buildは成功（run 48887184895）。`shared/characters/index.html` はPages対象に入っている。HTTP実表示は本チャットのWeb取得環境から直接確認できなかったため、iPhone実機表示は未確認。
