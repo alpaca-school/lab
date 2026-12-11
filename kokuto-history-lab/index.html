@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff7e6">
+<title>さとうは どこから？｜アルパカすく〜るラボ</title>
+<meta name="description" content="砂糖が薬からお菓子へ、そして沖縄の黒糖づくりへ広がっていく歴史を、さわって学ぶラボゲーム。">
+<style>
+:root{
+  --bg:#fff7e6;
+  --panel:#fffdf8;
+  --ink:#3c342d;
+  --muted:#6d6258;
+  --accent:#c77b30;
+  --accent2:#8f4f20;
+  --green:#587a45;
+  --line:#eadbc7;
+  --shadow:0 12px 30px rgba(86,58,28,.12);
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif}
+body{min-height:100dvh}
+button,a{font:inherit}
+button{cursor:pointer}
+.app{min-height:100dvh;padding:calc(10px + var(--safe-top)) 14px calc(16px + var(--safe-bottom));display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:520px;width:100%;margin:0 auto 8px}
+.topbar a,.iconbtn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#fff;border-radius:14px;color:var(--ink);text-decoration:none;padding:8px 12px;font-weight:800}
+.progress{font-weight:900;font-size:13px;color:var(--muted)}
+main{width:100%;max-width:520px;margin:auto;flex:1;display:flex}
+.screen{display:none;width:100%;margin:auto}
+.screen.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:18px}
+.eyebrow{font-size:12px;font-weight:900;color:var(--accent2);letter-spacing:.04em;margin-bottom:4px}
+h1,h2,p{margin-top:0}
+h1{font-size:clamp(26px,8vw,38px);line-height:1.25;margin-bottom:10px}
+h2{font-size:clamp(23px,7vw,32px);line-height:1.3;margin-bottom:10px}
+.lead{font-size:17px;line-height:1.7;color:var(--muted)}
+.scene{min-height:310px;border-radius:20px;background:linear-gradient(180deg,#fffdf7,#f9ecd8);display:grid;place-items:center;padding:14px;margin:14px 0;position:relative;overflow:hidden}
+.scene.dark{background:linear-gradient(180deg,#5d4b3a,#2e251d);color:#fff}
+.scene.field{background:linear-gradient(180deg,#bfe6ff 0 38%,#d8e7a7 38% 66%,#b6874d 66% 100%)}
+.prompt{font-size:18px;font-weight:900;text-align:center;margin:8px 0 14px}
+.primary,.secondary{width:100%;min-height:52px;border-radius:16px;border:0;font-weight:900;padding:12px 16px}
+.primary{background:var(--accent);color:#fff}
+.secondary{background:#fff;border:2px solid var(--line);color:var(--ink)}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:13px;color:var(--muted);text-align:center;margin-top:10px}
+.glow{animation:pulse 1.7s ease-in-out infinite}
+@keyframes pulse{0%,100%{filter:drop-shadow(0 0 0 rgba(255,215,120,0));transform:scale(1)}50%{filter:drop-shadow(0 0 16px rgba(255,215,120,.95));transform:scale(1.035)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.jar{width:112px;height:138px;border-radius:28px 28px 22px 22px;background:#c98a56;border:6px solid #7e4d2a;position:relative}
+.jar:before{content:"";position:absolute;left:18px;right:18px;top:-18px;height:24px;border-radius:12px;background:#8b5b39;border:5px solid #623d24}
+.sugar{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:110px}
+.grain{width:10px;height:10px;background:#fff;border:1px solid #ddd;border-radius:50%}
+.balance{width:220px;height:170px;position:relative}
+.balance .pole{position:absolute;left:106px;top:30px;width:8px;height:100px;background:#77523a;border-radius:8px}
+.balance .beam{position:absolute;left:35px;top:48px;width:150px;height:7px;background:#77523a;border-radius:8px}
+.balance .dish{position:absolute;top:86px;width:72px;height:28px;border:5px solid #77523a;border-top:0;border-radius:0 0 50px 50px}
+.balance .dish.left{left:20px}.balance .dish.right{right:20px}
+.balance .base{position:absolute;left:60px;right:60px;bottom:18px;height:10px;background:#77523a;border-radius:10px}
+.cane-wrap{display:flex;align-items:end;gap:18px;height:250px}
+.cane{width:34px;height:210px;border-radius:18px;background:repeating-linear-gradient(180deg,#6c9d3b 0 38px,#48702e 38px 43px);border:3px solid #31561e;position:relative;transform-origin:bottom}
+.cane:before,.cane:after{content:"";position:absolute;width:65px;height:22px;background:#6f9c43;border:3px solid #31561e;border-radius:70% 15% 70% 15%}
+.cane:before{top:20px;left:-48px;transform:rotate(-25deg)} .cane:after{top:55px;right:-48px;transform:rotate(25deg)}
+.cane.cut{animation:fall .7s ease forwards}
+@keyframes fall{to{transform:rotate(72deg) translateY(35px);opacity:.25}}
+.machine{width:260px;height:190px;background:#d7b27b;border:5px solid #805c36;border-radius:28px;position:relative;display:grid;place-items:center}
+.machine:before{content:"しぼる";font-weight:900;font-size:20px}
+.cup{width:90px;height:70px;background:#f3e0b4;border:4px solid #9b774d;border-radius:8px 8px 24px 24px;margin-top:8px;position:relative;overflow:hidden}
+.juice{position:absolute;bottom:0;left:0;right:0;height:0;background:#c7d25b;transition:height 1s}
+.pot{width:250px;height:155px;border:6px solid #555;border-radius:0 0 90px 90px;background:#777;position:relative;overflow:hidden}
+.liquid{position:absolute;left:8px;right:8px;bottom:8px;height:78px;background:#c9cc68;border-radius:0 0 70px 70px;transition:height 1s,background 1s}
+.fire{font-size:62px;line-height:1;margin-top:-5px;opacity:.25;transition:opacity .3s}
+.bubble{position:absolute;width:14px;height:14px;border:2px solid rgba(255,255,255,.8);border-radius:50%;animation:rise 1.4s linear infinite}
+@keyframes rise{from{transform:translateY(30px);opacity:.2}to{transform:translateY(-45px);opacity:1}}
+.mold{width:220px;height:120px;border:6px solid #765437;border-radius:20px;background:#d4ae74;display:grid;place-items:center}
+.block{width:130px;height:74px;border-radius:14px;background:#5b2e14;box-shadow:inset 0 0 0 5px #7b4522}
+.historycards{display:grid;gap:10px}
+.hcard{border:2px solid var(--line);background:#fff;border-radius:18px;padding:16px;display:flex;align-items:center;gap:14px}
+.hicon{font-size:34px;width:48px;text-align:center}
+.hcard strong{font-size:20px;display:block}
+.fact{background:#f7f3eb;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.65;color:#51483f}
+details{margin-top:12px}
+summary{font-weight:900;cursor:pointer}
+.source-list{font-size:13px;line-height:1.7;padding-left:18px}
+.source-list a{color:#69431f}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-height:700px){
+  .scene{min-height:250px;margin:10px 0}
+  .card{padding:14px}
+  h1{font-size:28px}
+  h2{font-size:24px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <a href="https://lab.alpaca-school.okinawa/" aria-label="ラボ一覧にもどる">← 🔬 ラボ一覧</a>
+    <div class="progress" id="progress">1 / 10</div>
+  </div>
+  <main>
+    <section class="screen active" data-step="0">
+      <div class="card">
+        <div class="eyebrow">アルパカすく〜るラボ</div>
+        <h1>さとうは どこから？</h1>
+        <p class="lead">「くすり」だった砂糖が、沖縄の黒糖づくりへつながっていくよ。</p>
+        <div class="scene">
+          <div style="text-align:center">
+            <div class="sugar glow" aria-hidden="true">
+              <span class="grain"></span><span class="grain"></span><span class="grain"></span><span class="grain"></span><span class="grain"></span><span class="grain"></span><span class="grain"></span><span class="grain"></span><span class="grain"></span><span class="grain"></span><span class="grain"></span><span class="grain"></span><span class="grain"></span><span class="grain"></span><span class="grain"></span>
+            </div>
+            <p style="margin-top:18px;font-weight:900">さわって 歴史をたどろう</p>
+          </div>
+        </div>
+        <button class="primary" onclick="go(1)">はじめる</button>
+      </div>
+    </section>
+
+    <section class="screen" data-step="1">
+      <div class="card">
+        <div class="eyebrow">第1幕</div>
+        <h2><ruby>奈良時代<rt>ならじだい</rt></ruby>｜めずらしい くすり</h2>
+        <div class="scene dark">
+          <button class="jar glow" aria-label="砂糖のつぼをひらく" onclick="revealSugar()"></button>
+        </div>
+        <div class="prompt" id="p1">つぼを タップ</div>
+        <button class="primary" id="next1" hidden onclick="go(2)">つぎへ</button>
+      </div>
+    </section>
+
+    <section class="screen" data-step="2">
+      <div class="card">
+        <div class="eyebrow">くすりの砂糖</div>
+        <h2>すこしだけ</h2>
+        <div class="scene">
+          <div style="text-align:center">
+            <div class="sugar">
+              <span class="grain"></span><span class="grain"></span><span class="grain"></span><span class="grain"></span><span class="grain"></span><span class="grain"></span><span class="grain"></span><span class="grain"></span><span class="grain"></span>
+            </div>
+            <p style="margin-top:16px;font-weight:900">ほんの すこし</p>
+          </div>
+        </div>
+        <button class="primary" onclick="go(3)">はかってみる</button>
+      </div>
+    </section>
+
+    <section class="screen" data-step="3">
+      <div class="card">
+        <div class="eyebrow">たいせつに はかる</div>
+        <h2>天びんに のせよう</h2>
+        <div class="scene">
+          <div class="balance glow" aria-hidden="true">
+            <div class="pole"></div><div class="beam"></div>
+            <div class="dish left"></div><div class="dish right"></div><div class="base"></div>
+          </div>
+        </div>
+        <button class="primary" onclick="measure()">砂糖を のせる</button>
+        <p class="hint" id="measureMsg"></p>
+      </div>
+    </section>
+
+    <section class="screen" data-step="4">
+      <div class="card">
+        <div class="eyebrow">それから…</div>
+        <h2>おかしにも つかわれるように</h2>
+        <div class="scene">
+          <div style="font-size:90px" aria-hidden="true">🍬</div>
+        </div>
+        <div class="fact">室町時代ごろには、輸入された砂糖が菓子の甘味料として使われるようになった。</div>
+        <button class="primary" onclick="go(5)">1623年の琉球へ</button>
+      </div>
+    </section>
+
+    <section class="screen" data-step="5">
+      <div class="card">
+        <div class="eyebrow">第2幕</div>
+        <h2>1623年｜<ruby>琉球<rt>りゅうきゅう</rt></ruby></h2>
+        <div class="scene field">
+          <div class="cane-wrap" aria-hidden="true">
+            <div class="cane"></div><div class="cane"></div><div class="cane"></div>
+          </div>
+        </div>
+        <div class="fact">儀間真常は、儀間村の住民を中国・<ruby>福州<rt>ふくしゅう</rt></ruby>へ派遣し、黒糖づくりの技術を学ばせた。</div>
+        <button class="primary" onclick="go(6)">サトウキビを かる</button>
+      </div>
+    </section>
+
+    <section class="screen" data-step="6">
+      <div class="card">
+        <div class="eyebrow">工程1</div>
+        <h2>サトウキビを かる</h2>
+        <div class="scene field">
+          <div class="cane-wrap" id="canes">
+            <button class="cane glow" aria-label="サトウキビ1本目をかる" onclick="cutCane(this)"></button>
+            <button class="cane" aria-label="サトウキビ2本目をかる" onclick="cutCane(this)"></button>
+            <button class="cane" aria-label="サトウキビ3本目をかる" onclick="cutCane(this)"></button>
+          </div>
+        </div>
+        <div class="prompt" id="cutMsg">光っている サトウキビを タップ</div>
+        <button class="primary" id="cutNext" hidden onclick="go(7)">しぼる工程へ</button>
+        <p class="hint">本物の刃物は、大人や専門の人といっしょに使おう。</p>
+      </div>
+    </section>
+
+    <section class="screen" data-step="7">
+      <div class="card">
+        <div class="eyebrow">工程2</div>
+        <h2>しるを しぼる</h2>
+        <div class="scene">
+          <div>
+            <button class="machine glow" aria-label="サトウキビをしぼる" onclick="squeeze()"></button>
+            <div class="cup"><div class="juice" id="juice"></div></div>
+          </div>
+        </div>
+        <div class="prompt" id="squeezeMsg">しぼり機を タップ</div>
+        <button class="primary" id="squeezeNext" hidden onclick="go(8)">にる工程へ</button>
+        <p class="hint">しぼり機は、ゲーム用のかんたんな絵です。</p>
+      </div>
+    </section>
+
+    <section class="screen" data-step="8">
+      <div class="card">
+        <div class="eyebrow">工程3</div>
+        <h2>ぐつぐつ にる</h2>
+        <div class="scene">
+          <div>
+            <div class="pot">
+              <div class="liquid" id="liquid"></div>
+              <span class="bubble" style="left:30%;bottom:30px"></span>
+              <span class="bubble" style="left:55%;bottom:20px;animation-delay:.4s"></span>
+              <span class="bubble" style="left:72%;bottom:28px;animation-delay:.8s"></span>
+            </div>
+            <div class="fire" id="fire">🔥</div>
+          </div>
+        </div>
+        <button class="primary" id="heatBtn" onclick="heat()">火をつける</button>
+        <p class="hint" id="heatMsg">汁の色と量を 見てみよう</p>
+      </div>
+    </section>
+
+    <section class="screen" data-step="9">
+      <div class="card">
+        <div class="eyebrow">工程4</div>
+        <h2>かためる</h2>
+        <div class="scene">
+          <div class="mold" id="mold"><span style="font-weight:900;color:#6b4e2d">型</span></div>
+        </div>
+        <button class="primary" id="coolBtn" onclick="cool()">さます</button>
+        <div class="prompt" id="coolMsg"></div>
+        <button class="primary" id="finishBtn" hidden onclick="go(10)">歴史カードを見る</button>
+      </div>
+    </section>
+
+    <section class="screen" data-step="10">
+      <div class="card">
+        <div class="eyebrow">できた！</div>
+        <h2>3つの 歴史カード</h2>
+        <div class="historycards">
+          <div class="hcard"><div class="hicon">⚕️</div><div><strong>くすり</strong><span>砂糖はたいせつな薬として扱われた。</span></div></div>
+          <div class="hcard"><div class="hicon">🍬</div><div><strong>おかし</strong><span>砂糖は菓子にも使われるようになった。</span></div></div>
+          <div class="hcard"><div class="hicon">🌱</div><div><strong>島の さんぎょう</strong><span>黒糖づくりの技術が琉球に広がった。</span></div></div>
+        </div>
+        <p class="lead" style="margin-top:16px">人が学びに行き、わざを持ち帰った。そこから島のくらしが変わっていった。</p>
+        <div class="btnrow">
+          <button class="secondary" onclick="restart()">もういちど</button>
+          <a class="primary" style="text-decoration:none;display:flex;align-items:center;justify-content:center" href="https://lab.alpaca-school.okinawa/">ラボにもどる</a>
+        </div>
+        <details>
+          <summary>もっと知る・出典</summary>
+          <div class="fact" style="margin-top:10px">
+            756年の東大寺献納目録『種々薬帳』には「蔗糖」の記録がある。沖縄黒糖はサトウキビの搾り汁を煮詰めて固める。
+          </div>
+          <ul class="source-list">
+            <li><a target="_blank" rel="noopener noreferrer" href="https://www.alic.go.jp/koho/kikaku03_000078.html">ALIC「砂糖の歴史（日本への伝播）」</a></li>
+            <li><a target="_blank" rel="noopener noreferrer" href="https://www.alic.go.jp/joho-s/joho07_000446.html">ALIC「内外の伝統的な砂糖製造法（8）」</a></li>
+            <li><a target="_blank" rel="noopener noreferrer" href="https://ryukyushimpo.jp/news/entry-1640867.html">琉球新報「黒糖伝来400年」</a></li>
+            <li><a target="_blank" rel="noopener noreferrer" href="https://www8.cao.go.jp/okinawa/8/2023/okinawahukki50/content/industry02.html">内閣府「沖縄を代表する特産品“沖縄黒糖”」</a></li>
+            <li><a target="_blank" rel="noopener noreferrer" href="https://shosointen-glossary.narahaku.go.jp/shujuyaku-cho/">奈良国立博物館『種々薬帳』解説</a></li>
+          </ul>
+        </details>
+        <p class="hint">本物の刃物・火・高温の液体を使うときは、大人や専門の人といっしょに。</p>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+'use strict';
+const screens=[...document.querySelectorAll('.screen')];
+const progress=document.getElementById('progress');
+const total=10;
+let current=0,cutCount=0,heated=false;
+function go(n){
+  current=n;
+  screens.forEach((s,i)=>s.classList.toggle('active',i===n));
+  progress.textContent=(Math.min(n+1,total))+' / '+total;
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function revealSugar(){
+  document.getElementById('p1').textContent='たいせつな さとうが 入っていたよ';
+  document.getElementById('next1').hidden=false;
+}
+function measure(){
+  const m=document.getElementById('measureMsg');
+  m.textContent='「ほんの すこし」を たいせつに はかったよ';
+  setTimeout(()=>go(4),850);
+}
+function cutCane(el){
+  if(el.classList.contains('cut')) return;
+  el.classList.add('cut');
+  el.classList.remove('glow');
+  cutCount++;
+  const remaining=[...document.querySelectorAll('#canes .cane:not(.cut)')];
+  if(remaining[0]) remaining[0].classList.add('glow');
+  if(cutCount>=3){
+    document.getElementById('cutMsg').textContent='3本 かれた！';
+    document.getElementById('cutNext').hidden=false;
+  }
+}
+function squeeze(){
+  document.getElementById('juice').style.height='75%';
+  document.getElementById('squeezeMsg').textContent='サトウキビから しるが 出てきた';
+  document.getElementById('squeezeNext').hidden=false;
+}
+function heat(){
+  const btn=document.getElementById('heatBtn');
+  const fire=document.getElementById('fire');
+  const liquid=document.getElementById('liquid');
+  const msg=document.getElementById('heatMsg');
+  if(!heated){
+    heated=true;
+    fire.style.opacity='1';
+    liquid.style.height='54px';
+    liquid.style.background='#9d7a35';
+    btn.textContent='火をとめる';
+    msg.textContent='水がへって、だんだん こくなってきた';
+  }else{
+    fire.style.opacity='.2';
+    btn.textContent='つぎへ';
+    btn.onclick=()=>go(9);
+    msg.textContent='煮つめた しるを 型へ うつそう';
+  }
+}
+function cool(){
+  const mold=document.getElementById('mold');
+  mold.innerHTML='<div class="block" aria-label="できた黒糖"></div>';
+  document.getElementById('coolMsg').textContent='黒糖（こくとう）が できた！';
+  document.getElementById('coolBtn').hidden=true;
+  document.getElementById('finishBtn').hidden=false;
+}
+function restart(){
+  cutCount=0;heated=false;
+  document.querySelectorAll('.cane').forEach((c,i)=>{c.classList.remove('cut','glow'); if(i===0)c.classList.add('glow')});
+  document.getElementById('cutNext').hidden=true;
+  document.getElementById('cutMsg').textContent='光っている サトウキビを タップ';
+  document.getElementById('juice').style.height='0';
+  document.getElementById('squeezeNext').hidden=true;
+  document.getElementById('squeezeMsg').textContent='しぼり機を タップ';
+  document.getElementById('liquid').style.height='78px';
+  document.getElementById('liquid').style.background='#c9cc68';
+  document.getElementById('fire').style.opacity='.25';
+  const hb=document.getElementById('heatBtn');hb.textContent='火をつける';hb.onclick=heat;
+  document.getElementById('heatMsg').textContent='汁の色と量を 見てみよう';
+  document.getElementById('mold').innerHTML='<span style="font-weight:900;color:#6b4e2d">型</span>';
+  document.getElementById('coolBtn').hidden=false;
+  document.getElementById('finishBtn').hidden=true;
+  document.getElementById('coolMsg').textContent='';
+  go(0);
+}
+</script>
+</body>
+</html>
