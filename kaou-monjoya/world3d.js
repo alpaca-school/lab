@@ -108,7 +108,7 @@ export function createWorld(canvas) {
   }
 
   // 状態
-  let visible = true, last = performance.now(), t = 0
+  let visible = true, last = performance.now(), t = 0, rafId = 0
   const tweens = []
   const camPos = new THREE.Vector3(...CAM.title.pos), camLook = new THREE.Vector3(...CAM.title.look)
   camera.position.copy(camPos); camera.lookAt(camLook)
@@ -132,8 +132,12 @@ export function createWorld(canvas) {
   if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas)
   resize()
 
+  function requestFrame() {
+    if (!rafId) rafId = requestAnimationFrame(frame)
+  }
+
   function frame(now) {
-    requestAnimationFrame(frame)
+    rafId = 0
     const dt = Math.min(.05, (now - last) / 1000); last = now
     if (!visible) return
     t += dt
@@ -147,11 +151,23 @@ export function createWorld(canvas) {
     camera.position.copy(camPos); camera.position.x += Math.sin(t * .4) * .04
     camera.lookAt(camLook)
     renderer.render(scene, camera)
+    requestFrame()
   }
-  requestAnimationFrame(frame)
+  requestFrame()
 
   return {
-    setVisible(v) { visible = v; canvas.classList.toggle('is-hidden', !v); if (v) { last = performance.now(); resize() } },
+    setVisible(v) {
+      visible = v
+      canvas.classList.toggle('is-hidden', !v)
+      if (v) {
+        last = performance.now()
+        resize()
+        requestFrame()
+      } else if (rafId) {
+        cancelAnimationFrame(rafId)
+        rafId = 0
+      }
+    },
     moveCamera(name, dur = 1000) {
       const p0 = camPos.clone(), l0 = camLook.clone()
       const p1 = new THREE.Vector3(...CAM[name].pos), l1 = new THREE.Vector3(...CAM[name].look)
