@@ -692,6 +692,7 @@ function Hanasaka() {
     tono.head.children[0].material.color.set(done.mean || (A && A.type === 'mean' && k > 2.6) ? '#f08070' : '#f1c9a5')
     tree.userData.bl.scale.setScalar(.001 + bloomK)
     if (cage.current) cage.current.position.set(mx, cageY, MS[2])
+    if (cage.current) cage.current.visible = cageY < 5.9
     if (ash.current) ash.current.visible = ashOn
   })
   if (scene !== 'hanasaka' || ['mineReady', 'mine', 'poof'].includes(sub)) return null
