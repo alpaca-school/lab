@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 74" width="130" height="74" role="img" aria-label="黒糖のかたまり">
+<ellipse cx="65" cy="70" rx="52" ry="5" fill="#5a4636" opacity=".15"/>
+<g stroke="#5a4636" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" >
+<path d="M14 30 Q14 16 30 14 L100 14 Q116 16 116 30 L118 52 Q118 64 104 64 L28 64 Q12 64 12 52 Z" fill="#6b4e2d"/>
+</g>
+<path d="M26 24 Q60 18 96 24" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".3"/>
+<g fill="#4a3320" opacity=".55"><circle cx="40" cy="44" r="3.5"/><circle cx="72" cy="50" r="3"/><circle cx="96" cy="40" r="3.5"/><circle cx="58" cy="36" r="2.5"/></g>
+</svg>

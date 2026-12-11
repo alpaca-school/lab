@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 170" width="220" height="170" role="img" aria-label="天びん">
+<ellipse cx="110" cy="163" rx="60" ry="5" fill="#5a4636" opacity=".15"/>
+<g stroke="#5a4636" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" >
+<path d="M80 160 Q110 140 140 160 Z" fill="#2f4f8a"/>
+<rect x="104" y="40" width="12" height="108" rx="6" fill="#f4e3c3"/>
+</g>
+<g id="beam" style="transform-origin:110px 40px">
+<g stroke="#5a4636" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" ><rect x="18" y="32" width="184" height="12" rx="6" fill="#ffd84a"/>
+<circle cx="110" cy="38" r="9" fill="#ff7a6b"/>
+<path d="M26 44 L10 100 M26 44 L42 100" fill="none" stroke-width="3"/>
+<path d="M194 44 L178 100 M194 44 L210 100" fill="none" stroke-width="3"/>
+<path d="M2 100 Q26 128 50 100 Z" fill="#f4e3c3"/>
+<path d="M170 100 Q194 128 218 100 Z" fill="#f4e3c3"/></g>
+</g>
+</svg>

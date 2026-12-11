@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 138" width="112" height="138" role="img" aria-label="くすりのつぼ">
+<ellipse cx="56" cy="131" rx="40" ry="5" fill="#5a4636" opacity=".15"/>
+<g id="glow" stroke="#5a4636" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" >
+<path d="M30 44 Q6 80 24 116 Q56 134 88 116 Q106 80 82 44 Z" fill="#2f4f8a"/>
+<path d="M16 86 Q56 100 96 86 L92 100 Q56 114 20 100 Z" fill="#fff" stroke="none" opacity=".9"/>
+<ellipse cx="56" cy="44" rx="28" ry="9" fill="#f4e3c3"/>
+<path d="M32 40 Q34 18 56 18 Q78 18 80 40 Q56 50 32 40 Z" fill="#ffd84a"/>
+<circle cx="56" cy="14" r="7" fill="#ffd84a"/>
+<path d="M30 52 Q56 62 82 52" fill="none"/>
+</g>
+<g fill="#bfe3a6" stroke="#5a4636" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"><path d="M56 70 q-14 -4 -12 -18 q14 0 12 18z"/><path d="M56 70 q14 -4 12 -18 q-14 0 -12 18z"/></g>
+</svg>

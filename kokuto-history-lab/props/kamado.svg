@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120" width="180" height="120" role="img" aria-label="火とかまど">
+<ellipse cx="90" cy="116" rx="78" ry="5" fill="#5a4636" opacity=".15"/>
+<g stroke="#5a4636" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" >
+<path d="M14 112 L14 70 Q14 54 34 54 L146 54 Q166 54 166 70 L166 112 Z" fill="#c98f5a"/>
+<path d="M60 112 L60 84 Q60 70 90 70 Q120 70 120 84 L120 112 Z" fill="#4a3a30"/>
+<rect x="30" y="58" width="120" height="10" rx="5" fill="#a8703f" stroke-width="3"/>
+</g>
+<g id="flame" style="transform-origin:90px 112px" stroke="#5a4636" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" >
+<path d="M90 112 Q66 112 70 90 Q72 78 80 70 Q80 82 88 84 Q84 66 98 52 Q100 70 112 80 Q118 98 110 112 Z" fill="#ff7a6b"/>
+<path d="M90 112 Q78 112 82 98 Q86 90 92 86 Q96 96 100 100 Q102 108 98 112 Z" fill="#ffd84a" stroke-width="3"/></g>
+</svg>

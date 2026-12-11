@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 155" width="250" height="155" role="img" aria-label="なべ">
+<ellipse cx="125" cy="150" rx="100" ry="5" fill="#5a4636" opacity=".15"/>
+<g stroke="#5a4636" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" >
+<path d="M22 62 Q22 142 125 142 Q228 142 228 62 Z" fill="#2f4f8a"/>
+<ellipse cx="125" cy="62" rx="103" ry="22" fill="#3a3a48"/>
+<ellipse id="juice" cx="125" cy="64" rx="92" ry="16" fill="#d9c25a" stroke-width="3"/>
+<ellipse cx="16" cy="70" rx="14" ry="9" fill="#ff7a6b"/>
+<ellipse cx="234" cy="70" rx="14" ry="9" fill="#ff7a6b"/>
+</g>
+<path d="M44 92 Q50 124 84 134" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".35"/>
+<ellipse cx="96" cy="60" rx="14" ry="3" fill="#fff" opacity=".45"/>
+</svg>

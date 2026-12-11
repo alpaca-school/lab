@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 60" width="90" height="60" role="img" aria-label="砂糖の小皿">
+<ellipse cx="45" cy="54" rx="38" ry="5" fill="#5a4636" opacity=".15"/>
+<g stroke="#5a4636" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" >
+<path d="M6 30 Q8 52 45 52 Q82 52 84 30 Z" fill="#f4e3c3"/>
+<ellipse cx="45" cy="30" rx="39" ry="11" fill="#fff"/>
+<path d="M22 30 Q30 8 45 10 Q60 8 68 30 Q45 38 22 30 Z" fill="#fffaf0"/>
+</g>
+<g fill="#fff" opacity=".9"><circle cx="38" cy="20" r="2"/><circle cx="52" cy="17" r="2"/><circle cx="46" cy="25" r="2"/></g>
+</svg>

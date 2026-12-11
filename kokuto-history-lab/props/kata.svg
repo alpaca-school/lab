@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 120" width="220" height="120" role="img" aria-label="黒糖の型">
+<ellipse cx="110" cy="114" rx="92" ry="5" fill="#5a4636" opacity=".15"/>
+<g stroke="#5a4636" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" >
+<rect x="10" y="40" width="200" height="66" rx="16" fill="#c98f5a"/>
+<rect x="24" y="30" width="172" height="40" rx="12" fill="#a8703f"/>
+<rect x="36" y="38" width="148" height="26" rx="9" fill="#5a3f2a" stroke-width="3"/>
+</g>
+<rect x="44" y="42" width="60" height="5" rx="2.5" fill="#fff" opacity=".25"/>
+</svg>

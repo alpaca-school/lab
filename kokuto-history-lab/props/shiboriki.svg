@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 190" width="260" height="190" role="img" aria-label="しぼり機（かんたんな絵）">
+<ellipse cx="130" cy="184" rx="100" ry="5" fill="#5a4636" opacity=".15"/>
+<g stroke="#5a4636" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" >
+<path d="M40 74 L220 74 L232 160 L28 160 Z" fill="#c98f5a"/>
+<path d="M40 74 L220 74 L222 88 L38 88 Z" fill="#a8703f"/>
+<path d="M70 74 L82 28 L178 28 L190 74 Z" fill="#f4e3c3"/>
+<ellipse cx="130" cy="30" rx="48" ry="9" fill="#8a5a32"/>
+<rect x="96" y="106" width="68" height="38" rx="12" fill="#2f4f8a"/>
+<path d="M232 120 L252 132 L248 144 L228 140 Z" fill="#c98f5a"/>
+<circle cx="130" cy="125" r="9" fill="#ffd84a"/>
+</g>
+<g id="crank" style="transform-origin:130px 125px" stroke="#5a4636" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" ><path d="M130 125 L186 62" fill="none" stroke-width="7"/><circle cx="188" cy="60" r="10" fill="#ff7a6b"/></g>
+<g fill="#9ccf7a" stroke="#5a4636" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"><rect x="94" y="18" width="30" height="14" rx="7" transform="rotate(-12 109 25)"/><rect x="132" y="16" width="30" height="14" rx="7" transform="rotate(10 147 23)"/></g>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 70" width="90" height="70" role="img" aria-label="汁を受ける容器">
+<ellipse cx="45" cy="65" rx="36" ry="5" fill="#5a4636" opacity=".15"/>
+<g stroke="#5a4636" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" >
+<path d="M8 22 Q10 64 45 64 Q80 64 82 22 Z" fill="#f4e3c3"/>
+<ellipse cx="45" cy="22" rx="37" ry="10" fill="#f4e3c3"/>
+<ellipse id="juice" cx="45" cy="24" rx="30" ry="7" fill="#d9c25a" stroke-width="3"/>
+</g>
+<ellipse cx="34" cy="22" rx="8" ry="2" fill="#fff" opacity=".5"/>
+</svg>
