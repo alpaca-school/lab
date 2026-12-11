@@ -45,7 +45,7 @@ def run(size):
         def abtn(): pg.locator('.abtn').click(force=True); pg.wait_for_timeout(300)
         try:
             check('title')
-            pg.locator('.title .sub').click(); pg.wait_for_timeout(400); check('adult'); pg.locator('.title .big').click(); pg.wait_for_timeout(400); pg.locator('.title .big').click(); pg.wait_for_timeout(400); check('story'); pg.locator('.title .big').click(); pg.wait_for_timeout(500); check('dialog'); adv(); pg.wait_for_timeout(300); adv()
+            pg.locator('.title .sub').nth(0).click(); pg.wait_for_timeout(400); check('adult'); pg.locator('.title .big').click(); pg.wait_for_timeout(400); pg.locator('.title .sub').nth(1).click(); pg.wait_for_timeout(400); check('src'); pg.locator('.title .big').click(); pg.wait_for_timeout(400); pg.locator('.title .big').click(); pg.wait_for_timeout(400); check('story'); pg.locator('.title .big').click(); pg.wait_for_timeout(500); check('dialog'); adv(); pg.wait_for_timeout(300); adv()
             tp(-10, 9.8); check('night-roam'); abtn(); pg.wait_for_timeout(2300); adv()
             tp(-8, 8.4); check('morning-room'); abtn(); pg.wait_for_timeout(2400); adv()
             pg.evaluate("() => { const g = window.__g; g.set(s => ({ task: { ...s.task, jump: 4 }, g: { ...s.g, sero: 80 } })) }")
