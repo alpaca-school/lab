@@ -27,3 +27,18 @@
 
 ## 2026-12-12 BGM追加
 - bgm.js：Web Audioでその場で作る琉球音階のゆったりしたループ（外部素材なし）。はじめるボタンで開始、音ボタンでON/OFF、別タブで一時停止
+
+## 2026-12-12 引き継ぎ・ブランチ作成
+- 試遊用ページ（非公開）で佐渡山さんが試遊 → 「BGMがない」と指摘 → bgm.js を追加済み（上記）。音そのものの確認は実機でまだ
+- 開発の続きを ChatGPT に任せる方針に決定。ChatGPTからはローカルのフォルダが見えないため、GitHub に作業用ブランチを作成
+  - ブランチ：alpaca-school/lab の `work/kaou-monjoya`（PR・公開なし、main未変更）
+  - alpaca-school/lab は Public。ブランチの中身は誰でも読める状態になる点を、佐渡山さんが了承済み
+  - ブランチごとの確認用URLが自動作成される設定かは未確認
+- ChatGPT作成の「ゲームアイコン v1」（文字なし・文書・赤い印・黒い印・筆）が存在すると報告あり。現物は未確認・未取り込み
+- 保存場所：Obsidian 【Layer 2】studio/03_html-GAS-JS_projects/Claude-cowork/花押朱印黒印ゲーム/kaou-monjoya/、ローカル Desktop/github/lab/kaou-monjoya/
+
+## 今後の流れ（決定）
+1. 作業ブランチ `work/kaou-monjoya` でChatGPTが開発（WORKLOGに日付つきで記録）
+2. iPhone実機確認 → アイコン → ラボ一覧追加
+3. PR → CI → 佐渡山さんの承認 → main へ → デプロイ確認
+4. デプロイ確認後、佐渡山さんの承認を得て作業ブランチを削除（main に入ったことを確認してから）
