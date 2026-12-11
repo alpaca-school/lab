@@ -7,7 +7,7 @@ import path from 'node:path';
 import { execSync } from 'node:child_process';
 
 const ROOT = process.cwd();
-const SKIP = new Set(['node_modules', 'test-results', 'qa', 'lab-common', 'playwright-report', 'tools', 'starter-kit']);
+const SKIP = new Set(['node_modules', 'test-results', 'qa', 'lab-common', 'playwright-report', 'tools', 'starter-kit', 'shared']);
 // ゲームフォルダの中の、ソース・テスト用フォルダ（公開ページではない）
 const NESTED_SKIP = new Set(['source', 'src', 'node_modules', 'qa', 'test-results']);
 const RULES = [
