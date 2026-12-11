@@ -5,7 +5,7 @@
   "category": "理科・生活（植物・さいばい）",
   "icon": "🍠",
   "status": "開発中",
-  "visible": false,
+  "visible": true,
   "sort_order": null,
   "pwa": false
 }
