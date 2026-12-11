@@ -13,6 +13,7 @@ const lerpAng = (a, b, k) => { let d = ((b - a + Math.PI) % (Math.PI * 2) + Math
 
 // ===== 空と光 =====
 const PRE = {
+  hanasaka: { bg: '#4a5c9e', sky: '#d4dcff', gr: '#5a6a80', hi: 1.0, sun: '#eef2ff', si: .95 },
   night: { bg: '#1b2350', sky: '#8a98ff', gr: '#203040', hi: .55, sun: '#a8b4ff', si: .35 },
   morning: { bg: '#bfe6ff', sky: '#ffffff', gr: '#88aa77', hi: .75, sun: '#fff2d8', si: .85 },
   noon: { bg: '#8fd3ff', sky: '#ffffff', gr: '#88aa77', hi: .8, sun: '#ffffff', si: .9 },
@@ -26,7 +27,7 @@ function timeOf(s) {
   if (s.scene === 'morning') return s.night ? 'night' : 'morning'
   if (s.scene === 'domino') return 'morning'
   if (s.scene === 'town') return 'noon'
-  if (s.scene === 'hanasaka') return 'night'
+  if (s.scene === 'hanasaka') return 'hanasaka'
   if (s.scene === 'ending') return s.sub === 'future' ? 'future' : 'sunset'
   if (s.scene === 'result') return 'sunset'
   return 'evening'
@@ -232,7 +233,7 @@ function Deigo() {
     m.count = 0; return m
   }, [])
   const pGeo = useMemo(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(80 * 3), 3)); return g }, [])
-  const aGeo = useMemo(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(90 * 3), 3)); return g }, [])
+  const aGeo = useMemo(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(240 * 3), 3)); return g }, [])
   const tmp = useMemo(() => new THREE.Object3D(), [])
   useFrame(({ clock }, dt) => {
     const t = clock.elapsedTime, v = vis.current
@@ -259,12 +260,24 @@ function Deigo() {
     ash.current.visible = !!act
     if (act) {
       const k = (rt.clock - A.t0)
-      for (let i = 0; i < 90; i++) {
-        const u = Math.max(0, Math.min(1, (k - i * .012) / 1.6)), sx = 0, sy = 2, sz = 5.2
+      const N = A.type === 'mine' ? 240 : 90, sx = 0, sy = 2, sz = 5.2
+      for (let i = 0; i < 240; i++) {
+        if (i >= N) { aa[i * 3 + 1] = -50; continue }
         if (A.type === 'mine') {
-          const tx = data.centers[i % 7][0] * 1.1, ty = data.centers[i % 7][1], tz = data.centers[i % 7][2]
-          aa[i * 3] = sx + (tx - sx) * u + Math.sin(i * 7) * .4 * Math.sin(u * Math.PI); aa[i * 3 + 1] = sy + (ty - sy) * u + Math.sin(u * Math.PI) * 3; aa[i * 3 + 2] = sz + (tz - sz) * u
+          // パラパラ：ひとつぶずつ ばらばらの 時間に、ばらばらの 方向へ 舞って おちる
+          const r1 = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1, r2 = Math.abs(Math.sin(i * 78.233) * 12345.678) % 1, r3 = Math.abs(Math.sin(i * 39.346) * 9876.543) % 1
+          const t0 = r1 * 1.2, dur = 1.3 + r2 * .9
+          const u = Math.max(0, Math.min(1, (k - t0) / dur))
+          if (u <= 0) { aa[i * 3 + 1] = -50; continue }
+          const c = data.centers[i % 7], tx = c[0] * 1.1 + (r2 - .5) * 2.6, ty = c[1] + (r3 - .5) * 1.8, tz = c[2] + (r1 - .5) * 2.6
+          const hx = sx + (r3 - .5) * .8, hy = sy + 1.2
+          // 手元 → ふわっと 上へ（前半）→ 木の まわりへ ひらひら 落ちる（後半）
+          const up = Math.min(1, u * 2), dn = Math.max(0, u * 2 - 1)
+          const px = hx + (tx - hx) * up, pz = sz + (tz - sz) * up
+          const py = up < 1 ? hy + (ty + 1.5 - hy) * up + Math.sin(up * Math.PI) * 1.2 : ty + 1.5 - dn * 1.5
+          aa[i * 3] = px + Math.sin(k * 5 + i) * .22 * (dn + .3); aa[i * 3 + 1] = py; aa[i * 3 + 2] = pz + Math.cos(k * 4 + i * 1.3) * .22 * (dn + .3)
         } else {
+          const u = Math.max(0, Math.min(1, (k - i * .012) / 1.6))
           aa[i * 3] = sx + Math.sin(i * 3.1) * u * 2; aa[i * 3 + 1] = sy + Math.sin(u * Math.PI) * 1.5 - u * 2; aa[i * 3 + 2] = sz - u * 1.5 + Math.cos(i * 1.7) * u
         }
       }
@@ -287,7 +300,7 @@ function Deigo() {
     </group>
     <primitive object={flowers} />
     <points ref={petals} geometry={pGeo}><pointsMaterial color="#ff4a52" size={.28} /></points>
-    <points ref={ash} geometry={aGeo} position={[0, 0, 0]}><pointsMaterial color="#ffb0d0" size={.32} /></points>
+    <points ref={ash} geometry={aGeo} frustumCulled={false} position={[0, 0, 0]}><pointsMaterial color="#ffb0d0" size={.2} sizeAttenuation /></points>
   </group>
 }
 
