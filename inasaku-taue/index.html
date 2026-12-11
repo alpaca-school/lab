@@ -229,6 +229,60 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* ---------- BGM（外部音源なし・Web Audioで生成） ---------- */
+  let bgmCtx = null, bgmMaster = null, bgmTimer = null, bgmStarted = false, bgmMuted = false, bgmStep = 0;
+  const BGM_NOTES = [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 440.00, 349.23];
+  function bgmTone(freq, when, dur = 0.75, level = 0.026, type = "triangle") {
+    if (!bgmCtx || !bgmMaster) return;
+    const osc = bgmCtx.createOscillator();
+    const gain = bgmCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, when);
+    gain.gain.setValueAtTime(0.0001, when);
+    gain.gain.exponentialRampToValueAtTime(level, when + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    osc.connect(gain); gain.connect(bgmMaster);
+    osc.start(when); osc.stop(when + dur + 0.05);
+  }
+  function scheduleBgm() {
+    if (!bgmStarted || !bgmCtx) return;
+    const now = bgmCtx.currentTime + 0.08;
+    for (let i = 0; i < 6; i++) {
+      const n = BGM_NOTES[(bgmStep + i) % BGM_NOTES.length];
+      bgmTone(n, now + i * 0.8, 0.68, 0.018, "triangle");
+      if (i % 2 === 0) bgmTone(n / 2, now + i * 0.8, 1.25, 0.009, "sine");
+    }
+    bgmStep = (bgmStep + 6) % BGM_NOTES.length;
+    bgmTimer = window.setTimeout(scheduleBgm, 4300);
+  }
+  function startBgm() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!bgmCtx) {
+      bgmCtx = new AudioContextClass();
+      bgmMaster = bgmCtx.createGain();
+      bgmMaster.gain.value = bgmMuted ? 0 : 0.45;
+      bgmMaster.connect(bgmCtx.destination);
+    }
+    if (bgmCtx.state === "suspended") bgmCtx.resume().catch(() => {});
+    if (bgmStarted) return;
+    bgmStarted = true;
+    scheduleBgm();
+  }
+  function stopBgm() {
+    bgmStarted = false;
+    if (bgmTimer) window.clearTimeout(bgmTimer);
+    bgmTimer = null;
+  }
+  function setBgmMuted(muted) {
+    bgmMuted = muted;
+    if (bgmMaster && bgmCtx) {
+      bgmMaster.gain.cancelScheduledValues(bgmCtx.currentTime);
+      bgmMaster.gain.setTargetAtTime(muted ? 0 : 0.45, bgmCtx.currentTime, 0.03);
+    }
+    if (!muted && !bgmStarted) startBgm();
+  }
+
   /* ---------- 文章 ---------- */
   const T = {
     title: "もみから 田《た》うえへ",
@@ -720,12 +774,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function startGame() { misses = [0, 0, 0, 0, 0]; gridMarks = []; core.showScreen("screen-play"); goStage(0); }
   $("start-btn").addEventListener("click", () => core.showScreen("screen-intro"));
-  $("intro-go").addEventListener("click", () => { core.beep("start"); startGame(); });
-  $("retry-btn").addEventListener("click", startGame);
-  $("again-btn").addEventListener("click", startGame);
-  $("home-btn").addEventListener("click", () => { stopAnim(); core.showScreen("screen-title"); });
-  $("sound-btn").addEventListener("click", (e) => core.toggleMute(e.currentTarget));
-  document.querySelectorAll("[data-go]").forEach((el) => el.addEventListener("click", () => { stopAnim(); core.showScreen(el.dataset.go); }));
+  $("intro-go").addEventListener("click", () => { startBgm(); core.beep("start"); startGame(); });
+  $("retry-btn").addEventListener("click", () => { startBgm(); startGame(); });
+  $("again-btn").addEventListener("click", () => { startBgm(); startGame(); });
+  $("home-btn").addEventListener("click", () => { stopAnim(); stopBgm(); core.showScreen("screen-title"); });
+  $("sound-btn").addEventListener("click", (e) => {
+    const muted = core.toggleMute(e.currentTarget);
+    setBgmMuted(muted);
+  });
+  document.querySelectorAll("[data-go]").forEach((el) => el.addEventListener("click", () => {
+    stopAnim();
+    if (el.dataset.go === "screen-title") stopBgm();
+    core.showScreen(el.dataset.go);
+  }));
+  window.addEventListener("pagehide", stopBgm);
 
   // QA用：?stage=3 で途中から
   const qs = new URLSearchParams(location.search).get("stage");
