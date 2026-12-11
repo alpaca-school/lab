@@ -8,6 +8,8 @@ import { execSync } from 'node:child_process';
 
 const ROOT = process.cwd();
 const SKIP = new Set(['node_modules', 'test-results', 'qa', 'lab-common', 'playwright-report', 'tools', 'starter-kit']);
+// ゲームフォルダの中の、ソース・テスト用フォルダ（公開ページではない）
+const NESTED_SKIP = new Set(['source', 'src', 'node_modules', 'qa', 'test-results']);
 const RULES = [
   ['共通CSSがありません', /href="\.\.\/lab-common\/lab-common\.css(\?[^"]*)?"/, '<head> に <link rel="stylesheet" href="../lab-common/lab-common.css?v=20261204"> を追加（tools/lab_publish.py が自動で入れます）'],
   ['viewport 指定がありません', /<meta[^>]+name=["']viewport["']/i, '<meta name="viewport" content="width=device-width,initial-scale=1"> を追加', true],
@@ -21,7 +23,7 @@ for (const d of dirs) {
   const walk = (dir, depth) => {
     for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
       const rel = `${dir}/${e.name}`;
-      if (e.isDirectory() && !e.name.startsWith('.')) walk(rel, depth + 1);
+      if (e.isDirectory() && !e.name.startsWith('.') && !NESTED_SKIP.has(e.name)) walk(rel, depth + 1);
       else if (e.name.endsWith('.html')) (depth === 1 ? pages : deep).push(rel);
     }
   };
