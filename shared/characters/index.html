@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>キャラ部品集｜アルパカすく〜るラボ</title>
+<style>
+body{margin:0;background:#fdf6e9;font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif;color:#3c3026}
+main{max-width:430px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 14px 40px}
+h1{font-size:20px;margin:0 0 4px}p{font-size:13px;margin:0 0 14px;color:#6b5a4a}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{background:#fff;border:3px solid #5a4636;border-radius:18px;padding:8px;text-align:center;font-weight:700;font-size:13px}
+.card img{width:100%;display:block}
+canvas{width:100%;height:260px;display:block;background:linear-gradient(#cfe8f3,#fdf6e9);border:3px solid #5a4636;border-radius:18px;margin:6px 0 6px;touch-action:none}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs button{font:inherit;font-weight:700;font-size:13px;border:3px solid #5a4636;background:#fff;border-radius:999px;padding:6px 12px}
+.tabs button.on{background:#ffd84a}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js"}}</script>
+</head><body><main>
+<h1>キャラ部品集</h1>
+<p>2Dの顔アイコン（会話の吹き出し用）と、3Dのキャラ（ゲームの中用）です。</p>
+<div class="grid" id="faces"></div>
+<h1 style="margin-top:20px">3Dキャラ</h1>
+<canvas id="cv"></canvas>
+<div class="tabs" id="tabs"></div>
+</main>
+<script type="module">
+import * as THREE from 'three'
+import { makeCharacter, animateRig } from './3d/chars3d.js'
+const LIST = [['harly','ハーリー'],['sarabanji','サラバンジ'],['kagi','カーギー'],['ganjuu','ガンジュー'],['shizu','シズおばぁ']]
+document.getElementById('faces').innerHTML = LIST.map(([id,n])=>`<div class="card"><img src="2d/${id}.svg" alt="${n}">${n}</div>`).join('')
+const cv = document.getElementById('cv')
+const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); r.setPixelRatio(Math.min(2, devicePixelRatio))
+const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, .1, 100)
+sc.add(new THREE.HemisphereLight(0xffffff, 0xd8c8a8, 1.6)); const dl = new THREE.DirectionalLight(0xffffff, 1.4); dl.position.set(3, 6, 4); sc.add(dl)
+const ground = new THREE.Mesh(new THREE.CircleGeometry(2.2, 40), new THREE.MeshLambertMaterial({ color: 0xbfe3a6 })); ground.rotation.x = -Math.PI/2; sc.add(ground)
+let rig = null, spin = 0
+function show(id){ if(rig) sc.remove(rig.g); rig = makeCharacter(id); sc.add(rig.g)
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.id===id)) }
+document.getElementById('tabs').innerHTML = LIST.map(([id,n])=>`<button data-id="${id}">${n}</button>`).join('')
+document.getElementById('tabs').onclick = e => { const id = e.target.dataset.id; if (id) show(id) }
+let drag = null; cv.onpointerdown = e => drag = e.clientX; window.onpointerup = () => drag = null
+cv.onpointermove = e => { if (drag !== null) { spin += (e.clientX - drag) * .01; drag = e.clientX } }
+show('sarabanji')
+function size(){ const w = cv.clientWidth, h = cv.clientHeight; r.setSize(w, h, false); cam.aspect = w/h; cam.updateProjectionMatrix() }
+const clock = new THREE.Clock()
+function loop(){ size(); const t = clock.getElapsedTime()
+  cam.position.set(Math.sin(spin)*6.2, 3.2, Math.cos(spin)*6.2); cam.lookAt(0, 1.5, 0)
+  if (rig){ rig.g.rotation.y = .5; animateRig(rig, t, false) }
+  r.render(sc, cam); requestAnimationFrame(loop) }
+loop()
+</script></body></html>
