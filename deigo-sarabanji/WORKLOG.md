@@ -95,3 +95,9 @@
 - npm audit：vite/esbuild の開発サーバー用の警告 2件（配布HTMLには入らない）。バージョン更新は破壊的変更のため見送り
 - 未対応：§17 出典・参考文献の画面、§3.2 ゲーム中のホームアイコン、§29 BudouX。漢字の学年表との機械照合は未実施（「未照合」）
 - 未了：§24 の公開確認（iPhone実機・項目別確認）
+
+## 2026-12-11 共通CSSの追加（静的構造チェックの修正）
+- 共通CSS（../lab-common/lab-common.css?v=20261204）が入っていなかったため、main の「Lab common CSS / nav pause QA」が失敗していた。index.html の head に追加した。
+- source/index.html は Vite の開発用のページで、公開するゲーム画面ではない。tools/lab_static_check.mjs を直し、ゲームフォルダの中の source/・src/・node_modules/・qa/ は検査しないようにした。
+- 注意：source から作り直したときは、ビルドしてできた index.html にも、この共通CSSの行を入れること（tools/lab_publish.py を通せば自動で入る）。
+- 確認したこと：静的構造チェックは OK。ブラウザでタイトル画面を開き、共通CSSが読み込まれること、コンソールにエラーが出ないことを確かめた。
