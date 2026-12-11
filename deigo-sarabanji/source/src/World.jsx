@@ -215,22 +215,59 @@ function Bench() {
   return <group><primitive object={g} /><sprite ref={sp} position={[P.sun[0], 2.6, P.sun[2]]} scale={[1.5, 1.5, 1]}><spriteMaterial transparent depthWrite={false} map={emojiTex('☀️')} /></sprite></group>
 }
 
+// ===== 本物らしい デイゴの 木 =====
+function makeDeigoTree() {
+  let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z)
+  const t = new THREE.Group(), tips = []
+  const BARK = ['#85715f', '#76634f', '#8f7b68', '#6d5a48']
+  const limb = (a, b, r0, r1) => {
+    const d = b.clone().sub(a), len = d.length()
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, len, 7), M(BARK[Math.floor(rnd() * 4)]))
+    m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(V3(0, 1, 0), d.normalize()); t.add(m)
+  }
+  // みき：ねもとが ひろがり、ごつごつ
+  const tp = [V3(0, 0, 0), V3(.18, 1.3, .1), V3(-.12, 2.7, .18), V3(.05, 4.1, 0)], tr = [1.05, .85, .7, .56]
+  for (let i = 0; i < 3; i++) limb(tp[i], tp[i + 1], tr[i], tr[i + 1])
+  for (let i = 0; i < 6; i++) { // 板根（ねもとの ひれ）
+    const a = i / 6 * Math.PI * 2 + rnd() * .5, r = 1.0 + rnd() * .5
+    const m = new THREE.Mesh(new THREE.ConeGeometry(.5, 1.5, 4), M('#7a6753')); m.position.set(Math.cos(a) * r * .75, .55, Math.sin(a) * r * .75)
+    m.rotation.set(Math.sin(a) * .6, 0, -Math.cos(a) * .6); m.scale.set(1, 1, .45); m.rotation.y = -a; t.add(m)
+  }
+  for (let i = 0; i < 16; i++) { // トゲ
+    const a = rnd() * Math.PI * 2, y = 1 + rnd() * 2.8, r = .78 - y * .05
+    const m = new THREE.Mesh(new THREE.ConeGeometry(.07, .24, 4), M('#4f4034')); m.position.set(Math.cos(a) * r, y, Math.sin(a) * r)
+    m.rotation.set(Math.sin(a) * 1.2, 0, -Math.cos(a) * 1.2); t.add(m)
+  }
+  const grow = (a, az, el, len, r, depth) => {
+    const dir = V3(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el))
+    const b = a.clone().addScaledVector(dir, len * (.85 + rnd() * .3))
+    limb(a, b, r, r * .66)
+    if (depth === 0) { tips.push(b.clone()); return }
+    const n = depth === 2 ? 2 + (rnd() > .6 ? 1 : 0) : 2
+    for (let k = 0; k < n; k++) grow(b, az + (k - (n - 1) / 2) * (.7 + rnd() * .5), Math.max(.12, el + (rnd() - .35) * .35), len * .76, r * .62, depth - 1)
+  }
+  for (let i = 0; i < 5; i++) grow(tp[3], i / 5 * Math.PI * 2 + rnd() * .6, .45 + rnd() * .3, 1.75, .34, 2)
+  for (let i = 0; i < 2; i++) grow(tp[2], i * Math.PI + .8 + rnd(), .25 + rnd() * .15, 1.65, .28, 2)
+  return { group: t, tips }
+}
 // ===== デイゴ =====
 const FLOWERS = 190
 function Deigo() {
   const bloom = useSel(s => s.bloom)
   const leaves = useRef(), petals = useRef(), ash = useRef(), vis = useRef({ b: 0 })
+  const tree = useMemo(makeDeigoTree, [])
   const data = useMemo(() => {
-    const centers = [[0, 5.2, 0, 1.9], [2.2, 4.6, .4, 1.4], [-2.1, 4.7, -.2, 1.5], [.5, 4.4, 2, 1.3], [-.4, 4.6, -2, 1.3], [1.4, 5.8, -1, 1.2], [-1.3, 5.9, 1, 1.1]]
+    const tips = tree.tips, centers = [0, 1, 2, 3, 4, 5, 6].map(i => { const q = tips[Math.floor(i * tips.length / 7)]; return [q.x * .8, q.y, q.z * .8, 1.5] })
     const pts = []
     for (let i = 0; i < FLOWERS; i++) {
-      const c = centers[i % centers.length], u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, r = c[3] * (.95 + Math.random() * .15)
-      const s = Math.sqrt(1 - u * u); pts.push([c[0] + s * Math.cos(th) * r, c[1] + Math.abs(u) * r * .9 - .1, c[2] + s * Math.sin(th) * r, Math.random()])
+      const q = tips[i % tips.length], u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, r = .35 + Math.random() * .5, s = Math.sqrt(1 - u * u)
+      pts.push([q.x + s * Math.cos(th) * r, q.y + Math.abs(u) * r * 1.1 + .1, q.z + s * Math.sin(th) * r, Math.random()])
     }
-    return { centers, pts }
-  }, [])
+    return { centers, pts, tips }
+  }, [tree])
   const flowers = useMemo(() => {
-    const m = new THREE.InstancedMesh(new THREE.ConeGeometry(.16, .5, 5), new THREE.MeshLambertMaterial({ color: '#e3242b', flatShading: true }), FLOWERS)
+    const m = new THREE.InstancedMesh(new THREE.ConeGeometry(.15, .55, 5), new THREE.MeshLambertMaterial({ color: '#f02a1c', emissive: '#a01008', emissiveIntensity: .35, flatShading: true }), FLOWERS)
     m.count = 0; return m
   }, [])
   const pGeo = useMemo(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(80 * 3), 3)); return g }, [])
@@ -242,7 +279,7 @@ function Deigo() {
     const n = Math.floor(v.b * FLOWERS); flowers.count = n
     for (let i = 0; i < n; i++) {
       const [x, y, z, ph] = data.pts[i]; const grow = Math.min(1, (v.b * FLOWERS - i) / 8)
-      tmp.position.set(x, y + Math.sin(t * 1.5 + ph * 6) * .04, z); tmp.rotation.set(Math.PI + ph, ph * 6, ph * 2); tmp.scale.setScalar(.3 + grow * .7)
+      tmp.position.set(x, y + Math.sin(t * 1.5 + ph * 6) * .04, z); tmp.rotation.set((ph - .5) * 1.3, ph * 6, (ph * 7 % 1 - .5) * 1.3); tmp.scale.setScalar(.3 + grow * .7)
       tmp.updateMatrix(); flowers.setMatrixAt(i, tmp.matrix)
     }
     flowers.instanceMatrix.needsUpdate = true
@@ -286,18 +323,11 @@ function Deigo() {
       ash.current.material.color.set(A.type === 'mine' ? '#ffb0d0' : '#9a9a9a')
     }
   })
-  const g = useMemo(() => {
-    const t = new THREE.Group()
-    const tr = new THREE.Mesh(new THREE.CylinderGeometry(.55, .9, 4.2, 8), M('#8b7765')); tr.position.y = 2.1; t.add(tr)
-    ;[[1.6, .5, .5], [-1.6, .4, -.5], [.3, .5, 1.6], [-.2, .5, -1.6], [0, .2, 0]].forEach(([x, rz, rx]) => {
-      const b = new THREE.Mesh(new THREE.CylinderGeometry(.14, .3, 2.6, 6), M('#8b7765')); b.position.set(x * .6, 4.6, rx * .6); b.rotation.set(rx * .4, 0, -x * .35); t.add(b)
-    })
-    return t
-  }, [])
+  const g = tree.group
   return <group position={P.deigo}>
     <primitive object={g} />
     <group ref={leaves} position={[0, 4.2, 0]}>
-      {data.centers.map(([x, y, z, r], i) => <mesh key={i} position={[x, y - 4.2, z]}><icosahedronGeometry args={[r * .85, 0]} /><meshLambertMaterial color="#5aa54e" flatShading /></mesh>)}
+      {data.tips.flatMap((q, i) => [0, 1].map(j => <mesh key={i + '-' + j} position={[q.x + (j ? .45 : -.3), q.y - 4.2 - .15 + j * .2, q.z + (j ? -.3 : .35)]} scale={[1, .5, 1]}><icosahedronGeometry args={[.62 + (i % 3) * .1, 0]} /><meshLambertMaterial color={(i + j) % 2 ? '#5fa84a' : '#7bbd57'} flatShading /></mesh>))}
     </group>
     <primitive object={flowers} />
     <points ref={petals} geometry={pGeo}><pointsMaterial color="#ff4a52" size={.28} /></points>
