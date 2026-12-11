@@ -57,3 +57,13 @@
 - `<meta name="robots" content="noindex">` は維持。
 - 実機未確認：iPhoneでの3D描画の重さ、花押なぞり感度、BGM音量、実タッチ44px、Safari/Braveでの見切れ。
 - 構文確認は、このチャット環境からGitHubブランチをローカルcloneできず未実施。GitHub上の更新内容を読み戻して差分確認する。
+
+
+## 2026-12-12 GitHub Pages実機QA用の初期配信準備
+- 佐渡山さんの希望により、Macと同一Wi-Fiが不要なGitHub PagesでのiPhone実機QAを準備。
+- QA専用の別リポジトリ `alpaca-school/kaou-monjoya-qa` を用いる方針。本番 `alpaca-school/lab` のPagesがmain連動のため、既存配信元は切り替えない。
+- `kaou-monjoya/qa-pages-create.sh` を `work/kaou-monjoya` に新規追加。Mac上で `gh` を使って、作業ブランチのゲーム必要ファイルと共通CSSだけを別リポジトリに初期コピーし、Pagesを有効化する手順を自動化した。
+- QA用ルートindexにはnoindex,nofollowを設定。ゲーム内のnoindexも維持。Public公開のため、URLを知る人は閲覧できる。
+- QAサイトの作成・配信実行は**未実施**（現接続にリポジトリ新規作成/Pages設定の操作権限がないため）。URLは未検証。
+- iPhone Safari/Brave実機試験も未実施。
+- 本番lab/main、PR、ラボ一覧、本番Pages設定には変更なし。
