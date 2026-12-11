@@ -281,7 +281,7 @@ async function chapter2() {
   hankoBtn.setAttribute('aria-label', 'はんこを おす')
   controls().appendChild(hankoBtn)
 
-  let doneCount = 0, patience = 100, hankoOn = false
+  let doneCount = 0, patience = 100, hankoOn = false, letterBusy = false
   const ctx = cv.getContext('2d')
   let W = 0, H = 0, pts = [], prog = 0, pathIdx = 0
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -314,6 +314,9 @@ async function chapter2() {
   let resolveAll
   const allDone = new Promise(r => { resolveAll = r })
   async function finishLetter(byHanko) {
+    if (letterBusy || doneCount >= TOTAL) return
+    letterBusy = true
+    hankoBtn.disabled = true
     if (byHanko) { stampMark.classList.add('on'); sfx('success') } else sfx('success')
     doneCount++
     letter.classList.remove('slide'); void letter.offsetWidth; letter.classList.add('slide')
@@ -324,17 +327,30 @@ async function chapter2() {
       hankoOn = true; hankoBtn.hidden = false; hankoBtn.classList.add('glow')
       say('まにあわないねぇ…。はんこを つかってごらん。ポンと おすだけで いいんだよ。')
     }
+    hankoBtn.disabled = false
+    letterBusy = false
   }
 
   let tracing = false
   const near = (e) => {
-    const r = cv.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top
+    const r = cv.getBoundingClientRect()
+    const samples = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [e]
     let moved = false
-    while (prog < pts.length - 1) {
-      const p = pts[prog + 1]
-      if (Math.hypot(p.x - x, p.y - y) < 34) { prog++; moved = true } else break
+    for (const sample of samples) {
+      const x = sample.clientX - r.left, y = sample.clientY - r.top
+      // iPhoneで指が速く動いても、直近の点を少し飛び越えて追いつけるようにする
+      let best = prog
+      const lookAhead = Math.min(pts.length - 1, prog + 12)
+      for (let i = prog + 1; i <= lookAhead; i++) {
+        const p = pts[i]
+        if (Math.hypot(p.x - x, p.y - y) < 38) best = i
+      }
+      if (best > prog) { prog = best; moved = true }
     }
-    if (moved) { draw(); if (prog >= pts.length - 1) { tracing = false; finishLetter(false) } }
+    if (moved) {
+      draw()
+      if (prog >= pts.length - 1) { tracing = false; finishLetter(false) }
+    }
   }
   cv.addEventListener('pointerdown', e => { tracing = true; cv.setPointerCapture(e.pointerId); near(e) })
   cv.addEventListener('pointermove', e => { if (tracing) near(e) })
