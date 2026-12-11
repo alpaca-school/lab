@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import World, { act } from './World'
-import { get, set, rt, useStore } from './store'
+import { get, set, reset, rt, useStore } from './store'
 import { initAudio, sfx, setMuted } from './audio'
-import { startGame, pushDomino, onJump, runMove, finishMini, abortMini, addG, toast, BADGES, PROMISES, NPC } from './flow'
+import { startGame, startChapter, pushDomino, onJump, runMove, finishMini, abortMini, addG, toast, BADGES, PROMISES, NPC } from './flow'
 
 // ===== ふりがな：漢字《かんじ》 → <ruby> =====
 export function R({ t }) {
@@ -46,10 +46,25 @@ function MuteBtn() {
   return <button className="mute" aria-label="おと" onClick={() => { const m = !s.muted; set({ muted: m }); setMuted(m) }}>{s.muted ? '🔇' : '🔊'}</button>
 }
 
+function HomeBtn() {
+  const [ask, setAsk] = useState(false)
+  useEffect(() => { if (!ask) return; const t = setTimeout(() => setAsk(false), 3000); return () => clearTimeout(t) }, [ask])
+  const go = () => { sfx('tap'); if (!ask) { setAsk(true); return } setAsk(false); reset({ muted: get().muted }); set({ scene: 'title', sub: null, dialog: null, choice: null, fade: null }) }
+  return <button className={'homebtn' + (ask ? ' ask' : '')} aria-label="タイトルへ もどる" onClick={go}>{ask ? <R t={'もどる？'} /> : '🏠'}</button>
+}
+
 function Title() {
   const [got] = useState(() => { try { return JSON.parse(localStorage.getItem('chimu-deigo-badges') || '[]').length } catch (e) { return 0 } })
   const [view, setView] = useState('title')
   const go = () => { initAudio(); sfx('ok'); startGame() }
+  if (view === 'chap') return <div className="title"><div className="tcard info">
+    <div className="tsub"><R t={'とちゅうから 始《はじ》める'} /></div>
+    <div className="chaplist">
+      {[[2, '第《だい》2章《しょう》　町《まち》の こまった'], [3, '第《だい》3章《しょう》　スマホの かみなり雲《ぐも》'], [4, '第《だい》4章《しょう》　思《おも》いの 灰《はい》'], [5, 'エンディング']].map(([n, t]) =>
+        <button key={n} className="big" onClick={() => { initAudio(); sfx('ok'); startChapter(n) }}><R t={t} /></button>)}
+    </div>
+    <button className="sub" onClick={() => { sfx('tap'); setView('title') }}>もどる</button>
+  </div></div>
   if (view === 'story') return <div className="title"><div className="tcard info">
     <div className="tsub"><R t={'このゲームの お話《はなし》'} /></div>
     <ScrollHint className="infoscroll">
@@ -60,12 +75,21 @@ function Title() {
     <button className="big" onClick={go}>▶ はじめる</button>
     <button className="sub" onClick={() => { sfx('tap'); setView('title') }}>もどる</button>
   </div></div>
+  if (view === 'src') return <div className="title"><div className="tcard info">
+    <div className="tsub"><R t={'📚 出典《しゅってん》・参考《さんこう》'} /></div>
+    <ScrollHint className="infoscroll">
+      <p className="itx"><R t={'・アルパカすく〜るが 行《おこな》った 人権《じんけん》の 授業《じゅぎょう》（2026年《ねん》）の スライド'} /></p>
+      <p className="itx"><R t={'・日本《にほん》の 昔話《むかしばなし》「花《はな》さかじいさん」'} /></p>
+      <p className="itx"><R t={'ゲームの 内容《ないよう》は、授業《じゅぎょう》の 話《はなし》を やさしく 作《つく》りかえた ものです。ホルモンの はたらきの くわしい ことは、おとなの 人《ひと》に きいてね。'} /></p>
+    </ScrollHint>
+    <button className="big" onClick={() => { sfx('tap'); setView('title') }}>もどる</button>
+  </div></div>
   if (view === 'adult') return <div className="title"><div className="tcard info">
     <div className="tsub"><R t={'👪 おとなの 方《かた》へ'} /></div>
     <ScrollHint className="infoscroll">
       <p className="itx"><R t={'このゲームは、「自分《じぶん》も 相手《あいて》も 大切《たいせつ》にして ともに 生《い》きる 力《ちから》」を 考《かんが》える 人権《じんけん》の 授業《じゅぎょう》を もとに 作《つく》った 学習《がくしゅう》ゲームです。'} /></p>
       <p className="itx"><R t={'体《からだ》・気持《きも》ち・考《かんが》え・行動《こうどう》・結果《けっか》が ドミノの ように つながる ことを、ねむる・光《ひかり》を 浴《あ》びる・人《ひと》の 話《はなし》を 聞《き》く・助《たす》ける、といった 体験《たいけん》で 伝《つた》えます。'} /></p>
-      <p className="itx"><R t={'キャラクターと できごとは つくり話《ばなし》で、実在《じつざい》の 人《ひと》や 団体《だんたい》とは 関係《かんけい》ありません。医療《いりょう》の 診断《しんだん》や 助言《じょげん》では ありません。'} /></p>
+      <p className="itx"><R t={'キャラクターと できごとは つくり話《ばなし》で、実在《じつざい》の 人《ひと》や 団体《だんたい》とは 関係《かんけい》ありません。病気《びょうき》の 判断《はんだん》や 助言《じょげん》では ありません。'} /></p>
       <p className="itx"><R t={'個人《こじん》の 情報《じょうほう》は 集《あつ》めません。バッジの 記録《きろく》は、この 機器《きき》の 中《なか》だけに 残《のこ》ります。'} /></p>
     </ScrollHint>
     <button className="big" onClick={() => { sfx('tap'); setView('title') }}>もどる</button>
@@ -76,7 +100,9 @@ function Title() {
       <h1>サラバンジと<br /><span><R t={'デイゴの花《はな》'} /></span></h1>
       <p className="tlead"><R t={'自分《じぶん》も 相手《あいて》も 大切《たいせつ》に。\nこまった雲《ぐも》を はらして、島《しま》に 花《はな》を さかせよう。'} /></p>
       <button className="big" onClick={() => { sfx('tap'); setView('story') }}>▶ はじめる</button>
+      <button className="sub" onClick={() => { sfx('tap'); setView('chap') }}>{<R t={'📖 とちゅうから 始《はじ》める'} />}</button>
       <button className="sub" onClick={() => { sfx('tap'); setView('adult') }}>{<R t={'👪 おとなの 方《かた》へ'} />}</button>
+      <button className="sub" onClick={() => { sfx('tap'); setView('src') }}>{<R t={'📚 出典《しゅってん》'} />}</button>
       {got > 0 && <div className="tgot">あつめた バッジ {got} / 8</div>}
     </div>
   </div>
@@ -346,6 +372,7 @@ export default function App() {
     </Canvas>
     <Gauges />
     {scene !== 'title' && <MuteBtn />}
+    {scene !== 'title' && scene !== 'result' && <HomeBtn />}
     <TaskPanel /><TownPanel />
     <Controls />
     <DominoUI />

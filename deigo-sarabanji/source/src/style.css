@@ -172,3 +172,7 @@ h1 span { font-size: 36px; color: var(--deigo) }
 .infoscroll { overflow-y: auto; touch-action: pan-y; max-height: 46vh; text-align: left; padding: 4px 2px }
 .itx { font-size: 15px; line-height: 1.7; margin: 0 0 10px; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere }
 .tcard .sub { margin-top: 8px }
+.homebtn { position: absolute; top: calc(env(safe-area-inset-top) + 60px); right: 8px; min-width: 44px; height: 44px; padding: 0 8px; border-radius: 22px; border: none; background: rgba(255,255,255,.9); font-size: 18px; font-weight: 800; z-index: 27; box-shadow: 0 2px 8px rgba(0,0,0,.15) }
+.homebtn.ask { background: #ffe9a8; font-size: 14px }
+.chaplist{display:flex;flex-direction:column;gap:8px;margin:6px 0;max-height:46vh;overflow-y:auto}
+.chaplist .big{font-size:15px;padding:10px 12px}

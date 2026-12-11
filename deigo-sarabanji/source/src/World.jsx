@@ -13,6 +13,8 @@ const lerpAng = (a, b, k) => { let d = ((b - a + Math.PI) % (Math.PI * 2) + Math
 
 // ===== 空と光 =====
 const PRE = {
+  hanasaka: { bg: '#56b6f4', sky: '#ffffff', gr: '#88aa77', hi: .9, sun: '#fff6e4', si: .95 },
+  summer: { bg: '#4fb2f2', sky: '#ffffff', gr: '#88aa77', hi: .9, sun: '#fff6e4', si: .95 },
   night: { bg: '#1b2350', sky: '#8a98ff', gr: '#203040', hi: .55, sun: '#a8b4ff', si: .35 },
   morning: { bg: '#bfe6ff', sky: '#ffffff', gr: '#88aa77', hi: .75, sun: '#fff2d8', si: .85 },
   noon: { bg: '#8fd3ff', sky: '#ffffff', gr: '#88aa77', hi: .8, sun: '#ffffff', si: .9 },
@@ -26,9 +28,9 @@ function timeOf(s) {
   if (s.scene === 'morning') return s.night ? 'night' : 'morning'
   if (s.scene === 'domino') return 'morning'
   if (s.scene === 'town') return 'noon'
-  if (s.scene === 'hanasaka') return 'night'
-  if (s.scene === 'ending') return s.sub === 'future' ? 'future' : 'sunset'
-  if (s.scene === 'result') return 'sunset'
+  if (s.scene === 'hanasaka') return 'hanasaka'
+  if (s.scene === 'ending') return s.sub === 'future' ? 'future' : 'summer'
+  if (s.scene === 'result') return 'summer'
   return 'evening'
 }
 function Atmosphere() {
@@ -51,7 +53,7 @@ function Atmosphere() {
 
 // ===== 海 =====
 function Sea() {
-  const geo = useMemo(() => { const g = new THREE.PlaneGeometry(170, 170, 50, 50); g.rotateX(-Math.PI / 2); return g }, [])
+  const geo = useMemo(() => { const g = new THREE.PlaneGeometry(400, 400, 80, 80); g.rotateX(-Math.PI / 2); return g }, [])
   const base = useMemo(() => Float32Array.from(geo.attributes.position.array), [geo])
   const fr = useRef(0)
   useFrame(({ clock }) => {
@@ -213,26 +215,63 @@ function Bench() {
   return <group><primitive object={g} /><sprite ref={sp} position={[P.sun[0], 2.6, P.sun[2]]} scale={[1.5, 1.5, 1]}><spriteMaterial transparent depthWrite={false} map={emojiTex('☀️')} /></sprite></group>
 }
 
+// ===== 本物らしい デイゴの 木 =====
+function makeDeigoTree() {
+  let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z)
+  const t = new THREE.Group(), tips = []
+  const BARK = ['#85715f', '#76634f', '#8f7b68', '#6d5a48']
+  const limb = (a, b, r0, r1) => {
+    const d = b.clone().sub(a), len = d.length()
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, len, 7), M(BARK[Math.floor(rnd() * 4)]))
+    m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(V3(0, 1, 0), d.normalize()); t.add(m)
+  }
+  // みき：ねもとが ひろがり、ごつごつ
+  const tp = [V3(0, 0, 0), V3(.18, 1.3, .1), V3(-.12, 2.7, .18), V3(.05, 4.1, 0)], tr = [1.05, .85, .7, .56]
+  for (let i = 0; i < 3; i++) limb(tp[i], tp[i + 1], tr[i], tr[i + 1])
+  for (let i = 0; i < 6; i++) { // 板根（ねもとの ひれ）
+    const a = i / 6 * Math.PI * 2 + rnd() * .5, r = 1.0 + rnd() * .5
+    const m = new THREE.Mesh(new THREE.ConeGeometry(.5, 1.5, 4), M('#7a6753')); m.position.set(Math.cos(a) * r * .75, .55, Math.sin(a) * r * .75)
+    m.rotation.set(Math.sin(a) * .6, 0, -Math.cos(a) * .6); m.scale.set(1, 1, .45); m.rotation.y = -a; t.add(m)
+  }
+  for (let i = 0; i < 16; i++) { // トゲ
+    const a = rnd() * Math.PI * 2, y = 1 + rnd() * 2.8, r = .78 - y * .05
+    const m = new THREE.Mesh(new THREE.ConeGeometry(.07, .24, 4), M('#4f4034')); m.position.set(Math.cos(a) * r, y, Math.sin(a) * r)
+    m.rotation.set(Math.sin(a) * 1.2, 0, -Math.cos(a) * 1.2); t.add(m)
+  }
+  const grow = (a, az, el, len, r, depth) => {
+    const dir = V3(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el))
+    const b = a.clone().addScaledVector(dir, len * (.85 + rnd() * .3))
+    limb(a, b, r, r * .66)
+    if (depth === 0) { tips.push(b.clone()); return }
+    const n = depth === 2 ? 2 + (rnd() > .6 ? 1 : 0) : 2
+    for (let k = 0; k < n; k++) grow(b, az + (k - (n - 1) / 2) * (.7 + rnd() * .5), Math.max(.12, el + (rnd() - .35) * .35), len * .76, r * .62, depth - 1)
+  }
+  for (let i = 0; i < 5; i++) grow(tp[3], i / 5 * Math.PI * 2 + rnd() * .6, .45 + rnd() * .3, 1.75, .34, 2)
+  for (let i = 0; i < 2; i++) grow(tp[2], i * Math.PI + .8 + rnd(), .25 + rnd() * .15, 1.65, .28, 2)
+  return { group: t, tips }
+}
 // ===== デイゴ =====
 const FLOWERS = 190
 function Deigo() {
   const bloom = useSel(s => s.bloom)
   const leaves = useRef(), petals = useRef(), ash = useRef(), vis = useRef({ b: 0 })
+  const tree = useMemo(makeDeigoTree, [])
   const data = useMemo(() => {
-    const centers = [[0, 5.2, 0, 1.9], [2.2, 4.6, .4, 1.4], [-2.1, 4.7, -.2, 1.5], [.5, 4.4, 2, 1.3], [-.4, 4.6, -2, 1.3], [1.4, 5.8, -1, 1.2], [-1.3, 5.9, 1, 1.1]]
+    const tips = tree.tips, centers = [0, 1, 2, 3, 4, 5, 6].map(i => { const q = tips[Math.floor(i * tips.length / 7)]; return [q.x * .8, q.y, q.z * .8, 1.5] })
     const pts = []
     for (let i = 0; i < FLOWERS; i++) {
-      const c = centers[i % centers.length], u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, r = c[3] * (.95 + Math.random() * .15)
-      const s = Math.sqrt(1 - u * u); pts.push([c[0] + s * Math.cos(th) * r, c[1] + Math.abs(u) * r * .9 - .1, c[2] + s * Math.sin(th) * r, Math.random()])
+      const q = tips[i % tips.length], u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, r = .35 + Math.random() * .5, s = Math.sqrt(1 - u * u)
+      pts.push([q.x + s * Math.cos(th) * r, q.y + Math.abs(u) * r * 1.1 + .1, q.z + s * Math.sin(th) * r, Math.random()])
     }
-    return { centers, pts }
-  }, [])
+    return { centers, pts, tips }
+  }, [tree])
   const flowers = useMemo(() => {
-    const m = new THREE.InstancedMesh(new THREE.ConeGeometry(.16, .5, 5), new THREE.MeshLambertMaterial({ color: '#e3242b', flatShading: true }), FLOWERS)
+    const m = new THREE.InstancedMesh(new THREE.ConeGeometry(.15, .55, 5), new THREE.MeshLambertMaterial({ color: '#f02a1c', emissive: '#a01008', emissiveIntensity: .35, flatShading: true }), FLOWERS)
     m.count = 0; return m
   }, [])
   const pGeo = useMemo(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(80 * 3), 3)); return g }, [])
-  const aGeo = useMemo(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(90 * 3), 3)); return g }, [])
+  const aGeo = useMemo(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(240 * 3), 3)); return g }, [])
   const tmp = useMemo(() => new THREE.Object3D(), [])
   useFrame(({ clock }, dt) => {
     const t = clock.elapsedTime, v = vis.current
@@ -240,7 +279,7 @@ function Deigo() {
     const n = Math.floor(v.b * FLOWERS); flowers.count = n
     for (let i = 0; i < n; i++) {
       const [x, y, z, ph] = data.pts[i]; const grow = Math.min(1, (v.b * FLOWERS - i) / 8)
-      tmp.position.set(x, y + Math.sin(t * 1.5 + ph * 6) * .04, z); tmp.rotation.set(Math.PI + ph, ph * 6, ph * 2); tmp.scale.setScalar(.3 + grow * .7)
+      tmp.position.set(x, y + Math.sin(t * 1.5 + ph * 6) * .04, z); tmp.rotation.set((ph - .5) * 1.3, ph * 6, (ph * 7 % 1 - .5) * 1.3); tmp.scale.setScalar(.3 + grow * .7)
       tmp.updateMatrix(); flowers.setMatrixAt(i, tmp.matrix)
     }
     flowers.instanceMatrix.needsUpdate = true
@@ -259,12 +298,24 @@ function Deigo() {
     ash.current.visible = !!act
     if (act) {
       const k = (rt.clock - A.t0)
-      for (let i = 0; i < 90; i++) {
-        const u = Math.max(0, Math.min(1, (k - i * .012) / 1.6)), sx = 0, sy = 2, sz = 5.2
+      const N = A.type === 'mine' ? 240 : 90, sx = 0, sy = 2, sz = 5.2
+      for (let i = 0; i < 240; i++) {
+        if (i >= N) { aa[i * 3 + 1] = -50; continue }
         if (A.type === 'mine') {
-          const tx = data.centers[i % 7][0] * 1.1, ty = data.centers[i % 7][1], tz = data.centers[i % 7][2]
-          aa[i * 3] = sx + (tx - sx) * u + Math.sin(i * 7) * .4 * Math.sin(u * Math.PI); aa[i * 3 + 1] = sy + (ty - sy) * u + Math.sin(u * Math.PI) * 3; aa[i * 3 + 2] = sz + (tz - sz) * u
+          // パラパラ：ひとつぶずつ ばらばらの 時間に、ばらばらの 方向へ 舞って おちる
+          const r1 = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1, r2 = Math.abs(Math.sin(i * 78.233) * 12345.678) % 1, r3 = Math.abs(Math.sin(i * 39.346) * 9876.543) % 1
+          const t0 = r1 * 1.2, dur = 1.3 + r2 * .9
+          const u = Math.max(0, Math.min(1, (k - t0) / dur))
+          if (u <= 0) { aa[i * 3 + 1] = -50; continue }
+          const c = data.centers[i % 7], tx = c[0] * 1.1 + (r2 - .5) * 2.6, ty = c[1] + (r3 - .5) * 1.8, tz = c[2] + (r1 - .5) * 2.6
+          const hx = sx + (r3 - .5) * .8, hy = sy + 1.2
+          // 手元 → ふわっと 上へ（前半）→ 木の まわりへ ひらひら 落ちる（後半）
+          const up = Math.min(1, u * 2), dn = Math.max(0, u * 2 - 1)
+          const px = hx + (tx - hx) * up, pz = sz + (tz - sz) * up
+          const py = up < 1 ? hy + (ty + 1.5 - hy) * up + Math.sin(up * Math.PI) * 1.2 : ty + 1.5 - dn * 1.5
+          aa[i * 3] = px + Math.sin(k * 5 + i) * .22 * (dn + .3); aa[i * 3 + 1] = py; aa[i * 3 + 2] = pz + Math.cos(k * 4 + i * 1.3) * .22 * (dn + .3)
         } else {
+          const u = Math.max(0, Math.min(1, (k - i * .012) / 1.6))
           aa[i * 3] = sx + Math.sin(i * 3.1) * u * 2; aa[i * 3 + 1] = sy + Math.sin(u * Math.PI) * 1.5 - u * 2; aa[i * 3 + 2] = sz - u * 1.5 + Math.cos(i * 1.7) * u
         }
       }
@@ -272,22 +323,15 @@ function Deigo() {
       ash.current.material.color.set(A.type === 'mine' ? '#ffb0d0' : '#9a9a9a')
     }
   })
-  const g = useMemo(() => {
-    const t = new THREE.Group()
-    const tr = new THREE.Mesh(new THREE.CylinderGeometry(.55, .9, 4.2, 8), M('#8b7765')); tr.position.y = 2.1; t.add(tr)
-    ;[[1.6, .5, .5], [-1.6, .4, -.5], [.3, .5, 1.6], [-.2, .5, -1.6], [0, .2, 0]].forEach(([x, rz, rx]) => {
-      const b = new THREE.Mesh(new THREE.CylinderGeometry(.14, .3, 2.6, 6), M('#8b7765')); b.position.set(x * .6, 4.6, rx * .6); b.rotation.set(rx * .4, 0, -x * .35); t.add(b)
-    })
-    return t
-  }, [])
+  const g = tree.group
   return <group position={P.deigo}>
     <primitive object={g} />
     <group ref={leaves} position={[0, 4.2, 0]}>
-      {data.centers.map(([x, y, z, r], i) => <mesh key={i} position={[x, y - 4.2, z]}><icosahedronGeometry args={[r * .85, 0]} /><meshLambertMaterial color="#5aa54e" flatShading /></mesh>)}
+      {data.tips.flatMap((q, i) => [0, 1].map(j => <mesh key={i + '-' + j} position={[q.x + (j ? .45 : -.3), q.y - 4.2 - .15 + j * .2, q.z + (j ? -.3 : .35)]} scale={[1, .5, 1]}><icosahedronGeometry args={[.62 + (i % 3) * .1, 0]} /><meshLambertMaterial color={(i + j) % 2 ? '#5fa84a' : '#7bbd57'} flatShading /></mesh>))}
     </group>
     <primitive object={flowers} />
     <points ref={petals} geometry={pGeo}><pointsMaterial color="#ff4a52" size={.28} /></points>
-    <points ref={ash} geometry={aGeo} position={[0, 0, 0]}><pointsMaterial color="#ffb0d0" size={.32} /></points>
+    <points ref={ash} geometry={aGeo} frustumCulled={false} position={[0, 0, 0]}><pointsMaterial color="#ffb0d0" size={.2} sizeAttenuation /></points>
   </group>
 }
 
@@ -552,10 +596,52 @@ function Runner() {
   </group>
 }
 
-// ===== 第4章：花さかじいさんの 舞台 =====
-const HS = [0, 0, 9]
-function Hanasaka() {
+// ===== 殿様の お屋敷 =====
+function TonoHall() {
+  const g = useMemo(() => {
+    const h = new THREE.Group()
+    const b = (w, hh, d, x, y, z, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), M(c)); m.position.set(x, y, z); h.add(m); return m }
+    b(13, .5, 3.4, 0, .25, -9.4, '#9a7048')
+    b(12, 3.2, 4, 0, 2.1, -11.3, '#f2e6cc')
+    for (let i = 0; i < 8; i++) { b(1.25, 2.1, .08, -5.6 + i * 1.6, 1.75, -9.28, '#fffaf0'); b(.14, 2.4, .14, -6.4 + i * 1.6, 1.7, -9.2, '#6b4a32') }
+    b(13, .16, .18, 0, 2.85, -9.2, '#6b4a32')
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(10.2, 2.2, 4), M('#46485a')); roof.rotation.y = Math.PI / 4; roof.scale.set(1.05, 1, .5); roof.position.set(0, 4.9, -11); h.add(roof)
+    ;[-1, 1].forEach(sd => {
+      const pine = new THREE.Group(); pine.position.set(sd * 9, 0, -6.4)
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(.18, .3, 2.6, 6), M('#6b5040')); tr.position.y = 1.3; pine.add(tr)
+      ;[[0, 2.9, 1.5], [.3 * sd, 3.8, 1.1], [-.2 * sd, 4.6, .7]].forEach(([x, y, r]) => { const l = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), M('#3f7f4a')); l.scale.set(1.5, .55, 1.2); l.position.set(x, y, 0); pine.add(l) })
+      h.add(pine)
+    })
+    return h
+  }, [])
+  return <primitive object={g} />
+}
+// ===== 入道雲（沖縄の 夏の 空） =====
+function Nyudo() {
   const scene = useSel(s => s.scene)
+  const clouds = useMemo(() => {
+    let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647
+    const mat = new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: .8, fog: false, flatShading: true })
+    const geo = new THREE.IcosahedronGeometry(1, 1)
+    const spots = [[20, -135, 1.15], [-120, -40, 1], [112, -52, 1.1], [-80, 90, 1], [90, 82, 1.2], [0, 130, 1], [-110, -95, 1.2], [75, -95, 1]]
+    return spots.map(([x, z, k]) => {
+      const c = new THREE.Group(); c.position.set(x, 0, z); c.scale.setScalar(k * .55); c.lookAt(0, 0, 0)
+      const blob = (r, bx, by, bz) => { const m = new THREE.Mesh(geo, mat); m.scale.set(r * 1.15, r, r * 1.05); m.position.set(bx, by, bz); c.add(m) }
+      for (let i = 0; i < 8; i++) blob(7 + rnd() * 3, (rnd() - .5) * 34, 5 + rnd() * 4, (rnd() - .5) * 10)
+      for (let i = 0; i < 6; i++) blob(7 + rnd() * 2, (rnd() - .5) * 18, 13 + rnd() * 4, (rnd() - .5) * 7)
+      for (let i = 0; i < 4; i++) blob(6 + rnd() * 2, (rnd() - .5) * 9, 21 + rnd() * 4, (rnd() - .5) * 5)
+      blob(6, 0, 29, 0); blob(4.5, 3, 33, 0)
+      return c
+    })
+  }, [])
+  if (!['hanasaka', 'ending', 'result'].includes(scene)) return null
+  return <group>{clouds.map((c, i) => <primitive key={i} object={c} />)}</group>
+}
+
+// ===== 第4章：花さかじいさんの 舞台 =====
+const HS = [0, 0, -58]
+function Hanasaka() {
+  const scene = useSel(s => s.scene), sub = useSel(s => s.sub)
   const kind = useMemo(() => buildHuman({ robe: 0x9a7350, belt: 0x5a3a20, hair: 0xeeeeee, beard: true }), [])
   const mean = useMemo(() => buildHuman({ robe: 0x5d4a72, belt: 0x2a2030, hair: 0xbbbbbb, beard: true, angry: true }), [])
   const tono = useMemo(() => buildHuman({ robe: 0xc0392b, belt: 0xf1c40f, hat: 0x222222, scale: 1.3 }), [])
@@ -606,10 +692,14 @@ function Hanasaka() {
     tono.head.children[0].material.color.set(done.mean || (A && A.type === 'mean' && k > 2.6) ? '#f08070' : '#f1c9a5')
     tree.userData.bl.scale.setScalar(.001 + bloomK)
     if (cage.current) cage.current.position.set(mx, cageY, MS[2])
+    if (cage.current) cage.current.visible = cageY < 5.9
     if (ash.current) ash.current.visible = ashOn
   })
-  if (scene !== 'hanasaka') return null
+  if (scene !== 'hanasaka' || ['mineReady', 'mine', 'poof'].includes(sub)) return null
   return <group position={HS}>
+    <mesh position={[0, -.4, 0]}><cylinderGeometry args={[13, 13.5, .8, 40]} /><meshLambertMaterial color="#e2d3aa" flatShading /></mesh>
+    <mesh position={[0, -.2, 0]}><torusGeometry args={[13.1, .25, 6, 40]} /><meshLambertMaterial color="#8a6a50" /></mesh>
+    <TonoHall />
     <mesh position={[0, .08, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[5.5, 32]} /><meshLambertMaterial color="#c9b58a" /></mesh>
     <primitive object={kind.g} /><primitive object={mean.g} /><primitive object={tono.g} />
     <group position={[-1.4, 0, -.6]} scale={.85}><primitive object={tree} /></group>
@@ -653,11 +743,11 @@ function CameraRig() {
       case 'sns': p.current.set((rt.run?.x || 0) * .5, 4, 7.5); l.current.set((rt.run?.x || 0) * .3, 1, -8); k = 1 - Math.exp(-dt * 6); break
       case 'hanasaka':
         if (s.sub === 'mineReady' || s.sub === 'mine' || s.sub === 'poof') { p.current.set(2.5, 4.5, 11); l.current.set(0, 3.5, -3) }
-        else { p.current.set(0, 4.6, HS[2] + 13); l.current.set(0, 1.6, HS[2] + .2) }
+        else { p.current.set(0, 4.2, HS[2] + 13); l.current.set(0, 2.5, HS[2] + .2) }
         break
       case 'ending': case 'result':
         if (s.sub === 'future' || s.scene === 'result') { const a = t * .05; p.current.set(Math.sin(a) * 30, 26, Math.cos(a) * 30); l.current.set(0, 0, 0) }
-        else { const a = t * .12; p.current.set(Math.sin(a) * 12, 6, 6 + Math.cos(a) * 9); l.current.set(0, 4, -3) }
+        else { const a = t * .12; p.current.set(Math.sin(a) * 12, 6, 9 + Math.cos(a) * 5); l.current.set(0, 4, -3) }
         k = 1 - Math.exp(-dt * 1.5); break
       default: {
         if (rt.focus && P[rt.focus]) {
@@ -681,7 +771,7 @@ function IslandWorld() {
   return <group>
     <Sea /><Island /><Deigo /><Dominoes /><Fruits /><Future />
     <NPC id="harly" /><NPC id="ganjuu" /><NPC id="kagi" /><Yoshi />
-    <Hanasaka />
+    <Hanasaka /><Nyudo />
   </group>
 }
 

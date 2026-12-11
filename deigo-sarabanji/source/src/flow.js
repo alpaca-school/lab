@@ -398,3 +398,17 @@ export const PROMISES = [
   { value: 'kind', icon: '💝', label: 'しんせつに する' },
   { value: 'try', icon: '🎯', label: 'ちょうせん する' }
 ]
+
+// ===== とちゅうから はじめる =====
+export function startChapter(n) {
+  const muted = get().muted
+  reset({ muted })
+  Object.assign(rt, { pos: [...START], rotY: 0, focus: null, hAnim: null, dominoT0: null, run: null, sunAcc: 0 })
+  const bl = [0, 0, .15, .4, 1][n - 1] || 0
+  set({ bloom: bl })
+  if (n === 1) return startGame()
+  if (n === 2) return startTown()
+  if (n === 3) return startSNS()
+  if (n === 4) return startHanasaka()
+  set({ scene: 'ending', sub: 'bloom', bloom: 1 }); rt.cheer = rt.clock; startEnding()
+}
