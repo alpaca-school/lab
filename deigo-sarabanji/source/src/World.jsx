@@ -13,7 +13,8 @@ const lerpAng = (a, b, k) => { let d = ((b - a + Math.PI) % (Math.PI * 2) + Math
 
 // ===== 空と光 =====
 const PRE = {
-  hanasaka: { bg: '#4a5c9e', sky: '#d4dcff', gr: '#5a6a80', hi: 1.0, sun: '#eef2ff', si: .95 },
+  hanasaka: { bg: '#56b6f4', sky: '#ffffff', gr: '#88aa77', hi: .9, sun: '#fff6e4', si: .95 },
+  summer: { bg: '#4fb2f2', sky: '#ffffff', gr: '#88aa77', hi: .9, sun: '#fff6e4', si: .95 },
   night: { bg: '#1b2350', sky: '#8a98ff', gr: '#203040', hi: .55, sun: '#a8b4ff', si: .35 },
   morning: { bg: '#bfe6ff', sky: '#ffffff', gr: '#88aa77', hi: .75, sun: '#fff2d8', si: .85 },
   noon: { bg: '#8fd3ff', sky: '#ffffff', gr: '#88aa77', hi: .8, sun: '#ffffff', si: .9 },
@@ -28,8 +29,8 @@ function timeOf(s) {
   if (s.scene === 'domino') return 'morning'
   if (s.scene === 'town') return 'noon'
   if (s.scene === 'hanasaka') return 'hanasaka'
-  if (s.scene === 'ending') return s.sub === 'future' ? 'future' : 'sunset'
-  if (s.scene === 'result') return 'sunset'
+  if (s.scene === 'ending') return s.sub === 'future' ? 'future' : 'summer'
+  if (s.scene === 'result') return 'summer'
   return 'evening'
 }
 function Atmosphere() {
@@ -52,7 +53,7 @@ function Atmosphere() {
 
 // ===== 海 =====
 function Sea() {
-  const geo = useMemo(() => { const g = new THREE.PlaneGeometry(170, 170, 50, 50); g.rotateX(-Math.PI / 2); return g }, [])
+  const geo = useMemo(() => { const g = new THREE.PlaneGeometry(400, 400, 80, 80); g.rotateX(-Math.PI / 2); return g }, [])
   const base = useMemo(() => Float32Array.from(geo.attributes.position.array), [geo])
   const fr = useRef(0)
   useFrame(({ clock }) => {
@@ -565,10 +566,52 @@ function Runner() {
   </group>
 }
 
-// ===== 第4章：花さかじいさんの 舞台 =====
-const HS = [0, 0, 9]
-function Hanasaka() {
+// ===== 殿様の お屋敷 =====
+function TonoHall() {
+  const g = useMemo(() => {
+    const h = new THREE.Group()
+    const b = (w, hh, d, x, y, z, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), M(c)); m.position.set(x, y, z); h.add(m); return m }
+    b(13, .5, 3.4, 0, .25, -9.4, '#9a7048')
+    b(12, 3.2, 4, 0, 2.1, -11.3, '#f2e6cc')
+    for (let i = 0; i < 8; i++) { b(1.25, 2.1, .08, -5.6 + i * 1.6, 1.75, -9.28, '#fffaf0'); b(.14, 2.4, .14, -6.4 + i * 1.6, 1.7, -9.2, '#6b4a32') }
+    b(13, .16, .18, 0, 2.85, -9.2, '#6b4a32')
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(10.2, 2.2, 4), M('#46485a')); roof.rotation.y = Math.PI / 4; roof.scale.set(1.05, 1, .5); roof.position.set(0, 4.9, -11); h.add(roof)
+    ;[-1, 1].forEach(sd => {
+      const pine = new THREE.Group(); pine.position.set(sd * 9, 0, -6.4)
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(.18, .3, 2.6, 6), M('#6b5040')); tr.position.y = 1.3; pine.add(tr)
+      ;[[0, 2.9, 1.5], [.3 * sd, 3.8, 1.1], [-.2 * sd, 4.6, .7]].forEach(([x, y, r]) => { const l = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), M('#3f7f4a')); l.scale.set(1.5, .55, 1.2); l.position.set(x, y, 0); pine.add(l) })
+      h.add(pine)
+    })
+    return h
+  }, [])
+  return <primitive object={g} />
+}
+// ===== 入道雲（沖縄の 夏の 空） =====
+function Nyudo() {
   const scene = useSel(s => s.scene)
+  const clouds = useMemo(() => {
+    let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647
+    const mat = new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: .8, fog: false, flatShading: true })
+    const geo = new THREE.IcosahedronGeometry(1, 1)
+    const spots = [[20, -135, 1.15], [-120, -40, 1], [112, -52, 1.1], [-80, 90, 1], [90, 82, 1.2], [0, 130, 1], [-110, -95, 1.2], [75, -95, 1]]
+    return spots.map(([x, z, k]) => {
+      const c = new THREE.Group(); c.position.set(x, 0, z); c.scale.setScalar(k * .55); c.lookAt(0, 0, 0)
+      const blob = (r, bx, by, bz) => { const m = new THREE.Mesh(geo, mat); m.scale.set(r * 1.15, r, r * 1.05); m.position.set(bx, by, bz); c.add(m) }
+      for (let i = 0; i < 8; i++) blob(7 + rnd() * 3, (rnd() - .5) * 34, 5 + rnd() * 4, (rnd() - .5) * 10)
+      for (let i = 0; i < 6; i++) blob(7 + rnd() * 2, (rnd() - .5) * 18, 13 + rnd() * 4, (rnd() - .5) * 7)
+      for (let i = 0; i < 4; i++) blob(6 + rnd() * 2, (rnd() - .5) * 9, 21 + rnd() * 4, (rnd() - .5) * 5)
+      blob(6, 0, 29, 0); blob(4.5, 3, 33, 0)
+      return c
+    })
+  }, [])
+  if (!['hanasaka', 'ending', 'result'].includes(scene)) return null
+  return <group>{clouds.map((c, i) => <primitive key={i} object={c} />)}</group>
+}
+
+// ===== 第4章：花さかじいさんの 舞台 =====
+const HS = [0, 0, -58]
+function Hanasaka() {
+  const scene = useSel(s => s.scene), sub = useSel(s => s.sub)
   const kind = useMemo(() => buildHuman({ robe: 0x9a7350, belt: 0x5a3a20, hair: 0xeeeeee, beard: true }), [])
   const mean = useMemo(() => buildHuman({ robe: 0x5d4a72, belt: 0x2a2030, hair: 0xbbbbbb, beard: true, angry: true }), [])
   const tono = useMemo(() => buildHuman({ robe: 0xc0392b, belt: 0xf1c40f, hat: 0x222222, scale: 1.3 }), [])
@@ -621,8 +664,11 @@ function Hanasaka() {
     if (cage.current) cage.current.position.set(mx, cageY, MS[2])
     if (ash.current) ash.current.visible = ashOn
   })
-  if (scene !== 'hanasaka') return null
+  if (scene !== 'hanasaka' || ['mineReady', 'mine', 'poof'].includes(sub)) return null
   return <group position={HS}>
+    <mesh position={[0, -.4, 0]}><cylinderGeometry args={[13, 13.5, .8, 40]} /><meshLambertMaterial color="#e2d3aa" flatShading /></mesh>
+    <mesh position={[0, -.2, 0]}><torusGeometry args={[13.1, .25, 6, 40]} /><meshLambertMaterial color="#8a6a50" /></mesh>
+    <TonoHall />
     <mesh position={[0, .08, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[5.5, 32]} /><meshLambertMaterial color="#c9b58a" /></mesh>
     <primitive object={kind.g} /><primitive object={mean.g} /><primitive object={tono.g} />
     <group position={[-1.4, 0, -.6]} scale={.85}><primitive object={tree} /></group>
@@ -666,11 +712,11 @@ function CameraRig() {
       case 'sns': p.current.set((rt.run?.x || 0) * .5, 4, 7.5); l.current.set((rt.run?.x || 0) * .3, 1, -8); k = 1 - Math.exp(-dt * 6); break
       case 'hanasaka':
         if (s.sub === 'mineReady' || s.sub === 'mine' || s.sub === 'poof') { p.current.set(2.5, 4.5, 11); l.current.set(0, 3.5, -3) }
-        else { p.current.set(0, 4.6, HS[2] + 13); l.current.set(0, 1.6, HS[2] + .2) }
+        else { p.current.set(0, 4.2, HS[2] + 13); l.current.set(0, 2.5, HS[2] + .2) }
         break
       case 'ending': case 'result':
         if (s.sub === 'future' || s.scene === 'result') { const a = t * .05; p.current.set(Math.sin(a) * 30, 26, Math.cos(a) * 30); l.current.set(0, 0, 0) }
-        else { const a = t * .12; p.current.set(Math.sin(a) * 12, 6, 6 + Math.cos(a) * 9); l.current.set(0, 4, -3) }
+        else { const a = t * .12; p.current.set(Math.sin(a) * 12, 6, 9 + Math.cos(a) * 5); l.current.set(0, 4, -3) }
         k = 1 - Math.exp(-dt * 1.5); break
       default: {
         if (rt.focus && P[rt.focus]) {
@@ -694,7 +740,7 @@ function IslandWorld() {
   return <group>
     <Sea /><Island /><Deigo /><Dominoes /><Fruits /><Future />
     <NPC id="harly" /><NPC id="ganjuu" /><NPC id="kagi" /><Yoshi />
-    <Hanasaka />
+    <Hanasaka /><Nyudo />
   </group>
 }
 
