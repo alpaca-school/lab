@@ -2,7 +2,7 @@
 
 ## 次の担当への依頼（いつも最新を上書き）
 - 担当：ChatGPT
-- 内容：`DESIGN_kokuto.md` を作成済み。佐渡山さんの「設計書」承認待ち。承認前は絵コンテ整備・公開へ進まない。
+- 内容：設計書は2026-12-12に佐渡山さん承認済み。 `STORYBOARD_kokuto.md` を作成済み。佐渡山さんの「絵コンテ」承認待ち。承認前は点検承認・公開へ進まない。
 
 ## 記録
 - 2026-12-12 Claude：キャラ部品集を `shared/characters/` に追加。HANDOFF.md と WORKLOG.md を作成。ゲームの初版（e0ce321）の事実を点検（鑑真・しぼり機の断定なし。OK）。バグ2点・キャラ未使用・出典2件の要確認を HANDOFF.md に記載。
@@ -20,3 +20,6 @@
 
 - 2026-12-12 ChatGPT：Claude作成の小物SVGを `kokuto-history-lab/index.html` へ組み込み（commit `d19d4bc033256d6dcb18037190a17fbe86cc4a1c`）。くすり壺・小皿・天びん・サトウキビ・しぼり機・汁受け・なべ・かまど・型・黒糖を `props/*.svg` に置換。キャラ部品は変更していない。
 - 2026-12-12 ChatGPT：作業Hの後追い設計書として `kokuto-history-lab/DESIGN_kokuto.md` を作成（commit `7fcc6657bf60d76a63156bc27a0c5612d55e12c9`）。現行実装11画面、2D採用理由、事実確認表、禁止事項、出典上の注意、受け入れ条件を整理。設計書承認待ちのため、絵コンテ整備へは未着手。
+
+- 2026-12-12 ChatGPT：佐渡山さんから設計書承認「はい」を受領。HANDOFF.md の設計書欄を ☑ 2026-12-12 に更新（commit `a3cfcdf0628e893e672df19c1a191388cda97c64`）。
+- 2026-12-12 ChatGPT：現行11画面の実装に合わせた後追い絵コンテ `kokuto-history-lab/STORYBOARD_kokuto.md` を作成（commit `b6b5797ef96e84ee113506d417bf9cd714758da2`）。絵コンテ承認待ちのため次段階へは進めていない。
