@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#355f2d">
+<title>もみから 田うえへ 3D試作｜わく回し</title>
+<link rel="stylesheet" href="../lab-common/lab-common.css?v=20261204">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js"}}</script>
+<style>
+:root{font-family:"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;color:#17313a;background:#eaf2df}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#eaf2df}
+body{-webkit-tap-highlight-color:transparent}
+main{width:min(100%,520px);margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+h1{font-size:22px;line-height:1.35;margin:0;color:#274f25}
+.kicker{font-size:12px;font-weight:900;color:#5e744f;margin:0 0 4px}
+.icon-btn,.btn{min-width:48px;min-height:48px;border:0;border-radius:999px;font:inherit;font-weight:900;touch-action:manipulation}
+.icon-btn{background:#fff;color:#274f25;border:2px solid #cadbbf}
+.panel{background:#fff;border:1px solid #d4e2cc;border-radius:20px;padding:12px;box-shadow:0 8px 24px rgba(40,70,30,.10)}
+.help{margin:0 0 10px;font-size:15px;line-height:1.55;font-weight:800}
+.meter-wrap{display:flex;align-items:center;gap:10px;margin:8px 0 10px}
+.meter{position:relative;flex:1;height:24px;background:#eef0e9;border:2px solid #c8cfbd;border-radius:999px;overflow:hidden}
+.good-zone{position:absolute;left:42%;width:16%;top:0;bottom:0;background:#cce6bd}
+.needle{position:absolute;left:50%;top:1px;bottom:1px;width:5px;background:#b7372f;border-radius:999px;transform:translateX(-50%)}
+.meter-label{font-size:13px;font-weight:900;min-width:64px;text-align:right}
+.stage{position:relative;margin-top:8px;border-radius:18px;overflow:hidden;border:2px solid #b8c8ad;background:linear-gradient(#bfe0ed,#dbe9bf)}
+canvas{display:block;width:100%;height:340px;touch-action:manipulation}
+.badge{position:absolute;left:10px;top:10px;background:#fffffff0;padding:7px 10px;border-radius:999px;font-size:12px;font-weight:900}
+.status{min-height:54px;margin:10px 0 0;padding:10px 12px;border-radius:14px;background:#f7f7f1;border:1px solid #dedfd4;font-size:14px;line-height:1.5;font-weight:800}
+.status.good{background:#e8f5e2;color:#275e2d}
+.status.bad{background:#fff0e8;color:#8b421d}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.btn{padding:10px 14px}
+.btn-primary{background:#3f7d3a;color:#fff;box-shadow:0 4px 0 #295626}
+.btn-secondary{background:#fff;border:2px solid #cadbbf;color:#274f25}
+.btn:disabled{opacity:.45;box-shadow:none}
+.note{font-size:12px;line-height:1.5;color:#66705e;margin:10px 2px 0}
+@media(max-width:360px){canvas{height:300px}.actions{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.needle{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <p class="kicker">3D試作・ステージ4だけ</p>
+    <h1>④ わくを ころがす</h1>
+  </div>
+  <button class="icon-btn" id="sound-btn" type="button" aria-pressed="false" aria-label="音をオフにする" title="音 ON / OFF">🔊</button>
+</header>
+
+<section class="panel" aria-labelledby="howto">
+  <p class="help" id="howto">赤い はりが まん中の 時に「ころがす」を おすと、田んぼに まっすぐな すじが つくよ。</p>
+  <div class="meter-wrap">
+    <div class="meter" aria-hidden="true">
+      <div class="good-zone"></div>
+      <div class="needle" id="needle"></div>
+    </div>
+    <div class="meter-label" id="meter-label">ねらって！</div>
+  </div>
+
+  <div class="stage">
+    <canvas id="cv" aria-label="3Dの田んぼと、ころがす田うえ定規"></canvas>
+    <div class="badge" id="badge">1 / 4 本目</div>
+  </div>
+
+  <p class="status" id="status" role="status">最初の「ころがす」でBGMが始まります。</p>
+
+  <div class="actions">
+    <button class="btn btn-primary" id="roll-btn" type="button">🛞 ころがす</button>
+    <button class="btn btn-secondary" id="reset-btn" type="button">やりなおす</button>
+  </div>
+</section>
+<p class="note">検証版。ラボ一覧には出していません。3D表示は Three.js 0.160.1。BGMは外部音源を使わずWeb Audioで生成しています。</p>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+
+const cv=document.getElementById('cv');
+const statusEl=document.getElementById('status');
+const badge=document.getElementById('badge');
+const needleEl=document.getElementById('needle');
+const meterLabel=document.getElementById('meter-label');
+const rollBtn=document.getElementById('roll-btn');
+const resetBtn=document.getElementById('reset-btn');
+const soundBtn=document.getElementById('sound-btn');
+const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.shadowMap.enabled=true;
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xcce6ef);
+scene.fog=new THREE.Fog(0xcce6ef,12,24);
+
+const camera=new THREE.PerspectiveCamera(38,1,.1,60);
+camera.position.set(7.5,7.0,9.5);
+camera.lookAt(0,0,-.7);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x8b6a45,1.7));
+const sun=new THREE.DirectionalLight(0xffffff,2.0);
+sun.position.set(5,10,7); sun.castShadow=true; scene.add(sun);
+
+const mudMat=new THREE.MeshLambertMaterial({color:0x75624b});
+const waterMat=new THREE.MeshPhongMaterial({color:0x83c8d8,transparent:true,opacity:.48,shininess:70});
+const bankMat=new THREE.MeshLambertMaterial({color:0x5f7e3b});
+const woodMat=new THREE.MeshLambertMaterial({color:0xb57a3f});
+const darkWoodMat=new THREE.MeshLambertMaterial({color:0x6f4829});
+const markMat=new THREE.MeshBasicMaterial({color:0xf3ead4});
+
+const mud=new THREE.Mesh(new THREE.BoxGeometry(8.4,.5,8.4),mudMat);
+mud.position.y=-.35; mud.receiveShadow=true; scene.add(mud);
+const water=new THREE.Mesh(new THREE.BoxGeometry(8.15,.08,8.15),waterMat);
+water.position.y=-.05; scene.add(water);
+
+function bank(x,z,w,d){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,.55,d),bankMat);
+  m.position.set(x,.08,z); m.receiveShadow=true; scene.add(m);
+}
+bank(0,-4.45,9.2,.55); bank(0,4.45,9.2,.55); bank(-4.45,0,.55,9.2); bank(4.45,0,.55,9.2);
+
+const gridGroup=new THREE.Group(); scene.add(gridGroup);
+function addMark(z,offset=0){
+  const geom=new THREE.BoxGeometry(7.6,.035,.06);
+  const line=new THREE.Mesh(geom,markMat);
+  line.position.set(offset,.015,z);
+  line.rotation.y=offset*.025;
+  gridGroup.add(line);
+}
+
+function makeWaku(){
+  const g=new THREE.Group();
+  const axle=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,7.1,14),darkWoodMat);
+  axle.rotation.z=Math.PI/2; axle.castShadow=true; g.add(axle);
+  const frameXs=[-3,-1.5,0,1.5,3];
+  for(const x of frameXs){
+    const ring=new THREE.Group(); ring.position.x=x;
+    const bars=[
+      [0,.6,0,.08,1.2,.08],
+      [0,-.6,0,.08,1.2,.08],
+      [0,0,.6,.08,.08,1.2],
+      [0,0,-.6,.08,.08,1.2]
+    ];
+    for(const [bx,by,bz,sx,sy,sz] of bars){
+      const b=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),woodMat);
+      b.position.set(bx,by,bz); b.castShadow=true; ring.add(b);
+    }
+    g.add(ring);
+  }
+  g.position.set(0,.72,-3.2);
+  scene.add(g); return g;
+}
+const waku=makeWaku();
+
+let row=0;
+let needle=0;
+let phase=0;
+let rolling=false;
+let rollAnim=null;
+
+function setStatus(msg,kind=''){
+  statusEl.className='status'+(kind?' '+kind:'');
+  statusEl.textContent=msg;
+}
+function updateBadge(){
+  badge.textContent=row<4 ? (row+1)+' / 4 本目' : '4 / 4 完了';
+}
+function resetGame(){
+  row=0; rolling=false; rollAnim=null; gridGroup.clear();
+  waku.position.set(0,.72,-3.2); waku.rotation.set(0,0,0);
+  rollBtn.disabled=false; updateBadge(); setStatus('赤い はりを まん中に あわせよう。');
+}
+resetBtn.addEventListener('click',resetGame);
+
+let audioCtx=null,master=null,bgmTimer=null,bgmStarted=false,muted=false,bgmStep=0;
+const notes=[261.63,329.63,392,329.63,293.66,349.23,440,349.23];
+function tone(freq,when,dur=.75,level=.022,type='triangle'){
+  if(!audioCtx||!master)return;
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,when);
+  g.gain.setValueAtTime(.0001,when);
+  g.gain.exponentialRampToValueAtTime(level,when+.05);
+  g.gain.exponentialRampToValueAtTime(.0001,when+dur);
+  o.connect(g);g.connect(master);o.start(when);o.stop(when+dur+.05);
+}
+function scheduleBgm(){
+  if(!bgmStarted||!audioCtx)return;
+  const now=audioCtx.currentTime+.08;
+  for(let i=0;i<6;i++){
+    const n=notes[(bgmStep+i)%notes.length];
+    tone(n,now+i*.8,.68,.018,'triangle');
+    if(i%2===0)tone(n/2,now+i*.8,1.2,.008,'sine');
+  }
+  bgmStep=(bgmStep+6)%notes.length;
+  bgmTimer=setTimeout(scheduleBgm,4300);
+}
+function startBgm(){
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!audioCtx){audioCtx=new AC();master=audioCtx.createGain();master.gain.value=muted?0:.42;master.connect(audioCtx.destination)}
+  if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
+  if(!bgmStarted){bgmStarted=true;scheduleBgm()}
+}
+function beep(freq=520){
+  if(muted)return;startBgm();if(!audioCtx)return;
+  const now=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.07,now+.01);g.gain.exponentialRampToValueAtTime(.0001,now+.12);
+  o.connect(g);g.connect(master);o.start(now);o.stop(now+.13);
+}
+soundBtn.addEventListener('click',()=>{
+  muted=!muted;soundBtn.setAttribute('aria-pressed',String(muted));soundBtn.textContent=muted?'🔇':'🔊';soundBtn.setAttribute('aria-label',muted?'音をオンにする':'音をオフにする');
+  if(!muted){startBgm();master?.gain.setTargetAtTime(.42,audioCtx.currentTime,.03);beep(520)}
+  else if(master&&audioCtx)master.gain.setTargetAtTime(0,audioCtx.currentTime,.03);
+});
+
+function roll(){
+  if(rolling||row>=4)return;
+  startBgm();beep(430);
+  rolling=true;rollBtn.disabled=true;
+  const off=needle;
+  const bad=Math.abs(off)>.22;
+  const xOffset=bad?off*.65:0;
+  const startZ=-3.15+row*2.05;
+  const endZ=startZ+1.35;
+  const start=performance.now();
+  rollAnim={start,startZ,endZ,xOffset,bad,off};
+  setStatus(bad?'少し ずれた！ わくが ななめに 進んでいるよ。':'いいタイミング！ まっすぐ ころがそう。',bad?'bad':'good');
+}
+rollBtn.addEventListener('click',roll);
+
+function finishRoll(){
+  const a=rollAnim;if(!a)return;
+  addMark(a.endZ,a.xOffset);
+  row++;rolling=false;rollAnim=null;updateBadge();
+  if(a.bad)beep(190);else beep(660);
+  if(row>=4){
+    rollBtn.disabled=true;
+    setStatus('4本の すじが できた！ 3Dでも「はりのタイミング → わくをころがす → すじが残る」が体験できたよ。','good');
+  }else{
+    rollBtn.disabled=false;
+    setStatus(a.bad?'次は 赤い はりが まん中の 時に おしてみよう。':'まっすぐ！ 次の すじも つけよう。',a.bad?'bad':'good');
+    waku.position.set(0,.72,-3.15+row*2.05);
+    waku.rotation.set(0,0,0);
+  }
+}
+
+function resize(){
+  const w=cv.clientWidth,h=cv.clientHeight;
+  const pw=Math.max(1,Math.round(w*(devicePixelRatio||1))),ph=Math.max(1,Math.round(h*(devicePixelRatio||1)));
+  if(cv.width!==pw||cv.height!==ph){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+}
+let raf=0;
+function loop(now){
+  resize();
+  phase+=reduced?.012:.035;
+  needle=Math.sin(phase)*(0.62+0.38*Math.sin(phase*.41));
+  const pct=50+needle*42;
+  needleEl.style.left=pct+'%';
+  meterLabel.textContent=Math.abs(needle)<=.22?'いまだ！':'ねらって！';
+
+  if(rollAnim){
+    const dur=reduced?280:720;
+    const p=Math.min(1,(now-rollAnim.start)/dur);
+    const ease=1-Math.pow(1-p,3);
+    waku.position.z=THREE.MathUtils.lerp(rollAnim.startZ,rollAnim.endZ,ease);
+    waku.position.x=rollAnim.xOffset*ease;
+    waku.rotation.x=ease*Math.PI*2.2;
+    waku.rotation.z=rollAnim.bad*rollAnim.off*.18*ease;
+    if(p>=1)finishRoll();
+  }
+
+  water.material.opacity=.45+Math.sin(now*.0018)*.025;
+  renderer.render(scene,camera);
+  raf=requestAnimationFrame(loop);
+}
+resetGame();
+raf=requestAnimationFrame(loop);
+window.addEventListener('pagehide',()=>{cancelAnimationFrame(raf);bgmStarted=false;if(bgmTimer)clearTimeout(bgmTimer)});
+</script>
+</body>
+</html>
