@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3f7d3a">
+  <title>もみから 田うえへ｜アルパカすく〜るラボ</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%BE%3C/text%3E%3C/svg%3E">
+  <!-- ラボ共通CSS（ラボ一覧ボタンの一時停止など）。新しいゲームでも消さない -->
+  <link rel="stylesheet" href="../lab-common/lab-common.css?v=20261204">
+  <link rel="stylesheet" href="./lab-core.css">
+  <script defer src="https://unpkg.com/budoux@0.8.4/bundle/budoux-ja.min.js"></script>
+  <script defer src="./lab-core.js"></script>
+  <style>
+    :root{
+      --bg:#f3f1e4; --primary:#3f7d3a; --primary-dark:#2a5a27; --accent:#f2c94c;
+      --line:#dcd8bf; --good:#2f7d4b; --mud:#8a6a44; --water:#7fc4d9;
+    }
+    html,body{touch-action:manipulation}
+    .title-screen{background:linear-gradient(180deg,#cfe9f2 0,#f3f1e4 55%,#e3edc8 100%)}
+    .title-content h1{color:var(--primary-dark);font-size:clamp(34px,10vw,50px);line-height:1.25}
+    .title-art{width:min(78vw,300px);height:auto;margin:14px 0 18px}
+    .play-screen{background:linear-gradient(180deg,var(--primary) 0 108px,var(--bg) 108px)}
+    .hud .eyebrow-light{color:#e9f7d9}
+    .hud h2{font-size:21px}
+    .game-area{display:flex;flex-direction:column;gap:10px;min-height:0;flex:1;padding:0 var(--content-gutter);overflow:hidden}
+    .task-card{padding:12px 14px}
+    .task-card h3{font-size:17px;margin:2px 0 0}
+    .stage-box{position:relative;flex:1;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border:2px solid var(--line);border-radius:20px;overflow:hidden}
+    .stage-box svg{width:100%;height:100%;max-height:100%;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+    .hit{cursor:pointer}
+    .btn-label{display:inline-block;line-height:1.5}
+    .btn-label ruby{ruby-position:over}
+    .hud-btns{display:flex;gap:8px}
+    .feedback{margin:0;min-height:52px;padding:10px 12px;border-radius:14px;background:#fff;border:2px solid var(--line);font-weight:800;line-height:1.55;font-size:15px}
+    .feedback.good{background:#e1f3df;color:var(--good);border-color:#b9ddb3}
+    .feedback.bad{background:#fff0e6;color:#9a4a12;border-color:#f0c9a8}
+    .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px var(--content-gutter) 0}
+    .controls .btn{min-height:52px;font-size:16px;padding:8px 10px;line-height:1.35}
+    .controls .btn:only-child,.controls .btn.span2{grid-column:1 / -1}
+    .controls.three{grid-template-columns:1fr}
+    .controls.three .btn{min-height:48px}
+    .stars{font-size:40px;letter-spacing:6px;text-align:center;margin:6px 0 10px}
+    .summary{list-style:none;padding:0;margin:0 0 12px}
+    .summary li{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line);font-weight:800}
+    .source-card ol{margin:8px 0 0 1.2em;padding:0;font-size:14px;line-height:1.6}
+    .source-card a{word-break:break-all;color:var(--primary-dark)}
+    .day-chip{font-size:13px;font-weight:900;color:#e9f7d9}
+    @media (prefers-reduced-motion:reduce){ .bob{animation:none!important} }
+    @media (max-height:620px){ .task-kicker{display:none} .task-card{padding:8px 12px} .task-card h3{font-size:16px} .feedback{min-height:44px;padding:7px 10px;font-size:14px} .game-area{gap:7px} .controls .btn{min-height:48px} }
+    /* Starter Kit の min-width:700px で上下16pxの余白ぶん下がはみ出すのを補正（Kit側の修正は引き継ぎ事項） */
+    @media (min-width:700px){ .app-shell{height:min(calc(var(--app-height,100dvh) - 32px),900px)} }
+    .bob{animation:bob 1.6s ease-in-out infinite}
+    @keyframes bob{50%{transform:translateY(-3px)}}
+  </style>
+</head>
+<body>
+<main id="app" class="app-shell" aria-live="polite">
+
+  <section id="screen-title" class="screen title-screen active" data-screen>
+    <div class="safe-top"></div>
+    <div class="title-content">
+      <p class="eyebrow">アルパカすく〜るラボ</p>
+      <h1 id="title-h1">もみから 田うえへ</h1>
+      <svg class="title-art" viewBox="0 0 300 170" aria-hidden="true">
+        <rect x="0" y="70" width="300" height="100" rx="18" fill="#9fd0dc"/>
+        <rect x="0" y="70" width="300" height="100" rx="18" fill="none" stroke="#6b8f3a" stroke-width="10"/>
+        <g stroke="#4f9a3c" stroke-width="4" stroke-linecap="round">
+          <g id="title-rows"></g>
+        </g>
+        <circle cx="250" cy="34" r="20" fill="#f6c945"/>
+      </svg>
+      <button class="btn btn-primary btn-wide" id="start-btn" type="button">はじめる</button>
+      <button class="btn btn-secondary btn-wide" style="margin-top:12px" type="button" data-go="screen-adult"data-r="👪 おとなの 方《かた》へ">👪 おとなの方へ</button>
+      <a class="btn btn-secondary btn-wide lab-back-link" style="margin-top:12px" href="../" data-r="← 🔬 ラボ 一《いち》らん">← 🔬 ラボ一らん</a>
+    </div>
+  </section>
+
+  <section id="screen-intro" class="screen reading-screen" data-screen>
+    <div class="safe-top"></div>
+    <div class="reading-scroll" data-reading-scroll>
+      <article class="reading-card">
+        <p class="eyebrow">はじめに</p>
+        <h2 tabindex="-1" data-r="📖 このゲームの お 話《はなし》">📖 このゲームの お話</h2>
+        <p id="intro-text" class="story-text"></p>
+        <ol class="intro-steps">
+          <li id="intro-step1"></li>
+          <li id="intro-step2"></li>
+          <li id="intro-step3"></li>
+        </ol>
+        <p id="intro-safe" class="story-text"></p>
+      </article>
+    </div>
+    <nav class="nav nav-sticky safe-bottom" aria-label="お話ページの操作">
+      <button class="btn btn-secondary" type="button" data-go="screen-title">◀ もどる</button>
+      <button class="btn btn-primary" type="button" id="intro-go">はじめる ▶</button>
+    </nav>
+  </section>
+
+  <section id="screen-adult" class="screen reading-screen" data-screen>
+    <div class="safe-top"></div>
+    <div class="reading-scroll" data-reading-scroll>
+      <article class="reading-card">
+        <p class="eyebrow">おとなの みなさんへ</p>
+        <h2 tabindex="-1" data-r="👪 おとなの 方《かた》へ">👪 おとなの方へ</h2>
+        <p id="adult-origin" class="story-text"></p>
+        <p id="adult-learn" class="story-text"></p>
+        <p id="adult-talk" class="story-text"></p>
+        <p id="adult-note" class="story-text"></p>
+      </article>
+    </div>
+    <nav class="nav nav-sticky safe-bottom" aria-label="おとなの方へページの操作">
+      <button class="btn btn-primary" type="button" data-go="screen-title">◀ もどる</button>
+    </nav>
+  </section>
+
+  <section id="screen-play" class="screen play-screen" data-screen>
+    <div class="safe-top"></div>
+    <header class="hud">
+      <div>
+        <span class="eyebrow eyebrow-light" id="stage-no">ステージ 1 / 5</span>
+        <h2 id="stage-title"></h2>
+      </div>
+      <div class="hud-btns">
+      <button class="icon-btn" id="home-btn" type="button" aria-label="タイトルへもどる" title="ホーム">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12 3.2 3 10.5v10.3h6v-6h6v6h6V10.5L12 3.2Zm7 15.6h-2v-6h-10v6H5v-7.3l7-5.7 7 5.7v7.3Z"/></svg>
+      </button>
+      <button class="icon-btn" id="sound-btn" type="button" aria-pressed="false" aria-label="音をオフにする" title="音 ON / OFF">
+        <span aria-hidden="true">🔊</span>
+      </button>
+      </div>
+    </header>
+    <div class="game-area">
+      <article class="task-card">
+        <p class="task-kicker">やってみよう</p>
+        <h3 id="task-text"></h3>
+      </article>
+      <div class="stage-box" id="stage-box"></div>
+      <p id="feedback" class="feedback" role="status"></p>
+    </div>
+    <div class="controls safe-bottom-controls" id="controls"></div>
+  </section>
+
+  <section id="screen-result" class="screen reading-screen" data-screen>
+    <div class="safe-top"></div>
+    <div class="reading-scroll" data-reading-scroll>
+      <article class="reading-card">
+        <p class="eyebrow">けっか</p>
+        <h2 tabindex="-1" id="result-h" data-r="🌾 田《た》うえ かんりょう！">🌾 田うえ かんりょう！</h2>
+        <div class="stars" id="stars" aria-label="ほしの かず"></div>
+        <ul class="summary" id="summary"></ul>
+        <p id="result-text" class="story-text"></p>
+      </article>
+    </div>
+    <nav class="nav nav-sticky safe-bottom" aria-label="けっかページの操作">
+      <button class="btn btn-secondary" type="button" id="retry-btn">もういちど</button>
+      <button class="btn btn-primary" type="button" data-go="screen-story" data-r="本当《ほんとう》の お 話《はなし》 ▶">本当の お話 ▶</button>
+    </nav>
+  </section>
+
+  <section id="screen-story" class="screen reading-screen" data-screen>
+    <div class="safe-top"></div>
+    <div class="reading-scroll" data-reading-scroll>
+      <article class="reading-card">
+        <p class="eyebrow" data-r="本当《ほんとう》の お 話《はなし》">本当の お話</p>
+        <h2 tabindex="-1" id="story-h"></h2>
+        <p id="story-1" class="story-text"></p>
+        <p id="story-2" class="story-text" style="margin-top:14px"></p>
+        <p id="story-3" class="story-text" style="margin-top:14px"></p>
+        <aside class="note-card"><strong id="note-h"></strong><p id="note-p"></p></aside>
+      </article>
+    </div>
+    <nav class="nav nav-sticky safe-bottom" aria-label="本当のお話ページの操作">
+      <button class="btn btn-secondary" type="button" data-go="screen-result">◀ もどる</button>
+      <button class="btn btn-primary" type="button" data-go="screen-final" data-r="もっと 知《し》る ▶">もっと 知る ▶</button>
+    </nav>
+  </section>
+
+  <section id="screen-final" class="screen reading-screen" data-screen>
+    <div class="safe-top"></div>
+    <div class="reading-scroll" data-reading-scroll>
+      <article class="reading-card">
+        <p class="eyebrow" data-r="もっと 知《し》ろう">もっと 知ろう</p>
+        <h2 tabindex="-1" id="final-h"></h2>
+        <p id="final-text" class="story-text"></p>
+        <section class="source-card" aria-labelledby="source-title">
+          <h3 id="source-title" data-r="📚 出《で》てん・さんこうにした しりょう">📚 出てん・さんこうにした しりょう</h3>
+          <ol id="sources"></ol>
+        </section>
+        <nav class="nav nav-final" aria-label="最後のページの操作">
+          <button class="btn btn-secondary" type="button" data-go="screen-story">◀ もどる</button>
+          <button class="btn btn-secondary icon-home" type="button" data-go="screen-title" aria-label="タイトルへもどる" title="ホーム">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 3 10.5v10.3h6v-6h6v6h6V10.5L12 3.2Zm7 15.6h-2v-6h-10v6H5v-7.3l7-5.7 7 5.7v7.3Z"/></svg>
+          </button>
+          <button class="btn btn-primary" type="button" id="again-btn">もういちど あそぶ</button>
+          <a class="btn btn-secondary btn-link lab-back-link" href="../" data-r="← 🔬 ラボ 一《いち》らんに もどる">← 🔬 ラボ一らんに もどる</a>
+        </nav>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const core = window.LabCore;
+  if (!core) return;
+  core.init();
+
+  /* ルビは 漢字《かな》。かなの直後の漢字は ｜ で区切る（例：しお｜水《みず》） */
+  const prep = (t) => String(t).replace(/｜/g, "​");
+  const put = (el, t, long = true) => {
+    if (typeof el === "string") el = document.getElementById(el);
+    if (el.matches("button, a.btn")) { // ボタンは flex なので、文字を1つの span にまとめて高さのずれを防ぐ
+      el.textContent = "";
+      const span = document.createElement("span");
+      span.className = "btn-label";
+      el.appendChild(span);
+      el = span;
+    }
+    core.renderRubyText(el, prep(t), { budoux: long });
+  };
+  const $ = (id) => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const svgEl = (tag, attrs = {}, parent) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- 文章 ---------- */
+  const T = {
+    title: "もみから 田《た》うえへ",
+    intro: {
+      text: "お店《みせ》で 買《か》う お米《こめ》は、春《はる》の 田《た》んぼで 小《ちい》さな なえを うえる ところから はじまります。でも その 前《まえ》にも、だいじな じゅんびが たくさん あるんだ。むかしの 人《ひと》の やり方《かた》で、もみから 田《た》うえまで やってみよう。",
+      steps: [
+        "しお｜水《みず》で いい もみを えらぶ（塩水《えんすい》選《せん》）",
+        "ひかげで めを 見《み》まもり、田《た》んぼを じゅんびする",
+        "わくを ころがして しるしを つけ、まっすぐ うえる"
+      ],
+      safe: "まちがえても だいじょうぶ。ヒントを 見《み》て、もう一《いち》度《ど》 ためせるよ。"
+    },
+    adult: {
+      origin: "このゲームは、むかしからの 米《こめ》づくりの はじめの 作《さ》業《ぎょう》（塩水《えんすい》選《せん》、めだしの 温《おん》度《ど》の 見《み》まもり、田《た》んぼの じゅんび、わく回《まわ》し、正条《せいじょう》植《う》え）を、手《て》を うごかす つもりで 体《たい》験《けん》できるように 作《つく》りました。",
+      learn: "学《まな》べること：理《り》科《か》（植物《しょくぶつ》の たねと めの 出《で》方《かた》、もののうきしずみ）と、社《しゃ》会《かい》（米《こめ》づくりの 仕《し》事《ごと》と くふう、明治《めいじ》時《じ》代《だい》の 農《のう》業《ぎょう》）の 入《い》り口《ぐち》です。",
+      talk: "遊《あそ》んだ あとに「なぜ しずんだ もみを つかうのかな？」「なぜ まっすぐ うえると いいのかな？」と 話《はな》してみてください。",
+      note: "※ ゲームでは 日《にっ》数《すう》を ちぢめています。塩水《えんすい》選《せん》の 比重《ひじゅう》1.13は うるち米《まい》の 目《め》安《やす》で、もち米《ごめ》は 1.08です。めだしの くわしい 温《おん》度《ど》や 日《にっ》数《すう》は、地《ち》いきや 品《ひん》しゅで ちがうので、ゲームでは「ちょうどいい／あつすぎ」だけを しめしています。"
+    }
+  };
+
+  /* ---------- 状態 ---------- */
+  const STAGES = [
+    { id: "ensui", title: "① しお｜水《みず》で もみを えらぶ" },
+    { id: "medashi", title: "② ひかげで めを 見《み》まもる" },
+    { id: "junbi", title: "③ 田《た》んぼの じゅんび" },
+    { id: "waku", title: "④ わくを ころがす" },
+    { id: "taue", title: "⑤ まっすぐ 田《た》うえ" }
+  ];
+  let stageIndex = 0;
+  let misses = [0, 0, 0, 0, 0];
+  let raf = null;
+  let gridMarks = []; // ④で作ったしるし
+  const box = $("stage-box");
+  const controls = $("controls");
+
+  let epoch = 0; // 画面を離れたら古いタイマーを無効にする
+  const later = (fn, ms) => { const e = epoch; setTimeout(() => { if (e === epoch) fn(); }, ms); };
+  function stopAnim() { epoch++; if (raf) cancelAnimationFrame(raf); raf = null; }
+  function feedback(text, kind) {
+    const f = $("feedback");
+    f.classList.remove("good", "bad");
+    if (kind) f.classList.add(kind);
+    put(f, text);
+  }
+  function task(text) { put($("task-text"), text); }
+  function miss(text) { misses[stageIndex]++; feedback(text, "bad"); core.beep("error"); }
+  function setButtons(list, layout) {
+    controls.innerHTML = "";
+    controls.classList.toggle("three", layout === "column");
+    list.forEach((b) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn " + (b.primary ? "btn-primary" : "btn-secondary") + (b.span ? " span2" : "");
+      put(btn, b.label, false);
+      if (b.id) btn.id = b.id;
+      btn.addEventListener("click", () => { core.beep("tap"); b.on(btn); });
+      controls.appendChild(btn);
+    });
+  }
+  function newSvg(h = 240, vb) {
+    box.innerHTML = "";
+    const s = svgEl("svg", { viewBox: vb || `0 0 340 ${h}`, preserveAspectRatio: "xMidYMid meet", role: "img" });
+    box.appendChild(s);
+    return s;
+  }
+  function nextButton(label = "つぎへ ▶") {
+    setButtons([{ label, primary: true, span: true, on: () => goStage(stageIndex + 1) }]);
+  }
+
+  function goStage(i) {
+    stopAnim();
+    if (i >= STAGES.length) return showResult();
+    stageIndex = i;
+    $("stage-no").textContent = `ステージ ${i + 1} / ${STAGES.length}`;
+    put($("stage-title"), STAGES[i].title, false);
+    feedback("");
+    ({ ensui: stageEnsui, medashi: stageMedashi, junbi: stageJunbi, waku: stageWaku, taue: stageTaue })[STAGES[i].id]();
+  }
+
+  /* ---------- ① 塩水選 ---------- */
+  function stageEnsui() {
+    let d = 1.00; // 比重
+    const s = newSvg(0, "58 2 264 232");
+    svgEl("text", { x: 170, y: 22, "text-anchor": "middle", "font-size": 15, "font-weight": 800, fill: "#2a5a27", id: "dtext" }, s);
+    // おけ
+    svgEl("path", { d: "M70 50 L270 50 L250 228 L90 228 Z", fill: "#e8dcc2", stroke: "#8a6a44", "stroke-width": 4 }, s);
+    const water = svgEl("path", { d: "M74 70 L266 70 L249 224 L91 224 Z", fill: "#bfe3ee", opacity: .9 }, s);
+    svgEl("line", { x1: 74, y1: 70, x2: 266, y2: 70, stroke: "#5aa7c0", "stroke-width": 3 }, s);
+    const egg = svgEl("ellipse", { cx: 170, cy: 205, rx: 16, ry: 20, fill: "#fff6e3", stroke: "#c9a56a", "stroke-width": 3 }, s);
+    const salt = svgEl("text", { x: 300, y: 70, "font-size": 30, "text-anchor": "middle" }, s); salt.textContent = "🧂";
+    const seedLayer = svgEl("g", {}, s);
+
+    function draw() {
+      $("dtext").textContent = "しおの こさ " + d.toFixed(2);
+      // たまごの高さ：1.08までは底、1.13で水面から少し出る
+      const t = Math.min(1, Math.max(0, (d - 1.08) / 0.05));
+      let cy = 205 - t * 140; // 1.13 → 65（水面70から少し出る）
+      if (d > 1.13) cy = 65 - (d - 1.13) * 400;
+      egg.setAttribute("cy", Math.max(40, cy).toFixed(1));
+    }
+    draw();
+    task("しおを 入《い》れて、たまごが ぷかっと うく こさに しよう。");
+    feedback("たまごが うくのは、しお｜水《みず》が こく なった しるしだよ。");
+
+    setButtons([
+      { label: "🧂 しおを 入《い》れる", primary: true, on: () => { d = Math.min(1.20, +(d + 0.01).toFixed(2)); draw(); if (d >= 1.12 && d <= 1.14) feedback("たまごが うかんで きた！ ちょうど いいかな？", "good"); else feedback(d < 1.12 ? "まだ たまごは しずんでいるね。" : "たまごが 高《たか》く うきすぎて いるよ。"); } },
+      { label: "💧 水《みず》を たす", on: () => { d = Math.max(1.00, +(d - 0.01).toFixed(2)); draw(); feedback("水《みず》を たして、うすく したよ。"); } },
+      { label: "これで けってい", span: true, on: () => {
+        if (d < 1.12) return miss("まだ うすいよ。たまごが しずんでいる うちは、かるい もみも しずんで しまう。");
+        if (d > 1.14) return miss("こすぎるよ。中《なか》が つまった いい もみまで ういて しまう。水《みず》を たそう。");
+        d = 1.13; draw(); core.beep("success");
+        feedback("できた！ うるち米《まい》は 比重《ひじゅう》1.13の しお｜水《みず》を つかうよ。", "good");
+        phaseSeeds();
+      } }
+    ]);
+
+    function phaseSeeds() {
+      task("もみを 入《い》れて、ういた もみを タップして すくい とろう。");
+      setButtons([{ label: "🌾 もみを 入《い》れる", primary: true, span: true, on: dropSeeds }]);
+    }
+    function dropSeeds() {
+      seedLayer.innerHTML = "";
+      const seeds = [];
+      // 浮くもみ4つは間を56ずつあけ、タップ範囲（半径27）が重ならないようにする
+      const xs = [94, 150, 206, 262, 112, 137, 162, 187, 212, 237, 125, 175, 225];
+      const floatIdx = new Set([0, 1, 2, 3]);
+      xs.forEach((x, k) => {
+        const floats = floatIdx.has(k);
+        const y = floats ? 72 + (k % 2) * 4 : 210 - (k % 3) * 7;
+        const g = floats
+          ? svgEl("g", { class: "hit", transform: `translate(${x} ${y})`, tabindex: 0, role: "button", "aria-label": "ういた もみ" }, seedLayer)
+          : svgEl("g", { transform: `translate(${x} ${y})`, "aria-hidden": "true" }, seedLayer);
+        if (floats) svgEl("circle", { r: 27, fill: "transparent", class: "tap-area" }, g);
+        const art = svgEl("g", { class: floats ? "bob" : "" }, g);
+        svgEl("ellipse", { rx: 9, ry: 5, transform: "rotate(-20)", fill: floats ? "#efe3b8" : "#c99a3d", stroke: floats ? "#c9b67a" : "#8a6224", "stroke-width": 2 }, art);
+        const seed = { g, floats, gone: false };
+        seeds.push(seed);
+        const hit = () => {
+          if (seed.gone) return;
+          seed.gone = true; g.remove(); core.beep("tap");
+          const left = seeds.filter((q) => q.floats && !q.gone).length;
+          if (left > 0) feedback(`ういた もみを すくったよ。あと ${left}こ。`);
+          else {
+            feedback("ういた もみは 中《なか》が すかすかで かるい。のこった しずんだ もみを つかうよ。", "good");
+            core.beep("success");
+            task("さいごに、もみに ついた しおを 水《みず》で あらおう。");
+            setButtons([{ label: "🚿 水《みず》で あらう", primary: true, span: true, on: () => {
+              water.setAttribute("fill", "#d6eef5");
+              $("dtext").textContent = "あらって しおを おとしたよ";
+              egg.style.display = "none"; salt.style.display = "none";
+              feedback("しずんだ もみは、めが 育《そだ》つ ための えいよう「はいにゅう」が ぎっしり。だから めが そろって 出《で》やすく、根《ね》も よく はるよ。", "good");
+              core.beep("success");
+              nextButton();
+            } }]);
+          }
+        };
+        g.addEventListener("click", hit);
+        g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); hit(); } });
+      });
+      feedback("ぷかぷか ういて いる もみが あるね。タップして すくおう。");
+      setButtons([{ label: "ういた もみを タップしてね", span: true, on: () => feedback("おけの 上《うえ》の ほうに ういて いる、白《しろ》っぽい もみを さがそう。") }]);
+    }
+  }
+
+  /* ---------- ② めだし（ひかげで見まもる） ---------- */
+  function stageMedashi() {
+    const days = ["はれ", "はれ", "くもり", "はれ", "はれ"];
+    let day = 0;
+    let grow = 0;
+    const s = newSvg();
+    const sky = svgEl("text", { x: 60, y: 60, "font-size": 44, "text-anchor": "middle" }, s);
+    const dayText = svgEl("text", { x: 60, y: 92, "font-size": 14, "font-weight": 800, "text-anchor": "middle", fill: "#2a5a27" }, s);
+    // 木のかげ
+    svgEl("rect", { x: 188, y: 70, width: 14, height: 120, fill: "#8a6a44" }, s);
+    svgEl("circle", { cx: 195, cy: 62, r: 50, fill: "#5f9e4c" }, s);
+    svgEl("ellipse", { cx: 195, cy: 200, rx: 62, ry: 14, fill: "#c9c3a3" }, s);
+    // おけ
+    const tub = svgEl("g", { transform: "translate(110 160)" }, s);
+    svgEl("path", { d: "M-34 0 L34 0 L28 40 L-28 40 Z", fill: "#e8dcc2", stroke: "#8a6a44", "stroke-width": 3 }, tub);
+    const sprouts = svgEl("g", {}, tub);
+    // 温度計
+    const th = svgEl("g", { transform: "translate(305 40)" }, s);
+    svgEl("rect", { x: -9, y: 0, width: 18, height: 150, rx: 9, fill: "#fff", stroke: "#999", "stroke-width": 2 }, th);
+    svgEl("rect", { x: -7, y: 2, width: 14, height: 48, rx: 7, fill: "#f7c1b4" }, th);
+    svgEl("rect", { x: -7, y: 50, width: 14, height: 98, rx: 7, fill: "#cfeccb" }, th);
+    const level = svgEl("rect", { x: -3, y: 120, width: 6, height: 30, fill: "#d9534f" }, th);
+    svgEl("circle", { cy: 160, r: 12, fill: "#d9534f" }, th);
+    svgEl("text", { x: -14, y: 28, "font-size": 11, "text-anchor": "end", fill: "#a1402b", "font-weight": 800 }, th).textContent = "あつすぎ";
+    svgEl("text", { x: -14, y: 100, "font-size": 11, "text-anchor": "end", fill: "#2f7d4b", "font-weight": 800 }, th).textContent = "ちょうどいい";
+
+    function drawSprouts(long) {
+      sprouts.innerHTML = "";
+      for (let k = 0; k < 7; k++) {
+        const x = -24 + k * 8;
+        const h = long ? 24 : grow * 3;
+        svgEl("ellipse", { cx: x, cy: 6, rx: 4, ry: 2.5, fill: "#c99a3d" }, sprouts);
+        if (h > 0) svgEl("line", { x1: x, y1: 5, x2: x + (long ? (k % 2 ? 5 : -5) : 0), y2: 5 - h, stroke: long ? "#b9cf5a" : "#4f9a3c", "stroke-width": 2.5, "stroke-linecap": "round" }, sprouts);
+      }
+    }
+    function setDay() {
+      sky.textContent = days[day] === "はれ" ? "☀️" : "☁️";
+      dayText.textContent = `${day + 1}にちめ ${days[day]}`;
+      level.setAttribute("y", 120); level.setAttribute("height", 30);
+      tub.setAttribute("transform", "translate(110 160)");
+      task(`${day + 1}日《にち》め。もみの おけを どこに おく？`);
+    }
+    function place(where) {
+      const hot = where === "sun" && days[day] === "はれ";
+      tub.setAttribute("transform", where === "sun" ? "translate(70 160)" : "translate(195 160)");
+      if (hot) {
+        level.setAttribute("y", 10); level.setAttribute("height", 140);
+        drawSprouts(true);
+        miss("あつすぎ！ 温《おん》度《ど》が 上《あ》がりすぎると、めが はやく 出《で》すぎて しまう。ひかげに おこう。");
+        setButtons([{ label: "ひかげに うつす", primary: true, span: true, on: () => { drawSprouts(false); place("shade"); } }]);
+        return;
+      }
+      level.setAttribute("y", 80); level.setAttribute("height", 70);
+      grow++; drawSprouts(false); core.beep("success");
+      feedback(where === "shade" ? "ひかげで ちょうどいい 温《おん》度《ど》。めが ゆっくり そろって 出《で》て きたよ。" : "くもりの 日《ひ》で、ちょうどいい 温《おん》度《ど》だったね。でも はれたら ひかげだよ。", "good");
+      day++;
+      if (day >= days.length) {
+        task("めが そろって 出《で》たよ！ なえ｜箱《ばこ》に まいて、1か｜月《げつ》ほど なえを 育《そだ》てよう。");
+        setButtons([{ label: "🌱 なえを 育《そだ》てる", primary: true, span: true, on: () => {
+          sprouts.innerHTML = "";
+          for (let k = 0; k < 7; k++) svgEl("path", { d: `M${-24 + k * 8} 4 q -3 -16 -6 -30 M${-24 + k * 8} 4 q 3 -14 6 -26`, stroke: "#3f8f35", "stroke-width": 2.5, fill: "none", "stroke-linecap": "round" }, sprouts);
+          feedback("1か｜月《げつ》たって、なえが 育《そだ》ったよ。そのあいだに、田《た》んぼの じゅんびを して いたんだ。", "good");
+          nextButton();
+        } }]);
+      } else {
+        setButtons([{ label: "つぎの 日《ひ》へ ▶", primary: true, span: true, on: () => { setDay(); askPlace(); feedback(""); } }]);
+      }
+    }
+    function askPlace() {
+      setButtons([
+        { label: "☀️ ひなたに おく", on: () => place("sun") },
+        { label: "🌳 ひかげに おく", primary: true, on: () => place("shade") }
+      ]);
+    }
+    drawSprouts(false);
+    setDay();
+    askPlace();
+    feedback("水《みず》を すった もみは、あたたまると めが 出《で》るよ。でも あつすぎは だめ。");
+  }
+
+  /* ---------- ③ 田んぼのじゅんび ---------- */
+  function stageJunbi() {
+    const STEPS = [
+      { label: "🧱 あぜを ととのえる", when: "冬《ふゆ》の あいだ", ok: "田《た》んぼの まわりの 土《つち》の かべ「あぜ」を なおしたよ。水《みず》が もれないように するんだ。" },
+      { label: "⛏️ あらおこし", when: "春《はる》", ok: "かたい 土《つち》を かるく たがやして おこしたよ。根《ね》が のびやすく なる。" },
+      { label: "💧 水《みず》を 入《い》れて 代《しろ》かき", when: "田《た》うえの 前《まえ》", ok: "水《みず》を 入《い》れて 土《つち》を かきまぜたよ（あら代《しろ》かき）。" },
+      { label: "⏳ 数《すう》日《じつ》 おく", when: "", ok: "何《なん》日《にち》か おいて、土《つち》を おちつかせたよ。" },
+      { label: "🪵 植《う》え代《しろ》かき", when: "田《た》うえの すぐ 前《まえ》", ok: "もう一《いち》度《ど》 かいて、田《た》んぼを たいらに しあげたよ。うえやすく なる。" },
+      { label: "🍚 米《こめ》ぬかを まく", when: "", ok: "米《こめ》ぬかを まいたよ。草《くさ》が 生《は》えるのを おさえる くふうの 一《ひと》つだよ。" }
+    ];
+    let step = 0;
+    const s = newSvg();
+    const field = svgEl("rect", { x: 40, y: 40, width: 260, height: 170, rx: 10, fill: "#b49a6a" }, s);
+    const aze = svgEl("rect", { x: 34, y: 34, width: 272, height: 182, rx: 14, fill: "none", stroke: "#6b8f3a", "stroke-width": 10, "stroke-dasharray": "40 22" }, s);
+    const extra = svgEl("g", {}, s);
+    const label = svgEl("text", { x: 170, y: 24, "text-anchor": "middle", "font-size": 14, "font-weight": 800, fill: "#2a5a27" }, s);
+    // はじめ：かれ草とかたい土
+    const drawGrass = () => { for (let k = 0; k < 18; k++) svgEl("text", { x: 55 + (k * 47) % 240, y: 70 + (k * 29) % 130, "font-size": 14 }, extra).textContent = "〃"; };
+    drawGrass();
+    label.textContent = "ふゆの たんぼ（かたい つち・かれくさ）";
+
+    function applyVisual(k) {
+      extra.innerHTML = "";
+      if (k === 0) { aze.setAttribute("stroke-dasharray", ""); drawGrass(); label.textContent = "あぜが ととのった"; }
+      if (k === 1) { field.setAttribute("fill", "#8f6e43"); for (let q = 0; q < 26; q++) svgEl("ellipse", { cx: 55 + (q * 37) % 235, cy: 55 + (q * 23) % 145, rx: 10, ry: 6, fill: "#7a5a33" }, extra); label.textContent = "つちを おこした"; }
+      if (k === 2) { field.setAttribute("fill", "#7d6a4e"); svgEl("rect", { x: 40, y: 40, width: 260, height: 170, rx: 10, fill: "#7fc4d9", opacity: .45 }, extra); for (let q = 0; q < 10; q++) svgEl("ellipse", { cx: 60 + (q * 41) % 220, cy: 60 + (q * 31) % 130, rx: 14, ry: 5, fill: "#6e5a40", opacity: .6 }, extra); label.textContent = "どろどろ（あらしろかき）"; }
+      if (k === 3) { field.setAttribute("fill", "#7d6a4e"); svgEl("rect", { x: 40, y: 40, width: 260, height: 170, rx: 10, fill: "#7fc4d9", opacity: .35 }, extra); svgEl("text", { x: 170, y: 135, "text-anchor": "middle", "font-size": 30 }, extra).textContent = "⏳"; label.textContent = "つちが しずんで おちつく"; }
+      if (k === 4) { field.setAttribute("fill", "#6f6450"); svgEl("rect", { x: 40, y: 40, width: 260, height: 170, rx: 10, fill: "#9fd0dc", opacity: .5 }, extra); svgEl("line", { x1: 60, y1: 70, x2: 140, y2: 70, stroke: "#fff", "stroke-width": 3, opacity: .7 }, extra); label.textContent = "たいらで つるつる"; }
+      if (k === 5) { field.setAttribute("fill", "#6f6450"); svgEl("rect", { x: 40, y: 40, width: 260, height: 170, rx: 10, fill: "#9fd0dc", opacity: .5 }, extra); for (let q = 0; q < 60; q++) svgEl("circle", { cx: 48 + (q * 53) % 245, cy: 48 + (q * 37) % 155, r: 2.2, fill: "#f3e6c4" }, extra); label.textContent = "こめぬかを まいた"; }
+    }
+    function ask() {
+      const correct = STEPS[step];
+      const others = STEPS.filter((_, k) => k !== step);
+      const pool = [];
+      while (pool.length < 2) { const c = others[Math.floor(Math.random() * others.length)]; if (!pool.includes(c)) pool.push(c); }
+      const choices = [correct, ...pool].sort(() => Math.random() - .5);
+      task(`つぎの しごとは どれ？（${step + 1} / ${STEPS.length}）` + (correct.when ? `　${correct.when}` : ""));
+      setButtons(choices.map((c) => ({ label: c.label, primary: false, on: () => {
+        if (c !== correct) {
+          const ci = STEPS.indexOf(c);
+          return miss(ci < step ? "それは もう おわったよ。" : "それは もっと あとの しごと。じゅんばんを 考《かんが》えよう。");
+        }
+        applyVisual(step); core.beep("success");
+        feedback(correct.ok, "good");
+        step++;
+        if (step >= STEPS.length) { task("田《た》んぼの じゅんびが できた！"); nextButton(); }
+        else setButtons([{ label: "つぎの しごとへ ▶", primary: true, span: true, on: () => { feedback(""); ask(); } }]);
+      } })), "column");
+    }
+    feedback("田《た》んぼの じゅんびは、じゅんばんが だいじ。");
+    ask();
+  }
+
+  /* ---------- ④ わく回し ---------- */
+  function stageWaku() {
+    const COLS = 5, ROWS = 4;
+    const left = 60, right = 280, top = 62, gap = 55;
+    const colX = Array.from({ length: COLS }, (_, c) => left + c * (right - left) / (COLS - 1));
+    let row = 0, needle = 0, t = 0, rolling = false;
+    gridMarks = [];
+    const s = newSvg(0, "26 0 288 262");
+    svgEl("rect", { x: 30, y: 30, width: 280, height: 226, rx: 10, fill: "#6f6450" }, s);
+    svgEl("rect", { x: 30, y: 30, width: 280, height: 226, rx: 10, fill: "#9fd0dc", opacity: .35 }, s);
+    const lines = svgEl("g", { stroke: "#efe6d0", "stroke-width": 2, opacity: .9 }, s);
+    // メーター
+    svgEl("rect", { x: 110, y: 6, width: 120, height: 16, rx: 8, fill: "#fff", stroke: "#bbb" }, s);
+    svgEl("rect", { x: 160, y: 6, width: 20, height: 16, fill: "#bfe5b8" }, s);
+    const nd = svgEl("rect", { x: 168, y: 3, width: 4, height: 22, fill: "#c0392b" }, s);
+    // わく（ころがす定規）
+    const frame = svgEl("g", {}, s);
+    svgEl("rect", { x: -6, y: -12, width: 252, height: 24, rx: 10, fill: "#c79a5a", stroke: "#7a5524", "stroke-width": 3 }, frame);
+    colX.forEach((x) => svgEl("rect", { x: x - left - 2, y: -15, width: 10, height: 30, rx: 3, fill: "#7a5524" }, frame));
+    function placeFrame(y, dx = 0) { frame.setAttribute("transform", `translate(${left - 4 + dx} ${y})`); }
+    placeFrame(top - 26);
+
+    function tick() {
+      t += reduced ? 0.02 : 0.045;
+      needle = Math.sin(t) * (0.6 + 0.4 * Math.sin(t * 0.37));
+      nd.setAttribute("x", (168 + needle * 56).toFixed(1));
+      raf = requestAnimationFrame(tick);
+    }
+    tick();
+    task("赤《あか》い はりが まん中《なか》の 時《とき》に「ころがす」を おすと、まっすぐ しるしが つくよ。");
+    feedback("わくを ころがすと、どろの 上《うえ》に たてと よこの すじが つくんだ。");
+
+    function roll() {
+      if (rolling || row >= ROWS) return;
+      rolling = true;
+      const off = needle;
+      const bad = Math.abs(off) > 0.22;
+      const dx = bad ? Math.round(off * 22) : 0;
+      const y = top + row * gap;
+      placeFrame(y, dx);
+      // よこすじ と しるし
+      svgEl("line", { x1: 40, y1: y, x2: 300, y2: y + (bad ? off * 10 : 0) }, lines);
+      colX.forEach((x, c) => {
+        const mx = x + dx, my = y + (bad ? off * 10 * (c / (COLS - 1)) : 0);
+        gridMarks.push({ x: mx, y: my });
+        if (row > 0) { const p = gridMarks[(row - 1) * COLS + c]; svgEl("line", { x1: p.x, y1: p.y, x2: mx, y2: my }, lines); }
+      });
+      if (bad) miss("ちょっと ずれた！ すじが まがって しまったよ。はりが まん中《なか》の 時《とき》に おそう。");
+      else { core.beep("success"); feedback("まっすぐ！ きれいな すじが ついたよ。", "good"); }
+      row++;
+      later(() => {
+        rolling = false;
+        if (row >= ROWS) {
+          stopAnim();
+          placeFrame(300);
+          task("しるし（すじの まじわる ところ）が できた！");
+          feedback("このわくを「田《た》うえ｜定規《じょうぎ》」とも いうよ。だれが うえても 同《おな》じ 間《かん》かくに なるんだ。", "good");
+          nextButton();
+        }
+      }, 350);
+    }
+    setButtons([{ label: "🛞 ころがす", primary: true, span: true, on: roll }]);
+  }
+
+  /* ---------- ⑤ 正条植え ---------- */
+  function stageTaue() {
+    if (!gridMarks.length) { // 直接来たとき用
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) gridMarks.push({ x: 60 + c * 55, y: 62 + r * 55 });
+    }
+    const s = newSvg(0, "26 0 288 262");
+    const bg = svgEl("rect", { x: 30, y: 30, width: 280, height: 226, rx: 10, fill: "#6f6450" }, s);
+    svgEl("rect", { x: 30, y: 30, width: 280, height: 226, rx: 10, fill: "#9fd0dc", opacity: .35 }, s);
+    const lines = svgEl("g", { stroke: "#efe6d0", "stroke-width": 2, opacity: .8 }, s);
+    for (let r = 0; r < 4; r++) svgEl("polyline", { points: gridMarks.slice(r * 5, r * 5 + 5).map((p) => `${p.x},${p.y}`).join(" "), fill: "none" }, lines);
+    for (let c = 0; c < 5; c++) svgEl("polyline", { points: [0, 1, 2, 3].map((r) => `${gridMarks[r * 5 + c].x},${gridMarks[r * 5 + c].y}`).join(" "), fill: "none" }, lines);
+    const plants = svgEl("g", {}, s);
+    let planted = 0;
+    const total = gridMarks.length;
+    const counter = svgEl("text", { x: 170, y: 20, "text-anchor": "middle", "font-size": 14, "font-weight": 800, fill: "#2a5a27" }, s);
+    const upd = () => { counter.textContent = `うえた なえ ${planted} / ${total}`; };
+    upd();
+    bg.addEventListener("click", () => miss("しるしの ところに うえよう。すじが まじわる 白《しろ》い 点《てん》だよ。"));
+    gridMarks.forEach((p) => {
+      const g = svgEl("g", { class: "hit", transform: `translate(${p.x} ${p.y})`, tabindex: 0, role: "button", "aria-label": "しるし" }, s);
+      svgEl("circle", { r: 27, fill: "transparent", class: "tap-area" }, g);
+      const dot = svgEl("circle", { r: 5, fill: "#fff" }, g);
+      let done = false;
+      const hit = () => {
+        if (done) return feedback("そこは もう うえたよ。");
+        done = true; planted++; dot.remove();
+        svgEl("path", { d: "M0 4 q -5 -12 -9 -22 M0 4 q 0 -14 0 -24 M0 4 q 5 -12 9 -22", stroke: "#3f9a35", "stroke-width": 3, fill: "none", "stroke-linecap": "round" }, g);
+        core.beep("tap"); upd();
+        if (planted < total) feedback(`いいね！ あと ${total - planted}かぶ。`, "good");
+        else finish();
+      };
+      g.addEventListener("click", (e) => { e.stopPropagation(); hit(); });
+      g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); hit(); } });
+    });
+    task("しるしを タップして、なえを うえよう。");
+    feedback("たても よこも そろえて うえる ことを「正条《せいじょう》植《う》え」と いうよ。");
+    setButtons([{ label: "しるしを タップしてね", span: true, on: () => feedback("すじが まじわる 白《しろ》い 点《てん》を さがそう。") }]);
+
+    function finish() {
+      core.beep("success");
+      task("田《た》うえ かんりょう！ 草《くさ》とりの 道具《どうぐ》を 通《とお》して みよう。");
+      setButtons([{ label: "🧹 草《くさ》とりの 道具《どうぐ》を 通《とお》す", primary: true, span: true, on: weeder }]);
+    }
+    function weeder() {
+      const w = svgEl("text", { x: 0, y: 0, "font-size": 24, "text-anchor": "middle" }, s); w.textContent = "🛞";
+      const xs = [0, 1, 2, 3].map((c) => (gridMarks[c].x + gridMarks[c + 1].x) / 2);
+      const ys = [0, 1, 2].map((r) => (gridMarks[r * 5].y + gridMarks[(r + 1) * 5].y) / 2);
+      const path = [];
+      xs.forEach((x) => { path.push([x, 36]); path.push([x, 250]); });
+      ys.forEach((y) => { path.push([36, y]); path.push([304, y]); });
+      let k = 0;
+      const step = () => {
+        if (k >= path.length) {
+          w.remove();
+          feedback("まっすぐ ならんで いるから、たても よこも 草《くさ》とりの 道具《どうぐ》が 通《とお》れたね。いねの 世《せ》話《わ》が しやすく なるよ。", "good");
+          nextButton("けっかを 見《み》る ▶");
+          return;
+        }
+        const [x, y] = path[k];
+        w.setAttribute("x", x); w.setAttribute("y", y + 8);
+        k++;
+        later(step, reduced ? 250 : 160);
+      };
+      setButtons([{ label: "…", span: true, on: () => {} }]);
+      step();
+    }
+  }
+
+  /* ---------- けっか・本当のお話 ---------- */
+  function showResult() {
+    stopAnim();
+    const total = misses.reduce((a, b) => a + b, 0);
+    const stars = total <= 2 ? 3 : total <= 6 ? 2 : 1;
+    $("stars").textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+    const ul = $("summary"); ul.innerHTML = "";
+    STAGES.forEach((st, i) => {
+      const li = document.createElement("li");
+      const a = document.createElement("span"); put(a, st.title, false);
+      const b = document.createElement("span"); b.textContent = misses[i] === 0 ? "◎ ミスなし" : `ミス ${misses[i]}`;
+      li.append(a, b); ul.appendChild(li);
+    });
+    put("result-text", stars === 3
+      ? "すごい！ もみえらびから 田《た》うえまで、むかしの 人《ひと》の やり方《かた》で ばっちり できたね。"
+      : "よく がんばったね。ミスした ところの ヒントを 思《おも》い出《だ》して、もう一《いち》度《ど》 ためして みよう。");
+    core.showScreen("screen-result");
+  }
+
+  function fillStory() {
+    put("story-h", "明治《めいじ》の 米《こめ》づくりの くふう", false);
+    put("story-1", "もみを しお｜水《みず》に つけて、しずんだ もみだけを たねに する やり方《かた》を「塩水《えんすい》選《せん》」と いいます。明治《めいじ》時《じ》代《だい》に 横井《よこい》 ときよし という 人《ひと》が 本《ほん》に まとめて、広《ひろ》めました。いまでも、うるち米《まい》は 比重《ひじゅう》1.13、もち米《ごめ》は 1.08の しお｜水《みず》を 目《め》安《やす》に つかいます。");
+    put("story-2", "田《た》んぼに しるしを つける ころがす わくは「田《た》うえ｜定規《じょうぎ》」と よばれ、明治《めいじ》17年《ねん》に 中井《なかい》 たいちろうが 考《かんが》えたと されています。しるしに そって うえれば、だれが うえても 同《おな》じ 間《かん》かくに なります。");
+    put("story-3", "たても よこも そろえて うえる「正条《せいじょう》植《う》え」に すると、草《くさ》とりの 道具《どうぐ》を たてにも よこにも 通《とお》せます。明治《めいじ》の 国《くに》は、正条《せいじょう》植《う》えを 広《ひろ》めようと しました。");
+    put("note-h", "ゲームと 本当《ほんとう》の ちがい", false);
+    put("note-p", "本当《ほんとう》の 田《た》んぼの じゅんびや なえ｜育《そだ》ては、何《なん》｜週《しゅう》｜間《かん》も かかります。ゲームでは 日《にっ》数《すう》を ちぢめて います。");
+    put("final-h", "もっと 知《し》りたい 人《ひと》へ", false);
+    put("final-text", "いまは 田《た》うえ｜機《き》で うえる ことが 多《おお》いですが、はしっこは 手《て》で うえる ことも あります。お米《こめ》を 食《た》べる 時《とき》、もみえらびや 田《た》んぼの じゅんびを した 人《ひと》たちの ことを 思《おも》い出《だ》して みてね。");
+    const SOURCES = [
+      ["広島《ひろしま》県《けん》「塩水《えんすい》選《せん》の 方《ほう》法《ほう》（水《すい》とう）」", "https://www.pref.hiroshima.lg.jp/uploaded/attachment/568086.pdf"],
+      ["農研機構《のうけんきこう》 東北《とうほく》農《のう》業《ぎょう》研《けん》究《きゅう》センター「塩水《えんすい》選《せん》」", "https://www.tarc-agrimet.affrc.go.jp/reigai/zusetu/ensuisen.pdf"],
+      ["国《こっ》立《りつ》国《こっ》会《かい》図《と》書《しょ》館《かん》サーチ 横井《よこい》 ときよし『重要《じゅうよう》作《さく》物《もつ》 塩水《えんすい》選《せん》種《しゅ》法《ほう》』（明治《めいじ》24年《ねん》）", "https://ndlsearch.ndl.go.jp/en/books/R100000002-I000000477299"],
+      ["明治《めいじ》150年《ねん》 米《こめ》の アーカイブ「田《た》うえ｜定規《じょうぎ》」（東《ひがし》京《きょう》農《のう》工《こう》大《だい》学《がく》）", "https://www.komenet.jp/meiji150/documents/nokodai10.pdf"],
+      ["せっつ市《し》「正条《せいじょう》植《う》え」（市《し》の しりょう）", "https://www.city.settsu.osaka.jp/material/files/group/43/p20-21.pdf"],
+      ["北《ほく》陸《りく》農《のう》政《せい》局《きょく》「イネ さいばい おもな 仕《し》事《ごと》」（田《た》おこし・代《しろ》かき）", "https://www.maff.go.jp/hokuriku/seisan/okome/riceland8-2.html"],
+      ["鳥取《とっとり》県《けん》農《のう》業《ぎょう》試《し》験《けん》場《じょう》「米《こめ》ぬかと 深《ふか》｜水《みず》で ざっ草《そう》を おさえる」", "https://www.pref.tottori.lg.jp/secure/1018352/2007-09card.pdf"]
+    ];
+    const ol = $("sources"); ol.innerHTML = "";
+    SOURCES.forEach(([name, url]) => {
+      const li = document.createElement("li");
+      const sp = document.createElement("span"); put(sp, name, false);
+      const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = url;
+      li.append(sp, document.createElement("br"), a); ol.appendChild(li);
+    });
+  }
+
+  /* ---------- タイトル・お話 ---------- */
+  document.querySelectorAll("[data-r]").forEach((el) => put(el, el.dataset.r, false));
+  put("title-h1", T.title, false);
+  const tr = $("title-rows");
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 7; c++) {
+    const x = 30 + c * 40, y = 100 + r * 25;
+    svgEl("path", { d: `M${x} ${y} l -5 -12 M${x} ${y} l 0 -14 M${x} ${y} l 5 -12` }, tr);
+  }
+  put("intro-text", T.intro.text);
+  T.intro.steps.forEach((t, i) => put("intro-step" + (i + 1), t));
+  put("intro-safe", T.intro.safe);
+  ["origin", "learn", "talk", "note"].forEach((k) => put("adult-" + k, T.adult[k]));
+  fillStory();
+
+  function startGame() { misses = [0, 0, 0, 0, 0]; gridMarks = []; core.showScreen("screen-play"); goStage(0); }
+  $("start-btn").addEventListener("click", () => core.showScreen("screen-intro"));
+  $("intro-go").addEventListener("click", () => { core.beep("start"); startGame(); });
+  $("retry-btn").addEventListener("click", startGame);
+  $("again-btn").addEventListener("click", startGame);
+  $("home-btn").addEventListener("click", () => { stopAnim(); core.showScreen("screen-title"); });
+  $("sound-btn").addEventListener("click", (e) => core.toggleMute(e.currentTarget));
+  document.querySelectorAll("[data-go]").forEach((el) => el.addEventListener("click", () => { stopAnim(); core.showScreen(el.dataset.go); }));
+
+  // QA用：?stage=3 で途中から
+  const qs = new URLSearchParams(location.search).get("stage");
+  if (qs && /^[1-5]$/.test(qs)) { core.showScreen("screen-play"); goStage(+qs - 1); }
+});
+</script>
+</body>
+</html>
