@@ -1,0 +1,176 @@
+/* シズおばぁの もんじょ屋：ゲーム固有の見た目（色：藍・朱・砂・ティール） */
+:root{
+  --bg:#f3e9d7;
+  --ink:#1f2333;
+  --muted:#5a5466;
+  --primary:#2e3a6b;
+  --primary-dark:#1b2347;
+  --accent:#e9b949;
+  --line:#e0d3bb;
+  --shu:#b8322a;
+  --coral:#e2725b;
+  --teal:#2a7f7f;
+  --paper:#fffdf6;
+  --wood:#8b5a3c;
+}
+.app-shell{background:#bfe6ea}
+.world{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;touch-action:none}
+.world.is-hidden{visibility:hidden}
+.screen{z-index:1}
+
+/* タイトル（3Dの店先の上にのせる） */
+.kaou-title{background:transparent!important}
+.kaou-title-content{justify-content:space-between;padding-top:22px}
+.title-plate{background:rgba(255,253,246,.92);border:3px solid var(--primary);border-radius:22px;padding:14px 22px 16px;box-shadow:0 8px 0 rgba(27,35,71,.25)}
+.title-plate h1{font-size:clamp(34px,10vw,48px);line-height:1.15;color:var(--primary)}
+.title-sub{margin:8px 0 0;font-weight:900;font-size:18px;color:var(--shu)}
+.title-buttons{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.btn-primary{background:var(--coral);box-shadow:0 5px 0 #b4513c}
+.btn-secondary{color:var(--primary-dark)}
+
+/* プレイ画面 */
+.kaou-play{background:transparent}
+.kaou-hud{flex:none;display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(46,58,107,.92);color:#fff}
+.hud-title{flex:1;min-width:0;text-align:center}
+.hud-label{display:block;font-size:12px;font-weight:900;letter-spacing:.08em;color:#ffe7a8}
+.kaou-hud h2{margin:0;font-size:19px;line-height:1.3;outline:none}
+.hud-btn{flex:none;width:48px;height:48px;display:grid;place-items:center}
+.hud-btn svg{width:24px;height:24px;fill:#fff}
+
+.bubble{flex:none;display:flex;align-items:flex-start;gap:8px;margin:10px 12px 0;padding:10px 12px;background:#fff;border:3px solid #6b4c8a;border-radius:18px;box-shadow:0 6px 16px rgba(31,35,51,.14);z-index:3}
+.bubble.pop{animation:pop .28s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:.6}to{transform:none;opacity:1}}
+.bubble-face{font-size:30px;line-height:1;flex:none}
+.bubble-text{margin:0;flex:1;min-width:0;font-size:15px;line-height:1.75;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.bubble-name{display:block;font-size:11px;font-weight:900;color:#6b4c8a;letter-spacing:.06em}
+.hint-btn{flex:none;min-width:48px;min-height:44px;border-radius:14px;border:2px solid var(--accent);background:#fff8dc;color:#7a5a00;font-weight:900;font-size:13px}
+
+.stage{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;padding:10px 12px;opacity:1}
+.stage.paper-on{background:linear-gradient(180deg,#c79a6b,#b5875a);margin-top:10px;animation:paper-in .35s ease-out}
+@keyframes paper-in{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+.stage:not(.paper-on)>*{visibility:hidden}
+.play-controls{flex:none;display:flex;gap:10px;justify-content:center;padding:8px 12px;min-height:0}
+.play-controls:empty{padding:0 0 calc(8px + var(--safe-bottom))}
+.stage.paper-on~.play-controls{background:#b5875a}
+.play-controls .btn{flex:1;max-width:220px}
+
+.mark-svg{width:100%;height:100%;display:block}
+
+/* 1章：仕分け */
+.sort-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:0}
+.sort-count{margin:0;color:#fff;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.sort-pile{flex:1;min-height:150px;display:flex;align-items:center;justify-content:center}
+.sort-card{width:min(46vw,180px);aspect-ratio:3/4;background:var(--paper);border:2px solid var(--wood);border-radius:8px;box-shadow:0 8px 0 rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.sort-card .mark-svg{height:auto;max-height:65%}
+.sort-card.dragging{cursor:grabbing;box-shadow:0 14px 18px rgba(0,0,0,.25);z-index:5;position:relative}
+.sort-label{font-size:12px;font-weight:700;color:#6b5a45}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.bin{min-height:96px;border-radius:16px;background:#fff;border:4px dashed var(--primary);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink)}
+.bin b{font-size:24px}
+.bin small{font-size:12px;font-weight:700}
+.bin-osu{border-color:var(--shu)}
+.bin.got{animation:got .45s ease-out}
+@keyframes got{50%{transform:scale(1.06);background:#fff8dc}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+
+/* 2章：なぞる */
+.trace-wrap{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0}
+.trace-top{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;row-gap:4px;color:#fff;font-weight:900;align-items:center}
+.trace-left{grid-row:span 2;font-size:17px;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.meter-label{font-size:11px}
+.meter{height:12px;background:rgba(255,255,255,.45);border-radius:6px;overflow:hidden}
+.meter-bar{height:100%;width:0;background:var(--coral);transition:width .2s linear}
+.letter{flex:1;min-height:160px;max-height:420px;position:relative;background:var(--paper);border:2px solid var(--wood);border-radius:8px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 0 rgba(0,0,0,.16)}
+.letter.slide{animation:slide .4s ease-out}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.trace-canvas{touch-action:none;display:block}
+.stamp-on-letter{position:absolute;right:14px;bottom:14px;width:70px;height:70px;opacity:0;transform:scale(1.6)}
+.stamp-on-letter.on{opacity:1;transform:none;transition:transform .18s ease-in,opacity .1s}
+.hanko-btn{flex:none!important;width:96px;height:96px;border-radius:50%;background:#fff;border:4px solid var(--shu);color:var(--shu);font-size:17px;line-height:1.25;box-shadow:0 6px 0 #8f2520}
+.hanko-btn.glow{animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 6px 0 #8f2520,0 0 0 10px rgba(233,185,73,.55)}}
+
+/* 3章：えらぶ */
+.q-wrap{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0}
+.q-prog{margin:0;color:#fff;font-weight:900;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.q-letter{flex:1;min-height:170px;max-height:420px;position:relative;background:var(--paper);border:2px solid var(--wood);border-radius:8px;padding:16px 16px 70px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 8px 0 rgba(0,0,0,.16)}
+.q-letter.slide{animation:slide .4s ease-out}
+.q-icon{width:96px;height:72px}
+.q-icon svg{width:100%;height:100%}
+.q-text{margin:0;font-size:17px;line-height:1.8;font-weight:900;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+.q-placed{position:absolute;right:16px;bottom:10px;width:60px;height:60px}
+.q-placed.stamp{animation:stampin .25s ease-in}
+@keyframes stampin{from{transform:scale(1.8);opacity:0}to{transform:none;opacity:1}}
+.q-legend{text-align:center;font-size:12px;line-height:2.1;font-weight:900;color:#fff;background:rgba(31,35,51,.35);border-radius:10px;padding:6px 8px 3px}
+.q-legend rt{color:#fff3c4}
+.choice-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.choice{min-height:88px;border-radius:14px;background:#fff;border:3px solid var(--primary);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;color:var(--ink)}
+.choice-mark{width:44px;height:38px}
+.choice-label{font-size:15px;font-weight:900}
+.c-shu{border-color:var(--shu);color:#8f2520}
+.c-koku{border-color:#333}
+
+/* 4章：辞令書 */
+.jirei-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:0}
+.jirei-left{margin:0;text-align:center;color:#fff;font-weight:900;font-size:17px;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.jirei{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:min(46vh,260px);margin:0 18px;background:var(--paper);border:2px solid var(--wood);box-shadow:0 8px 0 rgba(0,0,0,.16)}
+.jirei-sheet{border-right:2px dashed #c9bba3;position:relative;display:flex;justify-content:flex-end;padding:10px 6px}
+.jirei-sheet:last-of-type{border-right:0}
+.jirei-head{writing-mode:vertical-rl;font-size:15px;max-height:62%;font-weight:900;letter-spacing:.1em;color:var(--ink)}
+.jirei-lines{width:60%;margin:8px auto;background:repeating-linear-gradient(90deg,transparent 0 12px,#d9ccb3 12px 14px)}
+.jirei-spot{position:absolute;top:80%;width:54px;height:54px;transform:translate(-50%,-50%);border:3px dashed var(--shu);border-radius:6px;background:rgba(255,255,255,.75);padding:0;display:flex;align-items:flex-end;justify-content:center}
+.jirei-spot.done{border:0;background:transparent;animation:stampin2 .25s ease-in}
+@keyframes stampin2{from{transform:translate(-50%,-50%) scale(1.8);opacity:0}to{transform:translate(-50%,-50%);opacity:1}}
+.spot-label{position:absolute;top:-22px;font-size:12px;font-weight:900;color:#8f2520;white-space:nowrap;background:rgba(255,253,246,.9);border-radius:6px;padding:0 4px}
+.jirei-cap{margin:12px 0 0;text-align:center;color:#fff;font-size:12px;font-weight:700}
+
+/* 5章：じぶんの花押 */
+.mine-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:0;overflow-y:auto}
+.mine-pick-title{margin:0;color:#fff;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.kana-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:100%}
+.kana{min-height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:19px;font-weight:900;color:var(--ink)}
+.kana.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.mine-pad{background:var(--paper);border:2px solid var(--wood);border-radius:10px;padding:6px;box-shadow:0 8px 0 rgba(0,0,0,.16)}
+.mine-canvas{width:min(64vw,240px,calc(100svh - 390px));height:min(64vw,240px,calc(100svh - 390px));min-width:140px;min-height:140px;display:block;touch-action:none}
+
+/* 図鑑カード */
+.card-overlay{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:rgba(27,35,71,.55);padding:calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom))}
+.card-overlay[hidden]{display:none}
+.card-stack{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+.zcard{position:relative;width:min(62vw,230px);aspect-ratio:5/7;border:0;padding:0;background:none;perspective:900px}
+.zcard-face{position:absolute;inset:0;border-radius:16px;background:var(--paper);border:8px solid var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .5s;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.zcard-back{transform:rotateY(180deg)}
+.zcard.flipped .zcard-front{transform:rotateY(180deg)}
+.zcard.flipped .zcard-back{transform:rotateY(360deg)}
+.zcard-mark{width:60%;aspect-ratio:1}
+.zcard-mark img{width:100%;height:100%;object-fit:contain}
+.zcard-title{font-size:20px;font-weight:900;color:var(--primary)}
+.zcard-title.small{font-size:16px}
+.zcard-line{font-size:15px;line-height:1.75;font-weight:700;text-align:left;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+.card-tip{margin:0;color:#fff;font-weight:900}
+
+/* 結果・最終 */
+.zukan-head{margin:18px 0 8px;font-size:17px}
+.zukan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.zukan-item{background:var(--paper);border:3px solid var(--accent);border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.zukan-item.locked{border-color:var(--line);color:var(--muted)}
+.zukan-mark{width:52px;height:52px;display:grid;place-items:center;font-size:26px;font-weight:900}
+.zukan-mark img{width:100%;height:100%;object-fit:contain}
+.zukan-name{font-size:12px;font-weight:900;line-height:1.6}
+.source-list{margin:8px 0 0;padding-left:1.2em;font-size:13px;line-height:1.7}
+.source-list a{color:var(--primary)}
+.source-memo{font-size:12px!important;color:var(--muted)}
+
+@media (max-height:650px){
+  .bubble-text{font-size:14px;line-height:1.6}
+  .bubble{margin-top:6px}
+  .sort-card{width:min(36vw,130px)}
+  .bin{min-height:72px}
+  .q-text{font-size:15px}
+  .choice{min-height:72px}
+  .kana{min-height:44px;font-size:17px}
+  .kana-grid{gap:4px}
+  .mine-wrap{gap:4px}
+  .mine-canvas{width:min(64vw,240px,calc(100svh - 425px));height:min(64vw,240px,calc(100svh - 425px))}
+}
