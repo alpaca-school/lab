@@ -1,0 +1,12 @@
+{
+  "game_id": "inasaku-taue-3d",
+  "title": "もみから 田うえへ 3D試作",
+  "folder": "/inasaku-taue-3d/",
+  "category": "理科・社会（植物・米づくり）",
+  "tags": ["くらしと科学", "歴史", "3D試作"],
+  "icon": "🌾",
+  "status": "開発中",
+  "visible": false,
+  "sort_order": null,
+  "pwa": false
+}
