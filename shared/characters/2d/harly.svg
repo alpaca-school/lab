@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="ハーリー">
+<defs><clipPath id="c"><circle cx="128" cy="128" r="124"/></clipPath></defs>
+<g clip-path="url(#c)">
+<circle cx="128" cy="128" r="124" fill="#cfe8f3"/>
+<g stroke="#5a4636" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<!-- くび -->
+<path d="M92 196 Q88 238 80 256 L176 256 Q168 238 164 196 Z" fill="#ebe8e3"/>
+<!-- 耳 -->
+<ellipse cx="80" cy="58" rx="15" ry="32" fill="#dedad3" transform="rotate(-24 80 70)"/>
+<ellipse cx="176" cy="58" rx="15" ry="32" fill="#dedad3" transform="rotate(24 176 70)"/>
+<!-- かお -->
+<ellipse cx="128" cy="140" rx="64" ry="66" fill="#ebe8e3"/>
+<!-- もふもふ頭 -->
+<path d="M70 112 Q62 82 88 74 Q96 52 120 60 Q136 44 154 62 Q180 58 182 84 Q200 98 186 116 Q160 104 128 108 Q96 104 70 112 Z" fill="#f7f5f1"/>
+</g>
+<!-- ほっぺ -->
+<ellipse cx="84" cy="160" rx="14" ry="9" fill="#f7a9a8" opacity=".8"/>
+<ellipse cx="172" cy="160" rx="14" ry="9" fill="#f7a9a8" opacity=".8"/>
+<!-- 目 -->
+<g fill="#1e1410"><ellipse cx="100" cy="138" rx="11" ry="13"/><ellipse cx="156" cy="138" rx="11" ry="13"/></g>
+<g fill="#fff"><circle cx="104" cy="133" r="4"/><circle cx="160" cy="133" r="4"/><circle cx="97" cy="143" r="2"/><circle cx="153" cy="143" r="2"/></g>
+<!-- 口もと -->
+<ellipse cx="128" cy="172" rx="30" ry="22" fill="#d2ccc4" stroke="#5a4636" stroke-width="5"/>
+<path d="M120 164 Q128 170 136 164" fill="none" stroke="#4a3a30" stroke-width="5" stroke-linecap="round"/>
+<path d="M128 168 L128 176 M118 180 Q128 188 138 180" fill="none" stroke="#4a3a30" stroke-width="4" stroke-linecap="round"/>
+</g>
+<circle cx="128" cy="128" r="124" fill="none" stroke="#5a4636" stroke-width="5"/>
+</svg>
