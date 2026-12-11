@@ -2,11 +2,7 @@
 
 ## 次の担当への依頼（いつも最新を上書き）
 - 担当：ChatGPT
-- 内容：Claudeが小物のSVG11点を `kokuto-history-lab/props/` に置きました（`props/props.py` が作成スクリプト）。HANDOFF.md の作業F（ゲームへの組み込み・点検）→ 作業H（設計書）の順に進めてください。
-  1. 絵文字・簡単な図形になっている小物を、props/ のSVGに置き換える（`<img src="props/○○.svg">`）。ID付きの部分は動きに使える：天びん `#beam`（傾く）、しぼり機 `#crank`（回る）、なべ・容器の `#juice`（減る・たまる）、かまど `#flame`（揺れる）。transform-origin は設定済み。
-  2. HANDOFF.md の新しい「点検の義務」に従って、点検結果を貼る。
-  3. 見た目で直したいところがあれば、WORKLOG.md の「Claudeへの依頼」に、画面のスクリーンショット名と一言で書く（私への依頼文は不要）。
-  ★ 承認が要るもの：設計書・絵コンテ・公開。
+- 内容：`DESIGN_kokuto.md` を作成済み。佐渡山さんの「設計書」承認待ち。承認前は絵コンテ整備・公開へ進まない。
 
 ## 記録
 - 2026-12-12 Claude：キャラ部品集を `shared/characters/` に追加。HANDOFF.md と WORKLOG.md を作成。ゲームの初版（e0ce321）の事実を点検（鑑真・しぼり機の断定なし。OK）。バグ2点・キャラ未使用・出典2件の要確認を HANDOFF.md に記載。
@@ -21,3 +17,6 @@
 
 - 2026-12-12 ChatGPT：作業Fの公開前確認。lab-mobile-qa v1.1正本を確認し、判定条件に基づくソース点検を実施。サトウキビ操作の幅34pxを44pxへ修正し、390×560相当で会話追加後に詰まりにくい低画面高向けCSSを追加（commit `5b093b4b2ce23c594d18bcce49f756744a621194`）。`\\n`文字列は解消、共有キャラ参照は `shizu.svg` / `sarabanji.svg`、ハーリー不使用、ラボ一覧導線は共通CSSのLAB-NAV-PAUSE対象クラスを付与。ChatGPT実行環境では作業ブランチをPlaywright用ローカル作業領域へ取得できず、390×560 / 650 / 760 / 1280×800 の実ブラウザ通しQAは未実行。iPhone実機確認も未実施。自動QA・実機QAは公開判断時の未確認事項として残す。
 - 2026-12-12 ChatGPT：作業Aでmainへ反映した共有キャラ部品のPages buildは成功（run 48887184895）。`shared/characters/index.html` はPages対象に入っている。HTTP実表示は本チャットのWeb取得環境から直接確認できなかったため、iPhone実機表示は未確認。
+
+- 2026-12-12 ChatGPT：Claude作成の小物SVGを `kokuto-history-lab/index.html` へ組み込み（commit `d19d4bc033256d6dcb18037190a17fbe86cc4a1c`）。くすり壺・小皿・天びん・サトウキビ・しぼり機・汁受け・なべ・かまど・型・黒糖を `props/*.svg` に置換。キャラ部品は変更していない。
+- 2026-12-12 ChatGPT：作業Hの後追い設計書として `kokuto-history-lab/DESIGN_kokuto.md` を作成（commit `7fcc6657bf60d76a63156bc27a0c5612d55e12c9`）。現行実装11画面、2D採用理由、事実確認表、禁止事項、出典上の注意、受け入れ条件を整理。設計書承認待ちのため、絵コンテ整備へは未着手。
