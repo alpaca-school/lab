@@ -77,3 +77,5 @@
 - 2026-12-12 ChatGPT：佐渡山さんの依頼により、次担当をClaudeへ変更。引き継ぎ開始地点を「lab-mobile-qa実ブラウザ通しQA → iPhone実機確認」とし、公開承認前はPR/main反映・ラボ一覧追加・ブランチ削除へ進まないよう明記。
 
 - 2026-12-12 Claude：実ブラウザQAを完了（全サイズ通常・--wide ともにNG 0、JSエラー0）。小物SVG2点の壊れ（stroke-width重複）を修正し11点再生成。出典欄をスクロール枠化、切ったサトウキビを無効化。starter-kit必須画面（お話／おとなの方へ）・noindex・LabCoreが未実装であることを記録。次はiPhone実機確認。
+
+- 2026-12-13 Claude：佐渡山さんの依頼で3D版を新規作成 `kokuto-history-lab-3d/index.html`（three.js＋`shared/characters`の3Dアルパカ・シズおばぁ、場面は3D、操作は2Dボタン＋3Dタップ、星・効果音、お話／おとなの方へ／出典、noindex）。QA：通常・--wide の6サイズ（390×560/625/650/760、375×560、1280×800）でNG 0件。2D版はそのまま残す。iPhone実機確認は未。公開・ラボ一覧追加は承認待ち。

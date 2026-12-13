@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff7e6">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="../lab-common/lab-common.css?v=20261204">
+<title>さとうは どこから？ 3D｜アルパカすく〜るラボ</title>
+<meta name="description" content="砂糖が薬からお菓子へ、そして沖縄の黒糖づくりへ広がっていく歴史を、3Dの世界でさわって学ぶラボゲーム。">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js"}}</script>
+<style>
+:root{--bg:#fff7e6;--panel:#fffdf8;--ink:#3c342d;--muted:#6d6258;--accent:#c77b30;--line:#eadbc7;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif}
+button{font:inherit;cursor:pointer}
+.app{height:100dvh;max-width:520px;margin:0 auto;padding:calc(6px + var(--safe-top)) 10px calc(8px + var(--safe-bottom));display:flex;flex-direction:column;gap:6px}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:13px;color:var(--muted);min-height:22px}
+.stars{background:#fffdf8;border:2px solid #f0c24a;border-radius:999px;padding:1px 10px;color:#8f4f20;font-size:14px}
+.stars.pop{animation:sp .45s ease}@keyframes sp{40%{transform:scale(1.35)}}
+.view{position:relative;flex:1 1 auto;min-height:150px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#cfeaff;touch-action:manipulation}
+.view canvas{width:100%;height:100%;display:block}
+.nogl{display:none;position:absolute;inset:0;place-items:center;text-align:center;padding:16px;font-weight:900;color:var(--muted)}
+.view.nowebgl .nogl{display:grid}.view.nowebgl canvas{display:none}
+.panel{flex:0 0 auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:10px 12px;box-shadow:0 8px 20px rgba(86,58,28,.1);position:relative}
+.eyebrow{font-size:11px;font-weight:900;color:#8f4f20}
+h1,h2{margin:0 0 4px;line-height:1.2}h1{font-size:24px}h2{font-size:21px}
+.talk{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:16px;background:#fff;padding:5px 8px;margin:4px 0 6px}
+.talk img{width:44px;height:44px;flex:0 0 44px}
+.talk p{margin:0;font-weight:800;font-size:14px;line-height:1.35}
+.fact{font-size:13px;line-height:1.45;margin:4px 0 6px;color:var(--muted)}
+.row{display:flex;gap:8px}
+.primary,.secondary{flex:1;min-height:48px;border-radius:16px;border:0;font-weight:900;padding:8px 12px}
+.primary{background:var(--accent);color:#fff}.secondary{background:#fff;border:2px solid var(--line);color:var(--ink)}
+.primary.pulse{animation:pl 1.2s ease-in-out infinite}@keyframes pl{50%{transform:scale(1.03)}}
+.hint{font-size:11.5px;color:var(--muted);margin:5px 0 0;text-align:center}
+.cards{display:grid;gap:5px;margin:4px 0 6px}
+.hc{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:5px 8px;background:#fff}
+.hc b{font-size:15px}.hc span{font-size:13px;line-height:1.3;display:block}.hc i{font-style:normal;font-size:22px}
+details{margin-top:4px}summary{min-height:44px;display:flex;align-items:center;font-weight:900}
+.srcbox{max-height:110px;overflow-y:auto;background:#fffaf0;border-radius:12px;padding:2px 8px}
+.srcbox ul{list-style:none;margin:0;padding:0}.srcbox a{color:#69431f;display:flex;align-items:center;min-height:44px;font-size:13px}
+details:not([open]) .srcbox{display:none}
+.srcopen .cards,.srcopen .fact,.srcopen .hint,.srcopen>.row,.srcopen .eyebrow,.srcopen>h2{display:none}
+.srcopen .srcbox{max-height:none;overflow:visible}
+.final .view{flex:0 0 84px;min-height:84px}
+.final .panel{overflow:auto;max-height:calc(100dvh - 130px)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="top"><span id="progress">1 / 10</span><span class="stars" id="stars">⭐ 0</span></div>
+  <div class="view" id="view"><canvas id="cv" aria-label="3Dの場面"></canvas><div class="nogl">3Dが ひょうじ できないときは、<br>したの ボタンで すすめられるよ。</div></div>
+  <div class="panel" id="panel"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { makeCharacter, animateRig } from '../shared/characters/3d/chars3d.js';
+
+/* ---------- 音・星 ---------- */
+let ac=null,stars=0;
+function sfx(k){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  const n={tap:[520],ok:[660,880],cheer:[523,659,784,1046],cut:[300,200]}[k]||[440];
+  n.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=k==='cut'?'square':'sine';o.frequency.value=f;const t=ac.currentTime+i*.11;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.14,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.22)})}catch(e){}}
+let cheer=0;
+function gain(k){stars++;const s=document.getElementById('stars');s.textContent='⭐ '+stars;s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop');sfx(k||'ok');cheer=1.1}
+
+/* ---------- 3D ---------- */
+const view=document.getElementById('view'),cv=document.getElementById('cv');
+let R=null,sc,cam,chars=[],G={},clock,tweens=[];
+const M=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o});
+const add=(p,m,x=0,y=0,z=0)=>{m.position.set(x,y,z);p.add(m);return m};
+function tween(d,fn,done){if(!R){fn(1);done&&done();return}tweens.push({t:0,d,fn,done})}
+function build(){
+  R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
+  sc=new THREE.Scene();sc.background=new THREE.Color(0xcfeaff);
+  cam=new THREE.PerspectiveCamera(40,1.3,.1,100);
+  sc.add(new THREE.HemisphereLight(0xffffff,0xd8c8a8,1.5));
+  const dl=new THREE.DirectionalLight(0xffffff,1.3);dl.position.set(3,7,5);sc.add(dl);
+  G.ground=new THREE.Mesh(new THREE.CircleGeometry(9,48),M(0xd9b98a));G.ground.rotation.x=-Math.PI/2;sc.add(G.ground);
+  const a=makeCharacter('sarabanji'),b=makeCharacter('shizu');
+  a.g.position.set(-2.5,0,.4);a.g.rotation.y=.5;b.g.position.set(2.5,0,.4);b.g.rotation.y=-.5;
+  sc.add(a.g,b.g);chars=[a,b];
+  // くすり壺
+  G.jar=new THREE.Group();
+  const pts=[[0,0],[.55,0],[.75,.35],[.8,.75],[.6,1.1],[.4,1.25],[.42,1.4],[0,1.4]].map(p=>new THREE.Vector2(p[0],p[1]));
+  add(G.jar,new THREE.Mesh(new THREE.LatheGeometry(pts,32),M(0x2f4f8a)));
+  add(G.jar,new THREE.Mesh(new THREE.TorusGeometry(.78,.07,8,32),M(0xf3f0e6)),0,.62,0).rotation.x=Math.PI/2;
+  G.jar.lid=add(G.jar,new THREE.Mesh(new THREE.SphereGeometry(.5,24,12,0,Math.PI*2,0,Math.PI/2),M(0xe9c46a)),0,1.4,0);
+  G.jar.glow=add(G.jar,new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),M(0xfff6c8,{emissive:0xffe9a0,emissiveIntensity:.8})),0,1.3,0);G.jar.glow.visible=false;
+  G.jar.userData.tap=()=>A.tapJar&&A.tapJar();
+  // 小皿と砂糖
+  G.plate=new THREE.Group();
+  add(G.plate,new THREE.Mesh(new THREE.CylinderGeometry(.9,.7,.18,32),M(0xf6f0e4)),0,.09,0);
+  G.plate.sugar=add(G.plate,new THREE.Mesh(new THREE.SphereGeometry(.45,20,12,0,Math.PI*2,0,Math.PI/2),M(0xffffff)),0,.18,0);
+  // 天びん
+  G.scale=new THREE.Group();
+  add(G.scale,new THREE.Mesh(new THREE.CylinderGeometry(.7,.9,.15,24),M(0x2f4f8a)),0,.07,0);
+  add(G.scale,new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,2.4,12),M(0xb08040)),0,1.3,0);
+  G.scale.beam=new THREE.Group();G.scale.beam.position.set(0,2.45,0);G.scale.add(G.scale.beam);
+  add(G.scale.beam,new THREE.Mesh(new THREE.BoxGeometry(3.2,.1,.12),M(0xe9c46a)));
+  G.scale.panL=new THREE.Group();G.scale.panR=new THREE.Group();
+  for(const [p,x] of [[G.scale.panL,-1.5],[G.scale.panR,1.5]]){p.position.set(x,-.9,0);G.scale.beam.add(p);
+    add(p,new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.9,6),M(0x8a6a3a)),0,.45,0);
+    add(p,new THREE.Mesh(new THREE.CylinderGeometry(.55,.4,.1,24),M(0xf6f0e4)),0,0,0)}
+  G.scale.weight=add(G.scale.panL,new THREE.Mesh(new THREE.BoxGeometry(.3,.3,.3),M(0x777777)),0,.2,0);
+  G.scale.sugar=add(new THREE.Group(),new THREE.Mesh(new THREE.SphereGeometry(.18,12,8,0,Math.PI*2,0,Math.PI/2),M(0xffffff)),0,0,0);
+  G.scale.add(G.scale.sugar.parent);G.scale.sugar.parent.position.set(-4,.1,1);
+  // 飴・お菓子
+  G.candy=new THREE.Group();
+  add(G.candy,new THREE.Mesh(new THREE.SphereGeometry(.6,24,16),M(0xe94b5a)),0,.9,0);
+  for(const s of[-1,1]){const c=add(G.candy,new THREE.Mesh(new THREE.ConeGeometry(.35,.6,16),M(0xfbe9ee)),s*.85,.9,0);c.rotation.z=-s*Math.PI/2}
+  add(G.candy,new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.12,32),M(0xf6f0e4)),0,.06,0);
+  // サトウキビ
+  G.canes=[];
+  for(let i=0;i<3;i++){const c=new THREE.Group();c.position.set(-1.3+i*1.3,0,0);
+    for(let k=0;k<5;k++)add(c,new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.46,12),M(k%2?0x7fa04a:0x6b8e3d)),0,.23+k*.46,0);
+    for(let k=0;k<4;k++){const l=add(c,new THREE.Mesh(new THREE.ConeGeometry(.12,1,6),M(0x4f8a3a)),0,2.35,0);l.rotation.z=(k-1.5)*.7;l.rotation.x=(k%2)*.4;l.position.y+=.2}
+    c.userData.tap=()=>A.cutNext&&A.cutNext();G.canes.push(c)}
+  G.fieldCanes=new THREE.Group();G.canes.forEach(c=>G.fieldCanes.add(c));
+  // 圧搾機
+  G.machine=new THREE.Group();
+  add(G.machine,new THREE.Mesh(new THREE.BoxGeometry(2.6,.5,1.4),M(0x8a5a2e)),0,.25,0);
+  for(const s of[-1,1])add(G.machine,new THREE.Mesh(new THREE.BoxGeometry(.3,1.9,1.2),M(0x6d4423)),s*1.15,1.2,0);
+  G.machine.r1=add(G.machine,new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,1.9,20),M(0xc9c2b4)),0,1.5,0);G.machine.r1.rotation.z=Math.PI/2;
+  G.machine.r1.position.set(0,1.62,0);
+  G.machine.r2=add(G.machine,new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,1.9,20),M(0xc9c2b4)),0,.9,0);G.machine.r2.rotation.z=Math.PI/2;
+  G.machine.r2.position.set(0,1.0,0);
+  G.machine.stream=add(G.machine,new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.45,8),M(0xc9cc68)),0,.62,.9);G.machine.stream.visible=false;
+  const cup=new THREE.Group();cup.position.set(0,0,1.7);G.machine.add(cup);
+  add(cup,new THREE.Mesh(new THREE.CylinderGeometry(.5,.4,.8,24,1,true),M(0xf6f0e4,{side:THREE.DoubleSide})),0,.4,0);
+  G.machine.juice=add(cup,new THREE.Mesh(new THREE.CylinderGeometry(.42,.38,.7,24),M(0xc9cc68)),0,.05,0);G.machine.juice.scale.y=.02;
+  G.machine.userData.tap=()=>A.squeeze&&A.squeeze();
+  // 鍋とかまど
+  G.pot=new THREE.Group();
+  add(G.pot,new THREE.Mesh(new THREE.BoxGeometry(2.2,.9,1.6),M(0xb0a090)),0,.45,0);
+  const pp=[[0,.1],[.5,.05],[1.1,.4],[1.2,.9],[1.1,.95],[1.0,.9],[.95,.5],[0,.2]].map(p=>new THREE.Vector2(p[0],p[1]));
+  const pot=add(G.pot,new THREE.Mesh(new THREE.LatheGeometry(pp,32),M(0x2f4f8a,{side:THREE.DoubleSide})),0,1.35,0);
+  G.pot.liquid=add(G.pot,new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,.05,32),M(0xc9cc68)),0,1.9,0);
+  G.pot.fire=new THREE.Group();G.pot.fire.position.set(0,.85,.82);G.pot.add(G.pot.fire);
+  for(let k=0;k<3;k++)add(G.pot.fire,new THREE.Mesh(new THREE.ConeGeometry(.28-k*.04,.8-k*.15,10),M(k?0xffd24a:0xff7a2a,{emissive:k?0xffb000:0xff4400,emissiveIntensity:.8})),(k-1)*.45,.3,0);
+  G.pot.fire.visible=false;
+  G.pot.userData.tap=()=>A.heat&&A.heat();
+  // 型と黒糖
+  G.mold=new THREE.Group();
+  add(G.mold,new THREE.Mesh(new THREE.BoxGeometry(2.6,.3,1.5),M(0x8a5a2e)),0,.15,0);
+  add(G.mold,new THREE.Mesh(new THREE.BoxGeometry(2.2,.12,1.1),M(0x5b3a1c)),0,.32,0);
+  G.mold.block=add(G.mold,new THREE.Mesh(new THREE.BoxGeometry(1.9,.5,.9),M(0x8a4f22)),0,.6,0);G.mold.block.visible=false;
+  G.mold.userData.tap=()=>A.cool&&A.cool();
+  for(const k of['jar','plate','scale','candy','fieldCanes','machine','pot','mold'])sc.add(G[k]);
+  G.tappable=[G.jar,G.machine,G.pot,G.mold,...G.canes];
+  clock=new THREE.Clock();
+  cv.addEventListener('pointerdown',e=>{
+    const r=cv.getBoundingClientRect(),m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+    const rc=new THREE.Raycaster();rc.setFromCamera(m,cam);
+    for(const o of G.tappable){if(!o.visible)continue;const h=rc.intersectObject(o,true);if(h.length){o.userData.tap&&o.userData.tap();break}}
+  });
+  loop();
+}
+function showOnly(names,ground,bg){
+  for(const k of['jar','plate','scale','candy','fieldCanes','machine','pot','mold'])G[k].visible=names.includes(k);
+  G.ground.material.color.set(ground);sc.background.set(bg);
+}
+function loop(){
+  const w=view.clientWidth,h=view.clientHeight;
+  if(w&&h){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+    const f=Math.max(1,1.35/(w/h));  // 縦長のときは少し引く
+    cam.position.set(0,3.3*f,8.6*f);cam.lookAt(0,1.2,0)}
+  const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
+  cheer=Math.max(0,cheer-dt);
+  chars.forEach((c,i)=>{c.g.position.y=cheer>0?Math.abs(Math.sin(t*10+i))*.4:0;animateRig(c,t,cheer>0,i)});
+  for(let i=tweens.length-1;i>=0;i--){const q=tweens[i];q.t+=dt;const p=Math.min(1,q.t/q.d);q.fn(p);if(p>=1){tweens.splice(i,1);q.done&&q.done()}}
+  if(G.pot.fire.visible)G.pot.fire.children.forEach((c,i)=>{c.scale.y=1+Math.sin(t*12+i*2)*.18});
+  if(G.jar.glow.visible)G.jar.glow.scale.setScalar(1+Math.sin(t*6)*.12);
+  R.render(sc,cam);requestAnimationFrame(loop);
+}
+
+/* ---------- ゲームの流れ ---------- */
+const FACE={a:'../shared/characters/2d/sarabanji.svg',s:'../shared/characters/2d/shizu.svg'};
+const talk=(f,t)=>`<div class="talk"><img src="${FACE[f]}" alt="" aria-hidden="true"><p>${t}</p></div>`;
+let step=0,cut=0,heated=false,state={};
+const A={};
+const panel=document.getElementById('panel'),app=document.getElementById('app');
+const btn=(label,id,cls='primary')=>`<button class="${cls}" id="${id}" type="button">${label}</button>`;
+const S=[
+ {scene:()=>showOnly(['plate'],0xd9b98a,0xcfeaff),
+  html:()=>`<div class="eyebrow">アルパカすく〜るラボ</div><h1>さとうは どこから？ 3D</h1>${talk('a','「くすり」だった砂糖が、沖縄の黒糖づくりへつながっていくよ。')}<div class="row">${btn('はじめる','go','primary pulse')}</div><div class="row" style="margin-top:6px">${btn('このゲームの お話','intro','secondary')}${btn('👪 おとなの方へ','adult','secondary')}</div>`,
+  bind(){q('go').onclick=()=>next();q('intro').onclick=()=>info('intro');q('adult').onclick=()=>info('adult')}},
+ {scene:()=>{showOnly(['jar'],0xd9b98a,0xcfeaff);G.jar.lid.position.set(0,1.4,0);G.jar.lid.rotation.set(0,0,0);G.jar.glow.visible=false},
+  html:()=>`<div class="eyebrow">第1幕</div><h2><ruby>奈良時代<rt>ならじだい</rt></ruby>｜めずらしい くすり</h2>${talk('s','このころ、さとうは<br>たいせつな くすりだったよ。')}<div class="row">${btn('つぼを あける','act','primary pulse')}</div>`,
+  bind(){A.tapJar=()=>{if(state.opened)return;state.opened=true;sfx('tap');
+      const y0=1.4;tween(.6,p=>{G.jar.lid.position.set(p*.9,y0+Math.sin(p*Math.PI)*.8,0);G.jar.lid.rotation.z=-p*1.2},()=>{G.jar.glow.visible=true;gain('ok');
+      q('act').outerHTML=btn('つぎへ','nx','primary pulse');q('nx').onclick=next;panel.querySelector('.talk p').textContent='たいせつな さとうが 入っていたよ'})};
+    q('act').onclick=A.tapJar}},
+ {scene:()=>showOnly(['plate'],0xd9b98a,0xcfeaff),
+  html:()=>`<div class="eyebrow">くすりの砂糖</div><h2>すこしだけ</h2>${talk('a','ほんの すこし。<br>とても たいせつな ものだったよ。')}<div class="row">${btn('はかってみる','nx','primary pulse')}</div>`,
+  bind(){q('nx').onclick=next}},
+ {scene:()=>{showOnly(['scale'],0xd9b98a,0xcfeaff);G.scale.beam.rotation.z=0;G.scale.panL.rotation.z=0;G.scale.panR.rotation.z=0;G.scale.sugar.parent.position.set(-3.6,.1,1)},
+  html:()=>`<div class="eyebrow">たいせつに はかる</div><h2>天びんに のせよう</h2>${talk('s','ちいさな おもりと くらべるよ。')}<div class="row">${btn('砂糖を のせる','act','primary pulse')}</div>`,
+  bind(){q('act').onclick=()=>{q('act').disabled=true;sfx('tap');
+      tween(1.1,p=>{const k=Math.sin(Math.min(1,p)*Math.PI/2);G.scale.sugar.parent.position.set(-3.6+k*5.1,.1+Math.sin(p*Math.PI)*1.6+(1-k)*0,1-k*1);G.scale.beam.rotation.z=-.1*k;G.scale.panL.rotation.z=.1*k;G.scale.panR.rotation.z=.1*k;},()=>{gain('ok');
+      panel.querySelector('.talk p').textContent='「ほんの すこし」を たいせつに はかったよ';q('act').outerHTML=btn('つぎへ','nx','primary pulse');q('nx').onclick=next})}}},
+ {scene:()=>showOnly(['candy'],0xd9b98a,0xcfeaff),
+  html:()=>`<div class="eyebrow">それから…</div><h2>おかしにも つかわれるように</h2>${talk('a','🍬 室町時代ごろには、輸入された砂糖が菓子の甘味料として使われるようになった。')}<div class="row">${btn('1623年の琉球へ','nx','primary pulse')}</div>`,
+  bind(){q('nx').onclick=next;gain('ok')}},
+ {scene:()=>showOnly(['fieldCanes'],0x9ccc6a,0xbfe6ff),
+  html:()=>`<div class="eyebrow">第2幕</div><h2>1623年｜<ruby>琉球<rt>りゅうきゅう</rt></ruby></h2>${talk('s','ふくしゅうで 学んだ わざが、<br>りゅうきゅうに つたわったよ。')}<p class="fact">儀間真常は、儀間村の住民を中国・<ruby>福州<rt>ふくしゅう</rt></ruby>へ派遣し、黒糖づくりの技術を学ばせた。</p><div class="row">${btn('サトウキビを かる','nx','primary pulse')}</div>`,
+  bind(){G.canes.forEach((c,i)=>{c.position.set(-1.3+i*1.3,0,0);c.rotation.set(0,0,0);c.scale.setScalar(1)});q('nx').onclick=next}},
+ {scene:()=>{showOnly(['fieldCanes'],0x9ccc6a,0xbfe6ff);cut=0;G.canes.forEach((c,i)=>{c.position.set(-1.3+i*1.3,0,0);c.rotation.set(0,0,0);c.scale.setScalar(1)})},
+  html:()=>`<div class="eyebrow">工程1</div><h2>サトウキビを かる</h2>${talk('a','まずは サトウキビ！<br>やってみよう。')}<p class="fact" id="msg" style="text-align:center;font-weight:900">サトウキビを タップ（0 / 3）</p><div class="row">${btn('かる','act','primary pulse')}</div><p class="hint">本物の刃物は、大人や専門の人といっしょに使おう。</p>`,
+  bind(){A.cutNext=()=>{if(cut>=3||state.busy)return;const c=G.canes[cut];cut++;sfx('cut');
+      const x0=c.position.x,i=cut-1;
+      const tx=-1.5,ty=.14,tz=1.2+i*.45;tween(.6,p=>{c.rotation.z=-p*Math.PI/2;c.position.set(x0+(tx-x0)*p,ty*p,tz*p)},()=>{c.scale.setScalar(.85);gain(cut>=3?'cheer':'ok')});
+      q('msg').textContent=cut>=3?'3本 かれた！':`サトウキビを タップ（${cut} / 3）`;
+      if(cut>=3){q('act').outerHTML=btn('しぼる工程へ','nx','primary pulse');q('nx').onclick=next}};
+    q('act').onclick=A.cutNext}},
+ {scene:()=>showOnly(['machine'],0xd9b98a,0xcfeaff),
+  html:()=>`<div class="eyebrow">工程2</div><h2>しるを しぼる</h2>${talk('s','つぎは しぼるぞ。<br>やってみよう。')}<div class="row">${btn('しぼる','act','primary pulse')}</div><p class="hint">しぼり機は、ゲーム用のかんたんな絵です。</p>`,
+  bind(){G.machine.juice.scale.y=.02;G.machine.stream.visible=false;
+    A.squeeze=()=>{if(state.sq)return;state.sq=true;sfx('tap');G.machine.stream.visible=true;
+      tween(1.4,p=>{G.machine.r1.rotation.x=p*12;G.machine.r2.rotation.x=-p*12;G.machine.juice.scale.y=.02+p*.95;G.machine.juice.position.y=.05+p*.3},()=>{G.machine.stream.visible=false;gain('cheer');
+      panel.querySelector('.talk p').textContent='サトウキビから しるが 出てきた';q('act').outerHTML=btn('にる工程へ','nx','primary pulse');q('nx').onclick=next})};
+    q('act').onclick=A.squeeze}},
+ {scene:()=>{showOnly(['pot'],0xd9b98a,0xcfeaff);heated=false;G.pot.fire.visible=false;G.pot.liquid.position.y=1.9;G.pot.liquid.material.color.set(0xc9cc68)},
+  html:()=>`<div class="eyebrow">工程3</div><h2>ぐつぐつ にる</h2>${talk('a','しるを こくするぞ。<br>やってみよう。')}<div class="row">${btn('火をつける','act','primary pulse')}</div>`,
+  bind(){A.heat=()=>{const b=q('act');if(!b)return;
+      if(!heated){heated=true;sfx('tap');G.pot.fire.visible=true;b.textContent='火をとめる';
+        tween(1.6,p=>{G.pot.liquid.position.y=1.9-p*.45;G.pot.liquid.material.color.setRGB(.79-.3*p,.8-.35*p,.41-.2*p)},()=>{gain('ok')});
+        panel.querySelector('.talk p').textContent='水がへって、だんだん こくなってきた'}
+      else{G.pot.fire.visible=false;gain('ok');panel.querySelector('.talk p').textContent='煮つめた しるを 型へ うつそう';b.outerHTML=btn('つぎへ','nx','primary pulse');q('nx').onclick=next}};
+    q('act').onclick=A.heat}},
+ {scene:()=>{showOnly(['mold'],0xd9b98a,0xcfeaff);G.mold.block.visible=false},
+  html:()=>`<div class="eyebrow">工程4</div><h2>かためる</h2>${talk('s','さいごは かためるぞ。<br>やってみよう。')}<div class="row">${btn('さます','act','primary pulse')}</div>`,
+  bind(){A.cool=()=>{if(state.cool)return;state.cool=true;sfx('tap');G.mold.block.visible=true;G.mold.block.scale.set(.1,.1,.1);
+      tween(.8,p=>{G.mold.block.scale.setScalar(.1+.9*p)},()=>{gain('cheer');panel.querySelector('.talk p').textContent='黒糖（こくとう）が できた！';
+      q('act').outerHTML=btn('歴史カードを見る','nx','primary pulse');q('nx').onclick=next})};
+    q('act').onclick=A.cool}},
+ {final:true,scene:()=>{showOnly(['mold'],0xd9b98a,0xcfeaff);G.mold.block.visible=true;cheer=2},
+  html:()=>`<div class="eyebrow">できた！</div><h2>3つの 歴史カード</h2><div class="cards"><div class="hc"><i>⚕️</i><div><b>くすり</b><span>砂糖はたいせつな薬として扱われた。</span></div></div><div class="hc"><i>🍬</i><div><b>おかし</b><span>砂糖は菓子にも使われるようになった。</span></div></div><div class="hc"><i>🌱</i><div><b>島の さんぎょう</b><span>黒糖づくりの技術が琉球に広がった。</span></div></div></div><p class="fact">人が学びに行き、わざを持ち帰った。そこから島のくらしが変わっていった。（⭐ <span id="fs"></span>こ）</p><div class="row">${btn('もういちど','again','secondary')}</div>
+  <details><summary>もっと知る・出典</summary><div class="srcbox"><ul>
+   <li><a target="_blank" rel="noopener noreferrer" href="https://www.alic.go.jp/koho/kikaku03_000078.html">ALIC「砂糖の歴史（日本への伝播）」</a></li>
+   <li><a target="_blank" rel="noopener noreferrer" href="https://www.alic.go.jp/joho-s/joho07_000446.html">ALIC「内外の伝統的な砂糖製造法（8）」</a></li>
+   <li><a target="_blank" rel="noopener noreferrer" href="https://ryukyushimpo.jp/news/entry-1640867.html">琉球新報「黒糖伝来400年」</a></li>
+   <li><a target="_blank" rel="noopener noreferrer" href="https://www8.cao.go.jp/okinawa/8/2023/okinawahukki50/content/industry02.html">内閣府「沖縄を代表する特産品“沖縄黒糖”」</a></li>
+   <li><a target="_blank" rel="noopener noreferrer" href="https://shosointen-glossary.narahaku.go.jp/shujuyaku-cho/">奈良国立博物館『種々薬帳』解説</a></li></ul></div></details>
+  <p class="hint">本物の刃物・火・高温の液体を使うときは、大人や専門の人といっしょに。</p>`,
+  bind(){q('fs').textContent=stars;panel.querySelector('details').ontoggle=e=>panel.classList.toggle('srcopen',e.target.open);q('again').onclick=()=>{stars=0;document.getElementById('stars').textContent='⭐ 0';step=-1;next()}}}
+];
+const INFO={
+ intro:`<div class="eyebrow">このゲームの お話</div><h2>さとうは どこから？</h2><p class="fact">むかし、さとうは <ruby>薬<rt>くすり</rt></ruby>として たいせつに されていたよ。ゲームでは、<ruby>奈良<rt>なら</rt></ruby><ruby>時代<rt>じだい</rt></ruby>の「くすり」から、お<ruby>菓子<rt>かし</rt></ruby>、そして <ruby>沖縄<rt>おきなわ</rt></ruby>の <ruby>黒糖<rt>こくとう</rt></ruby>づくりまでを、3Dの せかいで さわりながら たどるよ。（3〜5分）</p><div class="row">${btn('もどる','back','primary')}</div>`,
+ adult:`<div class="eyebrow">おとなの方へ</div><h2>ねらいと ご注意</h2><p class="fact">砂糖が薬として扱われた時代から、菓子、そして沖縄の黒糖づくりへ広がる流れを、体験しながら知るための教材です。歴史の事実は出典のある内容に限り、絵や道具の形は学習用のかんたんな表現です。本物の刃物・火・高温の液体は、大人や専門の人といっしょに。個人情報の入力や外部送信はありません。</p><div class="row">${btn('もどる','back','primary')}</div>`
+};
+const q=id=>document.getElementById(id);
+function info(k){panel.innerHTML=INFO[k];q('back').onclick=()=>render()}
+function render(){
+  const s=S[step];state={};
+  app.classList.toggle('final',!!s.final);
+  panel.classList.remove('srcopen');panel.innerHTML=s.html();
+  document.getElementById('progress').textContent=(step+1)+' / 10';
+  if(R){s.scene()}else{window._pend=s}
+  s.bind();
+}
+function next(){step=Math.min(step+1,S.length-1);sfx('tap');render()}
+try{
+  const t=document.createElement('canvas');if(!(t.getContext('webgl2')||t.getContext('webgl')))throw 0;
+  build();
+}catch(e){R=null;G=new Proxy(function(){},{get:()=>G,set:()=>true,apply:()=>G});view.classList.add('nowebgl')}
+if(!R){/* 3Dなしでも進められる */}
+render();
+</script>
+</body>
+</html>
