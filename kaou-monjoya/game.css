@@ -215,3 +215,21 @@ ruby{ruby-position:over;ruby-align:center}
 .chapter-name{flex:1;font-weight:900;font-size:17px}
 .chapter-done{flex:none;font-size:13px;font-weight:900;color:#2f7d4f}
 .choice-row.two .choice{min-height:68px}
+
+/* 第2版・iPhone実機（Braveの下バーで画面が短い）対策 */
+.kaou-hud h2{font-size:clamp(15px,4.6vw,19px);white-space:nowrap}
+.play-controls{position:relative;z-index:4}
+.stage{z-index:0}
+.bubble-text{line-height:1.9}
+.bubble-text ruby rt{font-size:.5em}
+.letter{min-height:120px}
+/* 5章：2択は 1列に ならべて、カードの 高さを 確保 */
+.choice-row.two{grid-template-columns:minmax(0,1fr);gap:8px}
+.choice-row.two .choice{min-height:52px;padding:6px 12px}
+.choice-row.two .choice-label{font-size:15px;line-height:1.7}
+.q-letter.modern{flex:1 1 auto;min-height:150px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+@media (max-height:700px){
+  .q-letter.modern .q-icon.big{width:84px;height:60px}
+  .q-letter.modern .q-text{font-size:15px;line-height:1.65}
+  .choice-row.two .choice{min-height:46px}
+}
