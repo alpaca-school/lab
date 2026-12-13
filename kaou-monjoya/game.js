@@ -717,7 +717,7 @@ async function modernHanko(tk) {
   }
   if (tk !== runToken) return
   row.remove()
-  say('こまった ときは、おうちの 人《ひと》や 先生《せんせい》に そうだん。「消費者《しょうひしゃ》ホットライン」の 188（いちはちはち）でも、そうだんできるよ。')
+  say('こまった ときは、おうちの 人《ひと》や 先生《せんせい》に そうだんしてね。 「消費者《しょうひしゃ》ホットライン」の 188 でも そうだんできるよ。')
   await sleep(3600); if (tk !== runToken) return
 }
 
