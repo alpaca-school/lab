@@ -385,7 +385,7 @@ async function chapter2() {
   rubyText(roundLabel, '② はんこで ポン！')
   stampTarget.hidden = false; cv.style.visibility = 'hidden'
   hankoBtn.hidden = false; hankoBtn.disabled = false; hankoBtn.classList.add('glow')
-  say('こんどは はんこ。下《した》の ボタンを おすと、ポンと しるしが つくよ。',
+  say('こんどは はんこ。下《した》の ボタンを おしてね。',
     '右下《みぎした》の 四角《しかく》に、はんこが おされるよ。')
   await runRound()
   window.removeEventListener('resize', onResize)
@@ -699,7 +699,7 @@ async function modernHanko(tk) {
     const q = Q5[i]
     prog.textContent = `${i + 1} / ${Q5.length}`
     rubyText(text, q.text, { budoux: true })
-    say(i === 0 ? 'よく 見《み》て、どうするか えらんでね。まちがえても だいじょうぶ。' : 'つぎの もんだいだよ。')
+    say(i === 0 ? 'よく 見《み》て えらんでね。まちがえても だいじょうぶ。' : 'つぎの もんだいだよ。')
     icon.innerHTML = q.art ? sarabanjiSvg(q.art, q.item) : ICON.note; icon.classList.toggle('big', !!q.art)
     letter.classList.remove('slide'); void letter.offsetWidth; letter.classList.add('slide')
     // 正しい ほうが いつも 同じ 場所に ならないように
