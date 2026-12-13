@@ -199,3 +199,9 @@ ruby{ruby-position:over;ruby-align:center}
 .choice-row.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .choice-row.two .choice{min-height:84px;padding:8px 10px}
 .choice-row.two .choice-label{font-size:15px;line-height:1.8;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+
+/* 5章の2択：iPhoneで文が 4〜5行に なっても カードから はみ出さない */
+.q-letter.modern{flex:1 1 auto;min-height:0;max-height:none;padding:12px 14px;gap:4px;justify-content:center;overflow-y:auto}
+.q-letter.modern .q-icon{width:52px;height:38px;flex:none}
+.q-letter.modern .q-text{font-size:16px;line-height:1.75}
+.q-letter.modern .q-icon.big{width:104px;height:74px}

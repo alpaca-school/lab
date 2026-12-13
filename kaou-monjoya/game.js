@@ -630,12 +630,38 @@ async function chapter5() {
 }
 
 // ───────────── 5章の さいご：いまの はんこ ─────────────
+
+// へんそうした（していない）サラバンジの 2D イラスト：5章の「しらない人」用
+function sarabanjiSvg(disguised) {
+  const face = disguised
+    ? `<rect x="42" y="31" width="15" height="10" rx="4" fill="#111"/><rect x="63" y="31" width="15" height="10" rx="4" fill="#111"/><path d="M57 35 H63" stroke="#111" stroke-width="2.5"/>`
+    : `<circle cx="50" cy="36" r="3.4" fill="#1e1410"/><circle cx="70" cy="36" r="3.4" fill="#1e1410"/>`
+  const hat = disguised
+    ? `<ellipse cx="60" cy="19" rx="31" ry="6.5" fill="#1f2333"/><path d="M45 19 Q45 3 60 3 Q75 3 75 19 Z" fill="#2c3350"/><rect x="45" y="13" width="30" height="4" fill="#c8473c"/>`
+    : `<ellipse cx="60" cy="17" rx="19" ry="9" fill="#f8f1e0"/>`
+  const mouth = disguised
+    ? `<path d="M49 52 Q60 47 71 52 Q60 56 49 52 Z" fill="#2a1a14"/><path d="M51 58 Q60 65 69 58" fill="none" stroke="#2a1a14" stroke-width="2.4" stroke-linecap="round"/>`
+    : `<path d="M54 57 Q60 62 66 57" fill="none" stroke="#2a1a14" stroke-width="2.4" stroke-linecap="round"/>`
+  const scarf = disguised ? `<path d="M46 66 Q60 74 74 66 L76 76 Q60 84 44 76 Z" fill="#6b4c8a"/>` : ''
+  return `<svg viewBox="0 0 130 92" aria-hidden="true">
+    <rect x="50" y="56" width="20" height="36" rx="8" fill="#efe4cd" stroke="#8b7a5e" stroke-width="2"/>
+    <ellipse cx="45" cy="14" rx="5" ry="12" fill="#dfd2b7" stroke="#8b7a5e" stroke-width="2" transform="rotate(-14 45 14)"/>
+    <ellipse cx="75" cy="14" rx="5" ry="12" fill="#dfd2b7" stroke="#8b7a5e" stroke-width="2" transform="rotate(14 75 14)"/>
+    <ellipse cx="60" cy="38" rx="22" ry="24" fill="#efe4cd" stroke="#8b7a5e" stroke-width="2"/>
+    <ellipse cx="60" cy="50" rx="12" ry="9" fill="#cdbb9b"/><ellipse cx="60" cy="46" rx="3.5" ry="2.4" fill="#4a3a30"/>
+    <ellipse cx="41" cy="46" rx="4.5" ry="2.6" fill="#f7a9a8" opacity=".75"/><ellipse cx="79" cy="46" rx="4.5" ry="2.6" fill="#f7a9a8" opacity=".75"/>
+    ${hat}${face}${mouth}${scarf}
+    <g transform="rotate(8 104 56)"><rect x="86" y="34" width="34" height="42" rx="3" fill="#fffdf6" stroke="#8b5a3c" stroke-width="2.4"/>
+      <path d="M92 44 H114 M92 52 H114" stroke="#8b5a3c" stroke-width="2.4"/><rect x="95" y="58" width="16" height="12" rx="2" fill="none" stroke="#c8473c" stroke-width="2.4" stroke-dasharray="3 2.5"/></g>
+    <circle cx="86" cy="66" r="5.5" fill="#efe4cd" stroke="#8b7a5e" stroke-width="2"/>
+  </svg>`
+}
 const Q5 = [
-  { text: 'しらない 人《ひと》が 紙《かみ》を もってきて、「ここに はんこを ポンと おすだけだよ」と いったよ。どうする？',
+  { art: 'villain', text: 'へんな かっこうの 人《ひと》が「ここに はんこを ポンと おして」と 紙《かみ》を もってきたよ。どうする？',
     good: 'おさずに もちかえって、おとなに そうだんする', bad: 'その場《ば》で ポンと おす',
-    yes: 'そのとおり！ はんこを おすと「ぜんぶ みとめた」と いう しるしに なるんだよ。よく わからない うちは おさない。おとなに そうだんしようね。',
+    yes: 'そのとおり！ はんこを おすと「ぜんぶ みとめた」と いう しるしに なるんだよ。よく わからない うちは おさない。おとなに そうだんしようね。……じつは へんそうした サラバンジでした！',
     no: 'うーん。おすと「ぜんぶ みとめた」ことに なっちゃうよ。よく 読《よ》んで わかってからに しよう。もう いちど えらんでみてね。' },
-  { text: 'ともだちが「じつ印《いん》を ちょっと かして」と いったよ。じつ印は、とても だいじな はんこ。どうする？',
+  { text: 'ともだちが「じつ印《いん》を かして」と いうよ。じつ印は とても だいじな はんこ。どうする？',
     good: 'かさない', bad: 'ちょっとだけ かす',
     yes: 'そのとおり！ じつ印《いん》は、役所《やくしょ》に とどけた とくべつな はんこ。だいじな やくそくに つかうから、人《ひと》に かさないよ。',
     no: 'じつ印《いん》を かすと、かってに だいじな やくそくに つかわれるかも しれないよ。もう いちど えらんでみてね。' }
@@ -647,7 +673,7 @@ async function modernHanko(tk) {
   await sleep(2200); if (tk !== runToken) return
   const wrap = el('div', 'q-wrap')
   const prog = el('p', 'q-prog')
-  const letter = el('div', 'q-letter')
+  const letter = el('div', 'q-letter modern')
   const icon = el('div', 'q-icon', ICON.note)
   const text = el('p', 'q-text')
   letter.append(icon, text)
@@ -661,6 +687,8 @@ async function modernHanko(tk) {
     const q = Q5[i]
     prog.textContent = `${i + 1} / ${Q5.length}`
     rubyText(text, q.text, { budoux: true })
+    say(i === 0 ? 'よく 見《み》て、どうするか えらんでね。まちがえても だいじょうぶ。' : 'つぎの もんだいだよ。')
+    icon.innerHTML = q.art === 'villain' ? sarabanjiSvg(true) : ICON.note; icon.classList.toggle('big', q.art === 'villain')
     letter.classList.remove('slide'); void letter.offsetWidth; letter.classList.add('slide')
     // 正しい ほうが いつも 同じ 場所に ならないように
     const order = i % 2 === 0 ? [bBad, bGood] : [bGood, bBad]
@@ -671,7 +699,7 @@ async function modernHanko(tk) {
     bGood.classList.remove('shake'); bBad.classList.remove('shake')
     await new Promise(res => {
       bBad.onclick = () => { sfx('error'); bBad.classList.remove('shake'); void bBad.offsetWidth; bBad.classList.add('shake'); say(q.no) }
-      bGood.onclick = async () => { bGood.onclick = null; bBad.onclick = null; sfx('success'); say(q.yes); await sleep(3600); res() }
+      bGood.onclick = async () => { bGood.onclick = null; bBad.onclick = null; sfx('success'); if (q.art === 'villain') icon.innerHTML = sarabanjiSvg(false); say(q.yes); await sleep(4200); res() }
       waitAbort().then(res)
     })
   }
