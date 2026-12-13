@@ -15,11 +15,11 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif}
 button{font:inherit;cursor:pointer}
 .app{height:100dvh;max-width:520px;margin:0 auto;padding:calc(6px + var(--safe-top)) 10px calc(8px + var(--safe-bottom));display:flex;flex-direction:column;gap:6px}
-.top{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:13px;color:var(--muted);min-height:22px}
-.stars{background:#fffdf8;border:2px solid #f0c24a;border-radius:999px;padding:1px 10px;color:#8f4f20;font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:13px;color:var(--muted);min-height:44px}
+.stars{background:#fffdf8;border:2px solid #f2c94c;border-radius:999px;padding:1px 10px;color:#8f4f20;font-size:14px}
 .stars.pop{animation:sp .45s ease}@keyframes sp{40%{transform:scale(1.35)}}
-.title{position:absolute;left:8px;top:8px;max-width:calc(100% - 16px);background:#fffdf8e6;border:1px solid var(--line);border-radius:14px;padding:3px 12px 4px;z-index:2;pointer-events:none}
-.title .eyebrow{font-size:11px}.title h1{font-size:20px;margin:0}.title h2{font-size:18px;margin:0}
+.title{background:#fffdf8;border:1px solid var(--line);border-radius:18px;padding:4px 14px 5px;text-align:center}
+.title .eyebrow{font-size:11px}.title h1{font-size:21px;margin:0}.title h2{font-size:19px;margin:0}
 .bubble{position:absolute;z-index:3;max-width:62%;background:#fff;border:2px solid #d9c3a3;border-radius:16px;padding:7px 11px;font-weight:800;font-size:14px;line-height:1.35;box-shadow:0 4px 12px rgba(86,58,28,.15);pointer-events:none}
 .bubble::after{content:'';position:absolute;left:var(--tx,50%);bottom:-11px;width:16px;height:16px;background:#fff;border-right:2px solid #d9c3a3;border-bottom:2px solid #d9c3a3;transform:translateX(-50%) rotate(45deg)}
 .bubble b.who{display:block;font-size:11px;color:#8f4f20}
@@ -35,10 +35,14 @@ h1,h2{margin:0 0 4px;line-height:1.2}h1{font-size:24px}h2{font-size:21px}
 .talk p{margin:0;font-weight:800;font-size:14px;line-height:1.35}
 .fact{font-size:13px;line-height:1.45;margin:4px 0 6px;color:var(--muted)}
 .row{display:flex;gap:8px}
-.primary,.secondary{flex:1;min-height:48px;border-radius:16px;border:0;font-weight:900;padding:8px 12px}
-.primary{background:var(--accent);color:#fff}.secondary{background:#fff;border:2px solid var(--line);color:var(--ink)}
+.row{justify-content:center}
+.col{flex-direction:column;align-items:center;gap:8px}
+.primary,.secondary{flex:1;width:100%;max-width:320px;min-height:48px;border-radius:999px;border:0;font-weight:900;font-size:18px;line-height:1.2;padding:11px 16px;display:flex;align-items:center;justify-content:center;touch-action:manipulation;font-family:"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif}
+.primary{background:#176b87;color:#fff;box-shadow:0 5px 0 #0e4d64;margin-bottom:5px}.primary:active{transform:translateY(2px);box-shadow:0 3px 0 #0e4d64}
+.secondary{background:#fff;border:2px solid #d4e5e2;color:#0e4d64}
 .primary.pulse{animation:pl 1.2s ease-in-out infinite}@keyframes pl{50%{transform:scale(1.03)}}
-.small{min-height:44px;flex:0 0 auto;font-size:13px;padding:6px 12px;background:#fff;border:2px solid var(--line);border-radius:14px;color:var(--ink);font-weight:800}
+.small{min-height:44px;flex:0 0 auto;font-size:14px;padding:6px 16px;background:#fff;border:2px solid #d4e5e2;border-radius:999px;color:#0e4d64;font-weight:900}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:2px solid #d4e5e2;background:#fff;font-size:20px;display:grid;place-items:center;padding:0}
 .hint{font-size:11.5px;color:var(--muted);margin:5px 0 0;text-align:center}
 .cards{display:grid;gap:5px;margin:4px 0 6px}
 .hc{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:5px 8px;background:#fff}
@@ -57,8 +61,9 @@ details:not([open]) .srcbox{display:none}
 </head>
 <body>
 <div class="app" id="app">
-  <div class="top"><span id="progress">1 / 10</span><span class="stars" id="stars">⭐ 0</span></div>
-  <div class="view" id="view"><canvas id="cv" aria-label="3Dの場面"></canvas><div class="title" id="title" hidden></div><div class="bubble" id="bubble" hidden></div><div class="nogl">3Dが ひょうじ できないときは、<br>したの ボタンで すすめられるよ。</div></div>
+  <div class="top"><span id="progress">1 / 10</span><span style="display:flex;gap:8px;align-items:center"><span class="stars" id="stars">⭐ 0</span><button class="icon-btn" id="snd" type="button" aria-label="音をオフにする" aria-pressed="false">🔊</button></span></div>
+  <div class="title" id="title" hidden></div>
+  <div class="view" id="view"><canvas id="cv" aria-label="3Dの場面"></canvas><div class="bubble" id="bubble" hidden></div><div class="nogl">3Dが ひょうじ できないときは、<br>したの ボタンで すすめられるよ。</div></div>
   <div class="panel" id="panel"></div>
 </div>
 <script type="module">
@@ -66,8 +71,8 @@ import * as THREE from 'three';
 import { makeCharacter, animateRig } from '../shared/characters/3d/chars3d.js';
 
 /* ---------- 音・星 ---------- */
-let ac=null,stars=0;
-function sfx(k){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+let ac=null,stars=0,muted=false;
+function sfx(k){if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
   const n={tap:[520],ok:[660,880],cheer:[523,659,784,1046],cut:[300,200]}[k]||[440];
   n.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=k==='cut'?'square':'sine';o.frequency.value=f;const t=ac.currentTime+i*.11;
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.14,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.22)})}catch(e){}}
@@ -212,7 +217,7 @@ function placeBubble(){
   const c=chars[spk==='a'?0:1];const v=new THREE.Vector3(c.g.position.x,2.9,c.g.position.z).project(cam);
   const px=(v.x+1)/2*w,py=(1-v.y)/2*h;
   const bw=b.offsetWidth,bh=b.offsetHeight;
-  let left=Math.min(Math.max(8,px-bw/2),w-bw-8),top=Math.max(44,py-bh-14);
+  let left=Math.min(Math.max(8,px-bw/2),w-bw-8),top=Math.max(8,py-bh-14);
   b.style.left=left+'px';b.style.top=top+'px';b.style.setProperty('--tx',Math.min(Math.max(16,px-left),bw-16)+'px');}
 let step=0,cut=0,heated=false,state={};
 const A={};
@@ -220,7 +225,7 @@ const panel=document.getElementById('panel'),app=document.getElementById('app');
 const btn=(label,id,cls='primary')=>`<button class="${cls}" id="${id}" type="button">${label}</button>`;
 const S=[
  {scene:()=>showOnly(['plate'],0xd9b98a,0xcfeaff),
-  html:()=>`<div class="eyebrow">アルパカすく〜るラボ</div><h1>さとうは どこから？ 3D</h1>${talk('a','「くすり」だった砂糖が、沖縄の黒糖づくりへつながっていくよ。')}<div class="row">${btn('はじめる','go','primary pulse')}</div><div class="row" style="margin-top:6px">${btn('このゲームの お話','intro','secondary')}${btn('👪 おとなの方へ','adult','secondary')}</div>`,
+  html:()=>`<div class="eyebrow">アルパカすく〜るラボ</div><h1>さとうは どこから？ 3D</h1>${talk('a','「くすり」だった砂糖が、沖縄の黒糖づくりへつながっていくよ。')}<div class="row col">${btn('はじめる','go','primary pulse')}${btn('📖 このゲームの お話','intro','secondary')}${btn('👪 おとなの方へ','adult','secondary')}</div>`,
   bind(){q('go').onclick=()=>next();q('intro').onclick=()=>info('intro');q('adult').onclick=()=>info('adult')}},
  {scene:()=>{showOnly(['jar'],0xd9b98a,0xcfeaff);G.jar.lid.position.set(0,1.4,0);G.jar.lid.rotation.set(0,0,0);G.jar.glow.visible=false},
   html:()=>`<div class="eyebrow">第1幕</div><h2><ruby>奈良時代<rt>ならじだい</rt></ruby>｜めずらしい くすり</h2>${talk('s','このころ、さとうは<br>たいせつな くすりだったよ。')}<div class="row">${btn('つぼを あける','act','primary pulse')}</div>`,
@@ -297,6 +302,7 @@ const INFO={
  adult:`<div class="eyebrow">おとなの方へ</div><h2>ねらいと ご注意</h2><p class="fact">砂糖が薬として扱われた時代から、菓子、そして沖縄の黒糖づくりへ広がる流れを、体験しながら知るための教材です。歴史の事実は出典のある内容に限り、絵や道具の形は学習用のかんたんな表現です。本物の刃物・火・高温の液体は、大人や専門の人といっしょに。個人情報の入力や外部送信はありません。</p><div class="row">${btn('もどる','back','primary')}</div>`
 };
 const q=id=>document.getElementById(id);
+q('snd').onclick=()=>{muted=!muted;const b=q('snd');b.textContent=muted?'🔇':'🔊';b.setAttribute('aria-pressed',muted);b.setAttribute('aria-label',muted?'音をオンにする':'音をオフにする')};
 function info(k){say('');panel.innerHTML=INFO[k];document.getElementById('title').hidden=true;q('back').onclick=()=>render()}
 function render(){
   const s=S[step];state={};
