@@ -1,0 +1,12 @@
+{
+  "game_id": "momi-taue-3d",
+  "title": "もみから 田うえへ 3D",
+  "folder": "/momi-taue-3d/",
+  "category": "理科・社会（植物・米づくり）",
+  "tags": ["くらしと科学", "歴史"],
+  "icon": "🌾",
+  "status": "開発中",
+  "visible": false,
+  "sort_order": null,
+  "pwa": false
+}
