@@ -53,6 +53,8 @@ function loadSave() {
 }
 function saveSave(s) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)) } catch (e) { /* 保存できなくても遊べる */ } }
 let save = loadSave()
+const CH_NAMES = ['かく？ おす？', 'いそがしい とのさま', 'えどの きまり', 'しゅりの ごしゅいん', 'じぶんの かおう']
+const doneCount = () => Math.min(5, Math.max(0, +save.done || 0))
 
 // ───────────── 画面の部品 ─────────────
 let world = null
@@ -713,15 +715,19 @@ async function modernHanko(tk) {
 let abortResolvers = []
 function waitAbort() { return new Promise(r => abortResolvers.push(r)) }
 
-async function runGame() {
+async function runGame(from = 1) {
   runToken++
   const tk = runToken
   abortResolvers.forEach(r => r()); abortResolvers = []
   core.showScreen('screen-play')
   if (world) { world.setVisible(true); world.jumpCamera('title'); world.moveCamera('room', 1100) }
-  for (const ch of [chapter1, chapter2, chapter3, chapter4, chapter5]) {
+  const chapters = [chapter1, chapter2, chapter3, chapter4, chapter5]
+  for (let i = Math.max(1, Math.min(5, from)) - 1; i < chapters.length; i++) {
     if (tk !== runToken) return
-    await ch()
+    await chapters[i]()
+    if (tk !== runToken) return
+    // 終わった章を おぼえる（とちゅうから あそべるように）
+    if (i + 1 > doneCount()) { save.done = i + 1; saveSave(save) }
   }
   if (tk !== runToken) return
   renderStory()
@@ -729,7 +735,28 @@ async function runGame() {
   core.showScreen('screen-story')
 }
 
+function refreshTitle() {
+  const d = doneCount(), r = $('resume-btn')
+  if (!r) return
+  r.hidden = !(d >= 1 && d < 5)
+  if (!r.hidden) r.textContent = `つづきから（${d + 1}しょうから）`
+}
+function showChapters() {
+  const list = $('chapter-list'); list.innerHTML = ''
+  const d = doneCount()
+  CH_NAMES.forEach((name, i) => {
+    const b = el('button', 'btn btn-secondary chapter-item'); b.type = 'button'
+    b.appendChild(el('span', 'chapter-no', String(i + 1)))
+    b.appendChild(el('span', 'chapter-name', name))
+    if (i < d) b.appendChild(el('span', 'chapter-done', '✓ できた'))
+    b.addEventListener('click', () => { startBgm(); core.beep('start'); runGame(i + 1) })
+    list.appendChild(b)
+  })
+  if (world) world.setVisible(false)
+  core.showScreen('screen-chapters')
+}
 function goTitle() {
+  refreshTitle()
   runToken++; abortResolvers.forEach(r => r()); abortResolvers = []
   $('card-overlay').hidden = true
   clearStage()
@@ -779,6 +806,9 @@ document.addEventListener('DOMContentLoaded', () => {
     '琉球《りゅうきゅう》国王《こくおう》の 朱印状《しゅいんじょう》（辞令書《じれいしょ》）には、国《くに》の 重要《じゅうよう》文化財《ぶんかざい》に なって、沖縄県立《おきなわけんりつ》博物館《はくぶつかん》・美術館《びじゅつかん》が 大切《たいせつ》に あずかって いる ものが あります。戦争《せんそう》で たくさんの 資料《しりょう》が なくなった 沖縄では、とても 貴重《きちょう》な 文字《もじ》の 資料です。',
     { budoux: true })
 
+  refreshTitle()
+  $('resume-btn').addEventListener('click', () => { startBgm(); core.beep('start'); runGame(doneCount() + 1) })
+  $('chapters-btn').addEventListener('click', () => { core.beep('tap'); showChapters() })
   $('start-btn').addEventListener('click', () => { startBgm(); core.beep('start'); core.showScreen('screen-intro') })
   $('intro-go').addEventListener('click', () => { startBgm(); core.beep('start'); runGame() })
   $('again-btn').addEventListener('click', () => { startBgm(); runGame() })

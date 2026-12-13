@@ -30,6 +30,8 @@
       </div>
       <div class="title-buttons">
         <button class="btn btn-primary btn-wide" id="start-btn" type="button">はじめる</button>
+        <button class="btn btn-primary btn-wide" id="resume-btn" type="button" hidden>つづきから</button>
+        <button class="btn btn-secondary btn-wide" id="chapters-btn" type="button">しょうを えらぶ</button>
         <button class="btn btn-secondary btn-wide" type="button" data-go="screen-adult">👪 おとなの方へ</button>
       </div>
     </div>
@@ -53,6 +55,20 @@
     <nav class="nav nav-sticky safe-bottom" aria-label="お話ページの操作">
       <button class="btn btn-secondary" type="button" data-go="screen-title">◀ 戻る</button>
       <button class="btn btn-primary" type="button" id="intro-go">はじめる ▶</button>
+    </nav>
+  </section>
+
+  <section id="screen-chapters" class="screen reading-screen" data-screen>
+    <div class="safe-top"></div>
+    <div class="reading-scroll" data-reading-scroll>
+      <article class="reading-card">
+        <p class="eyebrow">とちゅうから あそぶ</p>
+        <h2 tabindex="-1">しょうを えらぶ</h2>
+        <div id="chapter-list" class="chapter-list"></div>
+      </article>
+    </div>
+    <nav class="nav nav-sticky safe-bottom" aria-label="章を えらぶ画面の操作">
+      <button class="btn btn-secondary" type="button" data-go="screen-title">◀ 戻る</button>
     </nav>
   </section>
 

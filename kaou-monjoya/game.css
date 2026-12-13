@@ -205,3 +205,10 @@ ruby{ruby-position:over;ruby-align:center}
 .q-letter.modern .q-icon{width:52px;height:38px;flex:none}
 .q-letter.modern .q-text{font-size:16px;line-height:1.75}
 .q-letter.modern .q-icon.big{width:104px;height:74px}
+
+/* 章を えらぶ */
+.chapter-list{display:flex;flex-direction:column;gap:10px}
+.chapter-item{display:flex!important;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:58px;text-align:left}
+.chapter-no{flex:none;width:34px;height:34px;border-radius:50%;background:var(--primary,#2e3a6b);color:#fff;display:grid;place-items:center;font-weight:900}
+.chapter-name{flex:1;font-weight:900;font-size:17px}
+.chapter-done{flex:none;font-size:13px;font-weight:900;color:#2f7d4f}
