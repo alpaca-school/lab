@@ -1,0 +1,12 @@
+{
+  "game_id": "hoshiakari-oden",
+  "title": "星降る夜のおでん屋",
+  "folder": "/hoshiakari-oden/",
+  "category": "くらし・注文・経営ミニゲーム",
+  "tags": ["くらし", "注文", "経営"],
+  "icon": "🍢",
+  "status": "公開中",
+  "visible": true,
+  "sort_order": 320,
+  "pwa": false
+}
