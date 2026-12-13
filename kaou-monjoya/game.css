@@ -174,3 +174,8 @@
   .mine-wrap{gap:4px}
   .mine-canvas{width:min(64vw,240px,calc(100svh - 425px));height:min(64vw,240px,calc(100svh - 425px))}
 }
+
+/* 第2版・日本語組版：長めの文は BudouX（budoux-ja）で文節ごとに折り返す */
+.bubble-text,.q-text,.zcard-line,.story-text{line-break:strict;text-wrap:wrap}
+.bubble-text budoux-ja,.q-text budoux-ja,.zcard-line budoux-ja{display:inline;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
+ruby{ruby-position:over;ruby-align:center}

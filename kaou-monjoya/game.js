@@ -5,6 +5,10 @@ import { createWorld } from './world3d.js'
 import { startBgm, setBgmMuted } from './bgm.js'
 
 const core = window.LabCore
+// 分かち書き（ことばの間にスペースがある文）は、BudouX が「は|こ」のように ひらがなを分けてしまうため、
+// スペースの所だけで折り返す。スペースが無い漢字かな交じりの文だけ BudouX を使う。
+const rubyText = (el, text, opts = {}) =>
+  core.renderRubyText(el, text, { ...opts, budoux: !!opts.budoux && !/[ \u3000]/.test(text) })
 const $ = id => document.getElementById(id)
 const SAVE_KEY = 'kaou-monjoya-v1'
 const sleep = ms => new Promise(r => setTimeout(r, ms))
@@ -57,18 +61,18 @@ const controls = () => $('controls')
 let hintText = ''
 
 function say(text, hint) {
-  core.renderRubyText($('bubble-text'), text)
+  rubyText($('bubble-text'), text, { budoux: true })
   hintText = hint || ''
   $('hint-btn').hidden = !hintText
   const b = $('bubble'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop')
 }
 function setChapter(n, title) {
   $('ch-label').textContent = n + ' / 5'
-  core.renderRubyText($('ch-title'), title)
+  rubyText($('ch-title'), title)
 }
 function clearStage() { stage().innerHTML = ''; controls().innerHTML = ''; stage().className = 'stage' }
 function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e }
-function rubyEl(tag, cls, text) { const e = el(tag, cls); core.renderRubyText(e, text); return e }
+function rubyEl(tag, cls, text) { const e = el(tag, cls); rubyText(e, text, { budoux: text.length >= 14 }); return e }
 function sfx(kind) { core.beep(kind) }
 
 // 3D → 2D：カメラが つくえの紙に寄ってから、紙が画面いっぱいになる
@@ -439,7 +443,7 @@ async function chapter3() {
     if (tk !== runToken) return
     const q = Q3[i]
     prog.textContent = `${i + 1} / ${Q3.length}`
-    icon.innerHTML = ICON[q.icon]; core.renderRubyText(text, q.text); placed.innerHTML = ''
+    icon.innerHTML = ICON[q.icon]; rubyText(text, q.text, { budoux: true }); placed.innerHTML = ''
     letter.classList.remove('slide'); void letter.offsetWidth; letter.classList.add('slide')
     say(i === 0 ? 'この 手紙《てがみ》には どの しるしを つける？ 下《した》から えらんでね。' : 'つぎの 手紙《てがみ》だよ。だれへの 手紙かな？',
       'だいじな あいてほど ていねいな しるし。いちばん ていねいなのは ふでで 書《か》く 花押《かおう》だよ。')
@@ -513,7 +517,7 @@ async function chapter4() {
         if (b.classList.contains('done')) return
         b.classList.add('done'); b.innerHTML = svgShuri(); sfx('success'); n++
         left.textContent = n < 4 ? `あと ${4 - n}つ` : '辞令書《じれいしょ》の できあがり！'
-        if (n >= 4) core.renderRubyText(left, '辞令書《じれいしょ》の できあがり！')
+        if (n >= 4) rubyText(left, '辞令書《じれいしょ》の できあがり！')
         if (n >= 4) res()
       }
     })
@@ -621,10 +625,10 @@ function goTitle() {
 }
 
 function renderStory() {
-  core.renderRubyText($('story-text'),
+  rubyText($('story-text'),
     'むかしの 文書《ぶんしょ》には、だれが 出《だ》したかを しめす しるしを つけました。ふでで 書《か》く サインが 花押《かおう》です。戦国《せんごく》時代《じだい》、たくさんの 文書を 出す 大名《だいみょう》は、花押を 書く 手間《てま》を はぶくため、花押の かわりに 印《いん》を おした 印判状《いんばんじょう》を つかうように なりました。\n江戸《えど》時代《じだい》の しょうぐんは、とても 大きな 大名などへの 土地《とち》の やくそくには 花押、それより 小さめの 大名や おてらには 朱印《しゅいん》、わたくしの 手紙《てがみ》や かるい ようじには 黒印《こくいん》と、つかいわけました。\n琉球《りゅうきゅう》の 王《おう》さまも、役人《やくにん》を きめる ときなどに 文書を 出し、はじめと おわりと 紙《かみ》の つぎめに「首里之印《しゅりのいん》」という 朱色《しゅいろ》の 印を おしました。この 文書は「御朱印《ごしゅいん》」「御印判《ごいんばん》」と よばれ、いまは「辞令書《じれいしょ》」とも よばれて います。',
     { budoux: true })
-  core.renderRubyText($('story-note'),
+  rubyText($('story-note'),
     '江戸《えど》時代《じだい》の はじめの ころは、きまりどおりで ない ことも 多《おお》かったと いわれます。戦国《せんごく》時代《じだい》の 朱印《しゅいん》と 黒印《こくいん》の つかいわけは、大名《だいみょう》の 家《いえ》ごとに ちがい、はっきり わかって いません。',
     { budoux: true })
   const g = $('zukan-grid'); g.innerHTML = ''
@@ -653,12 +657,12 @@ document.addEventListener('DOMContentLoaded', () => {
     talk: '遊《あそ》んだ あとに「じぶんの 名前《なまえ》を 書《か》くのは どんな とき？」「はんこを おす ところを 見《み》たことある？」と 話《はな》してみてください。',
     note: '※ 江戸《えど》時代《じだい》の つかいわけは、はじめの ころには れいがいも 多《おお》かったと されます。戦国《せんごく》時代《じだい》の 朱印《しゅいん》・黒印《こくいん》の つかいわけは はっきりしないため、ゲームでは あつかっていません。5章《しょう》で 書《か》いた しるしは この 端末《たんまつ》の 中《なか》だけに 保存《ほぞん》され、外《そと》には 送《おく》られません。'
   }
-  const put = (id, t) => core.renderRubyText($(id), t, { budoux: true })
+  const put = (id, t) => rubyText($(id), t, { budoux: true })
   put('intro-text', INTRO.text)
   INTRO.steps.forEach((t, i) => put('intro-step' + (i + 1), t))
   put('intro-safe', INTRO.safe)
   ;['origin', 'learn', 'talk', 'note'].forEach(k => put('adult-' + k, ADULT[k]))
-  core.renderRubyText($('final-text'),
+  rubyText($('final-text'),
     '琉球《りゅうきゅう》国王《こくおう》の 朱印状《しゅいんじょう》（辞令書《じれいしょ》）には、国《くに》の 重要《じゅうよう》文化財《ぶんかざい》に なって、沖縄県立《おきなわけんりつ》博物館《はくぶつかん》・美術館《びじゅつかん》が 大切《たいせつ》に あずかって いる ものが あります。戦争《せんそう》で たくさんの 資料《しりょう》が なくなった 沖縄では、とても 貴重《きちょう》な 文字《もじ》の 資料です。',
     { budoux: true })
 
@@ -666,7 +670,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('intro-go').addEventListener('click', () => { startBgm(); core.beep('start'); runGame() })
   $('again-btn').addEventListener('click', () => { startBgm(); runGame() })
   $('home-btn').addEventListener('click', goTitle)
-  $('hint-btn').addEventListener('click', () => { if (hintText) { core.renderRubyText($('bubble-text'), hintText); sfx('tap') } })
+  $('hint-btn').addEventListener('click', () => { if (hintText) { rubyText($('bubble-text'), hintText, { budoux: true }); sfx('tap') } })
   $('sound-btn').addEventListener('click', e => { core.toggleMute(e.currentTarget); startBgm(); setBgmMuted(e.currentTarget.getAttribute('aria-pressed') === 'true') })
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.go === 'screen-title') goTitle(); else core.showScreen(b.dataset.go)

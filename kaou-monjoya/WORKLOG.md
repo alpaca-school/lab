@@ -67,3 +67,10 @@
 - QAサイトの作成・配信実行は**未実施**（現接続にリポジトリ新規作成/Pages設定の操作権限がないため）。URLは未検証。
 - iPhone Safari/Brave実機試験も未実施。
 - 本番lab/main、PR、ラボ一覧、本番Pages設定には変更なし。
+
+## 2026-12-13 文字のずれ修正（第2版・Starter Kit QA_CHECKLIST D 日本語・ルビ に照らして確認）
+- 原因1：ふきだし・問題文が BudouX なしで、`line-break:strict` も未指定だった → 追加
+- 原因2：分かち書き（スペース入り）の文に BudouX を使うと「は|こ」「な|ぞ」のようにひらがなの途中で折れる → スペースの無い文だけ BudouX、スペース入りはスペースで折り返す（game.js の `rubyText`）
+- 原因3：ルビが親文字より長い語（大名《だいみょう》など）で親文字が離れて見える → `ruby-align:center`
+- 確認：390×560 / 650 で全章（BudouX を読み込んだ状態）。1280×800・iPhone実機は未確認
+- メモ：LabCore は Object.freeze のため `core.renderRubyText` は上書きできない（ラッパー関数で包む）
