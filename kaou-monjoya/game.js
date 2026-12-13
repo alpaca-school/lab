@@ -669,12 +669,14 @@ function sarabanjiSvg(mode, item = 'paper') {
 const Q5 = [
   { art: 'villain', item: 'paper', text: 'へんな かっこうの 人《ひと》が「ここに はんこを ポンと おして」と 紙《かみ》を もってきたよ。どうする？',
     good: 'おさずに もちかえって、おとなに そうだんする', bad: 'その場《ば》で ポンと おす',
-    yes: 'そのとおり！ はんこを おすと「ぜんぶ みとめた」と いう しるしに なるんだよ。よく わからない うちは おさない。おとなに そうだんしようね。……じつは へんそうした サラバンジでした！',
-    no: 'うーん。おすと「ぜんぶ みとめた」ことに なっちゃうよ。よく 読《よ》んで わかってからに しよう。もう いちど えらんでみてね。' },
+    ok: 'そのとおり！ ……じつは へんそうした サラバンジでした！',
+    yes: 'はんこを おすと「ぜんぶ みとめた」と いう しるしに なるよ。よく わからない うちは おさない。おとなに そうだんしようね。',
+    no: 'うーん。おすと「ぜんぶ みとめた」ことに なるよ。もう いちど えらんでね。' },
   { art: 'friend', item: 'hanko', text: 'ともだちが「じつ印《いん》を かして」と いうよ。じつ印は とても だいじな はんこ。どうする？',
     good: 'かさない', bad: 'ちょっとだけ かす',
-    yes: 'そのとおり！ じつ印《いん》は、役所《やくしょ》に とどけた とくべつな はんこ。だいじな やくそくに つかうから、人《ひと》に かさないよ。……この ともだちも、じつは へんそうした サラバンジでした！',
-    no: 'じつ印《いん》を かすと、かってに だいじな やくそくに つかわれるかも しれないよ。もう いちど えらんでみてね。' }
+    ok: 'そのとおり！ この ともだちも、じつは サラバンジでした！',
+    yes: 'じつ印《いん》は、役所《やくしょ》に とどけた とくべつな はんこ。だいじな やくそくに つかうから、人《ひと》に かさないよ。',
+    no: 'かすと、かってに つかわれるかも。もう いちど えらんでね。' }
 ]
 async function modernHanko(tk) {
   setChapter(5, 'いまの はんこ')
@@ -709,7 +711,7 @@ async function modernHanko(tk) {
     bGood.classList.remove('shake'); bBad.classList.remove('shake')
     await new Promise(res => {
       bBad.onclick = () => { sfx('error'); bBad.classList.remove('shake'); void bBad.offsetWidth; bBad.classList.add('shake'); say(q.no) }
-      bGood.onclick = async () => { bGood.onclick = null; bBad.onclick = null; sfx('success'); if (q.art) icon.innerHTML = sarabanjiSvg('plain', q.item); say(q.yes); await sleep(4200); res() }
+      bGood.onclick = async () => { bGood.onclick = null; bBad.onclick = null; sfx('success'); icon.innerHTML = sarabanjiSvg('plain', q.item); rubyText(text, q.yes, { budoux: true }); say(q.ok); await sleep(5200); res() }
       waitAbort().then(res)
     })
   }
