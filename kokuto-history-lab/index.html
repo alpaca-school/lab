@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff7e6">
+<meta name="robots" content="noindex,nofollow">
 <link rel="stylesheet" href="../lab-common/lab-common.css?v=20261204">
 <title>さとうは どこから？｜アルパカすく〜るラボ</title>
 <meta name="description" content="砂糖が薬からお菓子へ、そして沖縄の黒糖づくりへ広がっていく歴史を、さわって学ぶラボゲーム。">
@@ -153,6 +154,10 @@ details:not([open]) .srcbox,details:not([open]) .more{display:none}
           </div>
         </div>
         <button class="primary" onclick="go(1)">はじめる</button>
+        <div class="btnrow" style="margin-top:10px">
+          <button class="secondary" onclick="go(11)">このゲームの お話</button>
+          <button class="secondary" onclick="go(12)">👪 おとなの方へ</button>
+        </div>
       </div>
     </section>
 
@@ -346,6 +351,28 @@ details:not([open]) .srcbox,details:not([open]) .more{display:none}
         <p class="hint">本物の刃物・火・高温の液体を使うときは、大人や専門の人といっしょに。</p>
       </div>
     </section>
+
+    <section class="screen" id="screen-intro" data-step="11">
+      <div class="card">
+        <div class="eyebrow">このゲームの お話</div>
+        <h2>さとうは どこから？</h2>
+        <p class="lead">むかし、さとうは <ruby>薬<rt>くすり</rt></ruby>として たいせつに されていたよ。</p>
+        <p>ゲームでは、<ruby>奈良<rt>なら</rt></ruby><ruby>時代<rt>じだい</rt></ruby>の「くすり」から、お<ruby>菓子<rt>かし</rt></ruby>、そして <ruby>沖縄<rt>おきなわ</rt></ruby>の <ruby>黒糖<rt>こくとう</rt></ruby>づくりまでを、さわりながら たどるよ。</p>
+        <p class="hint">所要時間は 3〜5分ほど。ゆっくり すすめてね。</p>
+        <button class="primary" onclick="go(0)">もどる</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-adult" data-step="12">
+      <div class="card">
+        <div class="eyebrow">おとなの方へ</div>
+        <h2>ねらいと ご注意</h2>
+        <p>砂糖が薬として扱われた時代から、菓子、そして沖縄の黒糖づくりへ広がる流れを、体験しながら知るための教材です。</p>
+        <p>歴史の事実は、出典のある内容に限っています（出典はゲーム最後の「もっと知る・出典」にあります）。ゲーム内の絵や道具の形は、学習用のかんたんな表現です。</p>
+        <p>本物の刃物・火・高温の液体を使うときは、大人や専門の人といっしょに行ってください。個人情報の入力や外部への送信はありません。</p>
+        <button class="primary" onclick="go(0)">もどる</button>
+      </div>
+    </section>
   </main>
 </div>
 <script>
@@ -357,7 +384,7 @@ let current=0,cutCount=0,heated=false;
 function go(n){
   current=n;
   screens.forEach((s,i)=>s.classList.toggle('active',i===n));
-  progress.textContent=(Math.min(n+1,total))+' / '+total;
+  progress.textContent=n>=11?'':(Math.min(n+1,total))+' / '+total;
   window.scrollTo({top:0,behavior:'instant'});
 }
 function revealSugar(){
