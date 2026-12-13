@@ -52,9 +52,13 @@ export function createWorld(canvas) {
   for (let i = -3; i <= 3; i++) box(.08, .06, 3.85, 0xf2ece0, i * 1.15, 3.2, -.4, shop) // しっくいの線
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.6, .7), new THREE.MeshBasicMaterial({
     map: textTex((x, w, h) => {
-      x.fillStyle = '#f8f1e2'; x.fillRect(0, 0, w, h); x.strokeStyle = '#5d3c27'; x.lineWidth = 14; x.strokeRect(7, 7, w - 14, h - 14)
-      x.fillStyle = '#2e3a6b'; x.font = `900 120px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('もんじょ屋', w / 2, h / 2 + 6)
-    })
+      x.fillStyle = '#f8f1e2'; x.fillRect(0, 0, w, h); x.strokeStyle = '#5d3c27'; x.lineWidth = 12; x.strokeRect(6, 6, w - 12, h - 12)
+      x.fillStyle = '#2e3a6b'; x.textAlign = 'center'; x.textBaseline = 'middle'
+      let fs = 150; x.font = `900 ${fs}px ${FONT}`
+      const maxW = w * 0.82, mw = x.measureText('もんじょ屋').width
+      if (mw > maxW) { fs = Math.floor(fs * maxW / mw); x.font = `900 ${fs}px ${FONT}` }
+      x.fillText('もんじょ屋', w / 2, h / 2 + 4)
+    }, 1024, 276)
   }))
   sign.position.set(0, 2.75, 1.22); shop.add(sign)
   // のれん
