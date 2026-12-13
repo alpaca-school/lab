@@ -129,8 +129,15 @@ export function createWorld(canvas) {
     const w = Math.max(1, r.width), h = Math.max(1, r.height)
     renderer.setSize(w, h, false); camera.aspect = w / h
     // 縦長のスマホでも お店とキャラが はいるように画角を広げる
-    camera.fov = camera.aspect < .7 ? 52 : 42
-    camera.updateProjectionMatrix()
+    applyFov(true)
+  }
+  // 画面が縦長・細いほど 横が せまくなり、左右のキャラ（アルパカ・シズおばぁ）が はみ出す。
+  // 店の中（タイトル以外）は 横幅が一定に入るよう、縦の画角を広げる。
+  function applyFov(force) {
+    let fov
+    if (camPos.z > 7) fov = camera.aspect < .7 ? 52 : 42
+    else fov = camera.aspect < 1.3 ? Math.min(84, 2 * Math.atan(.56 / camera.aspect) * 180 / Math.PI) : 42
+    if (force || Math.abs(camera.fov - fov) > .05) { camera.fov = fov; camera.updateProjectionMatrix() }
   }
   window.addEventListener('resize', resize); window.addEventListener('orientationchange', resize)
   if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas)
@@ -152,6 +159,7 @@ export function createWorld(canvas) {
     }
     animateRig(sara, t, false, 0); animateRig(shizu, t, false, 1.3)
     sparkles.rotation.z += dt * .8
+    applyFov(false)
     camera.position.copy(camPos); camera.position.x += Math.sin(t * .4) * .04
     camera.lookAt(camLook)
     renderer.render(scene, camera)
