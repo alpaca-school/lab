@@ -1,7 +1,7 @@
 // サインか？ はんこか？ シズおばぁの 印判屋
 // 3D（店先・辞令書がつながる所・図鑑カード）＋ 2D（指でさわる操作）のミックス
 // 事実は DESIGN.md の「事実の確認表」にあるものだけを使う
-import { createWorld } from './world3d.js'
+import { createWorld } from './world3d.js?v=20261213d'
 import { startBgm, setBgmMuted } from './bgm.js'
 
 const core = window.LabCore
