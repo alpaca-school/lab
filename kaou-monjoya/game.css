@@ -233,3 +233,93 @@ ruby{ruby-position:over;ruby-align:center}
   .q-letter.modern .q-text{font-size:15px;line-height:1.65}
   .choice-row.two .choice{min-height:46px}
 }
+
+/* ───── 第3版：実機（Braveの文字サイズ125%相当：約314×505）でも全部見える ───── */
+.play-controls:empty{pointer-events:none}
+.kaou-play{overflow:hidden}
+.q-placed{top:6px;right:8px;bottom:auto;width:44px;height:44px}
+.stamp-on-letter{top:6px;right:8px;bottom:auto;width:48px;height:48px}
+.stamp-target{top:6px;right:8px;bottom:auto;width:48px;height:48px}
+/* タイトル：ボタンを 2列に まとめて 3Dの店先を 見せる */
+.title-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:340px}
+.title-buttons .btn-wide{width:100%;font-size:16px;min-height:46px;padding:8px 10px}
+.title-buttons #start-btn{grid-column:1/-1;font-size:19px;min-height:50px}
+.title-buttons #resume-btn[hidden]+#chapters-btn{grid-column:1/-1}
+.title-buttons [data-go="screen-adult"]{grid-column:1/-1;min-height:40px;font-size:14px}
+@media (max-height:700px){
+  .kaou-title-content{padding:14px 14px calc(10px + var(--safe-bottom))}
+  .title-plate{padding:8px 16px 10px;border-radius:18px}
+  .title-plate h1{font-size:clamp(26px,8.4vw,36px)}
+  .title-sub{margin-top:4px;font-size:15px}
+}
+@media (max-height:620px){
+  .kaou-hud{padding:3px 8px;gap:6px}
+  .hud-btn{width:40px;height:40px;min-width:40px;min-height:40px}
+  .hud-title{display:flex;align-items:baseline;justify-content:center;gap:8px}
+  .hud-label{font-size:11px}
+  .kaou-hud h2{font-size:clamp(14px,4.6vw,17px)}
+  .bubble{margin:6px 8px 0;padding:6px 8px;gap:6px;border-width:2px;border-radius:14px}
+  .bubble-face{font-size:22px}
+  .bubble-text{font-size:13px;line-height:1.75}
+  .bubble-name{font-size:10px;line-height:1.3}
+  .hint-btn{min-height:36px;min-width:42px;font-size:12px;padding:0 6px}
+  .stage{padding:6px 8px}
+  .stage.paper-on{margin-top:6px}
+  .play-controls{padding:6px 8px}
+  .play-controls:empty{padding:0 0 4px}
+  .hanko-btn{width:78px;height:78px;font-size:15px;border-width:3px}
+  .sort-wrap{gap:6px}
+  .sort-pile{min-height:90px}
+  .sort-card{width:min(28vw,96px);padding:6px;gap:2px}
+  .bin{min-height:58px;border-width:3px;border-radius:12px}
+  .bin b{font-size:19px}
+  .trace-wrap{gap:4px}
+  .letter{min-height:90px}
+  .round-label{font-size:14px;line-height:1.6}
+  .q-prog{font-size:13px}
+  .q-wrap{gap:4px}
+  .q-letter{min-height:96px;padding:8px 10px;gap:4px}
+  .q-icon{width:60px;height:44px}
+  .q-text{font-size:14px;line-height:1.7}
+  .q-letter.modern .q-text{font-size:14px;line-height:1.65}
+  .q-letter.modern .q-icon.big{width:68px;height:48px}
+  .choice{min-height:56px;border-width:2px;padding:3px 2px}
+  .choice-mark{width:28px;height:24px}
+  .choice-label{font-size:12px}
+  .choice-row.two .choice{min-height:42px;padding:4px 8px}
+  .choice-row.two .choice-label{font-size:13px;line-height:1.55}
+  .choice-row,.choice-row.two{gap:6px}
+  .q-legend{font-size:10.5px;padding:3px 6px 1px;line-height:1.9}
+  .cmp-wrap{gap:4px;padding:8px 10px;justify-content:space-evenly}
+  .cmp-title{font-size:14px;line-height:1.7}
+  .cmp-label{font-size:12.5px;line-height:1.7}
+  .cmp-track{height:18px}
+  .cmp-val{font-size:12.5px}
+  .jirei-wrap{gap:6px}
+  .jirei-left{font-size:14px}
+  .jirei{height:min(34vh,170px);margin:0 10px}
+  .jirei-cap{margin-top:6px;font-size:11px}
+  .mine-wrap{gap:4px}
+  .mine-pick-title{font-size:13px}
+  .kana-grid{gap:4px}
+  .kana{min-height:34px;font-size:16px;border-radius:9px;white-space:nowrap}
+  .mine-pad{padding:4px}
+  .mine-canvas{min-width:96px;min-height:96px;width:min(60vw,200px,calc(var(--app-height,100dvh) - 360px));height:min(60vw,200px,calc(var(--app-height,100dvh) - 360px))}
+}
+@media (max-height:540px){
+  .bubble-text{font-size:12.5px}
+  .q-icon{width:48px;height:36px}
+  .q-letter.modern .q-icon.big{width:56px;height:40px}
+  .sort-card{width:min(24vw,82px)}
+}
+/* hidden属性が .btn の display:flex に負けて ボタンが 出てしまうのを 防ぐ */
+[hidden]{display:none!important}
+.hanko-btn{padding:0}
+@media (max-height:620px){
+  .q-letter.modern .q-icon.big{width:76px;height:54px}
+  .hanko-btn{padding:0;line-height:1.2}
+}
+/* じぶんの花押：描く欄は 残りの高さに 合わせて 小さくする（631px前後でも はみ出さない） */
+@media (max-height:700px){
+  .mine-canvas{min-width:96px;min-height:96px;width:min(60vw,200px,calc(var(--app-height,100dvh) - 360px));height:min(60vw,200px,calc(var(--app-height,100dvh) - 360px))}
+}
