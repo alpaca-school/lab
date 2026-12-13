@@ -1,4 +1,4 @@
-// サインか？ はんこか？ シズおばぁの もんじょ屋
+// サインか？ はんこか？ シズおばぁの 印判屋
 // 3D（店先・辞令書がつながる所・図鑑カード）＋ 2D（指でさわる操作）のミックス
 // 事実は DESIGN.md の「事実の確認表」にあるものだけを使う
 import { createWorld } from './world3d.js'
@@ -70,6 +70,7 @@ function setChapter(n, title) {
   $('ch-label').textContent = n + ' / 5'
   rubyText($('ch-title'), title)
 }
+function wipeStage() { stage().innerHTML = ''; controls().innerHTML = '' } // 紙の 表示（paper-on）は のこす
 function clearStage() { stage().innerHTML = ''; controls().innerHTML = ''; stage().className = 'stage' }
 function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e }
 function rubyEl(tag, cls, text) { const e = el(tag, cls); rubyText(e, text, { budoux: text.length >= 14 }); return e }
@@ -146,7 +147,7 @@ async function chapter1() {
   const tk = runToken
   setChapter(1, 'かく？ おす？')
   clearStage()
-  say('いらっしゃい、サラバンジ。むかしの 手紙《てがみ》には、だれが 出《だ》したか わかる「しるし」を つけたんだよ。')
+  say('いらっしゃい、サラバンジ。ここは 印判屋《いんばんや》。はんこを ほる お店《みせ》だよ。むかしの 手紙《てがみ》には、だれが 出《だ》したか わかる「しるし」を つけたんだよ。')
   await sleep(1600); if (tk !== runToken) return
   await to2D(); if (tk !== runToken) return
 
@@ -263,29 +264,29 @@ async function chapter2() {
   setChapter(2, 'いそがしい とのさま')
   clearStage()
   await to3D('room'); if (tk !== runToken) return
-  say('たいへん！ とのさまから 手紙《てがみ》が 10まいも とどいたよ。ぜんぶに しるしを つけてほしいって。')
-  await sleep(2000); if (tk !== runToken) return
+  say('とのさまから 手紙《てがみ》が とどいたよ。まずは 花押《かおう》、つぎは はんこで、しるしを つけて みよう。')
+  await sleep(2200); if (tk !== runToken) return
   await to2D(); if (tk !== runToken) return
 
-  const TOTAL = 10
+  const ROUND = 3
   const wrap = el('div', 'trace-wrap')
   const top = el('div', 'trace-top')
   const left = el('span', 'trace-left')
-  const meterBox = el('div', 'meter'); meterBox.setAttribute('aria-hidden', 'true')
-  const meter = el('div', 'meter-bar'); meterBox.appendChild(meter)
-  const meterLabel = el('span', 'meter-label', 'とのさまの まちきれなさ')
-  top.append(left, meterLabel, meterBox)
+  const roundLabel = el('span', 'round-label', '')
+  top.append(left, roundLabel)
   const letter = el('div', 'letter')
   const cv = document.createElement('canvas'); cv.className = 'trace-canvas'; cv.setAttribute('aria-label', '点線を ゆびで なぞる ところ')
+  const stampTarget = el('div', 'stamp-target'); stampTarget.hidden = true
   const stampMark = el('div', 'stamp-on-letter', svgShuin())
-  letter.append(cv, stampMark)
+  letter.append(cv, stampTarget, stampMark)
   wrap.append(top, letter); stage().appendChild(wrap)
 
   const hankoBtn = el('button', 'btn hanko-btn', 'はんこ<br>ポン！'); hankoBtn.type = 'button'; hankoBtn.hidden = true
   hankoBtn.setAttribute('aria-label', 'はんこを おす')
   controls().appendChild(hankoBtn)
 
-  let doneCount = 0, patience = 100, hankoOn = false, letterBusy = false
+  let mode = 'kaou', doneCount = 0, letterBusy = false, tStart = 0, resolveRound = () => {}
+  const kaouTimes = []
   const ctx = cv.getContext('2d')
   let W = 0, H = 0, pts = [], prog = 0, pathIdx = 0
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -298,13 +299,14 @@ async function chapter2() {
   }
   function newLetter() {
     sizeCanvas()
-    pathIdx = doneCount % 3; pts = samplePath(KAOU_PATHS[pathIdx], W, H); prog = 0
     stampMark.classList.remove('on')
-    left.textContent = `のこり ${TOTAL - doneCount} まい`
+    left.textContent = `のこり ${ROUND - doneCount} まい`
+    if (mode === 'kaou') { pathIdx = doneCount % 3; pts = samplePath(KAOU_PATHS[pathIdx], W, H); prog = 0; tStart = 0 } else { pts = [] }
     draw()
   }
   function draw() {
     ctx.clearRect(0, 0, W, H)
+    if (!pts.length) return
     ctx.lineCap = 'round'; ctx.lineJoin = 'round'
     ctx.setLineDash([3, 12]); ctx.strokeStyle = '#b9a98c'; ctx.lineWidth = 8
     ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke()
@@ -315,28 +317,25 @@ async function chapter2() {
     ctx.fillStyle = 'rgba(226,114,91,.55)'; ctx.beginPath(); ctx.arc(nx.x, nx.y, 13, 0, Math.PI * 2); ctx.fill()
   }
 
-  let resolveAll
-  const allDone = new Promise(r => { resolveAll = r })
   async function finishLetter(byHanko) {
-    if (letterBusy || doneCount >= TOTAL) return
+    if (letterBusy || doneCount >= ROUND) return
     letterBusy = true
     hankoBtn.disabled = true
-    if (byHanko) { stampMark.classList.add('on'); sfx('success') } else sfx('success')
+    if (!byHanko && tStart) kaouTimes.push((performance.now() - tStart) / 1000)
+    if (byHanko) stampMark.classList.add('on')
+    sfx('success')
     doneCount++
     letter.classList.remove('slide'); void letter.offsetWidth; letter.classList.add('slide')
     await sleep(byHanko ? 420 : 600)
-    if (doneCount >= TOTAL) { resolveAll(); return }
+    if (doneCount >= ROUND) { resolveRound(); return }
     newLetter()
-    if (doneCount === 2 && !hankoOn) {
-      hankoOn = true; hankoBtn.hidden = false; hankoBtn.classList.add('glow')
-      say('まにあわないねぇ…。はんこを つかってごらん。ポンと おすだけで いいんだよ。')
-    }
     hankoBtn.disabled = false
     letterBusy = false
   }
 
   let tracing = false
   const near = (e) => {
+    if (mode !== 'kaou' || !pts.length) return
     const r = cv.getBoundingClientRect()
     const samples = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [e]
     let moved = false
@@ -352,6 +351,7 @@ async function chapter2() {
       if (best > prog) { prog = best; moved = true }
     }
     if (moved) {
+      if (!tStart) tStart = performance.now()
       draw()
       if (prog >= pts.length - 1) { tracing = false; finishLetter(false) }
     }
@@ -360,26 +360,58 @@ async function chapter2() {
   cv.addEventListener('pointermove', e => { if (tracing) near(e) })
   cv.addEventListener('pointerup', () => { tracing = false })
   cv.addEventListener('pointercancel', () => { tracing = false })
-  hankoBtn.addEventListener('click', () => { if (doneCount < TOTAL) finishLetter(true) })
-
-  say('まずは ふでで 花押《かおう》を 書《か》こう。点線《てんせん》を ゆびで なぞってね。',
-    'オレンジの まるから はじめて、点線《てんせん》の 上《うえ》を ゆっくり なぞろう。')
-  newLetter()
-  const onResize = () => { sizeCanvas(); pts = samplePath(KAOU_PATHS[pathIdx], W, H); prog = Math.min(prog, pts.length - 1); draw() }
+  hankoBtn.addEventListener('click', () => { if (mode === 'hanko' && doneCount < ROUND) finishLetter(true) })
+  const onResize = () => { sizeCanvas(); if (mode === 'kaou' && pts.length) { pts = samplePath(KAOU_PATHS[pathIdx], W, H); prog = Math.min(prog, pts.length - 1) } draw() }
   window.addEventListener('resize', onResize)
 
-  const timer = setInterval(() => {
-    patience = Math.max(0, patience - 1.4)
-    meter.style.width = (100 - patience) + '%'
-    if (patience <= 0) { patience = 100; letter.classList.remove('shake'); void letter.offsetWidth; letter.classList.add('shake'); if (!hankoOn) say('とのさまが「まだかな〜」って まってるよ。') }
-  }, 200)
+  async function runRound() {
+    doneCount = 0; letterBusy = false
+    const done = new Promise(r => { resolveRound = r })
+    newLetter()
+    await Promise.race([done, waitAbort()])
+  }
 
-  await Promise.race([allDone, waitAbort()])
-  clearInterval(timer); window.removeEventListener('resize', onResize)
+  // ① 花押：ふでで 書く（時間せいげんは なし）
+  roundLabel.textContent = '① ふでで 花押《かおう》'; rubyText(roundLabel, '① ふでで 花押《かおう》')
+  say('まずは ふでで 花押《かおう》を 書《か》こう。点線《てんせん》を ゆびで なぞってね。',
+    'オレンジの まるから はじめて、点線《てんせん》の 上《うえ》を ゆっくり なぞろう。')
+  await runRound()
+  if (tk !== runToken) { window.removeEventListener('resize', onResize); return }
+
+  // ② はんこ：ポンと おす
+  mode = 'hanko'
+  rubyText(roundLabel, '② はんこで ポン！')
+  stampTarget.hidden = false; cv.style.visibility = 'hidden'
+  hankoBtn.hidden = false; hankoBtn.disabled = false; hankoBtn.classList.add('glow')
+  say('こんどは はんこ。下《した》の ボタンを おすと、ポンと しるしが つくよ。',
+    '右下《みぎした》の 四角《しかく》に、はんこが おされるよ。')
+  await runRound()
+  window.removeEventListener('resize', onResize)
   if (tk !== runToken) return
-  left.textContent = 'ぜんぶ できた！'
+
+  // くらべて みる
+  const avg = kaouTimes.length ? kaouTimes.reduce((a, b) => a + b, 0) / kaouTimes.length : 6
+  const n = Math.max(2, Math.round(avg))
+  const kaou10 = n * 10, hanko10 = 10
+  wipeStage()
+  const cmp = el('div', 'cmp-wrap')
+  cmp.appendChild(rubyEl('p', 'cmp-title', '手紙《てがみ》が 10まい あったら？'))
+  const mkRow = (label, cls, val) => {
+    const row = el('div', 'cmp-row')
+    row.appendChild(rubyEl('p', 'cmp-label', label))
+    const track = el('div', 'cmp-track'); const bar = el('div', 'cmp-bar ' + cls); track.appendChild(bar)
+    row.appendChild(track); row.appendChild(rubyEl('p', 'cmp-val', val))
+    cmp.appendChild(row); return bar
+  }
+  const barK = mkRow('花押《かおう》（ふでで 書《か》く）', 'kaou', `${kaou10}びょう くらい`)
+  const barH = mkRow('はんこ（ポンと おす）', 'hanko', `${hanko10}びょう くらい`)
+  stage().appendChild(cmp)
+  left.textContent = ''
+  await sleep(300); if (tk !== runToken) return
+  barK.style.width = '100%'; barH.style.width = Math.max(8, hanko10 / kaou10 * 100) + '%'
+  sfx('success')
   say('はんこなら はやいね！ たくさんの 文書《ぶんしょ》を 出《だ》す 大名《だいみょう》は、花押《かおう》の かわりに 印《いん》を おすように なったんだよ。')
-  await sleep(2600); if (tk !== runToken) return
+  await sleep(3400); if (tk !== runToken) return
   await giveCard(1)
 }
 
@@ -593,7 +625,60 @@ async function chapter5() {
   save.mine = out.toDataURL('image/png'); saveSave(save)
   say('すてきな しるしが できたね。しるしは、やくそくの あかし。だいじに つかってね。')
   await sleep(2000); if (tk !== runToken) return
+  await modernHanko(tk); if (tk !== runToken) return
   await giveCard(4)
+}
+
+// ───────────── 5章の さいご：いまの はんこ ─────────────
+const Q5 = [
+  { text: 'しらない 人《ひと》が 紙《かみ》を もってきて、「ここに はんこを ポンと おすだけだよ」と いったよ。どうする？',
+    good: 'おさずに もちかえって、おとなに そうだんする', bad: 'その場《ば》で ポンと おす',
+    yes: 'そのとおり！ はんこを おすと「ぜんぶ みとめた」と いう しるしに なるんだよ。よく わからない うちは おさない。おとなに そうだんしようね。',
+    no: 'うーん。おすと「ぜんぶ みとめた」ことに なっちゃうよ。よく 読《よ》んで わかってからに しよう。もう いちど えらんでみてね。' },
+  { text: 'ともだちが「じつ印《いん》を ちょっと かして」と いったよ。じつ印は、とても だいじな はんこ。どうする？',
+    good: 'かさない', bad: 'ちょっとだけ かす',
+    yes: 'そのとおり！ じつ印《いん》は、役所《やくしょ》に とどけた とくべつな はんこ。だいじな やくそくに つかうから、人《ひと》に かさないよ。',
+    no: 'じつ印《いん》を かすと、かってに だいじな やくそくに つかわれるかも しれないよ。もう いちど えらんでみてね。' }
+]
+async function modernHanko(tk) {
+  setChapter(5, 'いまの はんこ')
+  wipeStage()
+  say('しるしは、むかしだけの 話《はなし》じゃないよ。いまの はんこでも、だいじな ことを 2つ おぼえようね。')
+  await sleep(2200); if (tk !== runToken) return
+  const wrap = el('div', 'q-wrap')
+  const prog = el('p', 'q-prog')
+  const letter = el('div', 'q-letter')
+  const icon = el('div', 'q-icon', ICON.note)
+  const text = el('p', 'q-text')
+  letter.append(icon, text)
+  wrap.append(prog, letter); stage().appendChild(wrap)
+  const row = el('div', 'choice-row two')
+  const bGood = el('button', 'choice'); bGood.type = 'button'
+  const bBad = el('button', 'choice'); bBad.type = 'button'
+  controls().appendChild(row)
+  for (let i = 0; i < Q5.length; i++) {
+    if (tk !== runToken) return
+    const q = Q5[i]
+    prog.textContent = `${i + 1} / ${Q5.length}`
+    rubyText(text, q.text, { budoux: true })
+    letter.classList.remove('slide'); void letter.offsetWidth; letter.classList.add('slide')
+    // 正しい ほうが いつも 同じ 場所に ならないように
+    const order = i % 2 === 0 ? [bBad, bGood] : [bGood, bBad]
+    row.innerHTML = ''
+    bGood.innerHTML = ''; bBad.innerHTML = ''
+    bGood.appendChild(rubyEl('span', 'choice-label', q.good)); bBad.appendChild(rubyEl('span', 'choice-label', q.bad))
+    order.forEach(b => row.appendChild(b))
+    bGood.classList.remove('shake'); bBad.classList.remove('shake')
+    await new Promise(res => {
+      bBad.onclick = () => { sfx('error'); bBad.classList.remove('shake'); void bBad.offsetWidth; bBad.classList.add('shake'); say(q.no) }
+      bGood.onclick = async () => { bGood.onclick = null; bBad.onclick = null; sfx('success'); say(q.yes); await sleep(3600); res() }
+      waitAbort().then(res)
+    })
+  }
+  if (tk !== runToken) return
+  row.remove()
+  say('こまった ときは、おうちの 人《ひと》や 先生《せんせい》に そうだん。「消費者《しょうひしゃ》ホットライン」の 188（いちはちはち）でも、そうだんできるよ。')
+  await sleep(3600); if (tk !== runToken) return
 }
 
 // ───────────── ながれ ─────────────
@@ -647,14 +732,14 @@ document.addEventListener('DOMContentLoaded', () => {
   try { world = createWorld($('world')) } catch (e) { console.warn('3Dを ひょうじ できませんでした', e); world = null; $('world').classList.add('is-hidden') }
 
   const INTRO = {
-    text: 'サラバンジは、首里《しゅり》の もんじょ屋《や》で はたらく 見習《みなら》い。シズおばぁと いっしょに、むかしの 手紙《てがみ》に つける「しるし」を まなぼう。',
-    steps: ['ふでで 書《か》く しるしと、おす しるしを 見《み》わける', 'とのさまや 王《おう》さまの 文書《ぶんしょ》に しるしを つける', 'さいごに じぶんだけの しるしを つくる'],
+    text: 'サラバンジは、首里《しゅり》の 印判屋《いんばんや》で はたらく 見習《みなら》い。印判屋は、はんこを ほる 職人《しょくにん》の お店《みせ》。シズおばぁと いっしょに、むかしの 手紙《てがみ》に つける「しるし」を まなぼう。',
+    steps: ['ふでで 書《か》く しるしと、おす しるしを 見《み》わける', 'とのさまや 王《おう》さまの 文書《ぶんしょ》に しるしを つける', 'じぶんだけの しるしを つくって、いまの はんこの 大切《たいせつ》な ことも まなぶ'],
     safe: 'まちがえても だいじょうぶ。おばぁが ヒントを くれるよ。'
   }
   const ADULT = {
-    origin: 'このゲームは、むかしの 文書《もんじょ》に つける しるし（花押《かおう》・朱印《しゅいん》・黒印《こくいん》）と、琉球《りゅうきゅう》国王《こくおう》が 出《だ》した 朱印状《しゅいんじょう》（辞令書《じれいしょ》）を もとに 作《つく》りました。お店《みせ》・人物《じんぶつ》・せりふは 創作《そうさく》です。',
+    origin: 'このゲームは、むかしの 文書《ぶんしょ》に つける しるし（花押《かおう》・朱印《しゅいん》・黒印《こくいん》）と、琉球《りゅうきゅう》国王《こくおう》が 出《だ》した 朱印状《しゅいんじょう》（辞令書《じれいしょ》）を もとに 作《つく》りました。江戸《えど》時代《じだい》には、江戸《えど》などの 町《まち》に 印判師《いんばんし》（はんこを ほる 職人《しょくにん》）が いたことが、古文書《こもんじょ》から わかっています。琉球《りゅうきゅう》に 町《まち》の 印判屋《いんばんや》が あったかどうかは、はっきり しないため、お店《みせ》・人物《じんぶつ》・せりふは 創作《そうさく》です。',
     learn: '学《まな》べること：社会《しゃかい》（歴史《れきし》）。戦国《せんごく》〜江戸《えど》時代《じだい》の 文書《ぶんしょ》の しるしの ちがいと、琉球《りゅうきゅう》王国《おうこく》の 文書。花押《かおう》が いちばん ていねいで、朱印《しゅいん》は おおやけ、黒印《こくいん》は わたくしや かるい ようじ という 江戸時代の 目安《めやす》を あつかいます。',
-    talk: '遊《あそ》んだ あとに「じぶんの 名前《なまえ》を 書《か》くのは どんな とき？」「はんこを おす ところを 見《み》たことある？」と 話《はな》してみてください。',
+    talk: '遊《あそ》んだ あとに「じぶんの 名前《なまえ》を 書《か》くのは どんな とき？」「はんこを おす ところを 見《み》たことある？」と 話《はな》してみてください。5章《しょう》の さいごでは、いまの はんこ（実印《じついん》）の 大切《たいせつ》さも あつかいます。契約《けいやく》や はんこの こまりごとは、消費者《しょうひしゃ》ホットライン（188）にも 相談《そうだん》できます。',
     note: '※ 江戸《えど》時代《じだい》の つかいわけは、はじめの ころには れいがいも 多《おお》かったと されます。戦国《せんごく》時代《じだい》の 朱印《しゅいん》・黒印《こくいん》の つかいわけは はっきりしないため、ゲームでは あつかっていません。5章《しょう》で 書《か》いた しるしは この 端末《たんまつ》の 中《なか》だけに 保存《ほぞん》され、外《そと》には 送《おく》られません。'
   }
   const put = (id, t) => rubyText($(id), t, { budoux: true })

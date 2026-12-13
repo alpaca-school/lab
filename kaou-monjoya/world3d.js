@@ -1,4 +1,4 @@
-// 3Dの場面：もんじょ屋の店先・つくえ・辞令書（3まいの紙）・図鑑カード
+// 3Dの場面：印判屋の店先・つくえ・辞令書（3まいの紙）・図鑑カード
 // 3Dは「見て楽しむ」場面だけ。指でさわる操作はすべて2D（game.js）
 import * as THREE from './vendor/three.module.min.js'
 import { buildAlpaca, buildHuman, animateRig, SARABANJI } from './chars.js'
@@ -55,9 +55,9 @@ export function createWorld(canvas) {
       x.fillStyle = '#f8f1e2'; x.fillRect(0, 0, w, h); x.strokeStyle = '#5d3c27'; x.lineWidth = 12; x.strokeRect(6, 6, w - 12, h - 12)
       x.fillStyle = '#2e3a6b'; x.textAlign = 'center'; x.textBaseline = 'middle'
       let fs = 150; x.font = `900 ${fs}px ${FONT}`
-      const maxW = w * 0.82, mw = x.measureText('もんじょ屋').width
+      const maxW = w * 0.82, mw = x.measureText('印判屋').width
       if (mw > maxW) { fs = Math.floor(fs * maxW / mw); x.font = `900 ${fs}px ${FONT}` }
-      x.fillText('もんじょ屋', w / 2, h / 2 + 4)
+      x.fillText('印判屋', w / 2, h / 2 + 4)
     }, 1024, 276)
   }))
   sign.position.set(0, 2.75, 1.22); shop.add(sign)

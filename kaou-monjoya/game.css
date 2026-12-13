@@ -1,4 +1,4 @@
-/* シズおばぁの もんじょ屋：ゲーム固有の見た目（色：藍・朱・砂・ティール） */
+/* シズおばぁの 印判屋：ゲーム固有の見た目（色：藍・朱・砂・ティール） */
 :root{
   --bg:#f3e9d7;
   --ink:#1f2333;
@@ -179,3 +179,23 @@
 .bubble-text,.q-text,.zcard-line,.story-text{line-break:strict;text-wrap:wrap}
 .bubble-text budoux-ja,.q-text budoux-ja,.zcard-line budoux-ja{display:inline;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
 ruby{ruby-position:over;ruby-align:center}
+
+/* 2章：花押→はんこ→くらべる（時間せいげんなし） */
+.round-label{align-self:center;font-size:16px;line-height:2;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.trace-top{grid-template-columns:auto 1fr;grid-template-rows:auto}
+.trace-left{grid-row:auto}
+.stamp-target{position:absolute;right:14px;bottom:14px;width:70px;height:70px;border:3px dashed #b9a98c;border-radius:8px;pointer-events:none}
+.cmp-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;background:var(--paper);border:2px solid var(--wood);border-radius:8px;padding:18px 14px;box-shadow:0 8px 0 rgba(0,0,0,.16)}
+.cmp-title{margin:0;text-align:center;font-size:17px;font-weight:900;line-height:2}
+.cmp-row{display:flex;flex-direction:column;gap:4px}
+.cmp-label{margin:0;font-size:15px;font-weight:900;line-height:2}
+.cmp-track{height:30px;background:#efe5d2;border-radius:8px;overflow:hidden}
+.cmp-bar{height:100%;width:0;border-radius:8px;transition:width 1.2s ease-out}
+.cmp-bar.kaou{background:#2e3a6b}
+.cmp-bar.hanko{background:#c8473c}
+.cmp-val{margin:0;text-align:right;font-size:15px;font-weight:900}
+
+/* 5章：いまの はんこ（2択） */
+.choice-row.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.choice-row.two .choice{min-height:84px;padding:8px 10px}
+.choice-row.two .choice-label{font-size:15px;line-height:1.8;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
