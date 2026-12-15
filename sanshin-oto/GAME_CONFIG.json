@@ -1,0 +1,12 @@
+{
+  "game_id": "sanshin-oto",
+  "title": "おとの さんしん こうぼう",
+  "folder": "/sanshin-oto/",
+  "category": "理科（音の性質）・沖縄文化",
+  "tags": ["くらしと科学", "文化"],
+  "icon": "🎶",
+  "status": "開発中",
+  "visible": false,
+  "sort_order": null,
+  "pwa": false
+}

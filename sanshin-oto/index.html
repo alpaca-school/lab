@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#176b87">
+  <title>おとの さんしん こうぼう</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <!-- ラボ共通CSS（ラボ一覧ボタンの一時停止など）。消さない -->
+  <link rel="stylesheet" href="../lab-common/lab-common.css?v=20261204">
+  <link rel="stylesheet" href="./lab-core.css">
+  <link rel="stylesheet" href="./game.css?v=20261215">
+  <style>
+    .title-content h1{font-size:clamp(24px,7.4vw,32px);white-space:nowrap;letter-spacing:0}
+    .src-list{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+    .src-list li{font-size:14px;line-height:1.8}
+    .src-list a{display:inline-block;min-height:44px;color:var(--primary-dark);font-weight:800}
+    .src-list p{margin:0;color:var(--muted);font-size:13px}
+    .btn .r{display:inline}
+    /* Starter Kit の上下16px余白ぶんのはみ出しを補正 */
+    @media (min-width:700px){ .app-shell{height:min(calc(var(--app-height,100dvh) - 32px),900px)} }
+    /* 「つづき」合図：読みものがスクロールできる間だけ出す */
+    .reading-screen .more-hint{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:84px;z-index:5;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid #3a2a00;background:#fff3c4;color:#3a2a00;font-weight:800;font-size:14px;align-items:center;justify-content:center}
+    .reading-screen .more-hint.show{display:flex}
+    .reading-screen.no-nav .more-hint{bottom:auto;top:calc(var(--safe-top) + 8px);left:auto;right:12px;transform:none}
+    @media (prefers-reduced-motion:no-preference){.more-hint.show{animation:mh 1.2s ease-in-out infinite}}
+    @keyframes mh{50%{margin-top:3px}}
+  </style>
+  <!-- 長文だけ。読み込めなくても本文は出る -->
+  <script defer src="https://unpkg.com/budoux@0.8.4/bundle/budoux-ja.min.js"></script>
+  <script defer src="./lab-core.js"></script>
+  <script defer src="./game.js?v=20261215"></script>
+</head>
+<body>
+<main id="app" class="app-shell" aria-live="polite">
+
+  <section id="screen-title" class="screen title-screen active" data-screen>
+    <div class="safe-top"></div>
+    <div class="title-content">
+      <p class="eyebrow">アルパカすく〜るラボ</p>
+      <h1 id="title-h1"></h1>
+      <p class="lead" id="title-lead"></p>
+      <div class="demo-object" aria-hidden="true">🎶</div>
+      <button class="btn btn-primary btn-wide" id="start-btn" type="button">はじめる</button>
+      <button class="btn btn-secondary btn-wide" style="margin-top:12px" type="button" data-go="screen-adult">👪 <span id="adult-btn-label"></span></button>
+      <p class="microcopy" id="title-micro"></p>
+    </div>
+  </section>
+
+  <!-- 第2版 §13.4：はじめるの次に「このゲームのお話」 -->
+  <section id="screen-intro" class="screen reading-screen" data-screen>
+    <div class="safe-top"></div>
+    <div class="reading-scroll" data-reading-scroll>
+      <article class="reading-card">
+        <p class="eyebrow">はじめに</p>
+        <h2 tabindex="-1" id="intro-h2"></h2>
+        <p id="intro-text" class="story-text"></p>
+        <ol class="intro-steps">
+          <li id="intro-step1"></li>
+          <li id="intro-step2"></li>
+          <li id="intro-step3"></li>
+        </ol>
+        <p id="intro-safe" class="story-text"></p>
+      </article>
+    </div>
+    <nav class="nav nav-sticky safe-bottom" aria-label="お話ページの操作">
+      <button class="btn btn-secondary" type="button" data-go="screen-title">◀ もどる</button>
+      <button class="btn btn-primary" type="button" id="intro-go">はじめる ▶</button>
+    </nav>
+  </section>
+
+  <!-- 第2版 §13.4：タイトルから開く「おとなの方へ」 -->
+  <section id="screen-adult" class="screen reading-screen" data-screen>
+    <div class="safe-top"></div>
+    <div class="reading-scroll" data-reading-scroll>
+      <article class="reading-card">
+        <p class="eyebrow" id="adult-eyebrow"></p>
+        <h2 tabindex="-1" id="adult-h2"></h2>
+        <p id="adult-origin" class="story-text"></p>
+        <p id="adult-learn" class="story-text"></p>
+        <p id="adult-talk" class="story-text"></p>
+        <p id="adult-note" class="story-text"></p>
+      </article>
+    </div>
+    <nav class="nav nav-sticky safe-bottom" aria-label="おとなの方へページの操作">
+      <button class="btn btn-primary" type="button" data-go="screen-title" style="grid-column:1 / -1">◀ もどる</button>
+    </nav>
+  </section>
+
+  <!-- ゲーム本体（React）。LabCore の画面のひとつとして動く -->
+  <section id="screen-play" class="screen play-screen" data-screen style="background:#14284b">
+    <div class="safe-top" style="background:#14284b"></div>
+    <div id="game-root"></div>
+  </section>
+
+  <section id="screen-story" class="screen reading-screen" data-screen>
+    <div class="safe-top"></div>
+    <div class="reading-scroll" data-reading-scroll>
+      <article class="reading-card">
+        <p class="eyebrow" id="story-eyebrow"></p>
+        <h2 tabindex="-1" id="story-h2"></h2>
+        <p id="story-text" class="story-text"></p>
+        <aside class="note-card">
+          <strong id="note-title"></strong>
+          <p id="note-body"></p>
+        </aside>
+      </article>
+    </div>
+    <nav class="nav nav-sticky safe-bottom" aria-label="読みもののページの操作">
+      <button class="btn btn-secondary" type="button" data-go="screen-play">◀ ゲームへ</button>
+      <button class="btn btn-primary" type="button" data-go="screen-final"><span id="more-label"></span> ▶</button>
+    </nav>
+  </section>
+
+  <section id="screen-final" class="screen reading-screen" data-screen>
+    <div class="safe-top"></div>
+    <div class="reading-scroll" data-reading-scroll>
+      <article class="reading-card">
+        <p class="eyebrow" id="final-eyebrow"></p>
+        <h2 tabindex="-1" id="final-h2"></h2>
+        <p id="final-text" class="story-text"></p>
+
+        <section class="source-card" aria-labelledby="source-title">
+          <h3 id="source-title">📚 <span id="source-title-text"></span></h3>
+          <ul class="src-list">
+            <li><a id="src1" href="https://hyperphysics.gsu.edu/hbase/Waves/string.html" target="_blank" rel="noopener noreferrer"></a><p id="src1-use"></p></li>
+            <li><a id="src2" href="https://www.shimamura.co.jp/update/?p=40742" target="_blank" rel="noopener noreferrer"></a><p id="src2-use"></p></li>
+            <li><a id="src3" href="https://www.asahi-net.or.jp/~HB9T-KTD/music/Japan/Research/Genre/Ethnic/okinawan.html" target="_blank" rel="noopener noreferrer"></a><p id="src3-use"></p></li>
+          </ul>
+          <p id="src-note"></p>
+        </section>
+
+        <nav class="nav nav-final" aria-label="最終ページの操作">
+          <button class="btn btn-secondary" type="button" data-go="screen-story">◀ もどる</button>
+          <button class="btn btn-secondary icon-home" type="button" data-go="screen-title" aria-label="タイトルへもどる" title="ホーム">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 3 10.5v10.3h6v-6h6v6h6V10.5L12 3.2Zm7 15.6h-2v-6h-10v6H5v-7.3l7-5.7 7 5.7v7.3Z"/></svg>
+          </button>
+          <button class="btn btn-primary" type="button" data-go="screen-play"><span id="again-label"></span></button>
+          <a class="btn btn-secondary btn-link" href="../">ラボ いちらん</a>
+        </nav>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const core = window.LabCore;
+  if (!core) return;
+  core.init();
+
+  /* ルビは《》記法。かなの直前に漢字を続けず、漢字の前には半角スペースを入れる（LabCore.renderRubyText の決まり）。
+     画面の漢字は小学5年生まで（ルビ付き）、6年生以上はひらがな。 */
+  const put = (id, t, long) => core.renderRubyText(document.getElementById(id), t, long ? { budoux: true } : {});
+
+  put("title-h1", "音《おと》の 三線《さんしん》こうぼう");
+  put("title-lead", "三線《さんしん》の 音《おと》の ひみつを 見《み》つけよう", true);
+  put("adult-btn-label", "おとなの 方《ほう》へ");
+  put("title-micro", "音《おと》が 出《で》ます。ゲームの 中《なか》で オフに できます。");
+
+  const INTRO = {
+    text: "三線《さんしん》の 糸《いと》は、長《なが》さや 張《は》りの 強《つよ》さで 音《おと》が かわるよ。客《きゃく》さんの 注文《ちゅうもん》どおりの 音《おと》を 作《つく》ってみよう！",
+    steps: [
+      "客《きゃく》の 注文《ちゅうもん》を 聞《き》く",
+      "長《なが》さ、張《は》り、強《つよ》さを 変《か》えて ひく",
+      "波《なみ》を 見《み》て、ぴったりの 音《おと》を 作《つく》る"
+    ],
+    safe: "まちがえても だいじょうぶ。何回《なんかい》でも ひけるよ。"
+  };
+  const ADULT = {
+    origin: "この ゲームは、三線《さんしん》を 題材《だいざい》に、「音《おと》の 性質《せいしつ》」を 体験《たいけん》できるように 作《つく》りました。特定《とくてい》の 授業《じゅぎょう》や 講演《こうえん》を もとに した ものでは ありません。",
+    learn: "学《まな》べること：理科《りか》の「音《おと》の 性質《せいしつ》」の 入門《にゅうもん》。糸《いと》が 短《みじか》い ほど 高《たか》い 音《おと》、糸《いと》を 強《つよ》く 張《は》る ほど 高《たか》い 音《おと》、強《つよ》く ひく ほど 大《おお》きい 音《おと》（高《たか》さは かわりません）。波《なみ》の 形《かたち》で、高《たか》さと 大《おお》きさを 見《み》くらべます。",
+    talk: "遊《あそ》んだ あとに、「糸《いと》を 短《みじか》くすると どうなった？」「強《つよ》く ひくと 高《たか》さは かわった？」と 聞《き》いてみてください。",
+    note: "ゲームの 音《おと》は、かんたんな しくみで 作《つく》った ものです。本物《ほんもの》の 三線《さんしん》とは、音色《ねいろ》や 調子《ちょうし》が ちがいます。本物《ほんもの》の 三線《さんしん》を 聞《き》いたり ひいたり する きっかけに なれば うれしいです。"
+  };
+  put("intro-h2", "📖 このゲームの 話《はなし》");
+  put("intro-text", INTRO.text, true);
+  INTRO.steps.forEach((t, i) => put("intro-step" + (i + 1), t));
+  put("intro-safe", INTRO.safe, true);
+  put("adult-eyebrow", "保護者《ほごしゃ》、先生《せんせい》、まわりの おとなへ");
+  put("adult-h2", "👪 おとなの 方《ほう》へ");
+  ["origin", "learn", "talk", "note"].forEach((k) => put("adult-" + k, ADULT[k], true));
+
+  const story = "三線《さんしん》の 糸《いと》を はじくと、糸《いと》が ふるえて 音《おと》が 出《で》るよ。この ふるえの はやさが、音《おと》の 高《たか》さを きめるんだ。\n糸《いと》が 短《みじか》いと、はやく ふるえて 高《たか》い 音《おと》。糸《いと》が 長《なが》いと、ゆっくり ふるえて 低《ひく》い 音《おと》に なるよ。\n糸《いと》を 強《つよ》く 張《は》ると、これも 高《たか》い 音《おと》に なる。ゆるめると 低《ひく》く なるよ。\n強《つよ》く ひくと、糸《いと》の ふるえが 大《おお》きく なって、音《おと》が 大《おお》きく なる。でも ふるえの はやさは かわらないから、高《たか》さは そのまま。\n波《なみ》の 図《ず》では、高《たか》い 音《おと》は 波《なみ》が こまかく、大《おお》きい 音《おと》は 波《なみ》が 高《たか》く 見《み》えるよ。";
+  const finalText = "もっと 知《し》りたく なったら、本物《ほんもの》の 三線《さんしん》の 音《おと》を 聞《き》いて みよう。カラクイを まわすと 糸《いと》の 張《は》りが かわって、音《おと》の 高《たか》さが かわるよ。糸《いと》を おさえる 場所《ばしょ》を かえると、ふるえる 長《なが》さも かわるよ。";
+  put("story-eyebrow", "本当《ほんとう》の 話《はなし》");
+  put("story-h2", "音《おと》の ひみつ");
+  put("story-text", story, true);
+  put("note-title", "ゲームの 音《おと》について");
+  put("note-body", "ゲームの 音《おと》は、かんたんな しくみ（モデル）で 作《つく》った ものだよ。本物《ほんもの》の 三線《さんしん》とは ちがう ところも あるよ。");
+  put("more-label", "もっと 知《し》る");
+  put("final-eyebrow", "もっと 知《し》ろう");
+  put("final-h2", "三線《さんしん》の 音《おと》の ひみつ");
+  put("final-text", finalText, true);
+  put("again-label", "もう 一度《いちど》");
+  put("source-title-text", "出典《しゅってん》と 参考《さんこう》資料《しりょう》");
+  put("src1", "HyperPhysics「Vibrating String」（アメリカの 大学《だいがく》の 理科《りか》サイト）");
+  put("src1-use", "使《つか》った こと：糸《いと》の ふるえの はやさは、長《なが》さと 張《は》りで きまる。");
+  put("src2", "島村《しまむら》楽器《がっき》の 三線《さんしん》しょうかい ページ");
+  put("src2-use", "使《つか》った こと：カラクイを まわして 音《おと》の 高《たか》さを 合《あ》わせる。");
+  put("src3", "おきなわ 音階《おんかい》を しらべた ページ（楽器《がっき》の 研究《けんきゅう》サイト）");
+  put("src3-use", "使《つか》った こと：ド・ミ・ファ・ソ・シの 5つが よく 使《つか》われると 言《い》われる。");
+  put("src-note", "※ 公的《こうてき》な 資料《しりょう》では なく、大学《だいがく》や 店《みせ》などの ページです。");
+
+  document.getElementById("start-btn").addEventListener("click", () => core.showScreen("screen-intro"));
+  document.getElementById("intro-go").addEventListener("click", () => {
+    // iPhone：本物のタップの中で音のロックを解除する（BGM が鳴るように）
+    if (window.SanshinAudio) window.SanshinAudio.unlock();
+    core.beep("start");
+    core.showScreen("screen-play");
+  });
+  document.querySelectorAll("[data-go]").forEach((el) => el.addEventListener("click", () => core.showScreen(el.dataset.go)));
+
+  // 読みものページに「つづき」合図をつける（最後までスクロールしたら消える）
+  document.querySelectorAll(".reading-screen").forEach((scr) => {
+    const sc = scr.querySelector("[data-reading-scroll]");
+    if (!sc) return;
+    if (!scr.querySelector(".nav-sticky")) scr.classList.add("no-nav");
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "more-hint"; b.textContent = "▼ つづき";
+    b.setAttribute("aria-label", "つづきを 見る");
+    scr.appendChild(b);
+    const upd = () => {
+      let on = sc.scrollHeight - sc.scrollTop - sc.clientHeight > 4;
+      if (on) { // 押せる物の上にかぶる間は隠す（かぶって押せなくなるのを防ぐ）
+        b.classList.add("show");
+        const r = b.getBoundingClientRect();
+        on = ![...sc.querySelectorAll("a,button")].some((e) => {
+          const q = e.getBoundingClientRect();
+          return q.width && !(q.right < r.left || q.left > r.right || q.bottom < r.top || q.top > r.bottom);
+        });
+      }
+      b.classList.toggle("show", on);
+    };
+    b.addEventListener("click", () => sc.scrollBy({ top: Math.max(120, sc.clientHeight * 0.7), behavior: "smooth" }));
+    sc.addEventListener("scroll", upd, { passive: true });
+    new MutationObserver(upd).observe(scr, { attributes: true, attributeFilter: ["class"] });
+    window.addEventListener("resize", upd);
+    setTimeout(upd, 50); setTimeout(upd, 400);
+  });
+
+  // いまの画面をゲーム側（React）へ知らせる。BGM は screen-play の間だけ鳴らす
+  let last = "";
+  const notify = () => {
+    const a = document.querySelector("#app [data-screen].active");
+    if (a && a.id !== last) { last = a.id; window.dispatchEvent(new CustomEvent("labscreen", { detail: { id: a.id } })); }
+  };
+  const mo = new MutationObserver(notify);
+  document.querySelectorAll("#app [data-screen]").forEach((s) => mo.observe(s, { attributes: true, attributeFilter: ["class"] }));
+  notify();
+});
+</script>
+</body>
+</html>
