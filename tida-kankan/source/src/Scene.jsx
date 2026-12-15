@@ -1,0 +1,325 @@
+import { useEffect, useRef, useState } from "react";
+import * as THREE from "three";
+import { sunAt, DECL } from "./sun.js";
+
+const R = 6.2; // 太陽の通り道の半径
+const POLE = 2; // ぼうの高さ（2 = 1m）
+const ARC_COLORS = { summer: 0xff7a1a, equinox: 0x2fa36b, winter: 0x3b82f6 };
+
+function dirOf(alt, az) {
+  const h = (alt * Math.PI) / 180;
+  const a = (az * Math.PI) / 180;
+  return new THREE.Vector3(Math.cos(h) * Math.sin(a), Math.sin(h), -Math.cos(h) * Math.cos(a));
+}
+
+function textTexture(text, { size = 110, color = "#17313a", stroke = "#ffffff" } = {}) {
+  const c = document.createElement("canvas");
+  c.width = 160;
+  c.height = 160;
+  const g = c.getContext("2d");
+  g.font = `900 ${size}px "Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif`;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.lineWidth = 14;
+  g.strokeStyle = stroke;
+  g.strokeText(text, 80, 86);
+  g.fillStyle = color;
+  g.fillText(text, 80, 86);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function glowTexture() {
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 128;
+  const g = c.getContext("2d");
+  const grad = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+  grad.addColorStop(0, "rgba(255,244,170,0.95)");
+  grad.addColorStop(0.35, "rgba(255,214,90,0.55)");
+  grad.addColorStop(1, "rgba(255,200,60,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function dotTexture() {
+  const c = document.createElement("canvas");
+  c.width = 64;
+  c.height = 64;
+  const g = c.getContext("2d");
+  g.fillStyle = "#fff";
+  g.beginPath();
+  g.arc(32, 32, 28, 0, Math.PI * 2);
+  g.fill();
+  return new THREE.CanvasTexture(c);
+}
+
+function makeLabel(text, opts, scale = 1.3) {
+  const mat = new THREE.SpriteMaterial({ map: textTexture(text, opts), transparent: true, depthTest: false });
+  const s = new THREE.Sprite(mat);
+  s.scale.set(scale, scale, 1);
+  s.renderOrder = 10;
+  return s;
+}
+
+const NIGHT = new THREE.Color(0x14213d);
+const DUSK = new THREE.Color(0xfbd29a);
+const DAY = new THREE.Color(0x8ed1f5);
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
+
+export default function Scene({ lat, season, hour, showAll, celebrate, wrong, onAlt }) {
+  const mountRef = useRef(null);
+  const propsRef = useRef({});
+  const [failed, setFailed] = useState(false);
+  propsRef.current = { lat, season, hour, showAll, celebrate, wrong, onAlt };
+
+  useEffect(() => {
+    const mount = mountRef.current;
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "low-power" });
+    } catch (e) {
+      setFailed(true);
+      return undefined;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    mount.appendChild(renderer.domElement);
+    renderer.domElement.setAttribute("aria-hidden", "true");
+    renderer.domElement.style.touchAction = "manipulation";
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(DAY);
+    const camera = new THREE.PerspectiveCamera(55, 1.2, 0.1, 100);
+    camera.position.set(2.8, 5.6, 10.2);
+    camera.lookAt(0, 1.5, 0);
+
+    // ---- 地面・ものさし ----
+    const farGround = new THREE.Mesh(
+      new THREE.CircleGeometry(60, 48),
+      new THREE.MeshBasicMaterial({ color: 0x5e9f55 })
+    );
+    farGround.rotation.x = -Math.PI / 2;
+    farGround.position.y = -0.02;
+    scene.add(farGround);
+    const groundMat = new THREE.MeshBasicMaterial({ color: 0x86c76e });
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(6.8, 64), groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    scene.add(ground);
+    for (let r = 1; r <= 4; r += 1) {
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(r - 0.02, r + 0.02, 64),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: r % 2 === 0 ? 0.75 : 0.35 })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.012;
+      scene.add(ring);
+    }
+    const l1 = makeLabel("1m", { size: 76, color: "#17313a" }, 0.9);
+    l1.position.set(2.1, 0.45, 0.2);
+    scene.add(l1);
+    const l2 = makeLabel("2m", { size: 76, color: "#17313a" }, 0.9);
+    l2.position.set(4.1, 0.45, 0.2);
+    scene.add(l2);
+
+    // ---- 方角 ----
+    [
+      ["東", 6.9, 0],
+      ["西", -6.9, 0],
+      ["北", 0, -7.4],
+      ["南", 0, 6.0]
+    ].forEach(([t, x, z]) => {
+      const s = makeLabel(t, { size: 120, color: "#b5361b" }, 1.15);
+      s.position.set(x, 0.45, z);
+      scene.add(s);
+    });
+
+    // ---- ぼう ----
+    const pole = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.09, 0.11, POLE, 16),
+      new THREE.MeshLambertMaterial({ color: 0xd9472b })
+    );
+    pole.position.y = POLE / 2;
+    scene.add(pole);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12), new THREE.MeshLambertMaterial({ color: 0xffd23f }));
+    ball.position.y = POLE + 0.1;
+    scene.add(ball);
+
+    // ---- かげ ----
+    const shadow = new THREE.Mesh(
+      new THREE.BoxGeometry(1, 0.02, 0.3),
+      new THREE.MeshBasicMaterial({ color: 0x1b2a3a, transparent: true, opacity: 0.6, depthWrite: false })
+    );
+    shadow.position.y = 0.025;
+    scene.add(shadow);
+
+    // ---- かげまる（かげの先にいる） ----
+    const kage = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.46, 20, 16), new THREE.MeshLambertMaterial({ color: 0x2d2a4a }));
+    body.scale.set(1, 0.86, 1);
+    kage.add(body);
+    [-0.12, 0.12].forEach((ex) => {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.115, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      eye.position.set(ex * 1.4, 0.1, 0.38);
+      kage.add(eye);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), new THREE.MeshBasicMaterial({ color: 0x111111 }));
+      pupil.position.set(ex * 1.4, 0.1, 0.47);
+      kage.add(pupil);
+    });
+    scene.add(kage);
+
+    // ---- 太陽 ----
+    const sun = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 18), new THREE.MeshBasicMaterial({ color: 0xffd23f }));
+    const halo = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: glowTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
+    );
+    halo.scale.set(3.2, 3.2, 1);
+    sun.add(halo);
+    scene.add(sun);
+
+    // ---- 光 ----
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x88aa77, 0.7);
+    scene.add(hemi);
+    const dirLight = new THREE.DirectionalLight(0xfff2cc, 0.9);
+    scene.add(dirLight);
+
+    // ---- 太陽の通り道 ----
+    const arcGroup = new THREE.Group();
+    scene.add(arcGroup);
+    const dot = dotTexture();
+    let arcKey = "";
+    function rebuildArcs(latV, seasonV, all) {
+      const key = `${latV}|${seasonV}|${all}`;
+      if (key === arcKey) return;
+      arcKey = key;
+      while (arcGroup.children.length) {
+        const c = arcGroup.children.pop();
+        c.geometry.dispose();
+        c.material.dispose();
+      }
+      const list = all ? ["summer", "equinox", "winter"] : [seasonV];
+      list.forEach((s) => {
+        const pts = [];
+        for (let h = 3; h <= 21; h += 0.2) {
+          const p = sunAt(latV, DECL[s], h);
+          if (p.alt > -0.5) pts.push(...dirOf(p.alt, p.az).multiplyScalar(R).toArray());
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+        const isNow = s === seasonV;
+        const m = new THREE.PointsMaterial({
+          color: ARC_COLORS[s],
+          size: isNow ? 0.3 : 0.2,
+          map: dot,
+          alphaTest: 0.5,
+          transparent: true,
+          opacity: isNow ? 1 : 0.65,
+          sizeAttenuation: true
+        });
+        arcGroup.add(new THREE.Points(g, m));
+      });
+    }
+
+    // ---- 大きさ ----
+    function resize() {
+      const w = mount.clientWidth || 300;
+      const h = mount.clientHeight || 250;
+      renderer.setSize(w, h, false);
+      renderer.domElement.style.width = "100%";
+      renderer.domElement.style.height = "100%";
+      const aspect = w / h;
+      camera.aspect = aspect;
+      camera.fov = Math.max(46, Math.min(84, (2 * Math.atan(0.86 / aspect) * 180) / Math.PI));
+      camera.updateProjectionMatrix();
+    }
+    const ro = new ResizeObserver(resize);
+    ro.observe(mount);
+    resize();
+
+    // ---- ループ ----
+    const clock = new THREE.Clock();
+    let raf = 0;
+    let lastCelebrate = propsRef.current.celebrate;
+    let lastWrong = propsRef.current.wrong;
+    let tCel = -10;
+    let tWrong = -10;
+    const skyTmp = new THREE.Color();
+
+    function frame() {
+      raf = requestAnimationFrame(frame);
+      const p = propsRef.current;
+      const t = clock.getElapsedTime();
+      if (p.celebrate !== lastCelebrate) {
+        lastCelebrate = p.celebrate;
+        tCel = t;
+      }
+      if (p.wrong !== lastWrong) {
+        lastWrong = p.wrong;
+        tWrong = t;
+      }
+      rebuildArcs(p.lat, p.season, p.showAll);
+      const { alt, az } = sunAt(p.lat, DECL[p.season], p.hour);
+      if (p.onAlt) p.onAlt(alt);
+      const d = dirOf(alt, az);
+
+      // 太陽
+      sun.visible = alt > -1.5;
+      sun.position.copy(d).multiplyScalar(R);
+      dirLight.position.copy(d).multiplyScalar(10);
+      dirLight.intensity = 0.95 * clamp01(alt / 18);
+      hemi.intensity = 0.35 + 0.4 * clamp01((alt + 6) / 24);
+
+      // 空の色
+      if (alt < 0) skyTmp.copy(NIGHT).lerp(DUSK, clamp01((alt + 9) / 9));
+      else skyTmp.copy(DUSK).lerp(DAY, clamp01(alt / 9));
+      scene.background.copy(skyTmp);
+      const dim = 0.4 + 0.6 * clamp01((alt + 4) / 12);
+      groundMat.color.setRGB(0.525 * dim, 0.78 * dim, 0.43 * dim);
+
+      // かげ（長さ = 高さ × cot h。向きは太陽の反対）
+      const hasShadow = alt > 2;
+      shadow.visible = hasShadow;
+      kage.visible = hasShadow;
+      if (hasShadow) {
+        const len = Math.min(8.2, POLE / Math.tan((alt * Math.PI) / 180));
+        const dx = -Math.sin((az * Math.PI) / 180);
+        const dz = Math.cos((az * Math.PI) / 180);
+        const L = Math.max(len, 0.001);
+        shadow.scale.set(L, 1, 1);
+        shadow.position.set((dx * L) / 2, 0.025, (dz * L) / 2);
+        shadow.rotation.y = Math.atan2(-dz, dx);
+        const age = t - tCel;
+        const jump = age < 0.9 ? Math.abs(Math.sin(age * Math.PI * 3)) * 0.6 * (1 - age / 0.9) : 0;
+        const wage = t - tWrong;
+        const wob = wage < 0.6 ? Math.sin(wage * 40) * 0.25 * (1 - wage / 0.6) : 0;
+        kage.position.set(dx * L, 0.4 + jump + Math.sin(t * 2.2) * 0.02, dz * L);
+        kage.rotation.z = wob;
+      }
+      renderer.render(scene, camera);
+    }
+    frame();
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      arcGroup.children.forEach((c) => {
+        c.geometry.dispose();
+        c.material.dispose();
+      });
+      renderer.dispose();
+      if (renderer.domElement.parentNode === mount) mount.removeChild(renderer.domElement);
+    };
+  }, []);
+
+  return (
+    <div className="scene-wrap" ref={mountRef} role="img" aria-label="庭の ぼうと かげと たいようの 3D 画面">
+      {failed && (
+        <p className="scene-fail">この たんまつでは 3D が ひょうじ できません。ほかの ブラウザで ひらいてね。</p>
+      )}
+    </div>
+  );
+}

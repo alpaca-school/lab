@@ -1,0 +1,12 @@
+{
+  "game_id": "tida-kankan",
+  "title": "てぃだカンカン",
+  "folder": "/tida-kankan/",
+  "category": "理科（太陽・かげ・季節）",
+  "tags": ["自然", "3D"],
+  "icon": "☀️",
+  "status": "開発中",
+  "visible": false,
+  "sort_order": null,
+  "pwa": false
+}
