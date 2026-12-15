@@ -66,6 +66,13 @@ def click(pg, text=None, sel=None, nth=0):
         pg.locator(sel).nth(nth).click()
     pg.wait_for_timeout(150)
 
+def assert_story(pg, page):
+    screen = pg.locator("#screen-intro")
+    assert screen.is_visible(), "story screen missing"
+    assert screen.get_attribute("data-story-page") == str(page), "wrong story page"
+    assert pg.locator("#screen-intro canvas").count() == 1, "story 3D canvas missing"
+    assert pg.locator("#story-next").is_visible(), "story next missing"
+
 FAST = "(()=>{const pn=performance.now.bind(performance);let v=pn(),last=v;window.__speed=1;performance.now=()=>{const r=pn();v+=(r-last)*window.__speed;last=r;return v;};})();"
 
 def bot_play(pg, careful=True, maxsec=120):
@@ -96,8 +103,29 @@ def run(w, h, results, logs):
         pg.on("pageerror", lambda e: logs.append(f"{w}x{h} PAGEERR {e}"))
         pg.goto(URL+"?qa=1"); pg.wait_for_timeout(600)
         audit(pg,"01_title",w,h,results)
-        click(pg,"はじめる"); audit(pg,"02_intro",w,h,results)
-        click(pg,"つぎへ"); audit(pg,"03_howto",w,h,results)
+        click(pg,"はじめる")
+        for story_page in range(1, 5):
+            assert_story(pg, story_page)
+            audit(pg,f"02_story_{story_page}",w,h,results)
+            if story_page < 4: click(pg,sel="#story-next")
+        click(pg,sel="#story-prev"); assert_story(pg,3)
+        click(pg,sel="#story-next"); assert_story(pg,4)
+        click(pg,sel="#story-next")
+        assert pg.locator("#screen-howto").is_visible(), "story did not lead to howto"
+        audit(pg,"03_howto",w,h,results)
+        click(pg,"もどる")
+        click(pg,sel="#story-replay"); assert_story(pg,1)
+        audit(pg,"03a_story_replay",w,h,results)
+        click(pg,sel="#story-next"); assert_story(pg,2)
+        click(pg,sel="#story-skip")
+        assert pg.locator("#screen-title").is_visible(), "replay skip did not return to title"
+        click(pg,sel="#story-replay")
+        for story_page in range(1, 5):
+            assert_story(pg,story_page); click(pg,sel="#story-next")
+        assert pg.locator("#screen-title").is_visible(), "replay finish did not return to title"
+        click(pg,"はじめる"); assert_story(pg,1); click(pg,sel="#story-skip")
+        assert pg.locator("#screen-howto").is_visible(), "initial story skip did not lead to howto"
+        audit(pg,"03b_story_skip",w,h,results)
         click(pg,"スタート"); pg.wait_for_timeout(600)
         audit(pg,"04_s1_ready",w,h,results)
         click(pg,"スタート"); pg.wait_for_timeout(1200)
@@ -122,7 +150,7 @@ def run(w, h, results, logs):
         click(pg,"もどる"); click(pg,"タイトルへ")
         click(pg,sel="button:has-text('おとなの')"); audit(pg,"17_adult",w,h,results); click(pg,"もどる")
         # ゲームオーバー（うごかずに ひなたに いる）
-        click(pg,"はじめる"); click(pg,"つぎへ"); click(pg,"スタート"); click(pg,"スタート")
+        click(pg,"はじめる"); click(pg,sel="#story-skip"); click(pg,"スタート"); click(pg,"スタート")
         pg.evaluate("window.__speed=6")
         # かげから でて、ひなたに たつ
         for _ in range(100):

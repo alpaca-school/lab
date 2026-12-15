@@ -162,3 +162,16 @@ rt{font-size:.52em;font-weight:700;color:#6b5a3f}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.001ms!important}
 }
+
+/* 4場面のお話：絵を主役にし、本文と下部操作を別の領域に置く。 */
+.story-screen{background:#fff8e8}
+.story-art.scene-box{flex:1 1 0;min-height:0;margin-bottom:6px}
+.story-counter{position:absolute;top:8px;right:8px;border-radius:999px;background:#fff;color:var(--primary-dark);padding:5px 12px;font-weight:900;font-size:14px;pointer-events:none}
+.story-copy{flex:0 1 auto;max-height:42%;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;margin:0 var(--content-gutter) 6px;padding:10px 12px;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.story-copy h2{margin:0 0 5px;font-size:19px;line-height:1.55;color:var(--primary-dark)}
+.story-copy h2:focus{outline:none}
+.story-copy .story-text{margin:0;white-space:pre-line;line-height:1.7}
+.story-safe{font-size:14px;line-height:1.7;font-weight:700;margin:5px 0 0;color:var(--good)}
+.story-nav.nav-sticky{grid-template-columns:1fr 1fr 1.25fr;gap:6px;padding:8px var(--content-gutter) calc(12px + var(--safe-bottom))}
+.story-nav .btn{min-width:0;min-height:48px;font-size:14px;padding:6px 4px}
+@media(max-height:640px){.story-copy{padding:8px 10px}.story-copy h2{font-size:17px}.story-copy .story-text{font-size:15px}}

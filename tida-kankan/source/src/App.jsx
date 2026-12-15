@@ -33,6 +33,10 @@ function TopBar({ left, muted, onToggle }) {
 
 export default function App() {
   const [screen, setScreen] = useState("title");
+  const [storyPage, setStoryPage] = useState(0);
+  const [storyReplay, setStoryReplay] = useState(false);
+  const storyHeading = useRef(null);
+  const storyCopy = useRef(null);
   const [from, setFrom] = useState("title");
   const [muted, setMuted] = useState(false);
   const [stage, setStage] = useState(1);
@@ -87,6 +91,21 @@ export default function App() {
     if (name === "sources" || name === "adult") setFrom(screen);
     setScreen(name);
   };
+
+  // お話の入口は初回と再読で共通。再読を終えるとタイトルに戻る。
+  const openStory = (replay = false) => {
+    setStoryPage(0);
+    setStoryReplay(replay);
+    go("intro");
+  };
+  const finishStory = () => go(storyReplay ? "title" : "howto");
+  const currentStory = INTRO.pages[storyPage];
+
+  useEffect(() => {
+    if (screen !== "intro") return;
+    if (storyCopy.current) storyCopy.current.scrollTop = 0;
+    storyHeading.current?.focus({ preventScroll: true });
+  }, [screen, storyPage]);
 
   const startStage = (n) => {
     if (overTimer.current) clearTimeout(overTimer.current);
@@ -152,43 +171,53 @@ export default function App() {
           <span className="title-sun">☀</span>
           <span className="title-kage" />
         </div>
-        <button className="btn btn-primary btn-wide" id="start-btn" type="button" onClick={press(() => go("intro"), "step")}>
+        <button className="btn btn-primary btn-wide" id="start-btn" type="button" onClick={press(() => openStory(false), "step")}>
           はじめる
         </button>
         <div className="title-grid">
+          <button id="story-replay" className="btn btn-secondary" type="button" onClick={press(() => openStory(true))}>
+            <R t="お話《はなし》を 読《よ》む" />
+          </button>
           <button className="btn btn-secondary" type="button" onClick={press(() => go("howto"))}>
             あそびかた
           </button>
           <button className="btn btn-secondary" type="button" onClick={press(() => go("sources"))}>
             <R t="資料《しりょう》" />
           </button>
+          <button className="btn btn-secondary" type="button" onClick={press(() => go("adult"))}>
+            👪 <R t="おとなの方《かた》へ" />
+          </button>
         </div>
-        <button className="btn btn-secondary btn-wide" type="button" onClick={press(() => go("adult"))}>
-          👪 <R t="おとなの方《かた》へ" />
-        </button>
       </div>
     </section>
   );
 
   const Intro = (
-    <section id="screen-intro" className="screen reading-screen active" data-screen>
+    <section id="screen-intro" className="screen story-screen active" data-screen data-story-page={storyPage + 1}>
       <div className="safe-top" />
-      <TopBar left={topLeft.intro} muted={muted} onToggle={toggleMute} />
-      <div className="reading-scroll" data-reading-scroll>
-        <article className="reading-card">
-          <h2 tabIndex={-1}>📖 このゲームの お話</h2>
-          <p className="story-text"><R t={INTRO.text} /></p>
-          <ol className="intro-steps">
-            {INTRO.steps.map((t, i) => (
-              <li key={i}><R t={t} /></li>
-            ))}
-          </ol>
-          <p className="story-text"><R t={INTRO.safe} /></p>
-        </article>
+      <TopBar left={<R t="このゲームの お話《はなし》" />} muted={muted} onToggle={toggleMute} />
+      <div className="scene-box story-art">
+        <Scene lat={PLACES.naha.lat} season="equinox" seed={STAGES[1].seed}
+          running={false} resetKey={0} freezeHour={currentStory.hour}
+          storyPage={storyPage} />
+        <span className="story-counter" aria-label={`おはなし ${storyPage + 1} / ${INTRO.pages.length}`}>
+          {storyPage + 1} / {INTRO.pages.length}
+        </span>
       </div>
-      <nav className="nav nav-sticky safe-bottom" aria-label="お話ページの ボタン">
-        <button className="btn btn-secondary" type="button" onClick={press(() => go("title"))}>◀ もどる</button>
-        <button className="btn btn-primary" type="button" onClick={press(() => go("howto"), "step")}>つぎへ ▶</button>
+      <article className="story-copy" ref={storyCopy}>
+        <h2 ref={storyHeading} tabIndex={-1}><R t={currentStory.title} /></h2>
+        <p className="story-text"><R t={currentStory.text} /></p>
+        {storyPage === INTRO.pages.length - 1 && <p className="story-safe"><R t={INTRO.safe} /></p>}
+      </article>
+      <nav className="nav nav-sticky story-nav" aria-label="おはなしの ボタン">
+        <button id="story-prev" className="btn btn-secondary" type="button"
+          onClick={press(() => storyPage === 0 ? go("title") : setStoryPage(n => n - 1))}>◀ もどる</button>
+        <button id="story-skip" className="btn btn-secondary" type="button"
+          onClick={press(finishStory)}>スキップ</button>
+        <button id="story-next" className="btn btn-primary" type="button"
+          onClick={press(() => storyPage === INTRO.pages.length - 1 ? finishStory() : setStoryPage(n => n + 1), "step")}>
+          {storyPage === INTRO.pages.length - 1 ? (storyReplay ? "おしまい" : "あそびかたへ") : "つぎへ ▶"}
+        </button>
       </nav>
     </section>
   );

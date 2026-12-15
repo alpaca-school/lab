@@ -72,11 +72,11 @@ const DUSK = new THREE.Color(0xfbd29a);
 const DAY = new THREE.Color(0x8ed1f5);
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 
-export default function Scene({ lat, season, seed, running, resetKey, freezeHour, showAll, onHud, onEnd, onEvent }) {
+export default function Scene({ lat, season, seed, running, resetKey, freezeHour, showAll, onHud, onEnd, onEvent, storyPage = null }) {
   const mountRef = useRef(null);
   const propsRef = useRef({});
   const [failed, setFailed] = useState(false);
-  propsRef.current = { lat, season, seed, running, resetKey, freezeHour, showAll, onHud, onEnd, onEvent };
+  propsRef.current = { lat, season, seed, running, resetKey, freezeHour, showAll, onHud, onEnd, onEvent, storyPage };
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -117,13 +117,16 @@ export default function Scene({ lat, season, seed, running, resetKey, freezeHour
       );
       ring.rotation.x = -Math.PI / 2;
       ring.position.y = 0.012;
+      ring.visible = propsRef.current.storyPage == null;
       scene.add(ring);
     }
     const l1 = makeLabel("1m", { size: 76, color: "#17313a" }, 0.9);
     l1.position.set(2.1, 0.45, 0.2);
+    l1.visible = propsRef.current.storyPage == null;
     scene.add(l1);
     const l2 = makeLabel("2m", { size: 76, color: "#17313a" }, 0.9);
     l2.position.set(4.1, 0.45, 0.2);
+    l2.visible = propsRef.current.storyPage == null;
     scene.add(l2);
 
     // ---- 方角 ----
@@ -135,6 +138,7 @@ export default function Scene({ lat, season, seed, running, resetKey, freezeHour
     ].forEach(([t, x, z]) => {
       const s = makeLabel(t, { size: 120, color: "#b5361b" }, 1.15);
       s.position.set(x, 0.45, z);
+      s.visible = propsRef.current.storyPage == null;
       scene.add(s);
     });
 
@@ -200,7 +204,7 @@ export default function Scene({ lat, season, seed, running, resetKey, freezeHour
 
     // ---- ガンジュー（ラボ共通の3Dモデル。大きさだけ ゲームに合わせる） ----
     const ganjuu = buildGanjuu();
-    ganjuu.g.scale.setScalar(0.62);
+    ganjuu.g.scale.setScalar(propsRef.current.storyPage == null ? 0.62 : 0.90);
     scene.add(ganjuu.g);
     // あついときの あせ（モデルの形は かえず、小さな水のつぶを そえる）
     const sweatMat = new THREE.MeshLambertMaterial({ color: 0x38a1ff });
@@ -301,7 +305,7 @@ export default function Scene({ lat, season, seed, running, resetKey, freezeHour
       }
     }
     const dom = renderer.domElement;
-    dom.style.touchAction = "none";
+    dom.style.touchAction = propsRef.current.storyPage == null ? "none" : "auto";
     const onDown = (e) => {
       if (!propsRef.current.running) return;
       down = true;
@@ -337,6 +341,7 @@ export default function Scene({ lat, season, seed, running, resetKey, freezeHour
     let lastReset = null;
     let endSent = false;
     let lastHud = 0;
+    let lastStoryPage = null;
     const skyTmp = new THREE.Color();
 
     function frame() {
@@ -368,7 +373,9 @@ export default function Scene({ lat, season, seed, running, resetKey, freezeHour
       }
 
       const hourShown = p.freezeHour != null ? p.freezeHour : S.hour;
-      rebuildArcs(p.lat, p.season, p.showAll);
+      const story = p.storyPage != null;
+      arcGroup.visible = !story;
+      if (!story) rebuildArcs(p.lat, p.season, p.showAll);
       const { alt, az } = sunAt(p.lat, DECL[p.season], hourShown);
       const d = dirOf(alt, az);
 
@@ -395,6 +402,27 @@ export default function Scene({ lat, season, seed, running, resetKey, freezeHour
         shadeRing.position.z = c.z;
       }
 
+      // お話だけの演出。S（ゲーム状態）を変えず、既存のモデルと庭を表示する。
+      let shownX = S.px;
+      let shownZ = S.pz;
+      if (story) {
+        const morning = sunAt(p.lat, DECL[p.season], 8);
+        const firstShade = shadeCenter(morning.alt, morning.az) || { x: 0, z: 0 };
+        const item = S.items[0];
+        const pos = p.storyPage === 2 && item ? { x: item.x * 0.8, z: item.z * 0.8 }
+          : p.storyPage === 3 ? (c || firstShade) : firstShade;
+        shownX = pos.x;
+        shownZ = pos.z;
+        // 最初の2場面は同じ視点・同じ位置。かげの変化だけを見つけられる。
+        if (lastStoryPage !== p.storyPage) {
+          const focus = p.storyPage < 2 ? firstShade : pos;
+          const k = p.storyPage < 2 ? 0.45 : 0.65;
+          camera.position.set(focus.x * k + 2.8, 6.6, focus.z * k + 10.2);
+          camera.lookAt(focus.x * k, 0.7, focus.z * k);
+          lastStoryPage = p.storyPage;
+        }
+      }
+
       // ガンジュー：歩く向きを向いて、歩くあいだは足を動かす
       const mvx = S.px - prevX;
       const mvz = S.pz - prevZ;
@@ -410,7 +438,7 @@ export default function Scene({ lat, season, seed, running, resetKey, freezeHour
       animateRig(ganjuu, t, moving);
       const hotNow = p.running && S.heat < 40;
       const shake = hotNow && !moving ? Math.sin(t * 38) * 0.04 : 0;
-      ganjuu.g.position.set(S.px + shake, 0, S.pz);
+      ganjuu.g.position.set(shownX + shake, 0, shownZ);
       ganjuu.g.rotation.y = yaw;
       sweat.forEach((m, i) => {
         m.visible = hotNow;
@@ -426,7 +454,7 @@ export default function Scene({ lat, season, seed, running, resetKey, freezeHour
       // 水
       waters.forEach((g, i) => {
         const it = S.items[i];
-        g.visible = !!it && !it.got;
+        g.visible = !!it && !it.got && (!story || p.storyPage >= 2);
         if (g.visible) {
           g.position.set(it.x, Math.sin(t * 2.4 + i) * 0.06, it.z);
           g.rotation.y = t * 1.5;
@@ -442,7 +470,7 @@ export default function Scene({ lat, season, seed, running, resetKey, freezeHour
     frame();
 
     // 自動テスト用（?qa=1 のときだけ）。読むだけで、ゲームの中身は かえない。
-    if (/[?&]qa=1/.test(window.location.search)) {
+    if (propsRef.current.storyPage == null && /[?&]qa=1/.test(window.location.search)) {
       window.__tida = {
         snap() {
           const p = propsRef.current;
@@ -482,7 +510,7 @@ export default function Scene({ lat, season, seed, running, resetKey, freezeHour
   }, []);
 
   return (
-    <div className="scene-wrap" ref={mountRef} role="img" aria-label="庭の 日よけと かげと たいようの 3D 画面">
+    <div className="scene-wrap" ref={mountRef} role="img" aria-label={storyPage == null ? "庭の 日よけと かげと たいようの 3D 画面" : "ガンジューと にわの かげの おはなし"}>
       {failed && (
         <p className="scene-fail">この たんまつでは 3D が ひょうじ できません。ほかの ブラウザで ひらいてね。</p>
       )}

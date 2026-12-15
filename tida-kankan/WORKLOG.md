@@ -42,3 +42,11 @@
 詳しくは `HANDOFF_ChatGPT.md`。
 - ブランチ：`work/tida-kankan`。このフォルダ内だけで作業。main・PR・公開・一覧追加は佐渡山さんの承認後。
 - 最初に `DESIGN_tida-kankan.md` と この記録を読む。事実の確認表にない事実は足さない。漢字は5年生まで（それ以外はルビ）。
+
+## 2026-12-15 ChatGPT（4場面の導入ストーリー：ソース改修）
+- 依頼：既存ゲーム・Starter Kit第2版と比較し、お話の不足を改善。4場面の紙芝居案を承認後に実装。公開まで進める指示あり。
+- 確認：Obsidianの制作・公開標準第2版（§36、§37、§40）、Starter Kit README・QA_CHECKLIST、バスにのりたいさ〜！・ガスバーナー名人！の導入。
+- 改修：content.jsに4場面の創作本文、App.jsxにページ送り・再読・スキップ、Scene.jsxに既存モデルを再利用する非操作の物語表示モード、style.cssに絵・本文・下部操作の領域分離。F1〜F10外の事実・新規依存なし。ganjuu.js、game.js、sun.js、audio.jsは変更なし。
+- 検査コード：qa_run_qa.pyに全4場面、戻る、再読完了・スキップ、初回スキップの確認を追加。ゲーム本編の検査も残した。
+- 実行環境：git ls-remoteはgithub.comのDNS解決に失敗。npm依存の取得もできず、既存GitHub Actionsは本作のビルドを提供しない。GitHub接続で最新ブランチを取得し、既存ソースの一意の置換箇所を確認して改修。構文・ビルド・ブラウザQA・正式スマホQA・独立レビュー・Security Gate・実機は未実施。
+- 公開用index.htmlは生成物の直接編集禁止を守って未変更。開発ブランチのみのソース改修で、main・PR・一覧・シート・公開・ブランチ削除は未実行。再開はsourceでnpm installとnpm run build、lab_publish.py、QA、独立レビュー、実機確認の順。
