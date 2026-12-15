@@ -208,7 +208,7 @@ export default function App() {
               </li>
             ))}
           </ul>
-          <p className="story-text"><R t="かげの さきに いる くろい 子《こ》が「かげまる」だよ。" /></p>
+          <p className="story-text"><R t="あつがりの「ガンジュー」が、きみの なかまだよ。" /></p>
         </article>
       </div>
       <nav className="nav nav-sticky safe-bottom" aria-label="あそびかたページの ボタン">

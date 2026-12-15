@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { sunAt, DECL } from "./sun.js";
+import { buildGanjuu, animateRig } from "./ganjuu.js";
 import { CFG, newState, step, shadeCenter } from "./game.js";
 
 const R = 6.2; // 太陽の通り道の半径
@@ -197,23 +198,22 @@ export default function Scene({ lat, season, seed, running, resetKey, freezeHour
       waters.push(g);
     }
 
-    // ---- かげまる ----
-    const kage = new THREE.Group();
-    const bodyMat = new THREE.MeshLambertMaterial({ color: 0x2d2a4a });
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.46, 20, 16), bodyMat);
-    body.scale.set(1, 0.86, 1);
-    kage.add(body);
-    [-0.12, 0.12].forEach((ex) => {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.115, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-      eye.position.set(ex * 1.4, 0.1, 0.38);
-      kage.add(eye);
-      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), new THREE.MeshBasicMaterial({ color: 0x111111 }));
-      pupil.position.set(ex * 1.4, 0.1, 0.47);
-      kage.add(pupil);
+    // ---- ガンジュー（ラボ共通の3Dモデル。大きさだけ ゲームに合わせる） ----
+    const ganjuu = buildGanjuu();
+    ganjuu.g.scale.setScalar(0.62);
+    scene.add(ganjuu.g);
+    // あついときの あせ（モデルの形は かえず、小さな水のつぶを そえる）
+    const sweatMat = new THREE.MeshLambertMaterial({ color: 0x38a1ff });
+    const sweat = [-0.42, 0.42].map((x) => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), sweatMat);
+      m.position.set(x, 0.3, 0.1);
+      m.visible = false;
+      ganjuu.head.add(m);
+      return m;
     });
-    scene.add(kage);
-    const COOL = new THREE.Color(0x2d2a4a);
-    const HOT = new THREE.Color(0xd9472b);
+    let yaw = 0;
+    let prevX = 0;
+    let prevZ = 0;
 
     // ---- 太陽 ----
     const sun = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 18), new THREE.MeshBasicMaterial({ color: 0xffd23f }));
@@ -395,11 +395,27 @@ export default function Scene({ lat, season, seed, running, resetKey, freezeHour
         shadeRing.position.z = c.z;
       }
 
-      // かげまる
-      const hot = clamp01(1 - S.heat / 100);
-      bodyMat.color.copy(COOL).lerp(HOT, hot * hot);
-      const shake = S.heat < 30 && p.running ? Math.sin(t * 38) * 0.05 : 0;
-      kage.position.set(S.px + shake, 0.4 + Math.abs(Math.sin(t * 6)) * (S.tx != null ? 0.08 : 0.01), S.pz);
+      // ガンジュー：歩く向きを向いて、歩くあいだは足を動かす
+      const mvx = S.px - prevX;
+      const mvz = S.pz - prevZ;
+      prevX = S.px;
+      prevZ = S.pz;
+      const moving = p.running && Math.hypot(mvx, mvz) > 0.0015;
+      if (moving) {
+        const want = Math.atan2(mvx, mvz);
+        let diff = want - yaw;
+        diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+        yaw += diff * Math.min(1, dt * 10);
+      }
+      animateRig(ganjuu, t, moving);
+      const hotNow = p.running && S.heat < 40;
+      const shake = hotNow && !moving ? Math.sin(t * 38) * 0.04 : 0;
+      ganjuu.g.position.set(S.px + shake, 0, S.pz);
+      ganjuu.g.rotation.y = yaw;
+      sweat.forEach((m, i) => {
+        m.visible = hotNow;
+        if (hotNow) m.position.y = 0.3 + ((t * 1.6 + i * 0.5) % 1) * -0.25;
+      });
       mark.visible = S.tx != null && p.running;
       if (mark.visible) {
         mark.position.x = S.tx;

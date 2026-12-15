@@ -12,7 +12,7 @@ export const CFG = {
   startHour: 7.5,
   endHour: 16.5,
   daySec: 40, // 1日をなんびょうで遊ぶか
-  speed: 2.7, // かげまるの歩くはやさ
+  speed: 2.7, // ガンジューの歩くはやさ
   drain: 19, // ひなたで げんきが へる（1びょうあたり）
   regen: 30, // かげで げんきが もどる
   waterHeal: 12,
