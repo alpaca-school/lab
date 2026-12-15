@@ -484,6 +484,25 @@ function SoundBtn({ m, onToggle }) {
 }
 
 /* ============ プレイ画面 ============ */
+function StrengthPad({value,onChange,onPlay}) {
+  const h=React.createElement, drag=useRef(null);
+  const [preview,setPreview]=useState(null);
+  const shown=preview??value;
+  const clamp=v=>Math.round(Math.max(.1,Math.min(1,v))*100)/100;
+  const fromDistance=(e,d)=>clamp(.1+.9*Math.abs(e.clientX-d.x)/d.span);
+  const down=e=>{if(drag.current||e.button!==0)return;const rect=e.currentTarget.getBoundingClientRect();drag.current={id:e.pointerId,x:e.clientX,span:Math.max(60,rect.width*.62),moved:false};e.currentTarget.setPointerCapture(e.pointerId);setPreview(.1);onChange(.1);e.preventDefault();};
+  const move=e=>{const d=drag.current;if(!d||d.id!==e.pointerId)return;d.moved=d.moved||Math.abs(e.clientX-d.x)>4;const v=fromDistance(e,d);setPreview(v);onChange(v);};
+  const finish=e=>{const d=drag.current;if(!d||d.id!==e.pointerId)return;drag.current=null;setPreview(null);if(e.type==='pointerup'){const v=fromDistance(e,d);onChange(v);onPlay(v);}else{onChange(value);}};
+  const choose=v=>onChange(v);
+  return h('div',{className:'strengthpad'},
+    h('div',{className:'strengthhead'},h('strong',null,'ばちの つよさ'),h('span',{className:'strengthnumber'},Math.round(shown*100)+' / 100')),
+    h('div',{className:'strengthgauge',role:'meter','aria-label':'ばちの つよさ','aria-valuemin':10,'aria-valuemax':100,'aria-valuenow':Math.round(shown*100)},h('div',{className:'strengthfill',style:{width:(shown*100)+'%'}})),
+    h('div',{className:'strengthlabels'},h('span',null,'よわく'),h('span',null,'つよく')),
+    h('button',{type:'button',className:'strengthgesture',onPointerDown:down,onPointerMove:move,onPointerUp:finish,onPointerCancel:finish,onLostPointerCapture:finish,onKeyDown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onPlay(value);}}},h('span',{'aria-hidden':'true'},'↔'),h('span',null,preview===null?'よこに ひいて はなす':'はなすと なるよ')),
+    h('div',{className:'strengthchoices'},[.2,.55,.9].map((v,i)=>h('button',{key:v,type:'button',className:Math.abs(value-v)<.06?'chosen':'','aria-pressed':Math.abs(value-v)<.06,onClick:()=>choose(v)},['よわく','ふつう','つよく'][i]))),
+    h('div',{className:'strengthtip'},'ながく ひくほど、おおきな おとになるよ（ゲームの そうさ）'));
+}
+
 function Play({ stage, save, onExit, onFinish, onDisc, m, onToggle }) {
   const free = stage ? stage.free : ['L', 'T', 'S'];
   const [L, setL] = useState(1);
@@ -513,21 +532,23 @@ function Play({ stage, save, onExit, onFinish, onDisc, m, onToggle }) {
     return { f: c.f, A: c.A, tf: c.judge.includes('p') ? c.tg.f : c.f, tA: c.judge.includes('v') ? c.tg.S : c.A };
   }, []);
 
-  const detect = () => {
-    const now = { L, T, S }; const p = prev.current;
+  const detect = (strength = S) => {
+    const now = { L, T, S: strength }; const p = prev.current;
     if (p) {
       const ch = ['L', 'T', 'S'].filter((k) => Math.abs(now[k] - p[k]) / p[k] > 0.08);
       if (ch.length === 1) { const k = ch[0]; onDisc(k + (now[k] > p[k] ? 'p' : 'm')); }
     }
     prev.current = now;
   };
-  const doTry = () => {
-    doPluck(f, S);
+  const doTry = (input) => {
+    const strength = typeof input === 'number' && free.includes('S') ? input : S;
+    if (strength !== S) setS(strength);
+    doPluck(f, strength);
     setPk((n) => n + 1);
-    detect();
+    detect(strength);
     if (!stage || res || done) return;
     const pErr = Math.abs(cents(f, tg.f));
-    const vErr = Math.abs(S - tg.S);
+    const vErr = Math.abs(strength - tg.S);
     const needP = stage.judge.includes('p'), needV = stage.judge.includes('v');
     const okP = !needP || pErr <= stage.tolP, okV = !needV || vErr <= 0.12;
     if (okP && okV) {
@@ -540,7 +561,7 @@ function Play({ stage, save, onExit, onFinish, onDisc, m, onToggle }) {
     } else {
       const msg = [];
       if (!okP) msg.push(f < tg.f ? 'もう 少《すこ》し 高《たか》く！' : 'もう 少《すこ》し 低《ひく》く！');
-      if (!okV) msg.push(S < tg.S ? 'もう 少《すこ》し 強《つよ》く ひいて！' : 'もう 少《すこ》し 弱《よわ》く ひいて！');
+      if (!okV) msg.push(strength < tg.S ? 'もう 少《すこ》し 強《つよ》く ひいて！' : 'もう 少《すこ》し 弱《よわ》く ひいて！');
       later(() => chime(false), 450);
       setTries((n) => n + 1); setMood('sad');
       setRes({ ok: false, msg: msg.join(' ') });
@@ -600,7 +621,7 @@ function Play({ stage, save, onExit, onFinish, onDisc, m, onToggle }) {
         </div></details>
       </div>
 
-      <div className="pbar"><button className="pluck" type="button" onClick={doTry}>🎵 ひく！</button></div>
+      <div className="pbar">{free.includes('S') && <StrengthPad value={S} onChange={setS} onPlay={doTry} />}<button className="pluck" type="button" onClick={doTry}>🎵 ひく！</button></div>
 
       {res && res.ok && (
         <div className="sheet" role="status">
