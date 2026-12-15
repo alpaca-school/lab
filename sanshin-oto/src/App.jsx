@@ -379,12 +379,17 @@ function SanshinInteractive({L,T,S,pk,onPluck,onL,onT,onS}) {
     drag.current={id:e.pointerId,mode,x:e.clientX,y:e.clientY,v:mode==='T'?live.current.T:live.current.S,moved:false};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();
     if(mode==='L')pressPosition(e);};
   const move=e=>{const d=drag.current;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>4)d.moved=true;
-    if(d.mode==='T')onT?.(clamp(d.v+(dx-dy)/100,.5,2));
+    if(d.mode==='T')onT?.(clamp(d.v+(dx-dy)/160,.5,2));
     if(d.mode==='L')pressPosition(e);
     if(d.mode==='P'&&onS&&d.moved)onS(clamp(.1+Math.abs(dx)/100,.1,1));};
   const end=e=>{const d=drag.current;if(!d||d.id!==e.pointerId)return;drag.current=null;if(e.type==='pointerup'&&d.mode==='P')onPluck();};
+  const knobDrag=useRef(null);
+  const knobAngle=e=>{const r=e.currentTarget.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2);};
+  const knobDown=e=>{if(!onT||knobDrag.current)return;knobDrag.current={id:e.pointerId,angle:knobAngle(e),value:live.current.T};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();};
+  const knobMove=e=>{const d=knobDrag.current;if(!d||d.id!==e.pointerId)return;const angle=knobAngle(e);let delta=angle-d.angle;if(delta>Math.PI)delta-=2*Math.PI;if(delta< -Math.PI)delta+=2*Math.PI;d.angle=angle;d.value=Math.max(.5,Math.min(2,d.value+delta/(2*Math.PI)));onT(clamp(d.value,.5,2));};
+  const knobEnd=e=>{if(knobDrag.current?.id===e.pointerId)knobDrag.current=null;};
   const h=React.createElement;
-  return h('div',{className:'instrument3d'},!ready&&h(Sanshin,{L,T,S,pk,onPluck}),h('canvas',{ref:cv,className:'sanshin3d'+(ready?' ready':''),role:'img','aria-label':'さんしん',onPointerDown:down,onPointerMove:move,onPointerUp:end,onPointerCancel:end,onLostPointerCapture:end}),ready&&h('div',{className:'instrument-hint'},[onT?'カラクイを まわす':'',onL?'さおを おさえる':'',onS?'よこに はじく':'どうを タップして ひく'].filter(Boolean).join(' ・ ')));
+  return h('div',{className:'instrument3d'},onT&&h('div',{className:'karakui-panel'},h('div',{className:'karakui-label'},'カラクイ'),h('div',{className:'karakui-controls'},h('button',{type:'button',className:'karakui-step',onClick:()=>onT(clamp(T-.02,.5,2)),'aria-label':'ゆるめる'},'−'),h('button',{type:'button',className:'karakui-knob','aria-label':'カラクイを まわす',onPointerDown:knobDown,onPointerMove:knobMove,onPointerUp:knobEnd,onPointerCancel:knobEnd,onLostPointerCapture:knobEnd,onKeyDown:e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();onT(clamp(T+(['ArrowRight','ArrowUp'].includes(e.key)?.02:-.02),.5,2));}}},h('span',{className:'karakui-grip',style:{transform:'rotate('+((T-1)*360)+'deg)'}})),h('button',{type:'button',className:'karakui-step',onClick:()=>onT(clamp(T+.02,.5,2)),'aria-label':'きつくする'},'＋')),h('div',{className:'karakui-caption'},'ゆるめる ←　→ きつく')),!ready&&h(Sanshin,{L,T,S,pk,onPluck}),h('canvas',{ref:cv,className:'sanshin3d'+(ready?' ready':''),role:'img','aria-label':'さんしん',onPointerDown:down,onPointerMove:move,onPointerUp:end,onPointerCancel:end,onLostPointerCapture:end}),ready&&h('div',{className:'instrument-hint'},[onT?'カラクイを まわす':'',onL?'さおを おさえる':'',onS?'よこに はじく':'どうを タップして ひく'].filter(Boolean).join(' ・ ')));
 }
 
 /* ============ オシロスコープ ============ */
