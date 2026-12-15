@@ -129,3 +129,9 @@
 /* 一覧のカードがつぶれて文字が重なるのを防ぐ（iPhoneで発生） */
 .tabbody>*{flex:none}
 .stg{height:auto}
+
+/* ホーム操作列とサラバンジを別の高さに配置（実機で顔が隠れたため） */
+.hhead{padding-top:56px;background:#a5e0e8}
+.hhead .scene{height:110px;max-height:none}
+.hhead .alp{bottom:12px;pointer-events:none}
+@media (max-height:700px){.hhead .scene{height:90px}}
