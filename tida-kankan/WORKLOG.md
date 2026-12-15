@@ -39,5 +39,6 @@
 - 制作・公開標準 第2版の本文（Obsidian正本）は読めていない。Starter Kit・README・QA_CHECKLIST・既存ゲームの作りに合わせた。
 
 ## 引き継ぎ（ChatGPT）
+詳しくは `HANDOFF_ChatGPT.md`。
 - ブランチ：`work/tida-kankan`。このフォルダ内だけで作業。main・PR・公開・一覧追加は佐渡山さんの承認後。
 - 最初に `DESIGN_tida-kankan.md` と この記録を読む。事実の確認表にない事実は足さない。漢字は5年生まで（それ以外はルビ）。
