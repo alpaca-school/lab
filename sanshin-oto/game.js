@@ -4243,7 +4243,7 @@ void main() {
     const light=new ka(0xffffff,2.5);light.position.set(3,5,5);scene.add(light);
     const root=new si();scene.add(root);
     const material=(color)=>new Ei({color,roughness:.65});
-    const wood=material(0x63391f), rim=material(0xc07a35), skin=material(0xe2c399), dark=material(0x3c302c), ivory=material(0xffe7b0), red=material(0xf66d51), pickMat=material(0xffca55);
+    const wood=material(0x63391f), rim=material(0xc07a35), skin=material(0xe2c399), dark=material(0x3c302c), ivory=material(0xffe7b0), red=material(0xf66d51), pickMat=material(0xffe6bd);
     const ball=new Na(1,20,14), cylinder=new rs(1,1,1,16);
     const add=(parent,geo,mat,x,y,z,sx,sy,sz)=>{const m=new Xn(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);parent.add(m);return m;};
     add(root,ball,rim,0,-1.65,0,.91,.72,.28);
@@ -4263,7 +4263,10 @@ void main() {
     const strings=[-.065,0,.065].map(x=>add(root,cylinder,ivory,x,0,.18,.012,1,.012));
     const upper=[-.065,0,.065].map(x=>add(root,cylinder,ivory,x,0,.18,.009,1,.009));
     const marker=add(root,ball,red,0,1.6,.24,.25,.085,.09);
-    const pick=add(root,ball,pickMat,.48,-1.1,.40,.22,.10,.065);
+    const pick=new si();pick.position.set(.48,-1.1,.40);root.add(pick);
+    const pickGeo=new rs(.018,.12,.49,16);
+    const tip=add(pick,pickGeo,pickMat,-.15,-.025,0,1,1,.68);tip.rotation.z=Math.PI/2+.24;
+    const grip=add(pick,ball,pickMat,.15,.025,0,.21,.115,.075);grip.rotation.z=.15;
     let raf=0, lastPk=live.current.pk, struck=-1e6, shownT=live.current.T, shownL=live.current.L;
     const fit=()=>{const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();};
     const resize=typeof ResizeObserver!=='undefined'?new ResizeObserver(fit):null;resize?.observe(canvas);window.addEventListener('resize',fit);fit();setReady(true);
@@ -4278,7 +4281,7 @@ void main() {
       pick.position.x=.48-pulse*.28;pick.rotation.z=-q.S*.3+pulse*.5;
       if(!document.hidden)renderer.render(scene,camera);raf=requestAnimationFrame(frame);
     };raf=requestAnimationFrame(frame);
-    return()=>{cancelAnimationFrame(raf);resize?.disconnect();window.removeEventListener('resize',fit);ball.dispose();cylinder.dispose();[wood,rim,skin,dark,ivory,red,pickMat].forEach(m=>m.dispose());renderer.dispose();};
+    return()=>{cancelAnimationFrame(raf);resize?.disconnect();window.removeEventListener('resize',fit);ball.dispose();cylinder.dispose();pickGeo.dispose();[wood,rim,skin,dark,ivory,red,pickMat].forEach(m=>m.dispose());renderer.dispose();};
   },[]);
   const clamp=(v,min,max)=>Math.round(Math.max(min,Math.min(max,v))*100)/100;
   const pressPosition=e=>{const rect=e.currentTarget.getBoundingClientRect(),y=(e.clientY-rect.top)/rect.height;onL?.(clamp((.78-y)/.57,.5,1));};
