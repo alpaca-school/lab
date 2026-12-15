@@ -138,3 +138,6 @@
 
 /* 3D楽器：直接操作と従来のスライダーを併用 */
 .instrument3d{position:relative;width:100%;text-align:center}.sanshin3d{position:absolute;inset:0;visibility:hidden;width:100%;height:190px;touch-action:none}.sanshin3d.ready{position:static;visibility:visible;display:block}.instrument-hint{font-size:11px;line-height:1.45;color:#fff2c9;padding:2px 0;pointer-events:none}@media(max-height:700px){.sanshin3d{height:146px}}
+
+/* 楽器を主操作に、スライダーは折りたたみ */
+.stagebox{align-items:center}.sanbox{width:55%}.sanshin3d{height:300px}.instrument-hint{font-size:13px}.assist{flex:none;background:#ffffff12;border-radius:12px;padding:0 8px}.assist summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:14px;font-weight:700}.assist summary::before{content:'＋';margin-right:8px}.assist[open] summary::before{content:'−'}.assist .sliders{padding-bottom:6px}.side .bubble{padding:7px 8px}.side .cust{flex-wrap:wrap}.side .listen{padding:0 9px}@media(max-height:700px){.sanshin3d{height:235px}}@media(max-width:350px){.sanbox{width:52%}.instrument-hint{font-size:12px}}

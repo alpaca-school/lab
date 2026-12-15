@@ -352,6 +352,7 @@ function SanshinInteractive({L,T,S,pk,onPluck,onL,onT,onS}) {
       pegs.push(peg);
     });
     const strings=[-.065,0,.065].map(x=>add(root,cylinder,ivory,x,0,.18,.012,1,.012));
+    const upper=[-.065,0,.065].map(x=>add(root,cylinder,ivory,x,0,.18,.009,1,.009));
     const marker=add(root,ball,red,0,1.6,.24,.25,.085,.09);
     const pick=add(root,ball,pickMat,.48,-1.1,.40,.22,.10,.065);
     let raf=0, lastPk=live.current.pk, struck=-1e6, shownT=live.current.T, shownL=live.current.L;
@@ -360,27 +361,30 @@ function SanshinInteractive({L,T,S,pk,onPluck,onL,onT,onS}) {
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const frame=(now)=>{const q=live.current;if(q.pk!==lastPk){lastPk=q.pk;struck=now;}
       shownT+= (q.T-shownT)*(reduced?1:.24);shownL+=(q.L-shownL)*(reduced?1:.24);
-      const top=-1.55+3.15*shownL;marker.position.y=top;
+      const top=-1.55+3.15*shownL;marker.position.y=top;marker.visible=!!onL;
       pegs.forEach(p=>p.rotation.x=(shownT-1)*Math.PI*2);
       const age=now-struck, pulse=reduced?0:Math.max(0,1-age/650)*Math.sin(age*.035)*q.S;
       strings.forEach((s,i)=>{s.position.y=(top-1.55)/2;s.scale.y=top+1.55;s.position.x=(i-1)*.065+pulse*.055;});
+      upper.forEach(s=>{s.position.y=(top+1.9)/2;s.scale.y=Math.max(.01,1.9-top);});
       pick.position.x=.48-pulse*.28;pick.rotation.z=-q.S*.3+pulse*.5;
       if(!document.hidden)renderer.render(scene,camera);raf=requestAnimationFrame(frame);
     };raf=requestAnimationFrame(frame);
     return()=>{cancelAnimationFrame(raf);resize?.disconnect();window.removeEventListener('resize',fit);ball.dispose();cylinder.dispose();[wood,rim,skin,dark,ivory,red,pickMat].forEach(m=>m.dispose());renderer.dispose();};
   },[]);
   const clamp=(v,min,max)=>Math.round(Math.max(min,Math.min(max,v))*100)/100;
+  const pressPosition=e=>{const rect=e.currentTarget.getBoundingClientRect(),y=(e.clientY-rect.top)/rect.height;onL?.(clamp((.78-y)/.57,.5,1));};
   const down=e=>{if(!ready||drag.current)return;const rect=e.currentTarget.getBoundingClientRect(), y=(e.clientY-rect.top)/rect.height;
-    const mode=y<.31&&onT?'T':y<.72&&y>=.31&&onL?'L':y>=.72&&onS?'S':null;
-    drag.current={id:e.pointerId,mode,x:e.clientX,y:e.clientY,v:mode?live.current[mode]:0,moved:false};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();};
+    const mode=y<.23?'T':y<.67?'L':'P';
+    if((mode==='T'&&!onT)||(mode==='L'&&!onL))return;
+    drag.current={id:e.pointerId,mode,x:e.clientX,y:e.clientY,v:mode==='T'?live.current.T:live.current.S,moved:false};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();
+    if(mode==='L')pressPosition(e);};
   const move=e=>{const d=drag.current;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>4)d.moved=true;
-    if(!d.moved)return;
-    if(d.mode==='T')onT(clamp(d.v+(dx-dy)/100,.5,2));
-    if(d.mode==='L')onL(clamp(d.v-dy/Math.max(70,e.currentTarget.clientHeight*.6),.5,1));
-    if(d.mode==='S')onS(clamp(d.v+dx/100,.1,1));};
-  const end=e=>{const d=drag.current;if(!d||d.id!==e.pointerId)return;drag.current=null;if(e.type==='pointerup'&&!d.moved&&!d.mode)onPluck();};
+    if(d.mode==='T')onT?.(clamp(d.v+(dx-dy)/100,.5,2));
+    if(d.mode==='L')pressPosition(e);
+    if(d.mode==='P'&&onS&&d.moved)onS(clamp(.1+Math.abs(dx)/100,.1,1));};
+  const end=e=>{const d=drag.current;if(!d||d.id!==e.pointerId)return;drag.current=null;if(e.type==='pointerup'&&d.mode==='P')onPluck();};
   const h=React.createElement;
-  return h('div',{className:'instrument3d'},!ready&&h(Sanshin,{L,T,S,pk,onPluck}),h('canvas',{ref:cv,className:'sanshin3d'+(ready?' ready':''),role:'img','aria-label':'さんしん',onPointerDown:down,onPointerMove:move,onPointerUp:end,onPointerCancel:end,onLostPointerCapture:end}),ready&&h('div',{className:'instrument-hint'},onT?'カラクイを なぞって まわす':onL?'いとを おさえて うごかす':onS?'ばちを よこに うごかす':'いとを タップ'));
+  return h('div',{className:'instrument3d'},!ready&&h(Sanshin,{L,T,S,pk,onPluck}),h('canvas',{ref:cv,className:'sanshin3d'+(ready?' ready':''),role:'img','aria-label':'さんしん',onPointerDown:down,onPointerMove:move,onPointerUp:end,onPointerCancel:end,onLostPointerCapture:end}),ready&&h('div',{className:'instrument-hint'},[onT?'カラクイを まわす':'',onL?'さおを おさえる':'',onS?'よこに はじく':'どうを タップして ひく'].filter(Boolean).join(' ・ ')));
 }
 
 /* ============ オシロスコープ ============ */
@@ -581,11 +585,11 @@ function Play({ stage, save, onExit, onFinish, onDisc, m, onToggle }) {
         </div>
         {stage && hint && <Meter f={f} S={S} tf={stage.judge.includes('p') ? tg.f : null} tS={stage.judge.includes('v') ? tg.S : null} showP={stage.judge.includes('p')} showV={stage.judge.includes('v')} />}
 
-        <div className="sliders">
+        <details className="assist"><summary>ほじょの そうさ</summary><div className="sliders">
           <Slider icon="📏" label="長《なが》さ" lo="短《みじか》い" hi="長《なが》い" min="0.5" max="1" v={L} on={setL} locked={!free.includes('L')} />
           <Slider icon="🔧" label="張《は》り" lo="ゆるい" hi="きつい" min="0.5" max="2" v={T} on={setT} locked={!free.includes('T')} />
           <Slider icon="🖐️" label="強《つよ》さ" lo="弱《よわ》く" hi="強《つよ》く" min="0.1" max="1" v={S} on={setS} locked={!free.includes('S')} />
-        </div>
+        </div></details>
       </div>
 
       <div className="pbar"><button className="pluck" type="button" onClick={doTry}>🎵 ひく！</button></div>
