@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
 import Alpaca3D from './Alpaca3D.jsx';
+import { WebGLRenderer, Scene, PerspectiveCamera, HemisphereLight, DirectionalLight, Group, MeshStandardMaterial, SphereGeometry, CylinderGeometry, Mesh } from 'three';
 
 /* ============ ルビ（《》記法）。画面の文字は小5までの漢字＋ルビ、6年以上はひらがな ============ */
 const RUBY = /([㐀-鿿々〆]+)《([^》\n]+)》/g;
@@ -319,6 +320,69 @@ function Sanshin({ L, T, S, pk, onPluck }) {
   );
 }
 
+function SanshinInteractive({L,T,S,pk,onPluck,onL,onT,onS}) {
+  const cv=useRef(null), live=useRef({L,T,S,pk}), drag=useRef(null);
+  const [ready,setReady]=useState(false);
+  live.current={L,T,S,pk};
+  useEffect(()=>{
+    const canvas=cv.current;
+    let renderer;
+    try { renderer=new WebGLRenderer({canvas,alpha:true,antialias:true}); } catch { return; }
+    const scene=new Scene(), camera=new PerspectiveCamera(36,1,.1,30);
+    camera.position.set(0,0,8.5); camera.lookAt(0,0,0);
+    scene.add(new HemisphereLight(0xe4f6ff,0x80634b,1.7));
+    const light=new DirectionalLight(0xffffff,2.5);light.position.set(3,5,5);scene.add(light);
+    const root=new Group();scene.add(root);
+    const material=(color)=>new MeshStandardMaterial({color,roughness:.65});
+    const wood=material(0x63391f), rim=material(0xc07a35), skin=material(0xe2c399), dark=material(0x3c302c), ivory=material(0xffe7b0), red=material(0xf66d51), pickMat=material(0xffca55);
+    const ball=new SphereGeometry(1,20,14), cylinder=new CylinderGeometry(1,1,1,16);
+    const add=(parent,geo,mat,x,y,z,sx,sy,sz)=>{const m=new Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);parent.add(m);return m;};
+    add(root,ball,rim,0,-1.65,0,.91,.72,.28);
+    add(root,ball,skin,0,-1.65,.20,.80,.61,.13);
+    for(let k=0;k<5;k++)for(let j=0;j<5;j++){const x=(k-2)*.22,y=(j-2)*.18;if(x*x/.56+y*y/.32<.85)add(root,ball,dark,x,-1.65+y,.325,.085,.055,.012);}
+    add(root,cylinder,wood,0,.35,0,.14,3.45,.12);
+    add(root,ball,wood,0,2.03,0,.24,.31,.16);
+    add(root,ball,ivory,0,-1.55,.35,.30,.065,.055);
+    const pegs=[];
+    [[-1,2.12],[1,1.93],[-1,1.72]].forEach(([side,y])=>{
+      const peg=new Group();peg.position.set(side*.13,y,0);root.add(peg);
+      add(peg,cylinder,wood,side*.20,0,0,.07,.42,.07).rotation.z=Math.PI/2;
+      add(peg,ball,rim,side*.43,0,0,.15,.21,.085);
+      add(peg,ball,ivory,side*.43,.13,0,.055,.055,.09);
+      pegs.push(peg);
+    });
+    const strings=[-.065,0,.065].map(x=>add(root,cylinder,ivory,x,0,.18,.012,1,.012));
+    const marker=add(root,ball,red,0,1.6,.24,.25,.085,.09);
+    const pick=add(root,ball,pickMat,.48,-1.1,.40,.22,.10,.065);
+    let raf=0, lastPk=live.current.pk, struck=-1e6, shownT=live.current.T, shownL=live.current.L;
+    const fit=()=>{const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();};
+    const resize=typeof ResizeObserver!=='undefined'?new ResizeObserver(fit):null;resize?.observe(canvas);window.addEventListener('resize',fit);fit();setReady(true);
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const frame=(now)=>{const q=live.current;if(q.pk!==lastPk){lastPk=q.pk;struck=now;}
+      shownT+= (q.T-shownT)*(reduced?1:.24);shownL+=(q.L-shownL)*(reduced?1:.24);
+      const top=-1.55+3.15*shownL;marker.position.y=top;
+      pegs.forEach(p=>p.rotation.x=(shownT-1)*Math.PI*2);
+      const age=now-struck, pulse=reduced?0:Math.max(0,1-age/650)*Math.sin(age*.035)*q.S;
+      strings.forEach((s,i)=>{s.position.y=(top-1.55)/2;s.scale.y=top+1.55;s.position.x=(i-1)*.065+pulse*.055;});
+      pick.position.x=.48-pulse*.28;pick.rotation.z=-q.S*.3+pulse*.5;
+      if(!document.hidden)renderer.render(scene,camera);raf=requestAnimationFrame(frame);
+    };raf=requestAnimationFrame(frame);
+    return()=>{cancelAnimationFrame(raf);resize?.disconnect();window.removeEventListener('resize',fit);ball.dispose();cylinder.dispose();[wood,rim,skin,dark,ivory,red,pickMat].forEach(m=>m.dispose());renderer.dispose();};
+  },[]);
+  const clamp=(v,min,max)=>Math.round(Math.max(min,Math.min(max,v))*100)/100;
+  const down=e=>{if(!ready||drag.current)return;const rect=e.currentTarget.getBoundingClientRect(), y=(e.clientY-rect.top)/rect.height;
+    const mode=y<.31&&onT?'T':y<.72&&y>=.31&&onL?'L':y>=.72&&onS?'S':null;
+    drag.current={id:e.pointerId,mode,x:e.clientX,y:e.clientY,v:mode?live.current[mode]:0,moved:false};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();};
+  const move=e=>{const d=drag.current;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>4)d.moved=true;
+    if(!d.moved)return;
+    if(d.mode==='T')onT(clamp(d.v+(dx-dy)/100,.5,2));
+    if(d.mode==='L')onL(clamp(d.v-dy/Math.max(70,e.currentTarget.clientHeight*.6),.5,1));
+    if(d.mode==='S')onS(clamp(d.v+dx/100,.1,1));};
+  const end=e=>{const d=drag.current;if(!d||d.id!==e.pointerId)return;drag.current=null;if(e.type==='pointerup'&&!d.moved&&!d.mode)onPluck();};
+  const h=React.createElement;
+  return h('div',{className:'instrument3d'},!ready&&h(Sanshin,{L,T,S,pk,onPluck}),h('canvas',{ref:cv,className:'sanshin3d'+(ready?' ready':''),role:'img','aria-label':'さんしん',onPointerDown:down,onPointerMove:move,onPointerUp:end,onPointerCancel:end,onLostPointerCapture:end}),ready&&h('div',{className:'instrument-hint'},onT?'カラクイを なぞって まわす':onL?'いとを おさえて うごかす':onS?'ばちを よこに うごかす':'いとを タップ'));
+}
+
 /* ============ オシロスコープ ============ */
 function Scope({ get }) {
   const ref = useRef();
@@ -491,7 +555,7 @@ function Play({ stage, save, onExit, onFinish, onDisc, m, onToggle }) {
 
       <div className="pscroll">
         <div className="stagebox">
-          <div className="sanbox"><Sanshin L={L} T={T} S={S} pk={pk} onPluck={doTry} /></div>
+          <div className="sanbox"><SanshinInteractive L={L} T={T} S={S} pk={pk} onPluck={doTry} onL={free.includes('L')?setL:null} onT={free.includes('T')?setT:null} onS={free.includes('S')?setS:null} /></div>
           <div className="side">
             <div className={'cust ' + mood}>
               {stage ? <Customer who={idx % 3} mood={mood} size={56} /> : <Alpaca size={50} mood="happy" />}
