@@ -66,53 +66,73 @@ def click(pg, text=None, sel=None, nth=0):
         pg.locator(sel).nth(nth).click()
     pg.wait_for_timeout(150)
 
+FAST = "(()=>{const pn=performance.now.bind(performance);let v=pn(),last=v;window.__speed=1;performance.now=()=>{const r=pn();v+=(r-last)*window.__speed;last=r;return v;};})();"
+
+def bot_play(pg, careful=True, maxsec=120):
+    import time, math
+    pg.evaluate("window.__speed=6")
+    t_end=time.time()+maxsec
+    while time.time()<t_end:
+        sn=pg.evaluate("window.__tida&&window.__tida.snap()")
+        if not sn: pg.wait_for_timeout(200); continue
+        if sn["done"]:
+            pg.evaluate("window.__speed=1"); return sn
+        tgt=sn["shade"]["px"] if sn["shade"] else None
+        its=sn["items"]
+        if its and sn["heat"]>(75 if careful else 55):
+            px,pz=sn["player"]["x"],sn["player"]["z"]
+            its=sorted(its,key=lambda i:math.hypot(i["x"]-px,i["z"]-pz)); tgt=its[0]["px"]
+        if tgt: pg.mouse.click(tgt[0],tgt[1])
+        pg.wait_for_timeout(120)
+    return None
+
 def run(w, h, results, logs):
     with sync_playwright() as p:
         b = p.chromium.launch(args=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist","--autoplay-policy=no-user-gesture-required"])
         ctx = b.new_context(viewport={"width":w,"height":h}, device_scale_factor=2 if w<500 else 1, has_touch=w<500, is_mobile=w<500)
+        ctx.add_init_script(FAST)
         pg = ctx.new_page()
         pg.on("console", lambda m: logs.append(f"{w}x{h} {m.type}: {m.text}") if m.type in ("error","warning") else None)
         pg.on("pageerror", lambda e: logs.append(f"{w}x{h} PAGEERR {e}"))
-        pg.goto(URL); pg.wait_for_timeout(600)
+        pg.goto(URL+"?qa=1"); pg.wait_for_timeout(600)
         audit(pg,"01_title",w,h,results)
         click(pg,"はじめる"); audit(pg,"02_intro",w,h,results)
         click(pg,"つぎへ"); audit(pg,"03_howto",w,h,results)
-        click(pg,"スタート"); pg.wait_for_timeout(500)
-        audit(pg,"04_s1_set",w,h,results)
-        # stage 1 step1: set to 7:00
-        set_hour(pg,7); pg.wait_for_timeout(300); audit(pg,"05_s1_ask",w,h,results)
-        click(pg,"南")  # wrong
-        pg.wait_for_timeout(200); audit(pg,"06_s1_wrong",w,h,results)
-        click(pg,"東"); pg.wait_for_timeout(300); audit(pg,"07_s1_solved",w,h,results)
-        click(pg,"つぎへ")
-        set_hour(pg,12); click(pg,"南"); audit(pg,"08_s1b_solved",w,h,results); click(pg,"つぎへ")
-        set_hour(pg,17); click(pg,"西"); audit(pg,"09_s1c_solved",w,h,results); click(pg,"つぎへ")
-        # stage 2
-        pg.wait_for_timeout(300); audit(pg,"10_s2",w,h,results)
-        click(pg,"ここだ"); audit(pg,"11_s2_wrong",w,h,results)
-        set_hour(pg,12); click(pg,"ここだ"); audit(pg,"12_s2_solved",w,h,results); click(pg,"つぎへ")
-        # stage 3
-        pg.wait_for_timeout(300); audit(pg,"13_s3_observe",w,h,results)
-        click(pg,sel=".sel-summer"); click(pg,sel=".sel-winter"); pg.wait_for_timeout(300); audit(pg,"14_s3_ask",w,h,results)
-        click(pg,sel=".sel-summer")  # wrong for Q1
-        audit(pg,"15_s3_wrong",w,h,results)
-        click(pg,sel=".sel-winter"); audit(pg,"16_s3_q1ok",w,h,results); click(pg,"つぎへ")
-        click(pg,sel=".sel-summer"); audit(pg,"17_s3_q2ok",w,h,results); click(pg,"けっかを")
-        pg.wait_for_timeout(300); audit(pg,"18_clear",w,h,results)
-        click(pg,"おまけステージ"); pg.wait_for_timeout(300); audit(pg,"19_s4_observe",w,h,results)
-        for i in range(3): click(pg,sel=".sel-place",nth=i)
-        pg.wait_for_timeout(300); audit(pg,"20_s4_ask",w,h,results)
-        click(pg,sel=".sel-place",nth=2); audit(pg,"21_s4_ok",w,h,results); click(pg,"けっかを")
-        pg.wait_for_timeout(300); audit(pg,"22_clear_bonus",w,h,results)
-        click(pg,"資料"); audit(pg,"23_sources",w,h,results)
+        click(pg,"スタート"); pg.wait_for_timeout(600)
+        audit(pg,"04_s1_ready",w,h,results)
+        click(pg,"スタート"); pg.wait_for_timeout(1200)
+        audit(pg,"05_s1_play",w,h,results)
+        click(pg,"ひとやすみ"); pg.wait_for_timeout(300); audit(pg,"06_s1_paused",w,h,results)
+        click(pg,"つづける")
+        for n,(careful,names) in enumerate([(True,("07_s1_result","08_s2_ready")),(True,("09_s2_result","10_s3_ready")),(False,("11_s3_result",None))],start=1):
+            sn=bot_play(pg,careful)
+            if not sn or sn["done"]!="clear": logs.append(f"{w}x{h} stage{n} bot ended: {sn and sn['done']}")
+            pg.wait_for_timeout(700); audit(pg,names[0],w,h,results)
+            if names[1]:
+                click(pg,"つぎへ"); pg.wait_for_timeout(500); audit(pg,names[1],w,h,results)
+                click(pg,"スタート"); pg.wait_for_timeout(400)
+        click(pg,"けっかを"); pg.wait_for_timeout(300); audit(pg,"12_clear",w,h,results)
+        click(pg,"おまけステージ"); pg.wait_for_timeout(500); audit(pg,"13_s4_ready",w,h,results)
+        click(pg,"スタート"); pg.wait_for_timeout(400)
+        sn=bot_play(pg,False)
+        if not sn or sn["done"]!="clear": logs.append(f"{w}x{h} stage4 bot ended: {sn and sn['done']}")
+        pg.wait_for_timeout(700); audit(pg,"14_s4_result",w,h,results)
+        click(pg,"けっかを"); pg.wait_for_timeout(300); audit(pg,"15_clear_bonus",w,h,results)
+        click(pg,"資料"); audit(pg,"16_sources",w,h,results)
         click(pg,"もどる"); click(pg,"タイトルへ")
-        click(pg,sel="button:has-text('おとなの')"); audit(pg,"24_adult",w,h,results); click(pg,"もどる")
-        # game over path
-        click(pg,"はじめる"); click(pg,"つぎへ"); click(pg,"スタート"); set_hour(pg,7)
-        for _ in range(3):
-            click(pg,"南"); pg.wait_for_timeout(250)
-        pg.wait_for_timeout(1300); audit(pg,"25_over",w,h,results)
-        click(pg,"もういちど"); pg.wait_for_timeout(300); audit(pg,"26_retry",w,h,results)
+        click(pg,sel="button:has-text('おとなの')"); audit(pg,"17_adult",w,h,results); click(pg,"もどる")
+        # ゲームオーバー（うごかずに ひなたに いる）
+        click(pg,"はじめる"); click(pg,"つぎへ"); click(pg,"スタート"); click(pg,"スタート")
+        pg.evaluate("window.__speed=6")
+        # かげから でて、ひなたに たつ
+        for _ in range(100):
+            sn=pg.evaluate("window.__tida.snap()")
+            if sn["done"]: break
+            if sn["shaded"] and sn["shade"]:
+                pg.mouse.click(*[v for v in [pg.locator('.scene-box').bounding_box()['x']+20, pg.locator('.scene-box').bounding_box()['y']+pg.locator('.scene-box').bounding_box()['height']-20]])
+            pg.wait_for_timeout(150)
+        pg.evaluate("window.__speed=1"); pg.wait_for_timeout(1500); audit(pg,"18_over",w,h,results)
+        click(pg,"もういちど"); pg.wait_for_timeout(300); audit(pg,"19_retry_ready",w,h,results)
         b.close()
 
 if __name__ == "__main__":

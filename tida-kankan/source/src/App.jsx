@@ -3,14 +3,10 @@ import Scene from "./Scene.jsx";
 import { R } from "./ruby.jsx";
 import { audio } from "./audio.js";
 import { PLACES, DECL, sunAt, shadowCm, formatClock } from "./sun.js";
+import { CFG, starsOf } from "./game.js";
 import {
-  TITLE, INTRO, HOWTO, ADULT, SOURCES, SOURCE_NOTE, STAGES, SEASONS, CLEAR, OVER
+  TITLE, INTRO, HOWTO, ADULT, SOURCES, SOURCE_NOTE, STAGES, SEASONS, CLEAR, OVER, HINTS
 } from "./content.js";
-
-const HOUR_MIN = 4.5;
-const HOUR_MAX = 19.5;
-const SEASON_IDS = ["summer", "equinox", "winter"];
-const PLACE_IDS = ["naha", "tokyo", "tropic"];
 
 function SoundButton({ muted, onToggle }) {
   return (
@@ -35,37 +31,17 @@ function TopBar({ left, muted, onToggle }) {
   );
 }
 
-function Lives({ lives }) {
-  return (
-    <span className="lives" role="img" aria-label={`のこりの ☀ は ${lives}こ`}>
-      {[0, 1, 2].map((i) => (
-        <span key={i} className={i < lives ? "sun-on" : "sun-off"} aria-hidden="true">
-          {i < lives ? "☀" : "●"}
-        </span>
-      ))}
-    </span>
-  );
-}
-
 export default function App() {
   const [screen, setScreen] = useState("title");
   const [from, setFrom] = useState("title");
   const [muted, setMuted] = useState(false);
   const [stage, setStage] = useState(1);
-  const [si, setSi] = useState(0);
-  const [lives, setLives] = useState(3);
-  const [hour, setHour] = useState(9);
-  const [season, setSeason] = useState("equinox");
-  const [place, setPlace] = useState("naha");
-  const [vSeason, setVSeason] = useState([]);
-  const [vPlace, setVPlace] = useState([]);
-  const [msg, setMsg] = useState(null);
-  const [solved, setSolved] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const [celebrate, setCelebrate] = useState(0);
-  const [wrong, setWrong] = useState(0);
+  const [phase, setPhase] = useState("ready"); // ready / play / result
+  const [paused, setPaused] = useState(false);
+  const [resetKey, setResetKey] = useState(0);
+  const [hud, setHud] = useState({ hour: CFG.startHour, alt: 20, heat: 100, got: 0, shaded: true });
+  const [res, setRes] = useState(null);
   const overTimer = useRef(null);
-  const lastTick = useRef(0);
 
   // iPhone などで、見えている高さに合わせる
   useEffect(() => {
@@ -86,10 +62,7 @@ export default function App() {
   }, []);
 
   const def = STAGES[stage];
-  const step = def.steps[si];
-  const lat = PLACES[place].lat;
-  const sun = useMemo(() => sunAt(lat, DECL[season], hour), [lat, season, hour]);
-  const cm = shadowCm(sun.alt);
+  const lat = PLACES[def.place].lat;
 
   // 画面を押したときの共通処理。iPhone では、ここで音が使えるようになる。
   const press = (fn, sound = "tap") => (e) => {
@@ -116,143 +89,43 @@ export default function App() {
   };
 
   const startStage = (n) => {
-    const s = STAGES[n];
     if (overTimer.current) clearTimeout(overTimer.current);
     setStage(n);
-    setSi(0);
-    setLives(3);
-    setHour(s.init.hour);
-    setSeason(s.init.season);
-    setPlace(s.init.place);
-    setVSeason([]);
-    setVPlace([]);
-    setMsg(null);
-    setSolved(false);
-    setPlaying(false);
+    setPhase("ready");
+    setPaused(false);
+    setRes(null);
+    setHud({ hour: CFG.startHour, alt: 20, heat: 100, got: 0, shaded: true });
+    setResetKey((k) => k + 1);
     setScreen("play");
   };
 
   useEffect(() => () => overTimer.current && clearTimeout(overTimer.current), []);
 
-  // 自動で時間をすすめる
-  useEffect(() => {
-    if (!playing) return undefined;
-    const id = setInterval(() => {
-      setHour((h) => {
-        const nh = h + 0.06;
-        if (nh >= HOUR_MAX) {
-          setPlaying(false);
-          return HOUR_MAX;
-        }
-        return nh;
-      });
-    }, 50);
-    return () => clearInterval(id);
-  }, [playing]);
-
-  // まちがいのヒントは、しばらくしたら消す
-  useEffect(() => {
-    if (!msg || msg.kind !== "bad") return undefined;
-    const id = setTimeout(() => setMsg(null), 5000);
-    return () => clearTimeout(id);
-  }, [msg]);
-
   // 太陽の高さに合わせて、BGM のあかるさを変える
   useEffect(() => {
-    if (screen === "play") audio.setMood(sun.alt);
-  }, [sun.alt, screen]);
+    if (screen === "play") audio.setMood(hud.alt);
+  }, [hud.alt, screen]);
 
-  // ---- ミッションの状態 ----
-  const visitedList = def.visit ? (def.visit.type === "season" ? vSeason : vPlace) : [];
-  const allVisited = def.visit ? def.visit.need.every((n) => visitedList.includes(n)) : true;
-  const inRange = step.kind === "time" ? Math.abs(hour - step.target) <= step.tol : false;
-  let phase;
-  if (solved) phase = "solved";
-  else if (step.kind === "time") phase = inRange ? "ask" : "set";
-  else if (step.kind === "find") phase = "find";
-  else phase = allVisited ? "ask" : "observe";
-
-  let missionText = "";
-  if (step.kind === "time") missionText = phase === "ask" ? step.ask : step.set;
-  else if (step.kind === "find") missionText = step.text;
-  else missionText = phase === "ask" ? step.ask : def.observe;
-
-  const miss = useCallback(
-    (text) => {
+  const onEvent = useCallback((name) => audio.sfx(name), []);
+  const onEnd = useCallback(({ kind, got }) => {
+    if (kind === "over") {
       audio.sfx("ng");
-      setWrong((w) => w + 1);
-      const nl = lives - 1;
-      setLives(nl);
-      setPlaying(false);
-      if (nl <= 0) {
-        setMsg({ kind: "bad", text: "あれれ… ☀が なくなっちゃった。" });
-        overTimer.current = setTimeout(() => {
-          audio.sfx("over");
-          setScreen("over");
-        }, 900);
-      } else {
-        setMsg({ kind: "bad", text });
-      }
-    },
-    [lives]
-  );
-
-  const succeed = (text) => {
-    audio.sfx("ok");
-    setCelebrate((c) => c + 1);
-    setSolved(true);
-    setPlaying(false);
-    setMsg({ kind: "good", text });
-  };
-
-  const answer = (v) => {
-    if (solved || lives <= 0) return;
-    if (v === step.ans) succeed(step.good);
-    else miss(step.hint);
-  };
-
-  const onPickSelector = (kind, id) => {
-    if (solved || lives <= 0) return;
-    if (kind === "season") {
-      setSeason(id);
-      if (!allVisited) setVSeason((v) => (v.includes(id) ? v : [...v, id]));
-      else answer(id);
+      overTimer.current = setTimeout(() => {
+        audio.sfx("over");
+        setScreen("over");
+      }, 900);
     } else {
-      setPlace(id);
-      if (!allVisited) setVPlace((v) => (v.includes(id) ? v : [...v, id]));
-      else answer(id);
+      audio.sfx("ok");
+      setRes({ got });
+      setPhase("result");
     }
-  };
-
-  const onFind = () => {
-    if (solved || lives <= 0) return;
-    if (Math.abs(hour - step.target) <= step.tol) succeed(step.good);
-    else miss(hour < step.target ? step.hintEarly : step.hintLate);
-  };
+  }, []);
 
   const next = () => {
-    setMsg(null);
-    setSolved(false);
-    if (si + 1 < def.steps.length) {
-      setSi(si + 1);
-      return;
-    }
-    if (stage === 1) startStage(2);
-    else if (stage === 2) startStage(3);
+    if (stage < 3) startStage(stage + 1);
     else {
       audio.sfx("clear");
       setScreen(stage === 3 ? "clear" : "clearBonus");
-    }
-  };
-
-  const onSlider = (e) => {
-    const v = parseFloat(e.target.value);
-    setHour(v);
-    setPlaying(false);
-    const now = performance.now();
-    if (now - lastTick.current > 90) {
-      lastTick.current = now;
-      audio.sfx("tick");
     }
   };
 
@@ -390,22 +263,19 @@ export default function App() {
   );
 
   // ---- ゲーム画面 ----
-  const clock = formatClock(hour);
-  const altText =
-    sun.alt >= 0 ? (
-      <>たいようの <R t="高《たか》さ" /> {Math.round(sun.alt)}°</>
-    ) : (
-      <>たいようは <R t="出《で》" /> て いないよ</>
-    );
-  const cmText =
-    cm == null ? (
-      <>かげは とても ながい</>
-    ) : cm >= 300 ? (
-      <>ぼう1mの かげ 3m いじょう</>
-    ) : (
-      <>ぼう1mの かげ {Math.round(cm)}cm</>
-    );
+  const clock = formatClock(hud.hour);
   const stageLabel = stage === 4 ? "おまけ" : `ステージ ${stage} / 3`;
+  const noon = sunAt(lat, DECL[def.season], 12).alt;
+  const noonCm = shadowCm(noon);
+  const running = phase === "play" && !paused;
+  const hot = !hud.shaded && hud.heat < 45;
+  const heatPct = Math.round(hud.heat);
+  const progress = Math.max(0, Math.min(1, (hud.hour - CFG.startHour) / (CFG.endHour - CFG.startHour)));
+  const noonOf = (id) => Math.round(sunAt(PLACES.naha.lat, DECL[id], 12).alt);
+  let missionText = HINTS.calm;
+  if (paused) missionText = HINTS.paused;
+  else if (hot) missionText = HINTS.hot;
+  const stars = res ? starsOf(res.got) : 0;
 
   const Play = (
     <section id="screen-play" className="screen play-screen active" data-screen>
@@ -421,132 +291,100 @@ export default function App() {
       <div className="scene-box">
         <Scene
           lat={lat}
-          season={season}
-          hour={hour}
-          showAll={def.showAll}
-          celebrate={celebrate}
-          wrong={wrong}
+          season={def.season}
+          seed={def.seed}
+          running={running}
+          resetKey={resetKey}
+          freezeHour={phase === "result" ? 12 : null}
+          showAll={phase === "result" && stage >= 2}
+          onHud={setHud}
+          onEnd={onEnd}
+          onEvent={onEvent}
         />
         <div className="chips chips-left" aria-live="off">
-          <span className="chip">{altText}</span>
-          <span className="chip">{cmText}</span>
+          <span className="chip"><R t={clock.ampm} /> {clock.text}</span>
+          <span className="chip">
+            {hud.alt >= 0 ? <>たいようの <R t="高《たか》さ" /> {Math.round(hud.alt)}°</> : <>たいようは <R t="出《で》" /> て いない</>}
+          </span>
         </div>
         <div className="chips chips-right">
-          <span className="chip"><Lives lives={lives} /></span>
-          <span className="chip"><R t={PLACES[place].label} />・<R t={SEASONS[season]} /></span>
+          <span className={"chip chip-heat" + (hud.heat < 35 ? " is-low" : "")}>
+            <span className="gauge-label">げんき</span>
+            <span className="gauge" role="progressbar" aria-label="げんき" aria-valuemin={0} aria-valuemax={100} aria-valuenow={heatPct}>
+              <span className="gauge-fill" style={{ width: heatPct + "%" }} />
+            </span>
+          </span>
+          <span className="chip"><span aria-hidden="true">💧</span> {hud.got} / {CFG.items}</span>
+          <span className="chip"><R t={PLACES[def.place].label} />・<R t={SEASONS[def.season]} /></span>
         </div>
+
+        {phase === "ready" && (
+          <div className="overlay" role="status">
+            <h3><R t={def.name} /></h3>
+            <p><R t={def.intro} /></p>
+            <p className="goal"><R t="ねらい：夕方《ゆうがた》まで げんきを なくさず、💧を 5つ あつめよう。" /></p>
+          </div>
+        )}
+        {phase === "result" && res && (
+          <div className="overlay" role="status">
+            <h3>🌇 <R t="ステージ クリア！" /></h3>
+            <p className="stars" aria-label={`ほし ${stars}こ。💧 ${res.got}こ`}>
+              <span aria-hidden="true">{"★".repeat(stars)}{"☆".repeat(3 - stars)}</span> <span aria-hidden="true">💧</span> {res.got} / {CFG.items}
+            </p>
+            <p>
+              <R t="お昼《ひる》の たいようの 高《たか》さ" /> {Math.round(noon)}°。1mの ぼうの かげは{" "}
+              {noonCm == null || noonCm < 1 ? <R t="ほぼ 0cm" /> : <>{Math.round(noonCm)}cm</>}。
+            </p>
+            {stage === 3 && (
+              <p>
+                <R t="那覇《なは》の お昼《ひる》：夏《なつ》" /> {noonOf("summer")}°・<R t="春《はる》と 秋《あき》" /> {noonOf("equinox")}°・<R t="冬《ふゆ》" /> {noonOf("winter")}°
+              </p>
+            )}
+            <p><R t={def.result} /></p>
+          </div>
+        )}
       </div>
 
       <div className="panel safe-bottom-controls">
-        <div className={"mission" + (msg ? " mission-" + msg.kind : "")} role="status" aria-live="polite">
-          <p className="mission-text">
-            <R t={msg ? msg.text : missionText} />
-          </p>
-        </div>
+        {phase === "ready" && (
+          <div className="opt-row one">
+            <button className="btn btn-primary opt next-btn" type="button" onClick={press(() => setPhase("play"), "step")}>
+              スタート ▶
+            </button>
+          </div>
+        )}
 
-        {def.ui.slider && !solved && (
-          <div className="slider-row">
-            <span className="time-label" aria-live="off">
-              <R t={clock.ampm} /> {clock.text}
-            </span>
-            <div className="slider-wrap">
-              {step.kind === "time" && (
-                <span
-                  className="target-flag"
-                  aria-hidden="true"
-                  style={{ left: `calc(14px + (100% - 28px) * ${(step.target - HOUR_MIN) / (HOUR_MAX - HOUR_MIN)})` }}
-                >
-                  ▼
-                </span>
-              )}
-              <input
-                className="slider"
-                type="range"
-                min={HOUR_MIN}
-                max={HOUR_MAX}
-                step={0.25}
-                value={hour}
-                onChange={onSlider}
-                aria-label="時間を うごかす スライダー"
-              />
+        {phase === "play" && (
+          <>
+            <div className={"mission" + (hot ? " mission-bad" : "")} role="status" aria-live="polite">
+              <p className="mission-text"><R t={missionText} /></p>
             </div>
-            <button
-              className="btn btn-secondary play-btn"
-              type="button"
-              aria-pressed={playing}
-              aria-label={playing ? "とめる" : "じどうで うごかす"}
-              onClick={press(() => {
-                if (hour >= HOUR_MAX - 0.1) setHour(HOUR_MIN);
-                setPlaying((p) => !p);
-              })}
-            >
-              <span aria-hidden="true">{playing ? "⏸" : "▶"}</span>
+            <div className="slider-row">
+              <span className="time-label" aria-live="off"><R t={clock.ampm} /> {clock.text}</span>
+              <div className="timebar" role="progressbar" aria-label="1日の すすみ" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
+                <span className="timebar-fill" style={{ width: progress * 100 + "%" }} />
+                <span className="timebar-sun" aria-hidden="true" style={{ left: `calc(${progress * 100}% - 10px)` }}>☀</span>
+              </div>
+              <button
+                className="btn btn-secondary play-btn"
+                type="button"
+                aria-pressed={paused}
+                aria-label={paused ? "つづける" : "ひとやすみ"}
+                onClick={press(() => setPaused((v) => !v))}
+              >
+                <span aria-hidden="true">{paused ? "▶" : "⏸"}</span>
+              </button>
+            </div>
+          </>
+        )}
+
+        {phase === "result" && (
+          <div className="opt-row two">
+            <button className="btn btn-secondary opt" type="button" onClick={press(() => startStage(stage))}>
+              もういちど
             </button>
-          </div>
-        )}
-
-        {step.kind === "time" && !solved && (
-          <div className="opt-row">
-            {step.opts.map((o) => (
-              <button
-                key={o.v}
-                className="btn btn-primary opt"
-                type="button"
-                disabled={phase !== "ask"}
-                onClick={press(() => answer(o.v))}
-              >
-                <R t={o.label} />
-              </button>
-            ))}
-          </div>
-        )}
-
-        {step.kind === "find" && phase !== "solved" && (
-          <div className="opt-row one">
-            <button className="btn btn-primary opt" type="button" onClick={press(onFind, "step")}>
-              <R t={step.btn} />
-            </button>
-          </div>
-        )}
-
-        {step.kind === "pick" && def.ui.season && !solved && (
-          <div className="opt-row">
-            {SEASON_IDS.map((id) => (
-              <button
-                key={id}
-                className={"btn opt sel sel-" + id + (season === id ? " is-on" : "")}
-                type="button"
-                aria-pressed={season === id}
-                disabled={solved}
-                onClick={press(() => onPickSelector("season", id))}
-              >
-                <R t={SEASONS[id]} />
-              </button>
-            ))}
-          </div>
-        )}
-
-        {step.kind === "pick" && def.ui.place && !solved && (
-          <div className="opt-row">
-            {PLACE_IDS.map((id) => (
-              <button
-                key={id}
-                className={"btn opt sel sel-place" + (place === id ? " is-on" : "")}
-                type="button"
-                aria-pressed={place === id}
-                disabled={solved}
-                onClick={press(() => onPickSelector("place", id))}
-              >
-                <R t={PLACES[id].label} />
-              </button>
-            ))}
-          </div>
-        )}
-
-        {solved && (
-          <div className="opt-row one">
             <button className="btn btn-primary opt next-btn" type="button" onClick={press(next, "step")}>
-              {si + 1 < def.steps.length || stage < 3 ? "つぎへ ▶" : "けっかを 見《み》る ▶"}
+              {stage < 3 ? "つぎへ ▶" : <R t="けっかを 見《み》る ▶" />}
             </button>
           </div>
         )}

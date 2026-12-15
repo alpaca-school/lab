@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { sunAt, DECL } from "./sun.js";
+import { CFG, newState, step, shadeCenter } from "./game.js";
 
 const R = 6.2; // 太陽の通り道の半径
-const POLE = 2; // ぼうの高さ（2 = 1m）
 const ARC_COLORS = { summer: 0xff7a1a, equinox: 0x2fa36b, winter: 0x3b82f6 };
 
 function dirOf(alt, az) {
@@ -71,11 +71,11 @@ const DUSK = new THREE.Color(0xfbd29a);
 const DAY = new THREE.Color(0x8ed1f5);
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 
-export default function Scene({ lat, season, hour, showAll, celebrate, wrong, onAlt }) {
+export default function Scene({ lat, season, seed, running, resetKey, freezeHour, showAll, onHud, onEnd, onEvent }) {
   const mountRef = useRef(null);
   const propsRef = useRef({});
   const [failed, setFailed] = useState(false);
-  propsRef.current = { lat, season, hour, showAll, celebrate, wrong, onAlt };
+  propsRef.current = { lat, season, seed, running, resetKey, freezeHour, showAll, onHud, onEnd, onEvent };
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -90,8 +90,7 @@ export default function Scene({ lat, season, hour, showAll, celebrate, wrong, on
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     mount.appendChild(renderer.domElement);
     renderer.domElement.setAttribute("aria-hidden", "true");
-    renderer.domElement.style.touchAction = "manipulation";
-
+    
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(DAY);
     const camera = new THREE.PerspectiveCamera(55, 1.2, 0.1, 100);
@@ -138,28 +137,70 @@ export default function Scene({ lat, season, hour, showAll, celebrate, wrong, on
       scene.add(s);
     });
 
-    // ---- ぼう ----
+    // ---- 日よけ ----
     const pole = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.09, 0.11, POLE, 16),
+      new THREE.CylinderGeometry(0.07, 0.09, CFG.canopyH, 12),
       new THREE.MeshLambertMaterial({ color: 0xd9472b })
     );
-    pole.position.y = POLE / 2;
+    pole.position.y = CFG.canopyH / 2;
     scene.add(pole);
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12), new THREE.MeshLambertMaterial({ color: 0xffd23f }));
-    ball.position.y = POLE + 0.1;
-    scene.add(ball);
-
-    // ---- かげ ----
-    const shadow = new THREE.Mesh(
-      new THREE.BoxGeometry(1, 0.02, 0.3),
-      new THREE.MeshBasicMaterial({ color: 0x1b2a3a, transparent: true, opacity: 0.6, depthWrite: false })
+    const canopy = new THREE.Mesh(
+      new THREE.CylinderGeometry(CFG.canopyR, CFG.canopyR, 0.08, 40),
+      new THREE.MeshLambertMaterial({ color: 0xff9a3c, transparent: true, opacity: 0.5, depthWrite: false })
     );
-    shadow.position.y = 0.025;
-    scene.add(shadow);
+    canopy.position.y = CFG.canopyH + 0.04;
+    scene.add(canopy);
 
-    // ---- かげまる（かげの先にいる） ----
+    // ---- かげ（円） ----
+    const shadeDisc = new THREE.Mesh(
+      new THREE.CircleGeometry(CFG.canopyR, 48),
+      new THREE.MeshBasicMaterial({ color: 0x1b2a3a, transparent: true, opacity: 0.7, depthWrite: false })
+    );
+    shadeDisc.rotation.x = -Math.PI / 2;
+    shadeDisc.position.y = 0.03;
+    scene.add(shadeDisc);
+    const shadeRing = new THREE.Mesh(
+      new THREE.RingGeometry(CFG.canopyR - 0.07, CFG.canopyR, 48),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, depthWrite: false })
+    );
+    shadeRing.rotation.x = -Math.PI / 2;
+    shadeRing.position.y = 0.04;
+    scene.add(shadeRing);
+
+    // ---- いくさきの しるし ----
+    const mark = new THREE.Mesh(
+      new THREE.RingGeometry(0.22, 0.32, 24),
+      new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.95, depthWrite: false })
+    );
+    mark.rotation.x = -Math.PI / 2;
+    mark.position.y = 0.05;
+    mark.visible = false;
+    scene.add(mark);
+
+    // ---- 水 ----
+    const waterMat = new THREE.MeshLambertMaterial({ color: 0x38a1ff });
+    const waters = [];
+    for (let i = 0; i < CFG.items; i += 1) {
+      const g = new THREE.Group();
+      const drop = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), waterMat);
+      drop.position.y = 0.3;
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.34, 16), waterMat);
+      tip.position.y = 0.62;
+      const base = new THREE.Mesh(
+        new THREE.RingGeometry(0.34, 0.44, 24),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false })
+      );
+      base.rotation.x = -Math.PI / 2;
+      base.position.y = 0.045;
+      g.add(drop, tip, base);
+      scene.add(g);
+      waters.push(g);
+    }
+
+    // ---- かげまる ----
     const kage = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.46, 20, 16), new THREE.MeshLambertMaterial({ color: 0x2d2a4a }));
+    const bodyMat = new THREE.MeshLambertMaterial({ color: 0x2d2a4a });
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.46, 20, 16), bodyMat);
     body.scale.set(1, 0.86, 1);
     kage.add(body);
     [-0.12, 0.12].forEach((ex) => {
@@ -171,6 +212,8 @@ export default function Scene({ lat, season, hour, showAll, celebrate, wrong, on
       kage.add(pupil);
     });
     scene.add(kage);
+    const COOL = new THREE.Color(0x2d2a4a);
+    const HOT = new THREE.Color(0xd9472b);
 
     // ---- 太陽 ----
     const sun = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 18), new THREE.MeshBasicMaterial({ color: 0xffd23f }));
@@ -240,72 +283,179 @@ export default function Scene({ lat, season, hour, showAll, celebrate, wrong, on
     ro.observe(mount);
     resize();
 
+    // ---- さわって うごかす ----
+    const ray = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const hit = new THREE.Vector3();
+    let down = false;
+    function aim(e) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      ndc.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      if (ray.ray.intersectPlane(plane, hit) && S) {
+        const r = Math.hypot(hit.x, hit.z);
+        const k = r > CFG.groundR ? CFG.groundR / r : 1;
+        S.tx = hit.x * k;
+        S.tz = hit.z * k;
+      }
+    }
+    const dom = renderer.domElement;
+    dom.style.touchAction = "none";
+    const onDown = (e) => {
+      if (!propsRef.current.running) return;
+      down = true;
+      try { dom.setPointerCapture(e.pointerId); } catch (err) { /* なくてもよい */ }
+      aim(e);
+    };
+    const onMove = (e) => { if (down) aim(e); };
+    const onUp = () => { down = false; };
+    dom.addEventListener("pointerdown", onDown);
+    dom.addEventListener("pointermove", onMove);
+    dom.addEventListener("pointerup", onUp);
+    dom.addEventListener("pointercancel", onUp);
+
+    // キーボード（パソコン用）
+    const keyState = { up: false, down: false, left: false, right: false };
+    const KEYMAP = { ArrowUp: "up", w: "up", ArrowDown: "down", s: "down", ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right" };
+    const onKey = (v) => (e) => {
+      const k = KEYMAP[e.key];
+      if (!k) return;
+      keyState[k] = v;
+      if (propsRef.current.running) e.preventDefault();
+    };
+    const kd = onKey(true);
+    const ku = onKey(false);
+    window.addEventListener("keydown", kd);
+    window.addEventListener("keyup", ku);
+
     // ---- ループ ----
-    const clock = new THREE.Clock();
+    const t0 = performance.now();
+    let lastNow = t0;
     let raf = 0;
-    let lastCelebrate = propsRef.current.celebrate;
-    let lastWrong = propsRef.current.wrong;
-    let tCel = -10;
-    let tWrong = -10;
+    let S = null;
+    let lastReset = null;
+    let endSent = false;
+    let lastHud = 0;
     const skyTmp = new THREE.Color();
 
     function frame() {
       raf = requestAnimationFrame(frame);
       const p = propsRef.current;
-      const t = clock.getElapsedTime();
-      if (p.celebrate !== lastCelebrate) {
-        lastCelebrate = p.celebrate;
-        tCel = t;
+      const now = performance.now();
+      const dt = Math.min(0.25, (now - lastNow) / 1000);
+      lastNow = now;
+      const t = (now - t0) / 1000;
+      if (S === null || p.resetKey !== lastReset) {
+        lastReset = p.resetKey;
+        S = newState(p.seed, p.lat, p.season);
+        endSent = false;
       }
-      if (p.wrong !== lastWrong) {
-        lastWrong = p.wrong;
-        tWrong = t;
+      if (p.running && !S.done) {
+        const keys = {
+          x: (keyState.right ? 1 : 0) - (keyState.left ? 1 : 0),
+          z: (keyState.down ? 1 : 0) - (keyState.up ? 1 : 0)
+        };
+        // 長い間あいたときも、細かく分けて進める
+        for (let rem = dt; rem > 1e-6 && !S.done; rem -= 0.05) {
+          const ev = step(S, Math.min(0.05, rem), p.lat, p.season, keys);
+          if (p.onEvent) ev.forEach((x) => p.onEvent(x));
+        }
+        if (S.done && !endSent) {
+          endSent = true;
+          if (p.onEnd) p.onEnd({ kind: S.done, got: S.got });
+        }
       }
+
+      const hourShown = p.freezeHour != null ? p.freezeHour : S.hour;
       rebuildArcs(p.lat, p.season, p.showAll);
-      const { alt, az } = sunAt(p.lat, DECL[p.season], p.hour);
-      if (p.onAlt) p.onAlt(alt);
+      const { alt, az } = sunAt(p.lat, DECL[p.season], hourShown);
       const d = dirOf(alt, az);
 
-      // 太陽
+      // 太陽・空
       sun.visible = alt > -1.5;
       sun.position.copy(d).multiplyScalar(R);
       dirLight.position.copy(d).multiplyScalar(10);
       dirLight.intensity = 0.95 * clamp01(alt / 18);
       hemi.intensity = 0.35 + 0.4 * clamp01((alt + 6) / 24);
-
-      // 空の色
       if (alt < 0) skyTmp.copy(NIGHT).lerp(DUSK, clamp01((alt + 9) / 9));
       else skyTmp.copy(DUSK).lerp(DAY, clamp01(alt / 9));
       scene.background.copy(skyTmp);
       const dim = 0.4 + 0.6 * clamp01((alt + 4) / 12);
       groundMat.color.setRGB(0.525 * dim, 0.78 * dim, 0.43 * dim);
 
-      // かげ（長さ = 高さ × cot h。向きは太陽の反対）
-      const hasShadow = alt > 2;
-      shadow.visible = hasShadow;
-      kage.visible = hasShadow;
-      if (hasShadow) {
-        const len = Math.min(8.2, POLE / Math.tan((alt * Math.PI) / 180));
-        const dx = -Math.sin((az * Math.PI) / 180);
-        const dz = Math.cos((az * Math.PI) / 180);
-        const L = Math.max(len, 0.001);
-        shadow.scale.set(L, 1, 1);
-        shadow.position.set((dx * L) / 2, 0.025, (dz * L) / 2);
-        shadow.rotation.y = Math.atan2(-dz, dx);
-        const age = t - tCel;
-        const jump = age < 0.9 ? Math.abs(Math.sin(age * Math.PI * 3)) * 0.6 * (1 - age / 0.9) : 0;
-        const wage = t - tWrong;
-        const wob = wage < 0.6 ? Math.sin(wage * 40) * 0.25 * (1 - wage / 0.6) : 0;
-        kage.position.set(dx * L, 0.4 + jump + Math.sin(t * 2.2) * 0.02, dz * L);
-        kage.rotation.z = wob;
+      // かげ
+      const c = shadeCenter(alt, az);
+      shadeDisc.visible = !!c;
+      shadeRing.visible = !!c;
+      if (c) {
+        shadeDisc.position.x = c.x;
+        shadeDisc.position.z = c.z;
+        shadeRing.position.x = c.x;
+        shadeRing.position.z = c.z;
+      }
+
+      // かげまる
+      const hot = clamp01(1 - S.heat / 100);
+      bodyMat.color.copy(COOL).lerp(HOT, hot * hot);
+      const shake = S.heat < 30 && p.running ? Math.sin(t * 38) * 0.05 : 0;
+      kage.position.set(S.px + shake, 0.4 + Math.abs(Math.sin(t * 6)) * (S.tx != null ? 0.08 : 0.01), S.pz);
+      mark.visible = S.tx != null && p.running;
+      if (mark.visible) {
+        mark.position.x = S.tx;
+        mark.position.z = S.tz;
+        mark.scale.setScalar(1 + 0.15 * Math.sin(t * 8));
+      }
+
+      // 水
+      waters.forEach((g, i) => {
+        const it = S.items[i];
+        g.visible = !!it && !it.got;
+        if (g.visible) {
+          g.position.set(it.x, Math.sin(t * 2.4 + i) * 0.06, it.z);
+          g.rotation.y = t * 1.5;
+        }
+      });
+
+      if (p.onHud && t - lastHud > 0.12) {
+        lastHud = t;
+        p.onHud({ hour: hourShown, alt, heat: S.heat, got: S.got, shaded: S.shaded });
       }
       renderer.render(scene, camera);
     }
     frame();
 
+    // 自動テスト用（?qa=1 のときだけ）。読むだけで、ゲームの中身は かえない。
+    if (/[?&]qa=1/.test(window.location.search)) {
+      window.__tida = {
+        snap() {
+          const p = propsRef.current;
+          const { alt, az } = sunAt(p.lat, DECL[p.season], S.hour);
+          const c = shadeCenter(alt, az);
+          const pr = (x, z) => {
+            const v = new THREE.Vector3(x, 0, z).project(camera);
+            const r = renderer.domElement.getBoundingClientRect();
+            return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height];
+          };
+          return {
+            hour: S.hour, heat: S.heat, got: S.got, done: S.done, shaded: S.shaded,
+            shade: c ? { x: c.x, z: c.z, px: pr(c.x, c.z) } : null,
+            items: S.items.filter((i) => !i.got).map((i) => ({ x: i.x, z: i.z, px: pr(i.x, i.z) })),
+            player: { x: S.px, z: S.pz }
+          };
+        }
+      };
+    }
+
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      dom.removeEventListener("pointerdown", onDown);
+      dom.removeEventListener("pointermove", onMove);
+      dom.removeEventListener("pointerup", onUp);
+      dom.removeEventListener("pointercancel", onUp);
+      window.removeEventListener("keydown", kd);
+      window.removeEventListener("keyup", ku);
       arcGroup.children.forEach((c) => {
         c.geometry.dispose();
         c.material.dispose();
@@ -316,7 +466,7 @@ export default function Scene({ lat, season, hour, showAll, celebrate, wrong, on
   }, []);
 
   return (
-    <div className="scene-wrap" ref={mountRef} role="img" aria-label="庭の ぼうと かげと たいようの 3D 画面">
+    <div className="scene-wrap" ref={mountRef} role="img" aria-label="庭の 日よけと かげと たいようの 3D 画面">
       {failed && (
         <p className="scene-fail">この たんまつでは 3D が ひょうじ できません。ほかの ブラウザで ひらいてね。</p>
       )}
