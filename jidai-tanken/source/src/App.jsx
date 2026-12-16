@@ -41,7 +41,7 @@ function gainCard(G, cardId) {
 
 function enterHub(G) {
   const e = G.engine, s = G.save
-  G.mode = 'hub'; G.sel = null; G.clear = null
+  G.mode = 'hub'; G.sel = null; G.clear = null; G.hintOpen = false
   e.loadHub({
     doors: HUB_DOORS.map(d => ({ ...d, done: s.shards.includes(D.TOWNS[d.town].shard) })),
     gate: { pos: { x: 0, z: -7.2 }, open: s.placed.every(Boolean) }, slots: HUB_SLOTS
@@ -58,7 +58,7 @@ function enterHub(G) {
 
 function enterTown(G, id) {
   const e = G.engine, t = D.TOWNS[id]
-  G.mode = id; G.sel = null; G.clear = null; G.inv = {}; G.got = {}; G.spotCount = {}; G.spotUsed = new Set(); G.npcDone = {}; G.seeds = {}
+  G.mode = id; G.sel = null; G.clear = null; G.hintOpen = false; G.inv = {}; G.got = {}; G.spotCount = {}; G.spotUsed = new Set(); G.npcDone = {}; G.seeds = {}
   e.loadTown(t)
   Audio.bgm(...BGM[id])
   Audio.sfx('door')
@@ -235,10 +235,34 @@ function nextTargets(G) {
 
 function hintTick(G) {
   const e = G.engine; if (!e || G.dialog || G.clear || G.screen !== 'game') return
+  if (G.hintOpen) { e.setHighlight(nextTargets(G)); return }
   if (e.idleT > 16) {
     const tg = nextTargets(G); e.setHighlight(tg)
     if (tg.length && !G.toast) toast(G, 'ひかって いる ところを タップして みよう！', 8000)
   } else if (!G.clear) e.setHighlight([])
+}
+
+// ゆうやく工房と同じ「押して読む・閉じる」ヒント。自動移動はしない。
+function hintMessage(G) {
+  if (G.mode === 'hub') {
+    if (G.save.placed.every(Boolean)) return '五《いつ》つの かけらが そろったよ。にじいろの とびらへ いこう！'
+    const owned = G.save.shards.filter(id => !G.save.placed.includes(id))
+    if (owned.length) return G.sel && G.sel.startsWith('shard:')
+      ? 'えらんだ かけらを、むかしの じゅんに あう だいへ おいてね。'
+      : 'したの かけらを ひとつ えらんで、年表《ねんぴょう》の だいへ おこう。'
+    return 'ひかる とびらを タップして、むかしの 町《まち》へ いこう。'
+  }
+  if (G.mode === 'okinawa') return 'こまって いる 人《ひと》に はなしかけて、あつめた かけらを えらぼう。'
+  const t = D.TOWNS[G.mode]
+  if (!t) return 'ひかる ものや 人《ひと》を タップして みよう。'
+  if (keyDone(G, t)) return 'よく できたね！ とびらから 年表《ねんぴょう》の 広場《ひろば》に もどろう。'
+  for (const n of t.npcs) {
+    if (!n.wants || G.npcDone[n.id]) continue
+    const need = remaining(G, n)
+    const owned = Object.entries(need).find(([item]) => (G.inv[item] || 0) > 0)
+    if (owned) return D.ITEMS[owned[0]].name + 'を もって いるね。' + n.name + 'に はなしかけよう。'
+  }
+  return t.hint + ' ひかる ものを しらべて みよう。'
 }
 
 // ---------- 画面 ----------
@@ -404,11 +428,23 @@ function Game({ G }) {
           onClick={() => { Audio.unlock(); Audio.setMuted(!Audio.isMuted()); G.bump() }}><span aria-hidden>{Audio.isMuted() ? '🔇' : '🔊'}</span></button>
       </div>
 
-      {G.mode && !d && !G.clear && !G.toast && nextTargets(G).length > 0 && (
-        <button className="hint-action" id="hint-go" type="button"
-          onClick={() => { Audio.unlock(); G.engine.goTo(nextTargets(G)[0]); }}>
-          💡 つぎの ばしょ
-        </button>
+      {G.mode && !d && !G.clear && !G.toast && (
+        <>
+          <button className="hint-action" id="hint-go" type="button"
+            aria-expanded={!!G.hintOpen} aria-controls="hint-message"
+            aria-label={G.hintOpen ? 'ヒントを閉じる' : 'ヒントを表示'}
+            onClick={() => {
+              Audio.unlock(); Audio.sfx('tap')
+              G.hintOpen = !G.hintOpen
+              G.engine.setHighlight(G.hintOpen ? nextTargets(G) : [])
+              G.bump()
+            }}>
+            {G.hintOpen ? '✕ とじる' : '💡 ヒント'}
+          </button>
+          {G.hintOpen && <div className="hint-message" id="hint-message" role="status">
+            <R as="p" t={hintMessage(G)} />
+          </div>}
+        </>
       )}
 
       {G.toast && !d && !G.clear && <div className="kagi-toast" id="toast"><KagiFace size={38} /><R as="p" t={G.toast} /></div>}
