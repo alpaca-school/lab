@@ -36,3 +36,13 @@
 ## 2026-12-16 琉球史データの作業用下書き
 - `source/src/ryukyu-history.js.new` に、5つの時代・王名・代表年・出典6件・各町の創作ミッションを記述した。新ソースはまだゲーム本体から参照しておらず、ビルド・画面QAは未実施。
 - 元の `source/src/data.js`・`App.jsx`・`engine.js`・`index.html` は変更しなかった。**旧内容の誤公開防止のため、新データの差し替え・公開は未実施**。
+
+## 2026-12-16 琉球王国版ソースを作業ブランチに反映（公開しない）
+- GitHub作業先：alpaca-school/lab / work/jidai-tanken / jidai-tanken/ のみ。
+- 既存ファイルの変更に先立ち、source/src/data.js.new、engine.js.new、App.jsx.new、style.css.new、source/index.html.new を作成したうえで各ソースを差し替えた。旧版のGit履歴は残る。
+- source/src/data.js：5時代（三山／尚巴志／尚円／尚真／尚寧と尚泰）・時代ごとの創作ミッション・5つのかけら・図鑑計10枚・おとなの方へ出典6件へ変更。最後の時代では1609年と1879年の2つの記録を別々に収集する。旧セーブと区別するキーに変更。
+- source/src/engine.js：以前の中国史風の5町の装飾を、琉球史の模式的なジオラマへ変更。第5章では1609・1879の年号札を別々に置く。iPhone対策としてpixelRatio最大1.5、描画30fps上限。建築物・衣装の復元考証は未実施であり、史実再現と主張しない。
+- source/src/App.jsx・style.css：歴史時代の扉名、年表ヒント、BGM音階、未来カードの言葉を更新。3Dタップ補助の「つぎの ばしょ」48px以上ボタンを追加。source/index.htmlはタイトルを更新しnoindexは保持。
+- 静的検査：data.jsとengine.jsのJavaScript構文PASS。5章の要求物取得可能、図鑑カード2枚ずつ取得可能、出典6件、子ども向けdata.jsのルビ未設定0件。screen-intro / screen-adult、noindex、旧セーブ分離を確認。検査の細目はQA_RYUKYU.md。
+- **未実施**：Viteビルド・lab_publish・既存lint.mjsの実行・4サイズのブラウザ通しQA・iPhone実機QA・承認済みPNGアイコン反映。作業環境からgithub.comへのDNSアクセスができずnpm依存も未導入のため、ビルド/画面QAを実施できなかった。静的PASSは完成判定ではない。
+- **旧ビルド成果物 jidai-tanken/index.html は旧版のまま**。main変更、PR作成、公開、ラボ一覧への表示変更はいずれも未実施。公開停止を継続する。
