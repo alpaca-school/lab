@@ -6,6 +6,9 @@ on:
     paths:
       - 'jidai-tanken/source/**'
       - '.github/workflows/jidai-tanken-build.yml'
+concurrency:
+  group: jidai-tanken-build-work-branch
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:

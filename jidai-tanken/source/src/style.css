@@ -108,3 +108,8 @@ body{overscroll-behavior:none}
 @media (max-height:650px){
   .hint-message{top:calc(var(--safe-top) + 160px);max-height:min(138px, 28dvh)}
 }
+
+/* ルビの読みやすさ：Starter Kit準拠、親文字と読みを離さない */
+ruby{ruby-position:over;ruby-align:center;white-space:nowrap}
+rt{font-size:.62em;font-weight:800;line-height:1.2;color:#51447b}
+.story-text, .dialog-text, .hint-message p, .reading-card li{line-break:strict;overflow-wrap:anywhere;text-wrap:wrap}

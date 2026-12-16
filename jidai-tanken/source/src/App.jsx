@@ -284,7 +284,7 @@ function Title({ G }) {
         {has && <button className="btn btn-secondary btn-wide mt" id="continue-btn" type="button" onClick={() => { Audio.unlock(); G.screen = 'game'; G.pendingMode = 'hub'; G.bump() }}>つづきから</button>}
         <div className="row mt">
           <button className="btn btn-secondary" type="button" onClick={() => { G.screen = 'zukan'; G.bump() }}>📘 ずかん</button>
-          <button className="btn btn-secondary" type="button" id="adult-btn" onClick={() => { G.screen = 'adult'; G.bump() }}>👪 おとなの方へ</button>
+          <button className="btn btn-secondary" type="button" id="adult-btn" onClick={() => { G.screen = 'adult'; G.bump() }}><R t="👪 おとなの 方《かた》へ" /></button>
         </div>
         {has && <button className="btn-text mt" type="button" onClick={() => { if (G.confirmReset) { G.save = blank(); persist(G.save); G.confirmReset = false; G.bump() } else { G.confirmReset = true; G.bump() } }}>{G.confirmReset ? 'ほんとうに はじめから？ もういちど タップ' : 'はじめから やりなおす'}</button>}
               </div>
@@ -299,7 +299,7 @@ function Intro({ G }) {
       <div className="reading-scroll" data-reading-scroll>
         <article className="reading-card">
           <p className="eyebrow">はじめに</p>
-          <h2 tabIndex={-1}>📖 このゲームの お話《はなし》</h2>
+          <R as="h2" tabIndex={-1} t="📖 このゲームの お話《はなし》" />
           <R as="p" className="story-text" id="intro-text" t={D.INTRO.lead} />
           <ol className="intro-steps">{D.INTRO.steps.map((x, i) => <li key={i}><R t={x} /></li>)}</ol>
           <R as="p" className="story-text" id="intro-safe" t={D.INTRO.safe} />
@@ -388,7 +388,7 @@ function Ending({ G }) {
           <nav className="nav nav-final" aria-label="さいごの 操作">
             <button className="btn btn-secondary" type="button" onClick={() => { G.screen = 'zukan'; G.bump() }}>📘 ずかん</button>
             <button className="btn btn-secondary" type="button" onClick={() => { G.screen = 'title'; G.bump() }}>タイトルへ</button>
-            <button className="btn btn-primary" type="button" onClick={() => { G.screen = 'game'; G.pendingMode = 'hub'; G.bump() }}>もう一度《いちど》</button>
+            <button className="btn btn-primary" type="button" onClick={() => { G.screen = 'game'; G.pendingMode = 'hub'; G.bump() }}><R t="もう 一度《いちど》" /></button>
             <a className="btn btn-secondary btn-link" href="../"><R t="ラボ一覧《いちらん》" /></a>
           </nav>
         </article>
@@ -478,13 +478,13 @@ function Game({ G }) {
             <R as="h2" t={D.SHARDS[G.clear.town.shard].name + ' を てに いれた！'} />
             <div className="clear-stars" aria-label={'ほし ' + G.clear.stars + ' こ'}>{'★'.repeat(G.clear.stars)}{'☆'.repeat(3 - G.clear.stars)}</div>
             <ul className="clear-list">
-              <li>✅ こまって いる 人《ひと》を たすけた</li>
-              <li>{G.clear.allSpots ? '✅' : '⬜'} しらべる ところを ぜんぶ 見《み》た</li>
-              <li>{G.clear.allCards ? '✅' : '⬜'} ずかんカードを ぜんぶ あつめた</li>
+              <li><R t="✅ こまって いる 人《ひと》を たすけた" /></li>
+              <li><R t={(G.clear.allSpots ? '✅' : '⬜') + ' しらべる ところを ぜんぶ 見《み》た'} /></li>
+              <li><R t={(G.clear.allCards ? '✅' : '⬜') + ' ずかんカードを ぜんぶ 集《あつ》めた'} /></li>
             </ul>
             <R as="p" className="story-text" t={'まなび：' + G.clear.town.ending} />
             <div className="clear-btns">
-              <button className="btn btn-secondary" type="button" onClick={() => { G.clear = null; G.engine.setHighlight([]); G.bump() }}>この 町《まち》に いる</button>
+              <button className="btn btn-secondary" type="button" onClick={() => { G.clear = null; G.engine.setHighlight([]); G.bump() }}><R t="この 町《まち》に いる" /></button>
               <button className="btn btn-primary" id="clear-next" type="button" onClick={() => { Audio.sfx('door'); enterHub(G) }}>ひろばへ ▶</button>
             </div>
           </div>
