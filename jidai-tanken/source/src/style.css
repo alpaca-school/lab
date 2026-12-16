@@ -71,3 +71,18 @@ body{overscroll-behavior:none}
   .dialog-text{font-size:16px;line-height:1.75}
   .title-kagi{display:none}
 }
+
+
+/* 低いiPhoneでも押せる、3Dタップの補助操作 */
+.hint-action{
+  position:absolute;right:10px;top:calc(var(--safe-top) + 108px);z-index:18;
+  min-height:48px;min-width:148px;padding:9px 12px;
+  border:2px solid #69578b;border-radius:14px;
+  background:rgba(255,255,255,.97);color:#47316d;
+  font-size:14px;font-weight:900;line-height:1.35;
+  box-shadow:0 3px 12px rgba(35,30,65,.2);touch-action:manipulation;
+}
+.hint-action:focus-visible{outline:3px solid #e18d45;outline-offset:2px}
+@media (max-height:650px){
+  .hint-action{top:calc(var(--safe-top) + 104px);min-width:132px}
+}
