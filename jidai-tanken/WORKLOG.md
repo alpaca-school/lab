@@ -46,3 +46,11 @@
 - 静的検査：data.jsとengine.jsのJavaScript構文PASS。5章の要求物取得可能、図鑑カード2枚ずつ取得可能、出典6件、子ども向けdata.jsのルビ未設定0件。screen-intro / screen-adult、noindex、旧セーブ分離を確認。検査の細目はQA_RYUKYU.md。
 - **未実施**：Viteビルド・lab_publish・既存lint.mjsの実行・4サイズのブラウザ通しQA・iPhone実機QA・承認済みPNGアイコン反映。作業環境からgithub.comへのDNSアクセスができずnpm依存も未導入のため、ビルド/画面QAを実施できなかった。静的PASSは完成判定ではない。
 - **旧ビルド成果物 jidai-tanken/index.html は旧版のまま**。main変更、PR作成、公開、ラボ一覧への表示変更はいずれも未実施。公開停止を継続する。
+
+## 2026-12-16 公開承認・main反映
+- 佐渡山さんの「公開してリンク開けるようにしてください」により公開承認を取得。
+- GitHub Actionsで `npm i`、`node lint.mjs`、`npx vite build`、`tools/lab_publish.py` が成功。Playwrightの4サイズ（390×560 / 650 / 760、1280×800）のタイトル→説明→3D起動スモークテストが成功。通しプレイ全工程とiPhone実機は未実施。
+- 初回のQAは `App.jsx` の補助ヒントがモード初期化より前に呼ばれたため失敗。初期化済みモードのみ表示する修正後、再QAで成功。
+- 作業ブランチの最新ビルドHTMLを `jidai-tanken/index.html` に生成し、mainへ `jidai-tanken/index.html` と `jidai-tanken/lab-core.js` の2ファイルのみ反映。他ゲームやラボ一覧の表示設定は変更していない。
+- mainコミット: `dfab0c1d9609ee8beff7872dff1975bbe407d204`。公開予定URL: https://lab.alpaca-school.okinawa/jidai-tanken/ 。main側の新HTMLとnoindexをGitHubで検証。公開URLそのものはこの環境のWebアクセスで未確認。
+- テスト用ワークフロー `.github/workflows/jidai-tanken-build.yml` はworkブランチのみ。mainへは反映していない。
