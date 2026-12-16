@@ -342,7 +342,7 @@ export class Engine {
     // とびら
     this.doorGroups = {}
     cfg.doors.forEach(d => { this.doorGroups[d.id] = this._door(d.pos, d.done ? '✅' : '🚪', d.id, d.color, d.label) })
-    this.gate = this._door(cfg.gate.pos, cfg.gate.open ? '🌈' : '🔒', 'gate', cfg.gate.open ? 0xffd34e : 0x9a9aaa, 'いまの 沖縄《おきなわ》'.replace(/《[^》]*》/g, ''))
+    this.gate = this._door(cfg.gate.pos, cfg.gate.open ? '🌈' : '🔒', 'gate', cfg.gate.open ? 0xffd34e : 0x9a9aaa, 'いまの おきなわ')
     this.gate.scale.setScalar(1.35)
     // 年表の台
     this.slotGems = []
