@@ -1,0 +1,33 @@
+# 琉球王国5時代版 QAチェック
+date: 2026-12-16
+status: in_progress / unpublished
+game_id: jidai-tanken
+branch: work/jidai-tanken
+
+## 実施した静的チェック（2026-12-16）
+- [x] 5章のデータが存在する（三山・尚巴志・尚円・尚真・尚寧と尚泰）
+- [x] 各町の進行に必要な物を入手できる（第5章は1609年・1879年の二つの記録）
+- [x] 各町に図鑑カードが2枚あり、NPCまたは調査ポイントから取得できる（計10枚）
+- [x] data.js / engine.js のJavaScript構文解析に成功（React JSXはこの検査対象外）
+- [x] 子ども向けdata.jsの漢字《ふりがな》の抜け0件（単体検査）
+- [x] screen-intro・screen-adult・出典6件・noindexを保持
+- [x] 旧版セーブデータと混同しない新しいlocalStorageキー
+- [x] 作業ブランチ以外にコミットしていない。PRやmain変更なし
+
+## 未実施（確認前は合格扱いにしない）
+- [ ] npm i && npx vite build（外部ホストに接続不能のため未実施）
+- [ ] python3 tools/lab_publish.py <build index.html> jidai-tanken（ビルド未実施のため未実施）
+- [ ] node source/lint.mjs または相当の既存lint（実環境での実行は未実施）
+- [ ] Playwright 390×560（タイトル→5町→年表→沖縄→未来カード→図鑑）
+- [ ] Playwright 390×650 同上
+- [ ] Playwright 390×760 同上
+- [ ] Playwright 1280×800 同上
+- [ ] 375×560・390×625追加QA
+- [ ] iPhone Safari実機でタップ44px・Safe Area・音声再開・描画負荷を確認
+- [ ] 実機で読みやすさ、ふりがな、文字切れ、最終カードまでの進行を確認
+- [ ] ビルド後の index.html に出典・noindex・最新データが残ることを確認
+- [ ] 公開前の史実レビュー（年代異説、表現、年表の区切り）
+- [ ] 承認済みPNGアイコンのゲーム組込み
+
+## 特記事項
+旧ビルド成果物 jidai-tanken/index.html は中国史版のまま。現行ソースの新版をビルドして置き換えるまで、旧版を新ゲームとして紹介しない。ラボ一覧の visible:false は一覧ファイルが作業範囲 jidai-tanken/ の外なので編集していない。公開・main・PR・一覧の表示は佐渡山さんの別途承認を得る。
