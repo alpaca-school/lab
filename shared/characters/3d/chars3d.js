@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { buildChinen } from './chinen3d.js'
 
 // アルパカすく〜るラボ 共有キャラ部品（3D）
 // もと：deigo-sarabanji/source/src/chars.js（こころの電池地図・星集め・未来のビーチと同じ形）
@@ -159,6 +160,8 @@ export const buildShizu = () => buildHuman(SHIZU)
 export function makeCharacter(id) {
   if (id === 'ganjuu') return buildGanjuu()
   if (id === 'shizu') return buildShizu()
+  // 互換性のため内部IDは chinen のまま。表示名は長嶺おじぃさん。
+  if (id === 'chinen') return buildChinen()
   if (LOOKS[id]) return buildAlpaca(LOOKS[id])
   throw new Error('知らないキャラ: ' + id)
 }

@@ -14,6 +14,7 @@
 | `2d/ganjuu.svg` | ガンジューの顔 | 同上 |
 | `2d/shizu.svg` | シズおばぁの顔（藍の着物・白いおだんご・赤い花） | 同上 |
 | `3d/chars3d.js` | 3Dキャラ（three.js） | ゲームの中のキャラ |
+| `3d/chinen3d.js` | 長嶺おじぃさん（互換ID: `chinen`） | 論理数学・言語のゲーム |
 | `STYLE_GUIDE.md` | 絵柄ガイド（色・線・目・ほっぺのルール） | 新しい絵や小物を作るとき |
 
 3Dのもとは `deigo-sarabanji/source/src/chars.js` です（電池地図・星集め・未来のビーチと同じ形）。
@@ -34,7 +35,7 @@
 <script type="module">
 import * as THREE from 'three'
 import { makeCharacter, animateRig } from '../shared/characters/3d/chars3d.js'
-const saraba = makeCharacter('sarabanji')   // harly / sarabanji / kagi / ganjuu / shizu
+const saraba = makeCharacter('sarabanji')   // harly / sarabanji / kagi / ganjuu / shizu / chinen
 scene.add(saraba.g)
 // 毎フレーム：animateRig(saraba, 時間, 歩いているか)
 </script>
@@ -43,7 +44,7 @@ Vite（React）のゲームでは `import { makeCharacter } from '../../shared/c
 
 | 関数 | 中身 |
 |---|---|
-| `makeCharacter(id)` | 名前でキャラを作る |
+| `makeCharacter(id)` | 名前でキャラを作る（`chinen` は長嶺おじぃさん） |
 | `buildAlpaca(LOOKS.xxx)` | アルパカ（ハーリー・サラバンジ・カーギー） |
 | `buildGanjuu()` | ガンジュー |
 | `buildHuman({...})` / `buildShizu()` | 人（シズおばぁ、ほかの登場人物） |

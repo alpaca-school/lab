@@ -1,0 +1,12 @@
+{
+  "game_id": "radio-wave-road",
+  "title": "電波の道 ～アンテナの発明～",
+  "folder": "/radio-wave-road/",
+  "category": "理科・発明（電波・アンテナ）",
+  "tags": ["電波", "アンテナ", "発明", "沖縄"],
+  "icon": "📡",
+  "status": "開発中",
+  "visible": false,
+  "pwa": false,
+  "version": "0.1.0"
+}
