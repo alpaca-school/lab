@@ -61,3 +61,9 @@
 - テストでは4サイズ（390×560、390×650、390×760、1280×800）でヒント開閉、タップ領域、初期表示、タイトル・説明・ヒントDOMに実ruby/rtがあることを確認。iPhone実機QAと最終画面までの通しプレイは引き続き未実施。
 - 公式ラボトップページのファビコン `lab-alpaca-approved-icon-20261209.png` を参照し、ゲームのsource/index.htmlに `rel=icon` と `apple-touch-icon` を設定。元の `data:,` は削除。公式アイコン画像本体はmainのルートに既存。
 - GitHub Actionsで `npm i` / ruby lint / Vite build / 4画面ブラウザヒントQA成功。公開mainにビルド済み `jidai-tanken/index.html` だけ更新、commit `a651555dcdfefac58bbb914eb4b0fa245858afb1`。表示先 `https://lab.alpaca-school.okinawa/jidai-tanken/`。GitHubでmain内のファビコン・ヒントを確認、URLのHTTP到達は別途未確認。
+
+## 2026-12-16 振り返り：Claude Code → ChatGPTの制作連携
+- ユーザーからの所感：「Claude Codeで形を作ってからChatGPTへ引き継ぎ、チャットで改修を重ね、元の内容を沖縄版へ変える連携がよかった。編集もしやすく、今後も活かしたい」。
+- 今回の確認できる工程：Claude Code等による初期ゲームをGitHub作業ブランチに保存 → ChatGPTが既存ソースと設計・作業記録を参照 → 中国史中心の5章を琉球王国の5章へ設計変更 → ヒントやルビなどを対話で改修 → GitHub Actionsでビルド・一部QA → 公開承認後にmainへ反映。
+- 今後の再利用候補（提案）：①最初の1ステージと操作基盤を作る ②設計書・WORKLOG・QA・出典・未完了事項を引き継ぐ ③内容変更はデータ・ゲームエンジン・UIを分けて改修 ④ユーザーの試遊コメントを小刻みに反映 ⑤ビルド・ruby/rt・複数画面の自動QAをゲートにする ⑥本番公開とiPhone実機QAの状態を区別する。
+- この評価はユーザー自身の振り返りであり、定量的な効率改善・作業時間削減は未計測。全通しプレイとiPhone実機QAも未完了。汎用手順として標準化する際には別案件で再現性を確認する。
