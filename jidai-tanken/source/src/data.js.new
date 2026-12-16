@@ -129,6 +129,7 @@ export const CARDS = {
     "text": "1879ねん、尚泰《しょうたい》王《おう》の じだいに、沖縄県《おきなわけん》が おかれたよ。"
   }
 }
+const POS = (x, z) => ({ x, z })
 export const TOWNS = {
   "sengoku": {
   "id": "sengoku",
@@ -512,10 +513,10 @@ export const TOWNS = {
         "hair": 2829099
       },
       "wants": {
-        "maki": 1
+        "maki": 2
       },
       "say": [
-        "むかしの きろくを たいせつに もって きてね。"
+        "1609ねんと 1879ねんの きろくを あつめてね。"
       ],
       "done": "きろくが のこった。みらいに つたえよう。",
       "key": true
@@ -540,6 +541,15 @@ export const TOWNS = {
   ],
   "spots": [
     {
+      "id": "year1879note",
+      "name": "1879ねんの きろく",
+      "pos": { "x": 0, "z": -4.5 },
+      "emoji": "📜",
+      "give": "maki",
+      "max": 1,
+      "text": "1879ねん、尚泰《しょうたい》王《おう》の じだいに 沖縄県《おきなわけん》が おかれたよ。"
+    },
+    {
       "id": "year1609",
       "name": "1609ねんの きろく",
       "pos": {
@@ -552,7 +562,7 @@ export const TOWNS = {
       "text": "1609ねん、尚寧《しょうねい》王《おう》の じだいに さつまの ぐんが やってきたよ。"
     },
     {
-      "id": "year1879",
+      "id": "historyboard",
       "name": "1879ねんの きろく",
       "pos": {
         "x": 5,
