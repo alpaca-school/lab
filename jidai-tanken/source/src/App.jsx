@@ -5,7 +5,7 @@ import { R, plain } from './ruby.jsx'
 import * as D from './data.js'
 import kagiSvg from '../../../shared/characters/2d/kagi.svg?raw'
 
-const KEY = 'jidai-tanken-v1'
+const KEY = 'jidai-tanken-ryukyu-v1'
 const QA = /[?&]qa=1/.test(location.search)
 const blank = () => ({ shards: [], placed: [null, null, null, null, null], cards: [], stars: {}, seeds: {}, finished: false })
 function loadSave() { try { return { ...blank(), ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch (e) { return blank() } }
@@ -14,10 +14,10 @@ function persist(s) { try { localStorage.setItem(KEY, JSON.stringify(s)) } catch
 const HUB_DOORS = D.TOWN_ORDER.map((id, i) => ({
   id: 'door-' + id, town: id, pos: { x: -5.2 + i * 2.6, z: -3.6 },
   color: parseInt(D.SHARDS[D.TOWNS[id].shard].color.slice(1), 16),
-  label: { sengoku: 'せんごく', qin: 'しんと かん', san: 'さんごく', sou: 'そう', ryu: 'りゅうきゅう' }[id]
+  label: { sengoku: 'さんざん', qin: 'しょうはし', san: 'しょうえん', sou: 'しょうしん', ryu: 'おうこくの へんか' }[id]
 }))
 const HUB_SLOTS = [0, 1, 2, 3, 4].map(i => ({ pos: { x: -4.8 + i * 2.4, z: 2.2 } }))
-const BGM = { hub: ['major', 261.6], sengoku: ['minor', 220], qin: ['major', 261.6], san: ['major', 293.7], sou: ['minor', 246.9], ryu: ['ryukyu', 261.6], okinawa: ['ryukyu', 293.7] }
+const BGM = { hub: ['ryukyu', 261.6], sengoku: ['ryukyu', 220], qin: ['ryukyu', 261.6], san: ['ryukyu', 293.7], sou: ['ryukyu', 246.9], ryu: ['ryukyu', 261.6], okinawa: ['ryukyu', 293.7] }
 
 // ---------- ゲームの流れ ----------
 function toast(G, text, ms = 7000) {
@@ -182,7 +182,7 @@ function placeShard(G, slot) {
     if (s.placed.every(Boolean)) { e.setGate(true); Audio.sfx('shard'); toast(G, D.KAGI.hubAll, 10000); e.setHighlight(['gate']) } else toast(G, D.KAGI.hubRight)
   } else {
     G.wrongTries = (G.wrongTries || 0) + 1; G.sel = null; Audio.sfx('soft')
-    toast(G, D.KAGI.hubWrong + (G.wrongTries >= 2 ? ' ヒント：いちばん むかしは 戦国《せんごく》、いちばん あたらしいのは 琉球《りゅうきゅう》と 明《みん》。' : ''), 9000)
+    toast(G, D.KAGI.hubWrong + (G.wrongTries >= 2 ? ' ヒント：いちばん むかしは 三山《さんざん》。さいごは 尚寧《しょうねい》と 尚泰《しょうたい》の じだい。' : ''), 9000)
   }
   G.bump()
 }
@@ -359,7 +359,7 @@ function Ending({ G }) {
               </div>
             ))}
           </div>
-          <div className="kagi-say"><KagiFace /><R as="p" className="story-text" t="むかしの 町《まち》で まなんだ ことは、いまの 沖縄《おきなわ》にも いきて いるよ。きみの えらんだ みらいを、だいじに してね。" /></div>
+          <div className="kagi-say"><KagiFace /><R as="p" className="story-text" t="琉球《りゅうきゅう》の れきしから、いまの 沖縄《おきなわ》の ことも かんがえよう。きみの えらんだ みらいを、だいじに してね。" /></div>
           <div className="stars-row">{D.TOWN_ORDER.map(id => <span key={id}>{'★'.repeat(s.stars[id] || 0)}{'☆'.repeat(3 - (s.stars[id] || 0))}</span>)}</div>
           <nav className="nav nav-final" aria-label="さいごの 操作">
             <button className="btn btn-secondary" type="button" onClick={() => { G.screen = 'zukan'; G.bump() }}>📘 ずかん</button>
@@ -403,6 +403,13 @@ function Game({ G }) {
         <button className="icon-btn hud-btn" id="sound-btn" type="button" aria-pressed={Audio.isMuted()} aria-label={Audio.isMuted() ? '音をオンにする' : '音をオフにする'}
           onClick={() => { Audio.unlock(); Audio.setMuted(!Audio.isMuted()); G.bump() }}><span aria-hidden>{Audio.isMuted() ? '🔇' : '🔊'}</span></button>
       </div>
+
+      {!d && !G.clear && !G.toast && nextTargets(G).length > 0 && (
+        <button className="hint-action" id="hint-go" type="button"
+          onClick={() => { Audio.unlock(); G.engine.goTo(nextTargets(G)[0]); }}>
+          💡 つぎの ばしょ
+        </button>
+      )}
 
       {G.toast && !d && !G.clear && <div className="kagi-toast" id="toast"><KagiFace size={38} /><R as="p" t={G.toast} /></div>}
       {G.newCard && !d && !G.clear && <button className="card-chip" id="card-chip" type="button" onClick={() => { G.newCard = null; G.bump() }}>📘 ずかんカード「<R t={G.newCard} />」を てにいれた！</button>}
