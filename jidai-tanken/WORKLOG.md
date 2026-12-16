@@ -54,3 +54,10 @@
 - 作業ブランチの最新ビルドHTMLを `jidai-tanken/index.html` に生成し、mainへ `jidai-tanken/index.html` と `jidai-tanken/lab-core.js` の2ファイルのみ反映。他ゲームやラボ一覧の表示設定は変更していない。
 - mainコミット: `dfab0c1d9609ee8beff7872dff1975bbe407d204`。公開予定URL: https://lab.alpaca-school.okinawa/jidai-tanken/ 。main側の新HTMLとnoindexをGitHubで検証。公開URLそのものはこの環境のWebアクセスで未確認。
 - テスト用ワークフロー `.github/workflows/jidai-tanken-build.yml` はworkブランチのみ。mainへは反映していない。
+
+## 2026-12-16 ヒント・ルビ・ラボ公式ファビコン（公開版更新）
+- 夕焼け工房（glaze-workshop-qa）の💡ヒント開閉UIを参照。「つぎの ばしょ」による自動移動を廃止し、「💡 ヒント」→文章と3Dの光る目印→「✕ とじる」に変更。
+- ルビを第2版・starter-kit README/QA_CHECKLISTと照合。`ruby.jsx` のLabCore不在時もDOMのruby/rtを出すフォールバック、ボタンや見出しのR適用、子ども向け語句の漢字＋ルビ変換を実施。第6学年以降の「違」「割」はひらがなに戻した。3D Canvas看板はHTMLルビ不可のためひらがな表記。
+- テストでは4サイズ（390×560、390×650、390×760、1280×800）でヒント開閉、タップ領域、初期表示、タイトル・説明・ヒントDOMに実ruby/rtがあることを確認。iPhone実機QAと最終画面までの通しプレイは引き続き未実施。
+- 公式ラボトップページのファビコン `lab-alpaca-approved-icon-20261209.png` を参照し、ゲームのsource/index.htmlに `rel=icon` と `apple-touch-icon` を設定。元の `data:,` は削除。公式アイコン画像本体はmainのルートに既存。
+- GitHub Actionsで `npm i` / ruby lint / Vite build / 4画面ブラウザヒントQA成功。公開mainにビルド済み `jidai-tanken/index.html` だけ更新、commit `a651555dcdfefac58bbb914eb4b0fa245858afb1`。表示先 `https://lab.alpaca-school.okinawa/jidai-tanken/`。GitHubでmain内のファビコン・ヒントを確認、URLのHTTP到達は別途未確認。
