@@ -404,7 +404,7 @@ function Game({ G }) {
           onClick={() => { Audio.unlock(); Audio.setMuted(!Audio.isMuted()); G.bump() }}><span aria-hidden>{Audio.isMuted() ? '🔇' : '🔊'}</span></button>
       </div>
 
-      {!d && !G.clear && nextTargets(G).length > 0 && (
+      {!d && !G.clear && !G.toast && nextTargets(G).length > 0 && (
         <button className="hint-action" id="hint-go" type="button"
           onClick={() => { Audio.unlock(); G.engine.goTo(nextTargets(G)[0]); }}>
           💡 つぎの ばしょ
