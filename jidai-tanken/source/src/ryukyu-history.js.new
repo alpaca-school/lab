@@ -1,0 +1,17 @@
+// 琉球5時代の正本候補データ。現行ゲームからは未参照。
+// 各requestは創作であり、王様本人の発言を示さない。
+export const RYUKYU_ERAS = [
+  {id:'sanzan', year:null, title:'三山《さんざん》', kings:[], fact:'むかしの 沖縄《おきなわ》には、北山《ほくざん》・中山《ちゅうざん》・南山《なんざん》が あったよ。', quest:'みちしるべを みつけて、たびびとを たすけよう。', shard:'ちがいを しる', object:'🧭', sources:[0]},
+  {id:'hashi', year:1429, title:'尚巴志《しょうはし》と 第一尚氏《だいいちしょうし》', kings:['尚巴志《しょうはし》'], fact:'1429ねん、尚巴志《しょうはし》が 三山《さんざん》を ひとつに まとめたよ。', quest:'てがみを とどけて、むらの 人《ひと》を たすけよう。', shard:'まとめる', object:'💌', sources:[1,5]},
+  {id:'en', year:1470, title:'尚円《しょうえん》と 第二尚氏《だいにしょうし》', kings:['尚円《しょうえん》'], fact:'1470ねん、尚円《しょうえん》が 王《おう》に なったよ。', quest:'あんないの しるしを つけよう。', shard:'うけつぐ', object:'🪧', sources:[2,3]},
+  {id:'shin', year:1477, title:'尚真《しょうしん》王《おう》', kings:['尚真《しょうしん》'], fact:'尚真《しょうしん》王《おう》の じだいに、首里《しゅり》を ちゅうしんとした 国《くに》の しくみが ととのったよ。', quest:'しごとの ふだを じゅんに ならべよう。', shard:'ととのえる', object:'📋', sources:[0]},
+  {id:'last', year:1609, endYear:1879, title:'尚寧《しょうねい》と 尚泰《しょうたい》', kings:['尚寧《しょうねい》','尚泰《しょうたい》'], fact:'1609ねん、さつまの ぐんが 琉球《りゅうきゅう》に やってきたよ。1879ねん、沖縄県《おきなわけん》が おかれたよ。', quest:'ふたつの ちがう じだいの きろくを じゅんに ならべよう。', shard:'つたえる', object:'📜', sources:[3,4]}
+]
+export const RYUKYU_SOURCES = [
+  {title:'沖縄県立図書館「予備知識」',url:'https://www.library.pref.okinawa.jp/archive/contents/cat39/map-knowledge.html'},
+  {title:'沖縄県「首里城と京の内」',url:'https://www.pref.okinawa.lg.jp/bunkakoryu/bunkageijutsu/1009673/1009695/1009698/1009699.html'},
+  {title:'首里城公園「琉球王国とは」',url:'https://oki-park.jp/shurijo/about/186/'},
+  {title:'首里城公園「尚円王即位555年記念展」',url:'https://oki-park.jp/shurijo/events/detail/10644'},
+  {title:'沖縄県「歴史概要」',url:'https://www.pref.okinawa.jp/kyoiku/kodomo/1002705/1002706.html'},
+  {title:'文化庁「歴史文化基本構想」関連資料',url:'https://www.bunka.go.jp/seisaku/bunkazai/rekishibunka/pdf/93522312_01.pdf'}
+]
