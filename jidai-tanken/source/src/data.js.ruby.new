@@ -48,7 +48,7 @@ export const SHARD_ORDER = [
 export const ITEMS = {
   "onigiri": {
     "id": "onigiri",
-    "name": "道《みち》知《し》るべ",
+    "name": "道《みち》しるべ",
     "emoji": "🧭"
   },
   "tate": {
@@ -194,7 +194,7 @@ export const TOWNS = {
   "spots": [
     {
       "id": "michi",
-      "name": "道《みち》知《し》るべ",
+      "name": "道《みち》しるべ",
       "pos": {
         "x": -5,
         "z": 3.5
