@@ -15,7 +15,7 @@ export function R({ t, as: Tag = 'span', className, ...rest }) {
       // 共通ライブラリが読み込めない時も、ルビを消さずに描画する。
       el.replaceChildren()
       const src = pre(t)
-      const pattern = /([\\u3040-\\u30ff\\u3400-\\u9fff々〆ヵヶー]+)《([^》\\n]+)》/g
+      const pattern = /([\u3040-\u30ff\u3400-\u9fff々〆ヵヶー]+)《([^》\n]+)》/g
       let start = 0
       for (const m of src.matchAll(pattern)) {
         if (m.index > start) el.appendChild(document.createTextNode(src.slice(start, m.index)))
