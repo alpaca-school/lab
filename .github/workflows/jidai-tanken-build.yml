@@ -1,0 +1,51 @@
+name: Jidai Tanken build and browser smoke
+on:
+  push:
+    branches:
+      - work/jidai-tanken
+    paths:
+      - 'jidai-tanken/source/**'
+      - '.github/workflows/jidai-tanken-build.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install and lint
+        run: |
+          cd jidai-tanken/source
+          npm i --no-audit --no-fund
+          node lint.mjs > /tmp/jidai-lint.log
+          cat /tmp/jidai-lint.log
+          grep -q 'bad data: 0' /tmp/jidai-lint.log
+      - name: Build and publish to working branch
+        run: |
+          cd jidai-tanken/source
+          npx vite build
+          cd ../..
+          python3 tools/lab_publish.py jidai-tanken/source/dist/index.html jidai-tanken
+          grep -q 'noindex, nofollow' jidai-tanken/index.html
+          grep -q '琉球' jidai-tanken/index.html
+      - name: Browser smoke at required sizes
+        run: |
+          npm install --no-save --ignore-scripts @playwright/test@1.56.1
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 >/tmp/jidai-http.log 2>&1 &
+          node jidai-tanken/qa-smoke.cjs
+      - name: Commit only built game to work branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add jidai-tanken/index.html
+          if ! git diff --cached --quiet; then
+            git commit -m 'build(jidai-tanken): publish verified Ryukyu bundle on work branch'
+            git fetch origin work/jidai-tanken
+            git rebase origin/work/jidai-tanken
+            git push origin HEAD:work/jidai-tanken
+          fi
