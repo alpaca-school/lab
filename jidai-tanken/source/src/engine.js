@@ -33,7 +33,7 @@ export class Engine {
   constructor(canvas, cb = {}) {
     this.canvas = canvas; this.cb = cb
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: !!cb.preserve })
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
     this.scene = new THREE.Scene()
     this.camera = new THREE.PerspectiveCamera(46, 1, .1, 140)
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x8a7a6a, .95); this.scene.add(this.hemi)
@@ -58,7 +58,7 @@ export class Engine {
     this._bindPointer()
     this._ro = new ResizeObserver(() => this.resize()); this._ro.observe(canvas.parentElement || canvas)
     this.resize()
-    this._raf = 0; this._loop = this._loop.bind(this); this._raf = requestAnimationFrame(this._loop)
+    this._raf = 0; this._lastDraw = 0; this._drawInterval = 1000 / 30; this._loop = this._loop.bind(this); this._raf = requestAnimationFrame(this._loop)
   }
 
   destroy() {
@@ -265,56 +265,52 @@ export class Engine {
     const rockP = (x, z, s = 1) => { r.add(sph(.5 * s, 0x9a9a92, x, .25 * s, z, 1, .7, 1)); this.obstacles.push({ x, z, r: .45 * s }) }
     const water = (x, z, w, d, c = 0x4aa8d8) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshLambertMaterial({ color: c, transparent: true, opacity: .9 })); m.rotation.x = -Math.PI / 2; m.position.set(x, .045, z); r.add(m); this.anims.push(() => { m.material.opacity = .82 + Math.sin(this.t * 1.5 + x) * .08 }); return m }
 
+    // 琉球史をテーマにした、史実の復元ではない紙工作風のジオラマ。
+    // 小物の配置は町のNPC・調べる場所を隠さない位置に限定する。
     switch (town.id) {
       case 'sengoku':
-        ;[[-6, -6, 0xc0392b], [6, -6, 0x2c6fb0], [-6.2, 0, 0x3a9a5a], [6.2, 2.5, 0xe0a030], [0, -6.4, 0x8e44ad], [-3, 6.3, 0xd06a2a], [3, 6.3, 0x2f8a9a]].forEach(([x, z, c]) => flag(x, z, c))
-        r.add(box(2.4, 2, 1.8, 0xd8c8a0, -6, 0, 6.4)); r.add(cone(1.6, 1.2, 0xa04030, -6, 2, 6.4, 4)); this.obstacles.push({ x: -6, z: 6.4, r: 1.3 })
-        tower(-1, -5, 3.2, 0xb08a58, 0x8a3a2e)
-        r.add(box(2.2, 1.3, 1.6, 0xa8825a, 5, 0, -2.5)); this.obstacles.push({ x: 5, z: -2.5, r: 1.2 })
-        // はたけ
-        for (let i = 0; i < 4; i++) { const f = box(1.0, .06, 2.4, 0x8bbf4a, -5 - 1.1 + i * .55, 0, 3); r.add(f) } ; r.add(sph(.25, 0xf2e6c8, -5, .35, 3.9, 1, 1.3, 1))
-        tree(6, 5, 1, 0x6aa04a); tree(-6.4, -3, 1.1, 0x5a9a4a); rockP(2.5, 4.5, 1.1)
-        // 小さな へいたい人形
-        ;[[2, 3.2], [-1.5, 3.8]].forEach(([x, z]) => { const b = buildHuman({ robe: 0xa0402e, hair: 0x2b2b2b, hat: 0x7c5a3a, scale: .75 }); b.g.position.set(x, 0, z); r.add(b.g); this.anims.push(() => animateRig(b, this.t, false, x)) })
+        // 三山：3つの勢力の違いを、丘の色と旗で抽象的に示す。
+        ;[[-5.5, -5.7, 0x5089a0], [0, -5.8, 0xb67855], [5.3, -5.8, 0x79a46a]]
+          .forEach(([x, z, c]) => { r.add(sph(1.25, c, x, .45, z, 1.3, .65, 1)); flag(x, z, c, 2.4) })
+        house(-5.4, 6, 1.4, 1.2, 1.1, 0xe4d9bb, 0x8e6352)
+        tree(5.6, 5.5, .9); rockP(2.5, 5, .8)
         break
       case 'qin':
-        for (let i = -3; i <= 3; i++) r.add(box(2, 1.6, 1, 0x9a9a8c, i * 2, 0, -6.6))
-        tower(-5, -6, 3.4, 0x8f8f82, 0x6a4a3a); tower(5.5, -6, 3.4, 0x8f8f82, 0x6a4a3a)
-        stall(-2.2, 3.2, 0xe0a030); stall(2.5, 4.6, 0xc0392b); stall(-6, 1, 0x3a9a5a)
-        for (let i = 0; i < 3; i++) { r.add(cyl(.28, .32, 1.8, 0xb8b8a8, 5.2 + i * .0, 0, -1 - i * 1.0)) }
-        ;[[-6, -2], [6, 3.5]].forEach(([x, z]) => tree(x, z, 1, 0x6a9a5a))
-        house(6, 6, 1.6, 1.6, 1.2, 0xc8b898, 0x6a4a3a, true)
+        // 尚巴志：人々が行き交う広場を、道と門のある空間で表す。
+        tower(-5.8, -5.8, 2.6, 0xb9a187, 0x9d6657)
+        house(5.7, -5.9, 1.5, 1.4, 1.2, 0xeee1cb, 0xa96957)
+        house(5.8, 5.8, 1.4, 1.2, 1.1, 0xe0c9a5, 0x8f5b48)
+        flag(-5.8, 5.7, 0xc07b5b)
+        tree(2.8, 5.9, .8)
         break
       case 'san':
-        water(5.9, -1, 2.4, 14, 0x4aa8d8)
-        ;[[-6, -5.5, 2.4], [-3, -6, 1.8], [2.5, -6.5, 2.2]].forEach(([x, z, s]) => r.add(sph(s, 0x5ea05e, x, 0, z, 1.2, .8, 1.1)))
-        flag(-4, -3.5, 0x2f4f8a, 3); flag(0, -5.5, 0x2f8a5a, 3); flag(4, -3.5, 0xc04a3a, 3)
-        tree(-6, 1, 1.2); tree(-5.5, -1.5, 1); tree(3.6, 5.8, 1); tree(-2, 6.2, 1.1)
-        house(-3.2, 1.7, 1.6, 1.4, 1.1, 0xe8d8b8, 0x8a3a2e, true); house(3.4, 3.5, 1.4, 1.4, 1.1, 0xe8d8b8, 0x2f4f8a)
-        const br = box(3.2, .12, 1.2, 0xa8825a, 5.9, .06, 3); r.add(br)
+        // 尚円：王統が変わることを、古い門と新しい案内板で表す。
+        tower(-5.8, -5.8, 2.4, 0xc4b69a, 0x736a61)
+        tower(5.8, -5.8, 2.4, 0xc6b29c, 0xa45e49)
+        house(5.8, 5.8, 1.5, 1.3, 1.1, 0xebdac5, 0xa76b54)
+        tree(-5.8, 6.1, .8, 0x6d9e75)
+        r.add(box(2.2, .08, 5.6, 0xc7b49b, 0, .04, -3.5))
         break
       case 'sou':
-        water(-5.5, 1.5, 4, 12, 0x6ab0d8); water(2, 6.3, 12, 2.4, 0x6ab0d8)
-        for (let i = 0; i < 6; i++) r.add(cyl(.03, .03, 1.1, 0x9aa070, -4 + i * .35, 0, -6.4, 4))
-        house(-1.6, -5.2, 2, 1.6, 1.3, 0xd8c8a8, 0x4a5a6a, true); house(5.2, -5.3, 1.8, 1.5, 1.2, 0xd8c8a8, 0x4a5a6a); house(5.6, 4.6, 1.6, 1.4, 1.1, 0xd8c8a8, 0x4a5a6a, true)
-        const bt = new THREE.Group(); bt.position.set(-6, 0, 5); bt.add(box(2.2, .35, .9, 0x8a6a42, 0, .1, 0)); bt.add(cone(.5, .8, 0xe8e0d0, 0, .45, 0, 4)); r.add(bt); this.anims.push(() => { bt.position.y = Math.sin(this.t * 1.2) * .06 })
-        tree(2.5, -5.8, 1, 0x7aa07a); tree(-3, 6, .9, 0x7aa07a)
-        // たきび（まだ ついて いない）
-        const fire = new THREE.Group(); fire.position.set(.5, 0, -.6)
-        for (let i = 0; i < 3; i++) { const l = cyl(.08, .08, .9, 0x6b4a2a, 0, .1, 0, 6); l.rotation.z = Math.PI / 2; l.rotation.y = i * 1.05; fire.add(l) }
-        const flame = cone(.35, .9, 0xff8a30, 0, .2, 0, 6); flame.visible = false; fire.add(flame)
-        const fl = new THREE.PointLight(0xffa040, 0, 7); fl.position.y = 1; fire.add(fl)
-        r.add(fire); this.fire = { flame, light: fl, on: false }
-        this.anims.push(() => { if (this.fire.on) { flame.scale.y = 1 + Math.sin(this.t * 14) * .18; fl.intensity = 1.4 + Math.sin(this.t * 11) * .3 } })
+        // 尚真：首里の城下をイメージした、整理された道と広場。
+        tower(-5.8, -5.7, 2.8, 0xb5a99a, 0xb26049)
+        house(5.8, -5.8, 1.7, 1.5, 1.1, 0xe7ddc8, 0xb7604d)
+        house(-5.8, 5.7, 1.4, 1.2, 1.0, 0xe5d6bb, 0x996e57)
+        ;[[-2, -5.6], [1.5, -5.7], [5.8, 5.8]]
+          .forEach(([x, z]) => flag(x, z, 0xbd805a, 2.1))
+        tree(5.7, 4.7, .7)
         break
       case 'ryu':
-        water(-8.5, 0, 6, 17, 0x4ab8e0); water(0, 8.2, 17, 6, 0x4ab8e0)
-        // ふね
-        const sh = new THREE.Group(); sh.position.set(-5.6, 0, 4); sh.add(box(1.5, .6, 3.4, 0x8a5a32, 0, .2, 0)); sh.add(cyl(.06, .06, 2.6, 0x6b4a2a, 0, .5, .2, 6)); sh.add(box(.06, 1.4, 1.4, 0xf2ead8, 0, 1.2, -.3)); r.add(sh)
-        this.anims.push(() => { sh.position.y = Math.sin(this.t * 1.3) * .06; sh.rotation.z = Math.sin(this.t) * .03 })
-        house(-1.8, -5, 2.0, 1.6, 1.2, 0xf0e6d0, 0xc8452b, true); house(2.5, -5.4, 1.8, 1.5, 1.2, 0xf0e6d0, 0xc8452b); house(5.5, -2, 1.7, 1.5, 1.1, 0xf0e6d0, 0xc8452b, true)
-        for (let i = 0; i < 4; i++) r.add(box(.9, .9, .5, 0x9a9a8c, -6.5 + i * 1.0, 0, -3 + 0, 0))
-        ;[[5, 4.6], [6.2, -5.6], [-3, 5.5]].forEach(([x, z]) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.add(cyl(.1, .15, 2, 0x8a6a42)); for (let a = 0; a < 5; a++) { const lf = box(1.2, .06, .26, 0x4a9a4a, 0, 2, 0); lf.rotation.y = a * 1.26; lf.rotation.z = .35; lf.position.set(Math.cos(a * 1.26) * .5, 1.95, Math.sin(a * 1.26) * .5); g.add(lf) } r.add(g); this.obstacles.push({ x, z, r: .3 }) })
+        // 尚寧から尚泰：別々の時代を表す2つの記録台。
+        // 1609年と1879年の出来事を同時の出来事と見せない。
+        r.add(box(2, .25, 1.4, 0xc8b18a, -4.8, 0, -5.9))
+        r.add(box(2, .25, 1.4, 0xb7a0a0, 4.8, 0, -5.9))
+        ;[[-4.8, -5.9, '1609'], [4.8, -5.9, '1879']].forEach(([x, z, label]) => {
+          const tag = textSprite(label, '#443c44', 'rgba(255,255,255,.94)', 50)
+          tag.position.set(x, 1.25, z); this.root.add(tag)
+        })
+        house(-5.8, 5.7, 1.5, 1.4, 1.1, 0xded6c6, 0x8b635a)
+        tree(5.7, 5.8, .8, 0x61946d)
         break
       case 'okinawa': {
         water(0, 8.4, 17, 6, 0x34b8e0); water(-8.5, 0, 6, 17, 0x34b8e0)
@@ -431,6 +427,9 @@ export class Engine {
 
   _loop() {
     this._raf = requestAnimationFrame(this._loop)
+    const now = performance.now()
+    if (now - this._lastDraw < this._drawInterval) return
+    this._lastDraw = now
     const dt = Math.min(.05, this.clock.getDelta()); this.t += dt
     this.update(dt)
     this.renderer.render(this.scene, this.camera)
