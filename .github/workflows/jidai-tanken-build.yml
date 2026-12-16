@@ -1,4 +1,4 @@
-name: Jidai Tanken build and browser smoke
+name: Jidai Tanken build and browser smoke (diagnostic)
 on:
   push:
     branches:
