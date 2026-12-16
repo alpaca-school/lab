@@ -76,7 +76,7 @@ body{overscroll-behavior:none}
 /* 低いiPhoneでも押せる、3Dタップの補助操作 */
 .hint-action{
   position:absolute;right:10px;top:calc(var(--safe-top) + 108px);z-index:18;
-  min-height:48px;min-width:148px;padding:9px 12px;
+  min-height:48px;min-width:112px;padding:9px 12px;
   border:2px solid #69578b;border-radius:14px;
   background:rgba(255,255,255,.97);color:#47316d;
   font-size:14px;font-weight:900;line-height:1.35;
@@ -85,4 +85,26 @@ body{overscroll-behavior:none}
 .hint-action:focus-visible{outline:3px solid #e18d45;outline-offset:2px}
 @media (max-height:650px){
   .hint-action{top:calc(var(--safe-top) + 104px);min-width:132px}
+}
+
+/* ゆうやく工房式：ヒントは押して開き、もう一度で閉じる */
+.hint-message{
+  position:absolute;
+  top:calc(var(--safe-top) + 164px);
+  right:10px;
+  z-index:18;
+  width:min(310px, calc(100vw - 20px));
+  max-height:min(180px, 32dvh);
+  overflow-y:auto;
+  padding:10px 14px;
+  border:2px solid #69578b;
+  border-radius:16px;
+  background:rgba(255,255,255,.97);
+  color:#47316d;
+  box-shadow:0 5px 15px rgba(35,30,65,.19);
+  pointer-events:auto;
+}
+.hint-message p{margin:0;font-weight:800;font-size:15px;line-height:1.65}
+@media (max-height:650px){
+  .hint-message{top:calc(var(--safe-top) + 160px);max-height:min(138px, 28dvh)}
 }
