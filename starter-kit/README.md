@@ -11,6 +11,7 @@
 - `lab-core.css` — Safe Area / 可視領域 / 読書カード / ナビ / reduced motion
 - `lab-core.js` — Visual Viewport / 画面遷移 / ruby / 音 / PWA登録
 - `QA_CHECKLIST.md` — 公開前の共通QA
+- `LEARNING_GAME_AI_GUIDE.md` — 学習ゲームの設計・制作フロー・AI協働ガイド
 - `manifest.webmanifest` / `sw.js` / `icon.svg` — 任意PWAの最小構成
 
 ## 2. 新作の始め方
