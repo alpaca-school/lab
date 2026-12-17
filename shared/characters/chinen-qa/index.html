@@ -9,7 +9,7 @@
 <script type="importmap">{"imports":{"three":"../../../kaou-monjoya/vendor/three.module.min.js"}}</script>
 </head><body><main>
 <h1>長嶺おじぃさん・ハーリー</h1>
-<p>3Dキャラクター検証版（正式登録前）</p>
+<p>3Dキャラクター検証版（実機確認前）</p>
 <div class="view"><canvas id="cv" aria-label="2人の3Dモデル"></canvas><div class="labels" id="labels"><span>ハーリー</span><span>長嶺おじぃさん</span></div></div>
 <p class="hint">左右にスワイプ、またはボタンで回転できます。</p>
 <div class="controls" id="views">
@@ -42,7 +42,7 @@ try{
  const harlyBounds=new THREE.Box3().setFromObject(harly.g);
  const chinenBounds=new THREE.Box3().setFromObject(chinen.g);
  harly.g.position.y=-harlyBounds.min.y;chinen.g.position.y=-chinenBounds.min.y;
- let angle=0,spin=false,mode='pair',pose='idle',pointer=null,frame=0,last=0,dirty=true,center=new THREE.Vector3(),radius=2;
+ let angle=0,spin=false,mode='pair',pose='idle',pointer=null,frame=0,last=0,dirty=true,active=true,lost=false,center=new THREE.Vector3(),radius=2;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  function fit(){
   const box=new THREE.Box3().setFromObject(chinen.g);
@@ -66,11 +66,11 @@ try{
  canvas.addEventListener('pointermove',e=>{if(!pointer||pointer.id!==e.pointerId)return;angle+=(e.clientX-pointer.x)*.012;pointer.x=e.clientX;dirty=true});
  for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>pointer=null);
  function draw(now){
+  if(!active||lost)return;
   const dt=last?Math.min((now-last)/1000,.05):0;last=now;const t=now/1000;
   if(spin)angle+=dt*.48;
   const moving=pose==='walk';
-  animateRig(harly,reduce.matches?0:t,false);
-  animateRig(chinen,reduce.matches?0:t,moving);
+  if(reduce.matches){for(const rig of [harly,chinen]){rig.body.position.y=0;rig.eyes.forEach(eye=>eye.scale.y=1);rig.legs.forEach(leg=>leg.rotation.x=0);rig.arms?.forEach(arm=>arm.rotation.x=0)}}else{animateRig(harly,t,false);animateRig(chinen,t,moving)}
   poseChinen(chinen,moving?'idle':pose,reduce.matches?0:t);
   // Common animateRig expects left/right legs; explicit two-leg stride for Chinen.
   if(moving){chinen.legs.forEach((leg,i)=>leg.rotation.x=reduce.matches?0:Math.sin(t*7+i*Math.PI)*.42);chinen.arms.forEach((arm,i)=>arm.rotation.x=reduce.matches?0:Math.sin(t*7+(1-i)*Math.PI)*.32)}
@@ -84,8 +84,9 @@ try{
  const observer=new ResizeObserver(resize);observer.observe(canvas);
  document.querySelectorAll('button').forEach(b=>b.disabled=false);
  status.textContent='3D表示中。回転・ポーズを試してください。';
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(frame);document.querySelectorAll('button').forEach(b=>b.disabled=true);status.textContent='3D表示が中断しました。ページを再読み込みしてください。'});
- window.addEventListener('pagehide',()=>{cancelAnimationFrame(frame);observer.disconnect();renderer.dispose()},{once:true});
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;active=false;cancelAnimationFrame(frame);document.querySelectorAll('button').forEach(b=>b.disabled=true);status.textContent='3D表示が中断しました。ページを再読み込みしてください。'});
+ window.addEventListener('pagehide',e=>{active=false;cancelAnimationFrame(frame);if(!e.persisted){observer.disconnect();const geometries=new Set(),materials=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m))});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());renderer.dispose()}});
+ window.addEventListener('pageshow',e=>{if(e.persisted&&!lost&&!active){active=true;last=0;resize();frame=requestAnimationFrame(draw)}});
  frame=requestAnimationFrame(draw);
-}catch(e){status.textContent='3Dを読み込めませんでした。Safariの再読み込みとインターネット接続をご確認ください。';console.error(e)}
+}catch(e){status.textContent='3Dを読み込めませんでした。WebGLに対応するブラウザで再読み込みしてください。';console.error(e)}
 </script></body></html>
