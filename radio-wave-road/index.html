@@ -1,86 +1,187 @@
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="robots" content="noindex,nofollow">
-  <meta name="description" content="電波の道。金属棒を動かしてアンテナの向きを見つける学習ゲーム。">
-  <title>電波の道 ～アンテナの発明～</title>
-  <link rel="stylesheet" href="../lab-common/lab-common.css?v=20261204">
-  <style>
-    :root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#eaf7ff;color:#18324a;font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic",system-ui,sans-serif}button,input{font:inherit}#root{min-height:100dvh}.shell{width:min(720px,100%);margin:auto;padding:max(12px,env(safe-area-inset-top)) 12px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.title{font-size:clamp(22px,6vw,34px);line-height:1.25;margin:0;color:#134f78}.sub{margin:0;font-size:14px;font-weight:700;color:#42627a}.card{background:#fffdf6;border:3px solid #174c70;border-radius:22px;box-shadow:0 6px 0 #b8d8e7;padding:16px}.story{font-size:18px;line-height:1.8;font-weight:700}.story p{margin:.3em 0 1em}.ruby rt{font-size:.55em}.primary,.secondary,.mute{min-height:48px;border:2px solid #174c70;border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer}.primary{background:#ffca3a;color:#3f2c00}.secondary{background:#fff;color:#174c70}.mute{min-width:48px;background:#fff}.nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.scene{height:clamp(260px,52vw,390px);border:3px solid #174c70;border-radius:18px;overflow:hidden;background:linear-gradient(#bde8ff,#fff1bd);position:relative}.scene canvas{width:100%;height:100%;display:block}.hud{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:800}.meter{height:14px;background:#d7e8ef;border-radius:99px;overflow:hidden;flex:1}.meter i{display:block;height:100%;background:#ffb703;border-radius:99px;transition:width .25s}.controls{display:grid;gap:10px}.control{display:grid;grid-template-columns:84px 1fr 52px;align-items:center;gap:8px;font-weight:800}.control input{width:100%;accent-color:#e98c00}.control output{text-align:right}.choice{display:flex;gap:8px;flex-wrap:wrap}.choice button{flex:1;min-width:92px}.help{font-size:14px;line-height:1.6;color:#4e6675}.stars{font-size:38px;letter-spacing:5px;color:#ffb703}.small{font-size:12px;color:#5d7480}.dialog{position:fixed;inset:0;background:#18324a88;display:grid;place-items:center;padding:12px;z-index:10}.dialog .card{max-height:calc(100dvh - 24px);overflow:auto;width:min(560px,100%)}
-    @media(max-width:390px){.card{padding:12px}.story{font-size:16px}.control{grid-template-columns:68px 1fr 44px}}
-  </style>
-  <script type="importmap">{"imports":{"three":"../kaou-monjoya/vendor/three.module.min.js"}}</script>
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="電波の道。金属棒を動かしてアンテナの向きと届きやすさを調べる学習ゲーム。">
+<title>電波の道 ～アンテナの発明～</title>
+<link rel="icon" type="image/png" href="../lab-alpaca-approved-icon-20261209.png">
+<link rel="apple-touch-icon" href="../lab-alpaca-approved-icon-20261209.png">
+<link rel="stylesheet" href="../lab-common/lab-common.css?v=20261204">
+<style>
+:root{color-scheme:light;--app-height:100dvh;--ink:#18324a;--line:#174c70;--sky:#eaf7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--sky);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic",system-ui,sans-serif}button,input,a{font:inherit}button,a{touch-action:manipulation}button:disabled{opacity:.45}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #1265be;outline-offset:2px}#root{min-height:100dvh}.shell{max-width:720px;margin:auto;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:9px;min-height:var(--app-height)}
+.top{display:flex;align-items:center;gap:8px;justify-content:space-between}.top .sub{flex:1}.title{font-size:clamp(22px,5.2vw,32px);line-height:1.4;margin:0;color:#134f78}.sub{margin:0;font-size:14px;font-weight:700;color:#42627a}.card{background:#fffdf6;border:2px solid var(--line);border-radius:18px;box-shadow:0 4px 0 #b8d8e7;padding:12px}.story{font-size:17px;line-height:1.65;font-weight:700;margin:0}.ruby rt{font-size:.55em}.primary,.secondary,.mute,.lab-home-link{min-width:44px;min-height:44px;border:2px solid var(--line);border-radius:20px;padding:7px 13px;font-weight:800;cursor:pointer;display:inline-flex;justify-content:center;align-items:center;gap:4px;text-align:center;text-decoration:none}.primary{background:#ffca3a;color:#3f2c00}.secondary,.mute,.lab-home-link{background:#fff;color:var(--line)}.nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.nav>*{flex:1 1 120px}.scene{height:clamp(185px,35dvh,330px);height:clamp(185px,calc(var(--app-height)*.35),330px);border:2px solid var(--line);border-radius:18px;overflow:hidden;background:linear-gradient(#bde8ff,#fff1bd);position:relative}.scene canvas,.scene svg{width:100%;height:100%;display:block;position:absolute;inset:0}.scene canvas[hidden],.scene svg[hidden]{display:none}.fallback-note{position:absolute;bottom:4px;left:6px;right:6px;padding:3px 6px;background:#fffdf3e8;border-radius:6px;font-size:11px;text-align:center}.hud{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px}.meter{height:14px;background:#d7e8ef;border-radius:99px;overflow:hidden;flex:1}.meter i{display:block;height:100%;background:#ec971a;border-radius:99px;transition:width .22s}.controls{display:grid;gap:3px}.control{display:grid;grid-template-columns:82px minmax(0,1fr) 36px;align-items:center;gap:8px;font-weight:800;font-size:14px;min-height:44px}.control input{width:100%;height:44px;margin:0;accent-color:#d97706;touch-action:pan-y}.control output{text-align:right;font-variant-numeric:tabular-nums}.choice{display:flex;gap:8px}.choice button{flex:1}.help{font-size:14px;line-height:1.65;color:#36556a;margin:0}.stars{font-size:38px;letter-spacing:5px;color:#b76b00;margin:4px 0}.small{font-size:12px;line-height:1.6;color:#45616d}.page{display:flex;flex-direction:column;gap:12px;min-height:0}.readable{line-height:1.8;overflow-wrap:anywhere}.readable p{margin:0 0 10px}.summary{display:grid;gap:8px}.screen-title .scene{height:clamp(200px,calc(var(--app-height)*.42),360px)}.screen-title .card{display:grid;gap:8px}.intro-steps{margin:6px 0;padding-left:24px;line-height:1.7}.score-note{font-size:12px;color:#36556a;margin:0}.result-detail{display:grid;gap:10px}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:390px){.shell{gap:7px}.card{padding:10px}.story{font-size:16px}.control{grid-template-columns:76px minmax(0,1fr) 34px;gap:5px}}
+@media(max-height:650px){.shell{gap:6px}.scene{height:clamp(160px,calc(var(--app-height)*.31),230px)}.screen-title .scene{height:clamp(175px,calc(var(--app-height)*.35),260px)}.screen-play .card{padding:8px}.screen-play .title{font-size:20px}.screen-play .help{font-size:13px}.screen-play .nav>*{flex-basis:100px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"../kaou-monjoya/vendor/three.module.min.js"}}</script>
+<script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.10/babel.min.js"></script>
 </head>
-<body><div id="root"></div>
+<body><div id="root"><p>ただいま よみこみちゅう…</p></div><noscript>このゲームには JavaScript が ひつようです。</noscript>
 <script type="text/babel">
 const {useEffect,useRef,useState}=React;
-const KANA={電波:'でんぱ',道:'みち',発明:'はつめい',遠:'とお',島:'しま',友:'とも',金属:'きんぞく',棒:'ぼう',長:'なが',間:'あいだ',方:'ほう',向:'こう',今日:'きょう',長嶺:'ながみね',表:'あらわ',体験:'たいけん',本当:'ほんとう',電磁波:'でんじは',一:'いち',度:'ど',見:'み',方:'かた',遊:'あそ',大人:'おとな',発見:'はっけん'};
-const R=({children})=><ruby className="ruby">{children}<rt>{KANA[children]||''}</rt></ruby>;
-const ruby=(t)=><span dangerouslySetInnerHTML={{__html:t}}/>;
-let audioContext=null,bgmTimer=null;
+// A marked reading is rendered as real ruby nodes, never HTML strings.
+function T({children}){
+ return <>{String(children).split(/(\{[^{}|]+\|[^{}|]+\})/g).map((part,i)=>{const m=part.match(/^\{([^{}|]+)\|([^{}|]+)\}$/);return m?<ruby key={i} className="ruby">{m[1]}<rt>{m[2]}</rt></ruby>:part})}</>;
+}
+const INITIAL={length:1.4,spacing:1.2,direction:'right'};
+const clamp=(x,min=0,max=1)=>Math.min(max,Math.max(min,x));
+// Deliberately illustrative, dimensionless model: not a numerical antenna simulation.
+function measure({length,spacing,direction}){
+ const shortFit=clamp(1-Math.abs(length-1.8)/.8);
+ const spaceFit=clamp(1-Math.abs(spacing-1.8)/1.0);
+ const strength=.25+.75*(.55*shortFit+.45*spaceFit);
+ const receive=direction==='right'?strength:.12*strength;
+ return {shortFit,spaceFit,strength,receive,stars:receive>=.88?3:receive>=.55?2:1,success:receive>=.88};
+}
+let audioContext=null,master=null,bgmTimer=null,muted=false,started=false;
 function audioStart(){
-  if(!audioContext) audioContext=new (window.AudioContext||window.webkitAudioContext)();
-  if(audioContext.state==='suspended') audioContext.resume();
+ if(muted)return false;
+ try{
+  if(!audioContext){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;audioContext=new AC();master=audioContext.createGain();master.gain.value=1;master.connect(audioContext.destination);}
+  if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+  return true;
+ }catch{return false}
 }
 function tone(freq=660,duration=.08){
-  if(!audioContext) return;
-  const o=audioContext.createOscillator(),g=audioContext.createGain();
-  o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.045,audioContext.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+duration);
-  o.connect(g).connect(audioContext.destination);o.start();o.stop(audioContext.currentTime+duration);
+ if(muted||!audioContext||!master||document.hidden)return;
+ try{const o=audioContext.createOscillator(),g=audioContext.createGain(),now=audioContext.currentTime;
+ o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.055,now);g.gain.exponentialRampToValueAtTime(.001,now+duration);
+ o.connect(g).connect(master);o.onended=()=>{o.disconnect();g.disconnect()};o.start(now);o.stop(now+duration);}catch{}
 }
-function bgmStart(){
-  if(bgmTimer||!audioContext) return;
-  const notes=[261.63,329.63,392];let i=0;
-  bgmTimer=setInterval(()=>{tone(notes[i++%notes.length],.16)},1500);
+function bgmStop(){if(bgmTimer!==null){clearInterval(bgmTimer);bgmTimer=null}}
+function bgmStart(){if(muted||!started||document.hidden||bgmTimer!==null||!audioContext)return;const notes=[261.63,329.63,392];let i=0;bgmTimer=setInterval(()=>tone(notes[i++%3],.18),1500)}
+function setAudioMute(value){muted=value;if(master&&audioContext){master.gain.cancelScheduledValues(audioContext.currentTime);master.gain.setValueAtTime(value?0:1,audioContext.currentTime)}if(value)bgmStop();else if(audioStart()){bgmStart();tone(660,.08)}}
+function beginAudio(){started=true;if(audioStart()){bgmStart();tone(660,.12)}}
+function endAudio(){started=false;bgmStop()}
+function useViewport(){
+ useEffect(()=>{const v=window.visualViewport;const resize=()=>{if(!v||Math.abs(v.scale-1)<.01)document.documentElement.style.setProperty('--app-height',Math.round(v?v.height:window.innerHeight)+'px')};resize();window.addEventListener('resize',resize);v?.addEventListener('resize',resize);return()=>{window.removeEventListener('resize',resize);v?.removeEventListener('resize',resize)}},[]);
 }
-function bgmStop(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null}}
-
-function Scene({length,spacing,direction,score}){
-  const ref=useRef(null);
-  useEffect(()=>{
-    let stop=false,renderer,scene,camera,raf;
-    (async()=>{
-      const THREE=await import('three'); if(stop)return;
-      const canvas=ref.current, w=canvas.clientWidth,h=canvas.clientHeight;
-      renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setSize(w,h,false);
-      scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(35,w/h,.1,100);camera.position.set(0,3.7,8);camera.lookAt(0,1,0);
-      scene.add(new THREE.HemisphereLight(0xffffff,0x78a4b8,2));
-      const floor=new THREE.Mesh(new THREE.PlaneGeometry(14,8),new THREE.MeshLambertMaterial({color:0x9ed9c0}));floor.rotation.x=-Math.PI/2;floor.position.y=-.05;scene.add(floor);
-      const island=new THREE.Mesh(new THREE.CylinderGeometry(1.2,.9,.5,32),new THREE.MeshLambertMaterial({color:0x65a873}));island.position.set(3.1,.2,0);scene.add(island);
-      const house=new THREE.Mesh(new THREE.BoxGeometry(.75,.65,.65),new THREE.MeshLambertMaterial({color:0xffd166}));house.position.set(3.1,.75,0);scene.add(house);
-      const roof=new THREE.Mesh(new THREE.ConeGeometry(.62,.45,4),new THREE.MeshLambertMaterial({color:0xe76f51}));roof.position.set(3.1,1.3,0);roof.rotation.y=Math.PI/4;scene.add(roof);
-      const base=new THREE.Mesh(new THREE.CylinderGeometry(.65,.75,.18,24),new THREE.MeshLambertMaterial({color:0x725026}));base.position.set(-2,.09,0);scene.add(base);
-      const rods=[];
-      const mat=new THREE.MeshLambertMaterial({color:0x8c6a35});
-      for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.8,12),mat);m.position.set(-2+(i-1)*spacing*.55,.55,0);m.scale.y=length/2.3;m.rotation.z=Math.PI/2;scene.add(m);rods.push(m)}
-      const beam=new THREE.Mesh(new THREE.ConeGeometry(.55+score*.45,5.3,32,1,true),new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:.20,side:THREE.DoubleSide}));beam.rotation.z=direction==='right'?-Math.PI/2:Math.PI/2;beam.position.set(direction==='right'?.55:-.55,1.0,0);scene.add(beam);
-      const waveMat=new THREE.LineBasicMaterial({color:0xff8c42,transparent:true,opacity:.85});
-      for(let j=0;j<4;j++){const pts=[];for(let i=0;i<24;i++){const x=-1.1+i*.2;pts.push(new THREE.Vector3(direction==='right'?x:-x,1.05+j*.18,0));}const geo=new THREE.BufferGeometry().setFromPoints(pts);const line=new THREE.Line(geo,waveMat);scene.add(line)}
-      const resize=()=>{const W=canvas.clientWidth,H=canvas.clientHeight;renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix()};addEventListener('resize',resize);
-      const draw=()=>{if(stop)return;scene.rotation.y=Math.sin(performance.now()/2600)*.04;renderer.render(scene,camera);raf=requestAnimationFrame(draw)};draw();
-    })();
-    return()=>{stop=true;cancelAnimationFrame(raf);renderer?.dispose()}
-  },[length,spacing,direction,score]);
-  return <canvas ref={ref} aria-label="アンテナと電波のようす"/>;
+// Same rod spacing, director length, direction and reception in 2D fallback.
+function Diagram({params,reading,showCharacters}){
+ const {length,spacing,direction}=params,sign=direction==='right'?1:-1,center=126,spread=spacing*19,short=length*25;
+ return <svg viewBox="0 0 340 186" role="img" aria-label="アンテナの棒と電波の方向・島の受信を表す図">
+ <rect width="340" height="186" fill="#c6edff"/><path d="M0 138 Q85 125 173 145 T340 140 V186 H0Z" fill="#8ecac1"/>
+ <ellipse cx="291" cy="133" rx="45" ry="20" fill="#7eae6a"/><path d="M270 107v28h43v-28z" fill="#ffe49d" stroke="#694a36" strokeWidth="2"/><path d="M266 108l25-22 26 22z" fill="#d77252"/>
+ <circle cx="290" cy="102" r={7+reading.receive*5} fill={reading.success?'#ffdb53':'#9aa9a6'} stroke="#fff" strokeWidth="2"/>
+ <path d={`M ${center} 79 L ${center+sign*(85+reading.strength*65)} 79`} stroke="#f59e0b" strokeWidth="13" strokeOpacity=".22" strokeLinecap="round"/>
+ {[0,1,2].map(i=>{const x=center+sign*(48+i*32);return <path key={i} d={`M ${x-sign*6} 68 L ${x+sign*6} 79 L ${x-sign*6} 90`} stroke="#bd6505" strokeOpacity={Math.max(.17,reading.strength-i*.19)} strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round"/>})}
+ <path d={`M ${center-spread-12} 79 H ${center+spread+12}`} stroke="#526774" strokeWidth="5"/>
+ {[[-spread,65,'#516777'],[0,55,'#426985'],[spread,short,'#d97706']].map(([x,h,color],i)=><line key={i} x1={center+sign*x} x2={center+sign*x} y1={79-h/2} y2={79+h/2} stroke={color} strokeWidth={i===2?7:5} strokeLinecap="round"/>)}
+ <circle cx={center+sign*spread} cy={79-short/2} r="4" fill="#fbbf24"/><circle cx={center+sign*spread} cy={79+short/2} r="4" fill="#fbbf24"/>
+ {showCharacters&&<g aria-hidden="true"><text x="13" y="162" fontSize="23">🦙</text><text x="45" y="163" fontSize="23">👴</text></g>}
+ </svg>;
 }
-
+function Scene({params,reading,mode,story}){
+ const ref=useRef(null),latest=useRef(null),[fallback,setFallback]=useState(true);
+ latest.current={params,reading,mode,story};
+ useEffect(()=>{
+  let stop=false,renderer,scene,camera,raf=0,observer,canvas=ref.current,resize,contextLost,chars,cleanupDone=false;
+  const dispose=()=>{if(cleanupDone)return;cleanupDone=true;cancelAnimationFrame(raf);observer?.disconnect();if(resize)window.removeEventListener('resize',resize);if(contextLost)canvas.removeEventListener('webglcontextlost',contextLost);
+   if(scene){const geometries=new Set(),materials=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m))});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose())}
+   renderer?.dispose();
+  };
+  (async()=>{
+   try{
+    const THREE=await import('three');if(stop)return;
+    const {makeCharacter,animateRig}=await import('../shared/characters/3d/chars3d.js');if(stop)return;
+    const {poseChinen}=await import('../shared/characters/3d/chinen3d.js');if(stop)return;
+    renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+    scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(38,1,.1,80);
+    scene.add(new THREE.HemisphereLight(0xffffff,0x7a9a83,2.3));
+    const light=new THREE.DirectionalLight(0xffffff,1.7);light.position.set(3,7,5);scene.add(light);
+    const mesh=(geo,color)=>new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color}));
+    const floor=mesh(new THREE.PlaneGeometry(16,10),0x9ed9c0);floor.rotation.x=-Math.PI/2;floor.position.y=-.07;scene.add(floor);
+    const island=mesh(new THREE.CylinderGeometry(1.1,.9,.45,32),0x65a873);island.position.set(3.15,.15,0);scene.add(island);
+    const house=mesh(new THREE.BoxGeometry(.75,.65,.65),0xffd166);house.position.set(3.15,.7,0);scene.add(house);
+    const roof=mesh(new THREE.ConeGeometry(.62,.45,4),0xe76f51);roof.position.set(3.15,1.23,0);roof.rotation.y=Math.PI/4;scene.add(roof);
+    const receiver=mesh(new THREE.SphereGeometry(.19,16,12),0xaaaaaa);receiver.position.set(3.15,1.7,0);scene.add(receiver);
+    const base=mesh(new THREE.CylinderGeometry(.5,.62,.18,24),0x725026);base.position.set(-1.55,.09,0);scene.add(base);
+    const mast=mesh(new THREE.CylinderGeometry(.07,.1,1.05,12),0x506070);mast.position.set(-1.55,.6,0);scene.add(mast);
+    const antenna=new THREE.Group();antenna.position.set(-1.55,1.1,0);scene.add(antenna);
+    const rodGeo=new THREE.CylinderGeometry(.068,.068,1,12);
+    const boom=mesh(rodGeo,0x536b79);boom.rotation.z=Math.PI/2;antenna.add(boom);
+    const rods=[0x536777,0x426985,0xd97706].map(color=>{const m=mesh(rodGeo,color);m.rotation.x=Math.PI/2;antenna.add(m);return m});
+    const dots=Array.from({length:6},()=>{const dot=new THREE.Mesh(new THREE.SphereGeometry(.105,12,8),new THREE.MeshBasicMaterial({color:0xffa31f,transparent:true,opacity:.9}));dot.position.y=1.23;scene.add(dot);return dot});
+    const harly=makeCharacter('harly'),chinen=makeCharacter('chinen');chars=[harly,chinen];
+    chars.forEach((rig,i)=>{rig.g.scale.multiplyScalar(.61);rig.g.position.set(-3.05+i*1.15,0,1.85);rig.g.rotation.y=.17;scene.add(rig.g);const bounds=new THREE.Box3().setFromObject(rig.g);rig.g.position.y=-bounds.min.y});
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+    let aspect=1,firstFrame=true;
+    resize=()=>{const box=canvas.parentElement.getBoundingClientRect();const w=Math.max(1,box.width),h=Math.max(1,box.height);aspect=w/h;renderer.setSize(w,h,false);camera.aspect=aspect;camera.updateProjectionMatrix();
+      const dist=Math.max(8.9,8.9/aspect*1.5);camera.position.set(0,dist*.63,dist*.93);camera.lookAt(0,.8,0);
+    };
+    resize();window.addEventListener('resize',resize);if(window.ResizeObserver){observer=new ResizeObserver(resize);observer.observe(canvas.parentElement)}
+    contextLost=e=>{e.preventDefault();setFallback(true);dispose()};canvas.addEventListener('webglcontextlost',contextLost);
+    const draw=now=>{
+      if(stop||cleanupDone)return;
+      const {params:p,reading:r,mode:m,story:s}=latest.current,t=now/1000,sign=p.direction==='right'?1:-1;
+      const spread=p.spacing*.49;antenna.rotation.y=sign===1?0:Math.PI;
+      boom.scale.y=spread*2+.28;
+      rods.forEach((rod,i)=>{rod.position.x=(i-1)*spread;rod.scale.y=[2.6,2.28,p.length][i]});
+      dots.forEach((dot,i)=>{const f=reduce.matches?(i+.5)/dots.length:((t*.6+i/dots.length)%1);dot.position.x=-1.55+sign*f*(1.5+r.strength*3.2);dot.material.opacity=Math.max(.14,r.strength*(1-f*.55));dot.scale.setScalar(.65+r.strength*.65)});
+      receiver.material.color.set(r.success?0xffcf29:0x899cac);receiver.scale.setScalar(.85+r.receive*.6);
+      chars.forEach((rig,i)=>{rig.g.visible=m!=='play';if(rig.g.visible&&!reduce.matches)animateRig(rig,t,false,i+.3)});
+      if(m!=='play')poseChinen(chinen,m==='story'&&s===2?'point':'idle',reduce.matches?0:t);
+      if(!document.hidden){try{renderer.render(scene,camera);if(firstFrame){firstFrame=false;setFallback(false)}}catch(e){console.warn('3D render failed; 2D diagram active.',e);setFallback(true);dispose();return}}
+      raf=requestAnimationFrame(draw);
+    };
+    raf=requestAnimationFrame(draw);
+   }catch(e){if(!stop){console.warn('3D unavailable; displaying the 2D diagram.',e);setFallback(true);dispose()}}
+  })();
+  return()=>{stop=true;dispose()};
+ },[]);
+ return <div className="scene"><canvas hidden={fallback} ref={ref} aria-label="アンテナと電波の3D表示"/>{fallback&&<><Diagram params={params} reading={reading} showCharacters={mode!=='play'}/><span className="fallback-note"><T>{'3Dが {表示|ひょうじ}できないときは、{図|ず}で ためせるよ。'}</T></span></>}</div>;
+}
+const STORIES=[
+ 'ハーリーは、{遠|とお}い {島|しま}の {友|とも}だちと お{話|はなし}したいと {思|おも}った。',
+ 'でも、{電波|でんぱ}が {遠|とお}くまで とどかない。どうしたら いいのかな？',
+ '{長嶺|ながみね}おじぃさんが {金属|きんぞく}の {棒|ぼう}を {持|も}ってきた。「{自分|じぶん}で ためしてみよう」',
+ 'ハーリーは {自分|じぶん}で {電波|でんぱ}の {道|みち}を つくることにした。'
+];
+function LabLink(){return <a className="lab-home-link" href="https://lab.alpaca-school.okinawa/"><T>{'← ラボ{一覧|いちらん}へ'}</T></a>}
 function App(){
-  const [screen,setScreen]=useState('title'),[story,setStory]=useState(0),[length,setLength]=useState(1.4),[spacing,setSpacing]=useState(1.2),[direction,setDirection]=useState('right'),[mute,setMute]=useState(false),[showAbout,setShowAbout]=useState(false);
-  const startWithSound=()=>{audioStart();bgmStart();tone(660,.12);setScreen('story');setStory(0)};
-  const toggleMute=()=>{const next=!mute;setMute(next);if(next)bgmStop();else{audioStart();bgmStart();tone(660,.08)}};
-  const score=Math.max(0,Math.min(1,(length>1.7?0.35:0)+(spacing>1.3&&spacing<2.2?0.35:0)+(direction==='right'?0.3:0)));
-  const start=()=>{setScreen('story');setStory(0)};
-const storyLines=[<>ハーリーは、<R>遠</R>い <R>島</R>の <R>友</R>だちと おはなししたいと おもった。</>,<>でも、<R>電波</R>が とおくまで とどかない。どうしたら いいのかな？</>,<><R>長嶺</R>おじぃさんが <R>金属</R>の <R>棒</R>を もってきた。「じぶんで ためしてみよう」</>,<>ハーリーは じぶんで <R>電波</R>の <R>道</R>を つくることにした。</>];
-  if(screen==='title')return <main className="shell"><div className="top"><p className="sub">アルパカすく〜るラボ・かいはつちゅう</p><button className="mute" onClick={toggleMute} aria-label="音の設定">{mute?'🔇':'🔊'}</button></div><div className="card"><h1 className="title"><R>電波</R>の <R>道</R><br/>～アンテナの <R>発明</R>～</h1><p className="story">ハーリーと いっしょに、<R>金属</R>の <R>棒</R>で <R>電波</R>の <R>道</R>を つくろう。</p><div className="nav"><button className="primary" onClick={startWithSound}>おはなしから はじめる ▶</button><button className="secondary" onClick={()=>setShowAbout(true)}>あそびかた</button></div></div><Scene length={length} spacing={spacing} direction={direction} score={score}/>{showAbout&&<About close={()=>setShowAbout(false)}/>}</main>;
-  if(screen==='story')return <main className="shell"><div className="top"><p className="sub">だい {story+1} ばめん / 4</p><button className="secondary" onClick={()=>setScreen('title')}>タイトル</button></div><div className="card"><p className="story">{storyLines[story]}</p><div className="nav"><button className="secondary" disabled={story===0} onClick={()=>setStory(story-1)}>◀ もどる</button>{story<3?<button className="primary" onClick={()=>setStory(story+1)}>つぎへ ▶</button>:<button className="primary" onClick={()=>setScreen('play')}>ためしてみる ▶</button>}</div></div><Scene length={length} spacing={spacing} direction={direction} score={score}/></main>;
-  if(screen==='play')return <main className="shell"><div className="top"><div><h1 className="title" style={{fontSize:22}}><R>電波</R>の <R>道</R>を つくろう</h1><p className="sub">ぼうを うごかして、<R>島</R>へ とどけよう</p></div><button className="mute" onClick={toggleMute}>{mute?'🔇':'🔊'}</button></div><div className="scene"><Scene length={length} spacing={spacing} direction={direction} score={score}/></div><div className="hud"><span>とどきやすさ</span><div className="meter"><i style={{width:`${score*100}%`}}/></div><span>{score>=.9?'◎':'△'}</span></div><div className="card controls"><label className="control">ぼうの ながさ<input aria-label="ぼうのながさ" type="range" min=".8" max="2.5" step=".1" value={length} onChange={e=>{setLength(+e.target.value);tone(520,.05)}}/><output>{length.toFixed(1)}</output></label><label className="control">ぼうの あいだ<input aria-label="ぼうのあいだ" type="range" min=".6" max="2.6" step=".1" value={spacing} onChange={e=>{setSpacing(+e.target.value);tone(580,.05)}}/><output>{spacing.toFixed(1)}</output></label><div><p className="sub"><R>電波</R>を おくる ほうこう</p><div className="choice"><button className={direction==='left'?'primary':'secondary'} onClick={()=>{setDirection('left');tone(440,.06)}}>◀ ひだり</button><button className={direction==='right'?'primary':'secondary'} onClick={()=>{setDirection('right');tone(660,.06)}}>みぎ ▶</button></div></div></div><p className="help">ヒント：ぼうの ながさ・あいだ・ほうこうを かえて、<R>島</R>の ほうへ <R>電波</R>の <R>道</R>が ひろがるか 見てみよう。まちがえても だいじょうぶ。</p><div className="nav"><button className="secondary" onClick={()=>setScreen('story')}>おはなしを よむ</button><button className="primary" onClick={()=>{tone(score>=.9?880:330,.18);setScreen('clear')}}>できた！</button></div></main>;
-  return <main className="shell"><div className="card"><h1 className="title"><R>電波</R>が とどいた！</h1><p className="stars">{score>=.9?'★★★':score>=.6?'★★☆':'★☆☆'}</p><p className="story">{score>=.9?'ぼうの ながさと あいだを かえて、でんぱの みちを つくれたね。': 'ためしているところだね。もう一<R>度</R>、ぼうの ながさや あいだを かえてみよう。'}</p><div className="card"><p><b><R>今日</R>の <R>発見</R></b></p><p className="help">このゲームでは、ぼうを そろえると <R>電波</R>が ひとつの ほうこうへ すすむように <R>表</R>しているよ。これは <R>体験</R>のための かんたんな <R>表</R>し方で、<R>本当</R>の <R>電磁波</R>の すべてを そのまま <R>表</R>したものではないよ。</p><p className="small">出典：<a href="https://www.museum.tohoku.ac.jp/center/aobayama-east/aobayama-e-038.html" target="_blank" rel="noreferrer">東北大学 工学研究科史料館「八木・宇田アンテナ」</a>、<a href="https://www.soumu.go.jp/" target="_blank" rel="noreferrer">総務省</a>。ゲーム内の電波は学習用の簡略表示です。</p></div><div className="nav"><button className="secondary" onClick={()=>setScreen('play')}>もう一<R>度</R></button><button className="primary" onClick={()=>setScreen('title')}>タイトルへ</button></div></div></main>;
+ useViewport();
+ const [screen,setScreen]=useState('title'),[story,setStory]=useState(0),[params,setParams]=useState(INITIAL),[mute,setMute]=useState(false),[returnTo,setReturnTo]=useState('title');
+ const reading=measure(params),titleRef=useRef(null);
+ useEffect(()=>{window.scrollTo(0,0);titleRef.current?.focus({preventScroll:true})},[screen,story]);
+ useEffect(()=>{const change=()=>{if(document.hidden)bgmStop();else bgmStart()};document.addEventListener('visibilitychange',change);window.addEventListener('pagehide',bgmStop);window.addEventListener('pageshow',change);return()=>{document.removeEventListener('visibilitychange',change);window.removeEventListener('pagehide',bgmStop);window.removeEventListener('pageshow',change);endAudio()}},[]);
+ const go=(page)=>{if(page==='title'||page==='clear'||page==='adult'||page==='about'||page==='learn')endAudio();else if(page==='play'&&!started)beginAudio();setScreen(page)};
+ const start=()=>{setParams(INITIAL);setStory(0);beginAudio();setScreen('intro')};
+ const openStory=(back)=>{setReturnTo(back);setStory(0);if(!started)beginAudio();setScreen('story')};
+ const update=(key,value,hz)=>{setParams(p=>({...p,[key]:value}));tone(hz,.06)};
+ const retry=()=>{setParams(INITIAL);beginAudio();setScreen('play')};
+ const finish=()=>{tone(reading.success?880:330,.23);go('clear')};
+ const heading=(text)=><h1 tabIndex="-1" ref={titleRef} className="title"><T>{text}</T></h1>;
+ const hasScene=['title','story','play'].includes(screen);
+ return <main className={'shell screen-'+screen}>
+ <header className="top"><p className="sub"><T>{screen==='story'?`だい ${story+1} {場面|ばめん} / 4`:'アルパカすく〜るラボ・{開発中|かいはつちゅう}'}</T></p>
+ {screen!=='title'&&<button type="button" className="secondary" onClick={()=>go('title')} aria-label="タイトル画面にもどる">⌂</button>}
+ <button type="button" className="mute" aria-label={mute?'音を出す':'音を消す'} aria-pressed={mute} onClick={()=>{const next=!mute;setMute(next);setAudioMute(next)}}>{mute?'🔇':'🔊'}</button></header>
+ {screen==='title'&&heading('{電波|でんぱ}の {道|みち} ～アンテナの {発明|はつめい}～')}
+ {screen==='story'&&heading('ハーリーの お{話|はなし}')}
+ {screen==='play'&&heading('{電波|でんぱ}の {道|みち}を つくろう')}
+ {hasScene&&<Scene params={params} reading={reading} mode={screen} story={story}/>}
+ {screen==='title'&&<section className="card"><p className="story"><T>{'ハーリーと いっしょに、{棒|ぼう}で {電波|でんぱ}の {道|みち}を つくろう。'}</T></p><div className="nav"><button className="primary" onClick={start}>はじめる ▶</button><button className="secondary" onClick={()=>openStory('title')}><T>{'お{話|はなし}を {読|よ}む'}</T></button><button className="secondary" onClick={()=>go('about')}>あそびかた</button><button className="secondary" onClick={()=>go('adult')}><T>{'👪 おとなの {方|かた}へ'}</T></button><LabLink/></div></section>}
+ {screen==='intro'&&<section className="card page">{heading('このゲームの お{話|はなし}')}<p className="story"><T>{'ラジオの {音|おと}を {遠|とお}い {島|しま}まで とどけられるかな？'}</T></p><ol className="intro-steps"><li><T>{'{短|みじか}い {棒|ぼう}の {長|なが}さを かえる'}</T></li><li><T>{'{棒|ぼう}と {棒|ぼう}の {間|あいだ}を かえる'}</T></li><li><T>{'{島|しま}に {向|む}けて {電波|でんぱ}を とどける'}</T></li></ol><p className="help"><T>{'まちがえても だいじょうぶ。なんどでも ためせるよ。'}</T></p><div className="nav"><button className="primary" onClick={()=>openStory('play')}><T>{'お{話|はなし}へ ▶'}</T></button><button className="secondary" onClick={()=>{beginAudio();setScreen('play')}}>すぐに あそぶ</button></div></section>}
+ {screen==='story'&&<section className="card page"><p className="story"><T>{STORIES[story]}</T></p><div className="nav"><button className="secondary" disabled={story===0} onClick={()=>setStory(v=>Math.max(0,v-1))}>◀ もどる</button>{story<3?<button className="primary" onClick={()=>setStory(v=>Math.min(3,v+1))}>つぎへ ▶</button>:<button className="primary" onClick={()=>go(returnTo)}>{returnTo==='title'?'タイトルへ':'ためしてみる ▶'}</button>}<button className="secondary" onClick={()=>go(returnTo)}>スキップ</button></div></section>}
+ {screen==='play'&&<>
+ <div className="hud"><span><T>{'とどきやすさ'}</T></span><div className="meter" role="meter" aria-label="とどきやすさ" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(reading.receive*100)}><i style={{width:reading.receive*100+'%'}}/></div><span>{Math.round(reading.receive*100)}%</span></div>
+ <p className="score-note"><T>{'オレンジの {棒|ぼう}を うごかそう。{図|ず}は ゲーム{用|よう}の もけいだよ。'}</T></p>
+ <section className="card controls">
+ <label className="control"><span><T>{'{短|みじか}い {棒|ぼう}の {長|なが}さ'}</T></span><input aria-label="短い棒の長さ" type="range" min=".8" max="2.5" step=".1" value={params.length} onChange={e=>update('length',+e.target.value,520)}/><output>{params.length.toFixed(1)}</output></label>
+ <label className="control"><span><T>{'{棒|ぼう}の {間|あいだ}'}</T></span><input aria-label="棒の間隔" type="range" min=".6" max="2.6" step=".1" value={params.spacing} onChange={e=>update('spacing',+e.target.value,580)}/><output>{params.spacing.toFixed(1)}</output></label>
+ <div className="choice"><button aria-pressed={params.direction==='left'} className={params.direction==='left'?'primary':'secondary'} onClick={()=>update('direction','left',440)}><T>{'◀ {左|ひだり}'}</T></button><button aria-pressed={params.direction==='right'} className={params.direction==='right'?'primary':'secondary'} onClick={()=>update('direction','right',660)}><T>{'{右|みぎ} ▶'}</T></button></div></section>
+ <div className="nav"><button className="secondary" onClick={()=>openStory('play')}><T>{'お{話|はなし}'}</T></button><button className="primary" onClick={finish}>できた！</button></div></>}
+ {screen==='clear'&&<section className="card page">{heading(reading.success?'{電波|でんぱ}が とどいた！':'もうすこし！')}<p className="stars" aria-label={reading.stars+'つの星'}>{'★'.repeat(reading.stars)+'☆'.repeat(3-reading.stars)}</p><p className="story"><T>{reading.success?'{棒|ぼう}の {長|なが}さ・{間|あいだ}・{向|む}きを くふうできたね。':params.direction==='left'?'{島|しま}は {右|みぎ}に あるよ。{向|む}きを かえてみよう。':'オレンジの {棒|ぼう}の {長|なが}さと {間|あいだ}を かえてみよう。'}</T></p><p className="help"><T>{'とどきやすさ：' + Math.round(reading.receive*100)+'%'}</T></p><div className="nav"><button className="primary" onClick={()=>go('play')}>つづけて ためす</button><button className="secondary" onClick={retry}>もういちど あそぶ</button><button className="secondary" onClick={()=>go('learn')}><T>{'{今日|きょう}の {発見|はっけん}'}</T></button><LabLink/></div></section>}
+ {screen==='learn'&&<section className="card page">{heading('{今日|きょう}の {発見|はっけん}')}<div className="readable"><p><T>{'{金属|きんぞく}の {棒|ぼう}を ならべると、{電波|でんぱ}が つよく {進|すす}む {方向|ほうこう}を くふうできるよ。'}</T></p><p><T>{'{短|みじか}い {棒|ぼう}の {長|なが}さや {間|あいだ}には、ちょうどよい {組|く}み{合|あ}わせが あるよ。'}</T></p><p><T>{'ゲームの {数|かず}は たんいのない もけいで、{本物|ほんもの}の アンテナの せいのうを {計算|けいさん}したものではないよ。'}</T></p></div><div className="small"><T>{'{出典|しゅってん}・{参考|さんこう}'}</T>：<a href="https://www.museum.tohoku.ac.jp/center/aobayama-east/aobayama-e-038.html" target="_blank" rel="noopener noreferrer"><T>{'{東北大学|とうほくだいがく}「{八木|やぎ}・{宇田|うだ}アンテナ」'}</T></a></div><div className="nav"><button className="primary" onClick={retry}>もういちど あそぶ</button><button className="secondary" onClick={()=>go('clear')}>もどる</button><LabLink/></div></section>}
+ {screen==='adult'&&<section className="card page readable">{heading('おとなの {方|かた}へ')}<p><T>{'{題材|だいざい}：{八木|やぎ}・{宇田|うだ}アンテナ。{沖縄|おきなわ}の {島|しま}を むすぶ {通信|つうしん}を {考|かんが}える {創作|そうさく}の お{話|はなし}です。'}</T></p><p><T>{'{学|まな}び：{棒|ぼう}の {長|なが}さ、{間|あいだ}、{向|む}きを {変|か}え、{数値|すうち}と {図|ず}を {比|くら}べる {理科|りか}の {体験|たいけん}。{実際|じっさい}の {電波|でんぱ}を そのまま {計算|けいさん}するものではありません。'}</T></p><p><T>{'{声|こえ}かけ：「どこを {変|か}えたら、{島|しま}まで とどきやすくなった？」「{同|おな}じ {向|む}きでも {棒|ぼう}の {長|なが}さで {変|か}わったかな？」'}</T></p><div className="nav"><button className="primary" onClick={()=>go('title')}>もどる</button></div></section>}
+ {screen==='about'&&<section className="card page">{heading('あそびかた')}<ol className="intro-steps"><li><T>{'オレンジの {短|みじか}い {棒|ぼう}の {長|なが}さを かえる'}</T></li><li><T>{'{棒|ぼう}と {棒|ぼう}の {間|あいだ}を かえる'}</T></li><li><T>{'{左|ひだり}・{右|みぎ}の ボタンで {向|む}きを かえる'}</T></li><li><T>{'{島|しま}の とどきやすさを {見|み}て、「できた！」を おす'}</T></li></ol><div className="nav"><button className="primary" onClick={()=>go('title')}>もどる</button></div></section>}
+ </main>;
 }
-function About({close}){return <div className="dialog"><div className="card"><h2>あそびかた</h2><p className="story">① ぼうの ながさを かえる<br/>② ぼうの あいだを かえる<br/>③ でんぱを おくる ほうこうを えらぶ<br/>④ みぎの <R>島</R>へ <R>電波</R>が とどくか <R>見</R>る</p><p className="help">ゲームの なかの でんぱは、まなびやすくするための かんたんな あらわし方だよ。</p><button className="primary" onClick={close}>わかった</button></div></div>}
 ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
 </script></body></html>
