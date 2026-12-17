@@ -76,3 +76,15 @@
 - 実機QAを行うには検証ブランチを独立の検証URL（開発中・非表示・noindex）へ配信する方法を確定する。現行ライブURLは修正前。mainへの反映や正式公開は承認前に行わない。
 
 判定：G1/G2の一部合格、G3〜G6保留。正式公開不可。
+
+
+## 2026-12-17 独立iPhone実機検証URLの配信（ユーザー承認済み・正式公開ではない）
+
+- ゲーム：https://lab.alpaca-school.okinawa/radio-wave-road-qa/
+- 3D：https://lab.alpaca-school.okinawa/shared/characters/chinen-qa-v2/
+- QAブランチの修正版HTMLを同じ階層の独立フォルダへコピーし、検証版表示だけ追加。両ページ noindex,nofollow。URLを知る人はアクセス可能（認可ではない）。共通ライブラリ・共通キャラクターは既存資産を参照し、改変なし。
+- main 追加コミット: 2d2dfa5db330a9a303f009449c5d7ed885c86faa（ゲーム）、35794412a47e17236ca284327d42d709be736a0a（3D）。既存 radio-wave-road/index.html、GAME_CONFIG.json、shared/characters/chinen-qa/index.html、一覧 index.html のblob SHAが配信前後で同一であることを確認。Google Sheets変更なし、追加の一覧カードなし。
+- Pages run 49943077112: success（head 35794412a47e17236ca284327d42d709be736a0a）。両ページHTTP 200、ライブ取得HTMLがGitHub追加内容に一致（末尾改行差を除く）、noindex確認。検証版タイトル＋出典/共通資産パスを保持。
+- ロジック試験を配信用HTMLでも再実行し成功。3Dモジュール構文検査成功。
+- クラウドChromeでゲームの導入→操作→左方向変更（59%→7%）→ミュート表示→未達成「もうすこし！」星1→再挑戦（59%に復帰）を確認。WebGLなしのため2D図が表示され、操作可能。実音と3Dモデル描画はiPhone実機待ち。画面8サイズの回帰、Security Gate、実機の全ポーズは未完。
+- 正式公開は承認まで保留。独立検証ページ以外のmainへの修正反映・公開設定変更・一覧とSheetsの更新は禁止。検証後にQAブランチを採用するか人間が判断する。
