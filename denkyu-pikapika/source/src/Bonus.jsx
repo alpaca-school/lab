@@ -11,7 +11,6 @@ const CHIP = { x: 30, y: 190, w: 300, h: 130 }
 const JX = 180 // つなぎめの中心
 const GOAL = 12 // であう回数（仮設定）
 const CX = 180, CY = 255
-const FIRE = { x: 85, y: 130 }
 const LAMP = { x: 285, y: 108 } // となりの ランプ：ひかりの つぶが とどくと あかるくなる
 const PH_GAIN = 0.1 // つぶ1つで ふえる あかるさ（仮設定）
 const LAMP_DECAY = 0.8
@@ -89,17 +88,14 @@ function step(S, dt, hold, sfx) {
   S.progress = Math.min(1, S.count / GOAL)
 }
 
-function roomRadius(S) {
-  const led = 20 + S.progress * 270 + S.ledLight * 40 + S.lamp * 30
-  return Math.max(led, S.mode === 'bulb' ? 20 + S.bulbLight * 90 : 0)
-}
-function fireAlpha(S) { return clamp((roomRadius(S) - Math.hypot(FIRE.x - CX, FIRE.y - CY)) / 40, 0, 1) }
+function roomRadius(S) { return 40 + S.lamp * 300 } // ランプが あかるいほど へやも あかるい
 
-function face(ctx, x, y, r, c1, c2, wait) {
-  ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fillStyle = c1; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = c2; ctx.stroke()
-  ctx.fillStyle = '#1b2442'
-  ctx.beginPath(); ctx.arc(x - r * 0.33, y - r * 0.1, r * 0.13, 0, 6.283); ctx.arc(x + r * 0.33, y - r * 0.1, r * 0.13, 0, 6.283); ctx.fill()
-  ctx.beginPath(); ctx.arc(x, y + r * 0.15, r * 0.3, 0.15 * Math.PI, 0.85 * Math.PI); ctx.lineWidth = 1.5; ctx.strokeStyle = '#1b2442'; ctx.stroke()
+function face(ctx, x, y, r, wait) {
+  // ステージの でんしくんと おなじ 真顔
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fillStyle = '#ffe14a'; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = '#d29a00'; ctx.stroke()
+  ctx.fillStyle = '#4a2c10'
+  ctx.beginPath(); ctx.arc(x - r * 0.35, y - r * 0.22, r * 0.15, 0, 7); ctx.arc(x + r * 0.35, y - r * 0.22, r * 0.15, 0, 7); ctx.fill()
+  ctx.fillRect(x - r * 0.29, y + r * 0.27, r * 0.58, Math.max(1, r * 0.16))
   if (wait) { ctx.beginPath(); ctx.arc(x, y, r + 4, 0, 6.283); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.5; ctx.stroke() }
 }
 
@@ -129,19 +125,6 @@ function drawScene(ctx, S, t) {
     ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.stroke()
     ctx.fillStyle = '#8a93b8'; ctx.beginPath(); ctx.roundRect(LAMP.x - 11, LAMP.y + 19, 22, 11, 3); ctx.fill()
     ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillText('ランプ', LAMP.x, LAMP.y + 44)
-  }
-  // ホタル
-  const fa = fireAlpha(S)
-  if (fa > 0.02) {
-    const bob = Math.sin(t * 3) * 3
-    ctx.globalAlpha = fa
-    const gl = ctx.createRadialGradient(FIRE.x, FIRE.y + bob, 2, FIRE.x, FIRE.y + bob, 34)
-    gl.addColorStop(0, 'rgba(230,255,120,.9)'); gl.addColorStop(1, 'rgba(230,255,120,0)')
-    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(FIRE.x, FIRE.y + bob, 34, 0, 6.283); ctx.fill()
-    ctx.fillStyle = '#3a3320'; ctx.beginPath(); ctx.ellipse(FIRE.x, FIRE.y + bob - 4, 8, 6, 0, 0, 6.283); ctx.fill()
-    ctx.fillStyle = '#f4ff7a'; ctx.beginPath(); ctx.ellipse(FIRE.x, FIRE.y + bob + 6, 9, 8, 0, 0, 6.283); ctx.fill()
-    ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.ellipse(FIRE.x - 10, FIRE.y + bob - 2, 8, 4, -0.5, 0, 6.283); ctx.ellipse(FIRE.x + 10, FIRE.y + bob - 2, 8, 4, 0.5, 0, 6.283); ctx.fill()
-    ctx.globalAlpha = 1
   }
   // ---- チップ ----
   const { x, y, w, h } = CHIP
@@ -174,12 +157,12 @@ function drawScene(ctx, S, t) {
     }
   }
   // でんし・あな
-  for (const e of S.e) face(ctx, e.x, e.y + (e.wait ? Math.sin(t * 9 + e.ph) * 1.5 : 0), 9, '#ffe14a', '#a97b00', e.wait)
+  for (const e of S.e) face(ctx, e.x, e.y + (e.wait ? Math.sin(t * 9 + e.ph) * 1.5 : 0), 9, e.wait)
   if (led) for (const hh of S.h) {
     const yy = hh.y + (hh.wait ? Math.sin(t * 9 + hh.ph) * 1.5 : 0)
     ctx.beginPath(); ctx.arc(hh.x, yy, 9, 0, 6.283); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fill()
     ctx.setLineDash([3, 3]); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([])
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hh.x - 3, yy - 1, 1.5, 0, 6.283); ctx.arc(hh.x + 3, yy - 1, 1.5, 0, 6.283); ctx.fill()
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hh.x - 3.2, yy - 2, 1.4, 0, 6.283); ctx.arc(hh.x + 3.2, yy - 2, 1.4, 0, 6.283); ctx.fill(); ctx.fillRect(hh.x - 2.6, yy + 2.4, 5.2, 1.4)
     if (hh.wait) { ctx.beginPath(); ctx.arc(hh.x, yy, 13, 0, 6.283); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.5; ctx.stroke() }
   }
   // ひかりのつぶ
@@ -219,7 +202,7 @@ export default function Bonus({ sound, setSound, onExit, onFinish, onCollected }
   const started = useRef(false)
   const soundRef = useRef(sound)
   const clearRef = useRef(false)
-  const fireTaken = useRef(false)
+  const doneRef = useRef(false)
   soundRef.current = sound
 
   useEffect(() => {
@@ -243,6 +226,14 @@ export default function Bonus({ sound, setSound, onExit, onFinish, onCollected }
       const c = canvasEl.current
       if (c) {
         step(S.current, dt, holdIds.current.size > 0 || keyHold.current, sfx)
+        if (!doneRef.current && S.current.mode === 'led' && S.current.count >= GOAL) {
+          doneRef.current = true
+          setTimeout(() => {
+            if (soundRef.current) [660, 830, 990, 1320].forEach((f, k) => tone(f, 0.18, 'triangle', 0.06, k * 0.09))
+            try { navigator.vibrate && navigator.vibrate(40) } catch { /* noop */ }
+            clearRef.current = true; setFound(true); setClear(true)
+          }, 900)
+        }
         const ctx = c.getContext('2d')
         ctx.setTransform(c.width / W, 0, 0, c.width / W, 0, 0)
         drawScene(ctx, S.current, time)
@@ -281,12 +272,6 @@ export default function Bonus({ sound, setSound, onExit, onFinish, onCollected }
     if (y >= 500) {
       try { stageEl.current.setPointerCapture(e.pointerId) } catch { /* noop */ }
       holdIds.current.add(e.pointerId); started.current = true
-    } else if (!fireTaken.current && fireAlpha(S.current) > 0.6 && Math.hypot(x - FIRE.x, y - FIRE.y) < 40) {
-      fireTaken.current = true
-      if (soundRef.current) [660, 830, 990, 1320].forEach((f, i) => tone(f, 0.18, 'triangle', 0.06, i * 0.09))
-      try { navigator.vibrate && navigator.vibrate(40) } catch { /* noop */ }
-      onCollected && onCollected('firefly')
-      setTimeout(() => { clearRef.current = true; setFound(true); setClear(true) }, 700)
     }
   }
   const onUp = (e) => { holdIds.current.delete(e.pointerId) }
@@ -321,7 +306,7 @@ export default function Bonus({ sound, setSound, onExit, onFinish, onCollected }
           <div className="dk-ov clear" onPointerDown={stop}>
             <div className="dk-card">
               <div className="dk-big">✨</div>
-              <div className="dk-h1">みつけた！ ホタル</div>
+              <div className="dk-h1">ランプが ぴかぴか！</div>
               <div className="dk-t">LEDは でんしと あなが<br />つなぎめで であって ひかりに なるよ！</div>
               <div className="dk-sub">{tried.bulb ? 'でんきゅうは ねつが たまってから ひかったね。くらべて みた！ ✓' : 'でんきゅうは どうだったかな？ くらべて みよう！'}</div>
               <button className="dk-btn" onClick={() => onFinish()}>ぜんぶ おわり ▶</button>

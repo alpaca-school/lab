@@ -78,6 +78,8 @@ async def main():
             await audit('play4_empty')
             await click_text('もういちど'); await pg.wait_for_timeout(200)
             await click_text('LED', True); await hold(2.0); await audit('play4_led')
+            x1, y1 = P(180, 565); await pg.mouse.move(x1, y1); await pg.mouse.down(); await pg.wait_for_timeout(1500)
+            await pg.screenshot(path=f'{OUT}/{w}x{h}_led_inside.png'); await pg.mouse.up()
             await find(280, 372, 2.0); await audit('clear4')
             await click_text('ボーナスへ'); await pg.wait_for_timeout(500)
             # --- ボーナス：LEDで であう → ホタルを みつける → でんきゅうと くらべる
@@ -87,10 +89,10 @@ async def main():
             await pg.screenshot(path=f'{OUT}/{w}x{h}_bonus_lamp_high.png'); await pg.mouse.up()
             await audit('bonus_led_mid')
             await hold(4.0)
-            await tap(85, 130); await pg.wait_for_timeout(1200)
-            if not await pg.get_by_text('みつけた').count():
-                await hold(4.0); await tap(85, 130); await pg.wait_for_timeout(1200)
-            if not await pg.get_by_text('みつけた').count(): problems.append(f'{w}x{h}: ボーナスで ホタルを みつけられなかった')
+            await pg.wait_for_timeout(1500)
+            if not await pg.get_by_text('ぴかぴか').count():
+                await hold(4.0); await pg.wait_for_timeout(1500)
+            if not await pg.get_by_text('ぴかぴか').count(): problems.append(f'{w}x{h}: ボーナスが クリアしなかった')
             await audit('bonus_clear')
             await click_text('でんきゅうで くらべる'); await pg.wait_for_timeout(300)
             await hold(2.0); await audit('bonus_bulb')

@@ -5,7 +5,7 @@ import { T, Scroll, Screen } from './labui.jsx';
 import { setSoundOn, unlockAudio } from './sfx.js';
 
 const LAB_URL = 'https://lab.alpaca-school.okinawa/';
-const ITEM_LIST = [['gecko', '🦎', 'ヤモリ'], ['shell', '🐚', 'かいがら'], ['shisa', '🦁', 'シーサー'], ['crab', '🦀', 'カニ'], ['firefly', '✨', 'ホタル']];
+const ITEM_LIST = [['gecko', '🦎', 'ヤモリ'], ['shell', '🐚', 'かいがら'], ['shisa', '🦁', 'シーサー'], ['crab', '🦀', 'カニ']];
 
 /* ===== 出典・参考文献（検索結果の本文で内容を確かめたものだけ） ===== */
 const SOURCES = [
