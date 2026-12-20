@@ -30,11 +30,13 @@ export const sfx = {
   light: () => tone(600, 0.1, 'sine', 0.05),
   no: () => tone(240, 0.22, 'sine', 0.06, 0, -50),
   good: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.2, 'triangle', 0.08, i * 0.09)),
+  found: (n = 1) => { const b = [1, 1.122, 1.26][Math.min(Math.max(n, 1), 3) - 1]; [523, 659, 784, 1046, 1318, 1568, 2093].forEach((f, i) => tone(f * b, 0.34, 'triangle', 0.085, i * 0.07)); tone(130 * b, 0.6, 'sine', 0.14, 0, -30); tone(2637 * b, 0.5, 'sine', 0.04, 0.5); },
+  arrive: () => { [392, 523, 659, 784].forEach((f, i) => tone(f, 0.25, 'triangle', 0.08, i * 0.12)); [523, 659, 784].forEach((f) => tone(f, 1.1, 'sine', 0.05, 0.55)); tone(1046, 0.9, 'triangle', 0.06, 0.6); },
   big: () => [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => tone(f, 0.28, 'triangle', 0.08, i * 0.1)),
 };
 
 // BGM：Web Audioだけで鳴らす（外部素材なし）
-let bgmTimer = null, bgmStep = 0, bgmNext = 0;
+let bgmTimer = null, bgmStep = 0, bgmNext = 0, bgmLen = 0.5, bgmLevel = 0;
 const SCALE = [392, 440, 523.25, 587.33, 659.25, 784, 880];
 const PAT = [0, 2, 4, 2, 3, 2, 1, 2, 0, 2, 4, 5, 4, 3, 2, 1];
 const note = (f, t, d, vol) => {
@@ -47,17 +49,19 @@ export const bgm = {
   start() {
     if (bgmTimer) return;
     try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { return; }
-    bgmStep = 0; bgmNext = AC.currentTime + 0.1;
+    bgmStep = 0; bgmNext = AC.currentTime + 0.1; bgmLen = 0.5; bgmLevel = 0;
     bgmTimer = setInterval(() => {
       while (bgmNext < AC.currentTime + 0.4) {
         if (!MUTED) {
           const i = PAT[bgmStep % PAT.length];
           note(SCALE[i], bgmNext, 0.7, 0.025);
           if (bgmStep % 4 === 0) note(SCALE[i] / 2, bgmNext, 1.4, 0.03);
+          if (bgmLevel > 0.5) note(SCALE[i] * 2, bgmNext + bgmLen / 2, 0.3, 0.014);
         }
-        bgmNext += 0.5; bgmStep++;
+        bgmNext += bgmLen; bgmStep++;
       }
     }, 150);
   },
+  intensity(x) { bgmLevel = Math.min(1, Math.max(0, x)); bgmLen = 0.5 - 0.2 * bgmLevel; },
   stop() { if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } },
 };

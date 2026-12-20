@@ -89,4 +89,23 @@ rt{font-size:.5em;font-weight:700}
 .e-card{width:100%;background:#fff;border-radius:4cqw;padding:3cqw 4cqw;margin-top:2.4cqw;box-shadow:0 .9cqw 0 rgba(0,0,0,.1);font-weight:800;font-size:4.2cqw;line-height:1.7}
 .e-line span{margin-right:2cqw}
 .e-stats{margin-top:3cqw;font-size:7cqw;text-align:center}.e-stats small{display:block;font-size:3.5cqw;font-weight:800;color:#456}
-.ending .row{width:100%;margin-top:4cqw}
+.ending .row{width:100%;margin-top:4cqw}/* ===== 盛り上がり演出 ===== */
+.reveal{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:flex-start;padding-top:13cqw;flex-direction:column;pointer-events:none;overflow:hidden}
+.rv-flash{position:absolute;inset:0;background:radial-gradient(circle,#fff 0%,rgba(255,255,200,.85) 28%,rgba(79,209,139,.35) 58%,transparent 76%);animation:rvflash 1.7s ease-out forwards}
+@keyframes rvflash{0%{opacity:0;transform:scale(.2)}15%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1.6)}}
+.rv-rays{position:absolute;width:180cqw;height:180cqw;left:50%;top:50%;margin:-90cqw 0 0 -90cqw;background:repeating-conic-gradient(rgba(255,255,255,.6) 0 8deg,transparent 8deg 24deg);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 55%);mask-image:radial-gradient(circle,#000 0,transparent 55%);animation:rvspin 1.7s linear forwards,rvfade 1.7s forwards}
+@keyframes rvspin{to{transform:rotate(60deg)}}
+@keyframes rvfade{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+.rv-gem{position:relative;animation:rvgem 1.7s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes rvgem{0%{transform:scale(.1) rotate(-200deg);opacity:0}30%{transform:scale(1.25) rotate(10deg);opacity:1}55%{transform:scale(1) rotate(0)}85%{opacity:1}100%{transform:scale(1.1);opacity:0}}
+.rv-t{position:relative;font-size:9.5cqw;font-weight:900;color:#fff;text-shadow:0 .8cqw 0 #0d4a32,0 0 4cqw #4fd18b;margin-top:1cqw;animation:rvt 1.7s forwards}
+.rv-n{position:relative;font-size:6cqw;font-weight:900;color:#ffe066;text-shadow:0 .5cqw 0 #6b4a00;animation:rvt 1.7s forwards}
+@keyframes rvt{0%{transform:scale(.5);opacity:0}25%{transform:scale(1.2);opacity:1}45%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}
+.cel-s{margin:4cqw 6cqw 0;font-size:4.3cqw;font-weight:800;line-height:1.7;color:#fff;text-shadow:0 .4cqw 0 rgba(0,0,0,.35)}
+.arrive{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(255,252,230,.96) 0,rgba(255,236,170,.9) 70%);animation:fin .4s}
+.arrive-box{text-align:center;padding:0 6cqw;animation:pop .6s}
+.arrive-t{white-space:nowrap;font-size:7.2cqw;font-weight:900;color:#8a4b12;text-shadow:0 .6cqw 0 rgba(255,255,255,.9)}
+.arrive-s{font-size:4.6cqw;font-weight:800;color:#3b2a14;line-height:1.8;margin-top:3.5cqw}
+.arrive-n{font-size:3.3cqw;color:#6b5a40;margin-top:3.5cqw;line-height:1.5}
+.arrive-go{margin-top:5cqw;font-size:3.6cqw;font-weight:800;color:#8a4b12;animation:blinkgo 1.2s infinite}
+@keyframes blinkgo{50%{opacity:.35}}
