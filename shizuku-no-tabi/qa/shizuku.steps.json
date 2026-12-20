@@ -1,0 +1,112 @@
+{
+ "file": "/home/claude/lab/shizuku-no-tabi/index.html",
+ "more_hint": ".more.show",
+ "start_wait": 1500,
+ "steps": [
+  {
+   "check": "title"
+  },
+  {
+   "click": ".title-content button:has-text('はじめる')"
+  },
+  {
+   "check": "intro"
+  },
+  {
+   "click": ".nav-sticky .btn-primary"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "check": "play1"
+  },
+  {
+   "eval": "async()=>{await (()=>{const g=window.__game._debug; const d=g.d; window.__bot=setInterval(()=>{\n  g.ptr.down=true; const rise=g.S.mode==='rise'; let best=null,bd=1e9;\n  for(const f of g.friends){ if(!f.alive) continue; const dy=(rise? d.y-f.y : f.y-d.y); if(dy<-5||dy>260) continue; const dd=Math.abs(f.x-d.x)+dy*0.3; if(dd<bd){bd=dd;best=f;} }\n  for(const o of g.orbs){ if(o.got) continue; const dy=(rise? d.y-o.y : o.y-d.y); if(dy<-5||dy>300) continue; const dd=Math.abs(o.x-d.x)+dy*0.2-60; if(dd<bd){bd=dd;best=o;} }\n  g.ptr.x = best? best.x : 180;\n  if(rise && d.vy>-60) d.vy=-300;\n  if(document.querySelector('.sz-banner')) window.__game.dismiss();\n},50);})(); await new Promise(r=>{const t=setInterval(()=>{if(document.querySelector('.sz-stampbig')){clearInterval(t);clearInterval(window.__bot);r();}},300);setTimeout(()=>{clearInterval(window.__bot);r();},60000);});}"
+  },
+  {
+   "wait": 600
+  },
+  {
+   "check": "result1"
+  },
+  {
+   "click": ".nav-sticky .btn-primary"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "async()=>{await (()=>{const g=window.__game._debug; const d=g.d; window.__bot=setInterval(()=>{\n  g.ptr.down=true; const rise=g.S.mode==='rise'; let best=null,bd=1e9;\n  for(const f of g.friends){ if(!f.alive) continue; const dy=(rise? d.y-f.y : f.y-d.y); if(dy<-5||dy>260) continue; const dd=Math.abs(f.x-d.x)+dy*0.3; if(dd<bd){bd=dd;best=f;} }\n  for(const o of g.orbs){ if(o.got) continue; const dy=(rise? d.y-o.y : o.y-d.y); if(dy<-5||dy>300) continue; const dd=Math.abs(o.x-d.x)+dy*0.2-60; if(dd<bd){bd=dd;best=o;} }\n  g.ptr.x = best? best.x : 180;\n  if(rise && d.vy>-60) d.vy=-300;\n  if(document.querySelector('.sz-banner')) window.__game.dismiss();\n},50);})(); await new Promise(r=>{const t=setInterval(()=>{if(document.querySelector('.sz-stampbig')){clearInterval(t);clearInterval(window.__bot);r();}},300);setTimeout(()=>{clearInterval(window.__bot);r();},60000);});}"
+  },
+  {
+   "wait": 600
+  },
+  {
+   "check": "result2"
+  },
+  {
+   "click": ".nav-sticky .btn-primary"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "check": "play3"
+  },
+  {
+   "eval": "async()=>{await (()=>{const g=window.__game._debug; const d=g.d; window.__bot=setInterval(()=>{\n  g.ptr.down=true; const rise=g.S.mode==='rise'; let best=null,bd=1e9;\n  for(const f of g.friends){ if(!f.alive) continue; const dy=(rise? d.y-f.y : f.y-d.y); if(dy<-5||dy>260) continue; const dd=Math.abs(f.x-d.x)+dy*0.3; if(dd<bd){bd=dd;best=f;} }\n  for(const o of g.orbs){ if(o.got) continue; const dy=(rise? d.y-o.y : o.y-d.y); if(dy<-5||dy>300) continue; const dd=Math.abs(o.x-d.x)+dy*0.2-60; if(dd<bd){bd=dd;best=o;} }\n  g.ptr.x = best? best.x : 180;\n  if(rise && d.vy>-60) d.vy=-300;\n  if(document.querySelector('.sz-banner')) window.__game.dismiss();\n},50);})(); await new Promise(r=>{const t=setInterval(()=>{if(document.querySelector('.sz-stampbig')){clearInterval(t);clearInterval(window.__bot);r();}},300);setTimeout(()=>{clearInterval(window.__bot);r();},60000);});}"
+  },
+  {
+   "wait": 600
+  },
+  {
+   "check": "result3"
+  },
+  {
+   "click": ".nav-sticky .btn-primary"
+  },
+  {
+   "check": "final"
+  },
+  {
+   "click": "button[aria-label='タイトルへ戻る']"
+  },
+  {
+   "click": "button:has-text('おとなの')"
+  },
+  {
+   "check": "adult"
+  },
+  {
+   "click": ".nav-sticky .btn-primary"
+  },
+  {
+   "click": "button:has-text('せつめい')"
+  },
+  {
+   "check": "help"
+  },
+  {
+   "click": ".lab-story-foot button"
+  },
+  {
+   "click": "button:has-text('ステージを えらぶ')"
+  },
+  {
+   "check": "select"
+  },
+  {
+   "click": "button:has-text('ずかん')"
+  },
+  {
+   "check": "zukan"
+  },
+  {
+   "click": "button[aria-label='タイトルへ戻る']"
+  },
+  {
+   "check": "title2"
+  }
+ ]
+}

@@ -43,7 +43,7 @@ export function createGame(canvas, S0, cb, known){
     if(dist>=minD) return false;
     if(s.type==='mud'){
       if(d.size>=BREAK_SIZE){ s.broken=true; shake=0.5; SFX.brk(); burst(px,py,40,'#b79a82',260); burst(px,py,20,'#7ec8ff',200); showToast('ばきっ!'); return false; }
-      if(hintCool<=0){ showToast('もっと なかまを あつめよう!'); hintCool=3; }
+      if(hintCool<=0){ showToast('もっと なかまを あつめよう！'); hintCool=3; }
     }
     if(dist<0.001){ nx=0; ny=-1; dist=1; } else { nx/=dist; ny/=dist; }
     d.x+=nx*(minD-dist); d.y+=ny*(minD-dist);
@@ -102,7 +102,7 @@ export function createGame(canvas, S0, cb, known){
       if(dist<80&&dist>1){ o.x+=dx/dist*90*dt; o.y+=dy/dist*90*dt; }
       if(dist<d.r+18){ o.got=true; orbCount++; SFX.orb(); burst(o.x,o.y,24,'#ffe066',200); cb.onHud({size:d.size,orbs:orbCount});
         const isNew=!known.has(o.id); cb.onOrb(o.id);
-        if(isNew){ banner=o; bannerT=0; cb.onBanner({id:o.id,title:o.title,text:o.text}); } else showToast('★ みつけた! '+o.title);
+        if(isNew){ banner=o; bannerT=0; cb.onBanner({id:o.id,title:o.title,text:o.text}); } else showToast('★ みつけた！');
       }
     }
     // ゴール
@@ -160,8 +160,8 @@ export function createGame(canvas, S0, cb, known){
       // 泥岩のおび
       const mb=S.bars.find(b=>b.type==='mud'); ctx.globalAlpha=mb&&mb.broken?0.3:1; ctx.fillStyle='#7a6757'; ctx.fillRect(0,1190,300,150);
       ctx.fillStyle='#6b5546'; for(let i=0;i<14;i++){ ctx.fillRect(10+i*21,1215+(i%3)*30,14,3); } ctx.globalAlpha=1;
-      ctx.fillStyle='#fff8'; ctx.font='bold 11px sans-serif'; ctx.fillText('泥岩 (みずを とおしにくい)',10,1322); }
-    if(S.id===1){ ctx.fillStyle='#fff8'; ctx.font='bold 11px sans-serif'; ctx.fillText('かたい岩',10,812); ctx.fillText('土',330,350); }
+      ctx.fillStyle='#fff8'; ctx.font='bold 11px sans-serif'; ctx.fillText('でいがん (みずを とおしにくい)',10,1322); }
+    if(S.id===1){ ctx.fillStyle='#fff8'; ctx.font='bold 11px sans-serif'; ctx.fillText('かたい いわ',10,812); ctx.fillText('つち',326,350); }
     if(S.id===3){ // 太陽
       ctx.fillStyle='#ffe066'; ctx.beginPath(); ctx.arc(300,60+0,34,0,6.3); ctx.fill(); ctx.strokeStyle='#ffe066aa'; ctx.lineWidth=4;
       for(let i=0;i<12;i++){ const a=i/12*6.283+time*0.3; ctx.beginPath(); ctx.moveTo(300+Math.cos(a)*42,60+Math.sin(a)*42); ctx.lineTo(300+Math.cos(a)*56,60+Math.sin(a)*56); ctx.stroke(); }

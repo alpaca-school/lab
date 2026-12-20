@@ -15,7 +15,7 @@ BOT = """()=>{const g=window.__game._debug; const d=g.d; window.__bot=setInterva
   for(const o of g.orbs){ if(o.got) continue; const dy=(rise? d.y-o.y : o.y-d.y); if(dy<-5||dy>300) continue; const dd=Math.abs(o.x-d.x)+dy*0.2-60; if(dd<bd){bd=dd;best=o;} }
   g.ptr.x = best? best.x : 180;
   if(rise && d.vy>-60) d.vy=-300;
-  if(document.querySelector('.banner')) window.__game.dismiss();
+  if(document.querySelector('.sz-banner')) window.__game.dismiss();
 },50);}"""
 launch = dict(executable_path='/usr/bin/google-chrome', args=['--no-sandbox']) if os.path.exists('/usr/bin/google-chrome') else {}
 res = {'errors': [], 'stages': {}, 'sizes': {}}
@@ -32,18 +32,18 @@ with sync_playwright() as p:
             pg.screenshot(path=f'{OUT}/title.png')
             for sid in (1,2,3):
                 pg.goto('file://'+HTML); pg.wait_for_timeout(200)
-                pg.click('text=ステージを えらぶ'); pg.click('.card >> nth=%d'%(sid-1)); pg.wait_for_timeout(500)
+                pg.click('text=ステージを えらぶ >> nth=0'); pg.click('.sz-stage >> nth=%d'%(sid-1)); pg.wait_for_timeout(500)
                 pg.screenshot(path=f'{OUT}/s{sid}_start.png')
                 pg.evaluate(BOT)
                 done=False
                 for i in range(15):
                     pg.wait_for_timeout(2000)
-                    if pg.query_selector('.stampbig'): done=True; break
+                    if pg.query_selector('.sz-stampbig'): done=True; break
                 pg.screenshot(path=f'{OUT}/s{sid}_end.png')
-                res['stages'][sid] = {'cleared': done, 'result': pg.inner_text('.screen h1') if done else None}
+                res['stages'][sid] = {'cleared': done, 'result': pg.inner_text('.reading-card h2') if done else None}
         else:
-            pg.click('text=ステージを えらぶ'); pg.click('.card >> nth=0'); pg.wait_for_timeout(800)
-            res['sizes'][f'{w}x{h}']['hud_overflow'] = pg.evaluate("()=>{const e=document.querySelector('.hud');return e.scrollWidth>e.clientWidth+1}")
+            pg.click('text=ステージを えらぶ >> nth=0'); pg.click('.sz-stage >> nth=0'); pg.wait_for_timeout(800)
+            res['sizes'][f'{w}x{h}']['hud_overflow'] = pg.evaluate("()=>{const e=document.querySelector('.sz-hud');return e.scrollWidth>e.clientWidth+1}")
             pg.screenshot(path=f'{OUT}/s1_{w}x{h}.png')
         pg.context.close()
     b.close()

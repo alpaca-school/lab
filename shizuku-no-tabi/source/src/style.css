@@ -1,37 +1,48 @@
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;background:#0d2a40;overflow:hidden;font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic","Meiryo",sans-serif;color:#fff;touch-action:none}
-#root{height:100%;display:flex;justify-content:center}
-.app{position:relative;width:100%;max-width:480px;height:100%;overflow:hidden;background:#123}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.hud{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;display:flex;align-items:center;gap:8px;pointer-events:none;background:linear-gradient(#0008,#0000)}
-.hud .name{font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;text-shadow:0 1px 3px #000a;flex:1}
-.pill{background:#0006;border-radius:99px;padding:4px 10px;font-size:13px;font-weight:700;white-space:nowrap}
-.btn{pointer-events:auto;border:0;border-radius:16px;padding:12px 18px;font:inherit;font-weight:800;font-size:17px;color:#063;background:#fff;box-shadow:0 4px 0 #0003;cursor:pointer}
-.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #0003}
-.btn.sub{background:#ffffff33;color:#fff;box-shadow:none}
-.btn.small{padding:6px 12px;font-size:13px;border-radius:12px}
-.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:linear-gradient(#1b6fa8,#0c2f4d 60%,#3b2a1e)}
-.screen h1{font-size:34px;margin:0;text-shadow:0 3px 0 #0005;line-height:1.2}
-.screen p{margin:0;font-size:14px;opacity:.9;line-height:1.6}
-.card{width:100%;background:#ffffff1f;border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;border:2px solid #ffffff33;color:#fff;font:inherit}
-.card:active{background:#ffffff38}
-.card .em{font-size:34px}
-.card b{font-size:17px;display:block}
-.card small{opacity:.85;font-size:12px}
-.stamps{font-size:20px;letter-spacing:2px}
-.banner{position:absolute;left:12px;right:12px;bottom:calc(24px + env(safe-area-inset-bottom));background:#fffffff0;color:#234;border-radius:20px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 0 #0004;pointer-events:none;animation:pop .25s ease-out}
-.banner .al{font-size:40px}
-.banner b{display:block;font-size:16px;color:#0a6}
-.banner span{font-size:14px;line-height:1.5}
-.banner i{font-size:11px;opacity:.6;display:block;margin-top:2px;font-style:normal}
-@keyframes pop{from{transform:translateY(30px) scale(.9);opacity:0}to{transform:none;opacity:1}}
-.hint{position:absolute;left:0;right:0;top:34%;text-align:center;pointer-events:none;font-weight:800;font-size:20px;text-shadow:0 2px 6px #000a;animation:fl 1.6s ease-in-out infinite}
-.hint small{display:block;font-size:14px;margin-top:6px;opacity:.95}
-@keyframes fl{50%{transform:translateX(18px)}}
-.toast{position:absolute;left:0;right:0;top:80px;text-align:center;pointer-events:none;font-weight:800;font-size:18px;text-shadow:0 2px 6px #000}
-.stampbig{font-size:84px;animation:st .5s cubic-bezier(.2,2,.4,1)}
-@keyframes st{from{transform:scale(3) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
-.list{width:100%;overflow:auto;max-height:62vh;text-align:left;display:flex;flex-direction:column;gap:8px}
-.list div{background:#ffffff1f;border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.5}
-.list b{font-size:14px}
-.note{font-size:11px!important;opacity:.7!important}
+/* しずくのたび：ゲーム固有のスタイル。共通部分は lab/lab-core.css（Starter Kit原本）を使う。
+   クラス名は sz- で始め、lab-core.css と衝突させない。 */
+.sz-play{background:#123;overflow:hidden}
+.sz-play canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.sz-hud{position:absolute;left:0;right:0;top:0;z-index:5;padding:calc(6px + var(--safe-top)) 10px 8px;display:flex;align-items:center;gap:6px;pointer-events:none;background:linear-gradient(#000a,#0000);color:#fff}
+.sz-hud>*{pointer-events:auto}
+.sz-name{font-weight:800;font-size:12px;line-height:1.3;min-width:0;flex:1;text-shadow:0 1px 3px #000a;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.sz-name rt{color:#dff8ff}
+.sz-pill{background:#0007;border-radius:99px;padding:4px 10px;font-size:13px;font-weight:800;white-space:nowrap;pointer-events:none}
+.sz-iconbtn{min-width:44px;min-height:44px;border-radius:50%;border:2px solid #ffffff88;background:#ffffff26;color:#fff;font-size:20px;display:grid;place-items:center;padding:0;touch-action:manipulation}
+.sz-hint{position:absolute;left:0;right:0;top:34%;text-align:center;pointer-events:none;font-weight:800;font-size:20px;color:#fff;text-shadow:0 2px 6px #000a;animation:szfl 1.6s ease-in-out infinite}
+.sz-hint small{display:block;font-size:14px;margin-top:6px}
+@keyframes szfl{50%{transform:translateX(18px)}}
+.sz-banner{position:absolute;left:12px;right:12px;bottom:calc(20px + var(--safe-bottom));z-index:6;background:#fffffff2;color:#17313a;border-radius:20px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 0 #0004;max-height:60%;overflow:auto;animation:szpop .25s ease-out;border:0;width:calc(100% - 24px);text-align:left;font:inherit}
+.sz-banner .al{font-size:38px;flex:none}
+.sz-banner b{display:block;font-size:16px;color:#0a6;line-height:1.5}
+.sz-banner span{display:block;font-size:14px;line-height:1.7;font-weight:700}
+.sz-banner i{font-size:12px;color:#5e747b;display:block;margin-top:4px;font-style:normal;font-weight:800}
+@keyframes szpop{from{transform:translateY(30px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.sz-stampbig{font-size:72px;text-align:center;animation:szst .5s cubic-bezier(.2,2,.4,1)}
+@keyframes szst{from{transform:scale(3) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
+.sz-stage{width:100%;display:flex;align-items:center;gap:12px;text-align:left;margin:10px 0 0;padding:12px 14px;min-height:64px;border-radius:18px;border:2px solid var(--line);background:#fff;color:var(--ink);font-weight:800;touch-action:manipulation}
+.sz-stage .em{font-size:34px;flex:none}
+.sz-stage small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.sz-stamps{letter-spacing:2px;font-size:18px}
+.sz-list>div{background:#f3faf8;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px;line-height:1.7;font-weight:700}
+.sz-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px var(--content-gutter) 0;flex:none}
+.sz-top .btn{min-height:44px;padding:6px 14px;font-size:14px}
+.sz-labl{font-size:14px;text-decoration:none}
+.sz-actions{display:grid;gap:10px;margin-top:16px}
+.sz-link{display:block;margin-top:6px;color:var(--primary-dark);font-weight:800;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.sz-src li{margin:6px 0;font-size:13px!important;line-height:1.6}
+.sz-src ul{padding-left:1.1em;margin:8px 0 0}
+.sz-small{font-size:12px;color:var(--muted);font-weight:700}
+
+.more{flex:none;display:none;text-align:center;font-size:12px;font-weight:900;color:var(--primary-dark);background:#eef7f5;padding:3px 0;line-height:1.3}
+.more.show{display:block}
+
+/* タイトルを低い画面でもスクロールなしで収める */
+.title-screen .title-content{padding-top:8px;padding-bottom:calc(14px + var(--safe-bottom))}
+.title-screen .demo-object{margin:10px 0;font-size:clamp(56px,16vw,84px)}
+.title-screen .btn-wide{min-height:46px;font-size:18px}
+@media (max-height:650px){.title-screen .lead{margin-top:4px;font-size:15px;line-height:1.5}.title-screen .demo-object{margin:6px 0;font-size:56px}.title-screen .title-content h1{font-size:clamp(30px,9vw,42px)}.title-screen .eyebrow{margin-bottom:4px}.title-screen .microcopy{margin-top:8px}}
+
+.title-screen .title-content{min-height:0;flex:1}
+
+/* 広い画面（PC）：lab-core.css の余白ぶんだけ高さを引いて、下のボタンが画面外に出ないようにする */
+@media (min-width:700px){.app-shell{height:min(calc(var(--app-height,100dvh) - 32px),900px)}}
