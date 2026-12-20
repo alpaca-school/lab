@@ -1,0 +1,1 @@
+export default function Stage({onDone}){return <div className="screen title"><div className="title-box"><h2>ここに Stage の あそびを 作ります。</h2><p>題材《だいざい》に あわせて さしかえてください。</p><button className="big-btn" onClick={()=>onDone()}>できた</button></div></div>}
