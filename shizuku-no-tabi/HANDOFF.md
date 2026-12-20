@@ -2,7 +2,8 @@
 
 - ゲームID：shizuku-no-tabi
 - リポジトリ：alpaca-school/lab（公開）
-- 作業ブランチ：work/shizuku-no-tabi（**main へのマージ・ラボ一覧への掲載・本番公開は承認があるまでしない**）
+- 作業ブランチ：work/shizuku-no-tabi（2026-12-20 に PR #53 で main へマージ済み、マージコミット a6d17ca）
+- 公開状態：**「開発中」として公開済み** https://lab.alpaca-school.okinawa/shizuku-no-tabi/ ／ ラボ一覧（Sheets lab タブ 42行目、game_id=shizuku-no-tabi、sort_order=360）。本公開（status=公開中）は未承認
 - 状態：試作（面白さの検証用）。ラボ一覧には載せない（載せる場合も visible:false）
 - Claudeでの試遊ページ：https://claude.ai/artifact/VELHMwTcKi3foF5kbZDCTL
 
@@ -116,7 +117,7 @@ npm run build     # dist/index.html を作り、../index.html（ゲーム直下�
 - `npm audit --omit=dev` の moderate 2件（uuid, gaxios）は budoux のCLI用の依存。ブラウザ用バンドルには含まれない（index.html に該当コードなし）
 
 ## 守ること
-1. main へのマージ、ラボ一覧への掲載、本番公開は、依頼者の承認があるまでしない。他のゲームのフォルダ・共通ファイルは変更しない
+1. 「開発中」→「公開中」への切り替え（本公開）は、依頼者の承認があるまでしない。他のゲームのフォルダ・共通ファイルは変更しない
 2. 未確認の事実は画面に出さない（仮設定は仮設定と書く）
 3. 長い説明を読ませない。操作しながら遊び方が分かるようにする
 4. 失敗しても気軽にやり直せる作りを保つ
