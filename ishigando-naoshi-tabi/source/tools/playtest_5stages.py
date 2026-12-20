@@ -100,7 +100,7 @@ async def main():
             await page.wait_for_selector(".card", timeout=8000)
             await shot(f"card{i}")
             await clk(".card .big-btn")
-            target = "text=むらを みわたす" if last else "text=つぎの つじへ！"
+            target = "text=むらを みわたす" if last else "text=つぎの いしへ！"
             await page.wait_for_selector(target, timeout=8000)
             if i in (3,4): await shot(f"map{i}")
             await clk(target); await page.wait_for_timeout(450)

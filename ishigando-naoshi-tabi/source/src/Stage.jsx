@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { FONT, TOOLS, MAJI_WORDS, STAGES } from './data.js';
 import { sfx, initAudio, vib } from './sfx.js';
-import { Gan, MajiArt, Scene } from './Art.jsx';
+import { MajiArt, Scene } from './Art.jsx';
+import { Shizu } from './Chars.jsx';
 import { T } from './ruby.jsx';
 import { HomeIcon, MuteBtn } from './Screens.jsx';
 
@@ -779,7 +780,7 @@ export default function Stage({ index, stage, fixed, onDone, muted, onMute, onHo
         />
 
         <div className="gan-wrap">
-          <Gan size={52} cheer={done} />
+          <Shizu size={52} cheer={done} />
           <div className="bubble" key={msg}>
             <T>{done ? 'なおったよ！ ありがとう！' : msg}</T>
           </div>

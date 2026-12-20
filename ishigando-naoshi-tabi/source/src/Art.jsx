@@ -1,29 +1,5 @@
 // キャラクター・背景のSVG（すべてオリジナル）
 
-export function Gan({ size = 56, cheer = false }) {
-  return (
-    <svg viewBox="0 0 80 100" width={size} height={size * 1.25} className={'gan' + (cheer ? ' cheer' : '')} aria-hidden>
-      <defs>
-        <linearGradient id="ganG" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#dcd7ca" />
-          <stop offset="1" stopColor="#9e988a" />
-        </linearGradient>
-      </defs>
-      <ellipse cx="40" cy="95" rx="28" ry="4.5" fill="rgba(0,0,0,.22)" />
-      <path d="M14 90 V28 Q14 8 40 8 Q66 8 66 28 V90 Q66 94 62 94 H18 Q14 94 14 90Z" fill="url(#ganG)" stroke="#6e695f" strokeWidth="3" />
-      <path d="M40 8 Q34 -2 26 2 Q32 10 40 8Z" fill="#6aa84f" stroke="#3f7a32" strokeWidth="2" />
-      <circle cx="30" cy="46" r="4.6" fill="#2a2622" />
-      <circle cx="50" cy="46" r="4.6" fill="#2a2622" />
-      <circle cx="31.6" cy="44.4" r="1.6" fill="#fff" />
-      <circle cx="51.6" cy="44.4" r="1.6" fill="#fff" />
-      <ellipse cx="21" cy="58" rx="5" ry="3" fill="#f2a29a" opacity=".85" />
-      <ellipse cx="59" cy="58" rx="5" ry="3" fill="#f2a29a" opacity=".85" />
-      <path d="M32 60 Q40 70 48 60" stroke="#2a2622" strokeWidth="3" fill="none" strokeLinecap="round" />
-      <path d="M26 28 H54 M30 33 H50" stroke="#7d776a" strokeWidth="2.4" strokeLinecap="round" opacity=".7" />
-    </svg>
-  );
-}
-
 // ごろごろマジ（どろんこ）／ぼんやりマジ（うすむらさき）／まちがいマジ（ちぐはぐ）
 export function MajiArt({ kind }) {
   if (kind === 'gorogoro') {
@@ -167,20 +143,5 @@ export function Scene({ stage = 0, fixed = 0, total = 3 }) {
       <polygon points="360,596 248,596 324,640 360,640" fill="#5e8f50" />
       <rect width="360" height="640" fill="#1c1240" opacity={Math.max(0, 0.3 - f * 0.1)} style={{ transition: 'opacity 1.6s' }} />
     </svg>
-  );
-}
-
-export function Mina({ size = 40 }) {
-  return (
-    <g>
-      <ellipse cx="0" cy="18" rx="12" ry="4" fill="rgba(0,0,0,.25)" />
-      <rect x="-9" y="2" width="18" height="16" rx="6" fill="#e0533f" />
-      <circle cx="0" cy="-6" r="11" fill="#f4cfa4" stroke="#7a4a2a" strokeWidth="2" />
-      <path d="M-11 -8 Q-10 -20 0 -19 Q11 -20 11 -8 Q4 -14 -11 -8Z" fill="#2a1d14" />
-      <circle cx="-4" cy="-5" r="1.8" fill="#2a1d14" />
-      <circle cx="4" cy="-5" r="1.8" fill="#2a1d14" />
-      <path d="M-3 0 Q0 3 3 0" stroke="#7a3a2a" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-      <rect x="10" y="4" width="9" height="11" rx="2" fill="#8a6a3a" stroke="#5a4020" strokeWidth="1.6" />
-    </g>
   );
 }

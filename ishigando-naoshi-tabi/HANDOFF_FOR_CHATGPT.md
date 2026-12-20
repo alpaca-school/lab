@@ -37,7 +37,8 @@ npm run build    # dist/index.html（単体ファイル）ができる
 | `source/src/data.js` | **文章・ステージ定義はここ。** カード文、道具、ステージごとの設定（kind／tools／maji／wrongIdx／wrongCh） |
 | `source/src/Stage.jsx` | 修復画面の本体。Canvas描画・ドラッグ処理・進み具合・ヒント・完成演出 |
 | `source/src/Screens.jsx` | タイトル／ひとことカード／地図／エンディング |
-| `source/src/Art.jsx` | ガンちゃん・マジムン・背景・ミナ（すべてSVG） |
+| `source/src/Art.jsx` | マジムン・背景（SVG） |
+| `source/src/Chars.jsx` | サラバンジ・シズおばぁの顔（shared/characters/2d から取り込み。形・色は変えない） |
 | `source/src/sfx.js` | 効果音（Web Audio）と振動 |
 | `source/src/styles.css` | 見た目とアニメーション |
 | `source/tools/playtest_5stages.py` | 通しテスト（Playwright） |

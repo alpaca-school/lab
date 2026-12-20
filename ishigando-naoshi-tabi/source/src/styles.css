@@ -198,3 +198,12 @@ html { line-break: strict; word-break: keep-all; overflow-wrap: anywhere; }
 @media (max-height: 720px) { .end-inner { padding-top: 74px; } .end-maji { top: 0; } }
 .end-scroll { position: relative; inset: auto; flex: 1; min-height: 0; }
 .ending .more { margin: 6px auto 8px; }
+
+/* ---------- キャラ（共有の顔アイコン） ---------- */
+.face { display: inline-block; line-height: 0; flex: none; }
+.face svg { width: 100%; height: 100%; display: block; }
+.pair { display: inline-flex; align-items: center; gap: 6px; }
+.pair .face + .face { animation-delay: .3s; }
+.oba-say { display: flex; align-items: flex-start; gap: 10px; margin: 10px 0; padding: 10px 12px; background: #fffdf5; border: 3px solid #5b4f8a; border-radius: 16px; }
+.oba-say p { margin: 0; font-size: 16px; line-height: 1.7; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .face.gan, .face.gan.cheer { animation: none; } }

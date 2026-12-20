@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ADULT, ENDING_CARDS, INTRO, SOURCES, STAGES, TAG_COLOR } from './data.js';
-import { Gan, MajiArt, Mina, Scene } from './Art.jsx';
+import { MajiArt, Scene } from './Art.jsx';
+import { Pair, Saraba, Shizu } from './Chars.jsx';
 import { sfx } from './sfx.js';
 import { T, plain } from './ruby.jsx';
 
@@ -47,7 +48,7 @@ export function Title({ onStart, onAdult, muted, onMute }) {
           <T>{'なおし旅《たび》'}</T>
         </h1>
         <div className="title-gan">
-          <Gan size={64} cheer />
+          <Pair size={64} cheer />
         </div>
         <button className="big-btn" onClick={onStart}>
           はじめる
@@ -137,6 +138,10 @@ export function Intro({ onBack, onGo }) {
       }
     >
       <p className="story"><T>{INTRO.lead}</T></p>
+      <div className="oba-say">
+        <Shizu size={52} />
+        <p><T>{INTRO.oba}</T></p>
+      </div>
       <ol className="steps">
         {INTRO.steps.map((s, i) => (
           <li key={i}><T>{s}</T></li>
@@ -198,8 +203,8 @@ export function CardScreen({ stageIndex, onNext }) {
       <div className="dim" />
       <div className="card pop">
         <div className="card-head">
-          <Gan size={46} cheer />
-          <div className="card-h1">ひとことカード</div>
+          <Shizu size={52} cheer />
+          <div className="card-h1">シズおばぁの ひとことカード</div>
         </div>
         <span className="tag" style={{ background: TAG_COLOR[c.tag] }}>
           {c.tag}
@@ -284,18 +289,28 @@ export function MapScreen({ from, to, stars, onNext }) {
         <g transform={`translate(${NODES[N].x} ${NODES[N].y})`}>
           <circle r="32" fill="#fff" opacity=".5" />
           <text x="0" y="8" textAnchor="middle" fontSize="30">🏡</text>
+          <foreignObject x="22" y="-10" width="34" height="34">
+            <div xmlns="http://www.w3.org/1999/xhtml" style={{ width: 34, height: 34 }}>
+              <Shizu size={34} />
+            </div>
+          </foreignObject>
           <text x="0" y="48" textAnchor="middle" fontSize="12" fontWeight="700" fill="#2b2140" stroke="#fff" strokeWidth="3" paintOrder="stroke">{NODES[N].label}</text>
         </g>
         <g style={{ transform: `translate(${n.x}px, ${n.y - 6}px)`, transition: 'transform 1.9s ease-in-out' }}>
           <g className={arrived ? '' : 'walk'}>
-            <Mina />
+            <ellipse cx="0" cy="16" rx="13" ry="4" fill="rgba(0,0,0,.25)" />
+            <foreignObject x="-19" y="-24" width="38" height="38">
+              <div xmlns="http://www.w3.org/1999/xhtml" style={{ width: 38, height: 38 }}>
+                <Saraba size={38} />
+              </div>
+            </foreignObject>
           </g>
         </g>
       </svg>
       <div className="map-bottom">
         {arrived ? (
           <button className="big-btn" onClick={() => { sfx.tap(); onNext(); }}>
-            {to >= N ? 'むらを みわたす' : 'つぎの つじへ！'}
+            {to >= N ? 'むらを みわたす' : 'つぎの いしへ！'}
           </button>
         ) : (
           <div className="walking" role="status">あるいてるよ…</div>
@@ -323,7 +338,7 @@ export function Ending({ stars, onAgain, onSources, onAdult }) {
         ))}
       </div>
         <div className="end-top">
-          <Gan size={64} cheer />
+          <Pair size={46} cheer />
           <div>
             <div className="end-h"><T>{'むらが 平和《へいわ》に なったよ！'}</T></div>
             <div className="end-stars" aria-label={`ほし ${avg}こ`}>
