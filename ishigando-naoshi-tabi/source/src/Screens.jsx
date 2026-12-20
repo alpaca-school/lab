@@ -63,14 +63,14 @@ export function Title({ onStart, onAdult, muted, onMute }) {
 
 // 読み物の画面（お話・おとなの方へ・出典）。見出し／本文スクロール／下部ナビの3層。
 // 長い画面の「▼ つづき」合図（第2版 §13.2）。場所を取る行にして、下の操作と重ならないようにする
-function useCue() {
+function useCue(slack = 6) {
   const ref = useRef(null);
   const [st, setSt] = useState({ can: false, more: false });
   const measure = () => {
     const el = ref.current;
     if (!el) return;
     const can = el.scrollHeight > el.clientHeight + 1;
-    const more = el.scrollHeight - el.clientHeight - el.scrollTop > 6;
+    const more = el.scrollHeight - el.clientHeight - el.scrollTop > slack;
     setSt((o) => (o.can === can && o.more === more ? o : { can, more }));
   };
   useEffect(() => {
@@ -84,12 +84,12 @@ function useCue() {
   return [ref, st, measure];
 }
 
-function Cue({ target, st }) {
-  if (!st.can) return null;
+function Cue({ target, st, float, collapse }) {
+  if (!st.can || (collapse && !st.more)) return null;
   return (
     <button
       type="button"
-      className="more show"
+      className={float ? 'more show float' : 'more show'}
       style={{ visibility: st.more ? 'visible' : 'hidden' }}
       aria-hidden={!st.more}
       tabIndex={st.more ? 0 : -1}
@@ -312,6 +312,8 @@ export function Ending({ stars, onAgain, onSources, onAdult }) {
   return (
     <div className="screen ending">
       <Scene stage={1} fixed={N} total={N} />
+      <div className="end-scroll" ref={ref} onScroll={measure}>
+      <div className="end-inner">
       <div className="end-maji">
         {['gorogoro', 'bonyari', 'machigai'].map((k, i) => (
           <div key={k} className={`maji em${i}`}>
@@ -320,7 +322,6 @@ export function Ending({ stars, onAgain, onSources, onAdult }) {
           </div>
         ))}
       </div>
-      <div className="end-scroll" ref={ref} onScroll={measure}>
         <div className="end-top">
           <Gan size={64} cheer />
           <div>
@@ -341,9 +342,7 @@ export function Ending({ stars, onAgain, onSources, onAdult }) {
           </div>
         ))}
         <div className="title-note dark"><T>{'試作版《しさくばん》 ・ 外部《がいぶ》公開《こうかい》・課金《かきん》は ありません'}</T></div>
-      </div>
-      <Cue target={ref} st={st} />
-      <div className="end-nav" role="group" aria-label="さいごの そうさ">
+        <div className="end-nav" role="group" aria-label="さいごの そうさ">
         <button className="eb primary" onClick={() => { sfx.tap(); onAgain(); }}>
           もういちど あそぶ
         </button>
@@ -357,6 +356,9 @@ export function Ending({ stars, onAgain, onSources, onAdult }) {
           ← 🔬 ラボ一覧{/* kanji-ok：標準の表示名（第2版 §3.1） */}
         </a>
       </div>
+      </div>
+      </div>
+      <Cue target={ref} st={st} collapse />
     </div>
   );
 }

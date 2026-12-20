@@ -188,3 +188,13 @@ html { line-break: strict; word-break: keep-all; overflow-wrap: anywhere; }
 }
 .eb.primary { grid-column: 1 / -1; font-size: 17px; }
 .eb.lab-home-link { grid-column: 1 / -1; }
+
+/* ---------- エンディング：1枚の縦スクロール（第2版 §32.6・hawaii-550pigs の結果画面と同じ形） ---------- */
+.end-scroll { position: absolute; inset: 0; z-index: 3; margin: 0; padding: max(10px, env(safe-area-inset-top)) 14px 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y pinch-zoom; background: none; }
+.end-inner { position: relative; padding: 96px 0 calc(28px + env(safe-area-inset-bottom)); }
+.end-maji { top: 0; }
+.end-nav { position: static; z-index: auto; margin-top: 14px; padding: 0; background: none; border-top: 0; }
+.more.float { position: absolute; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0; }
+@media (max-height: 720px) { .end-inner { padding-top: 74px; } .end-maji { top: 0; } }
+.end-scroll { position: relative; inset: auto; flex: 1; min-height: 0; }
+.ending .more { margin: 6px auto 8px; }
