@@ -10,3 +10,10 @@
 3. 単一HTML（React UMD＋canvas）で実装。Playwrightの自動プレイで3ステージクリア、JSエラー 0
 4. 直した点：Playの再生成でステージがやり直しになる不具合／右の道のすき間が狭く大きい粒が詰まる → すき間を100px以上に／詰まったとき3秒で小さくなって抜ける保険を追加／HUDの表示を整理
 5. ClaudeのArtifactとして試遊ページを作成 → このブランチ work/shizuku-no-tabi に追加（引き継ぎは HANDOFF.md）
+
+### 2026-12-20（続き）継続開発用に整備
+1. 単一HTMLのプロトタイプを Vite + React のソース（source/）に分割：stages.js（データ）、engine.js（ゲーム本体）、sfx.js、App.jsx、style.css
+2. ビルド済み index.html を source から再生成（`npm run build`、約166KB、React込みの1ファイル、外部通信なし）
+3. qa/qa_shizuku.py を追加。3ステージ自動クリア・JSエラー0・横スクロールなし（390×844、375×667、360×640）。ステージ2の「わきみず」到達も確認
+4. HANDOFF.md に、起動・ビルド方法、実装済み、確認結果、未実装、既知の問題、次の作業を記載
+5. 他のゲーム・共通ファイルには触れていない（shizuku-no-tabi/ のみ追加）
