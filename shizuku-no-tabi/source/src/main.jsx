@@ -1,6 +1,5 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import 'budoux/module/webcomponents/budoux-ja';
 import './lab/lab-core.css';
 import './lab/lab-core.js';
 import App from './App.jsx';
