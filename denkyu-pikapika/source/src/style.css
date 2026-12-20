@@ -1,0 +1,76 @@
+/* でんしくんの ピカピカ大作戦：ゲーム固有のスタイル。共通部分は lab/lab-core.css（Starter Kit原本）を使う。
+   クラス名は dk-（ゲーム内）/ dkt-（タイトル）で始め、lab-core.css と衝突させない。 */
+.dk-play{background:#070914;align-items:center;justify-content:center;overflow:hidden}
+.dk-stage{position:relative;height:100%;max-height:calc(min(100vw,480px)*16/9);aspect-ratio:9/16;max-width:100%;overflow:hidden;touch-action:none;background:#000;--u:1px}
+.dk-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.dk-hud{position:absolute;left:0;right:0;top:calc(6*var(--u));display:flex;justify-content:space-between;align-items:center;padding:0 calc(8*var(--u));pointer-events:none}
+.dk-pill{background:rgba(10,12,30,.62);color:#ffe9a8;border-radius:calc(14*var(--u));padding:calc(3*var(--u)) calc(9*var(--u));font-size:calc(13*var(--u));font-weight:700;pointer-events:auto}
+.dk-ibtn{width:calc(32*var(--u));height:calc(32*var(--u));border-radius:50%;border:none;background:rgba(10,12,30,.62);color:#ffe9a8;font-size:calc(16*var(--u));display:flex;align-items:center;justify-content:center;pointer-events:auto;padding:0;cursor:pointer}
+.dk-row{display:flex;gap:calc(6*var(--u));align-items:center}
+.dk-bar{position:absolute;width:calc(6*var(--u));border-radius:calc(4*var(--u));background:rgba(10,12,30,.65);overflow:hidden;border:1px solid rgba(255,233,168,.35)}
+.dk-bar>i{position:absolute;left:0;right:0;bottom:0;display:block;height:0}
+.dk-bar b{position:absolute;left:-30%;right:-30%;height:2px;background:#fff}
+.dk-blabel{position:absolute;color:#ffe9a8;font-size:calc(9*var(--u));font-weight:700;transform:translateX(-50%);white-space:nowrap}
+.dk-hint{position:absolute;left:50%;transform:translateX(-50%);background:rgba(255,246,200,.95);color:#4a2c10;font-weight:800;border-radius:calc(16*var(--u));padding:calc(5*var(--u)) calc(14*var(--u));font-size:calc(15*var(--u));white-space:nowrap;pointer-events:none;animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateX(-50%) translateY(calc(-4*var(--u)))}}
+.dk-sel{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:calc(10*var(--u))}
+.dk-fbtn{width:calc(62*var(--u));padding:calc(5*var(--u)) 0 calc(4*var(--u));border-radius:calc(14*var(--u));border:calc(2.5*var(--u)) solid rgba(255,233,168,.4);background:rgba(10,12,30,.72);color:#ffe9a8;font-size:calc(11*var(--u));font-weight:800;display:flex;flex-direction:column;align-items:center;gap:calc(2*var(--u));cursor:pointer;font-family:inherit}
+.dk-fbtn.on{border-color:#ffd23f;background:rgba(80,50,10,.85);color:#fff}
+.dk-fbtn svg{width:calc(44*var(--u));height:calc(22*var(--u))}
+.dk-ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,6,16,.78);color:#fff;text-align:center;padding:calc(24*var(--u));box-sizing:border-box}
+.dk-ov.clear{background:rgba(5,6,16,.55)}
+.dk-card{background:linear-gradient(#fff6d8,#ffe2a0);color:#4a2c10;border-radius:calc(22*var(--u));padding:calc(18*var(--u)) calc(18*var(--u));width:88%;box-shadow:0 calc(6*var(--u)) calc(24*var(--u)) rgba(0,0,0,.5)}
+.dk-big{font-size:calc(64*var(--u));line-height:1.1;animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.dk-h1{font-size:calc(22*var(--u));font-weight:900;margin:calc(4*var(--u)) 0}
+.dk-t{font-size:calc(14.5*var(--u));font-weight:700;line-height:1.55;margin:calc(4*var(--u)) 0}
+.dk-sub{font-size:calc(12*var(--u));font-weight:700;opacity:.8;line-height:1.5}
+.dk-btn{margin-top:calc(14*var(--u));background:linear-gradient(#ffd23f,#ff9f1c);color:#4a2c10;border:none;border-radius:calc(28*var(--u));font-size:calc(20*var(--u));font-weight:900;padding:calc(12*var(--u)) calc(36*var(--u));box-shadow:0 calc(4*var(--u)) 0 #b86a00;cursor:pointer;font-family:inherit}
+.dk-btn:active{transform:translateY(calc(3*var(--u)));box-shadow:0 calc(1*var(--u)) 0 #b86a00}
+.dk-btn.ghost{background:rgba(255,255,255,.14);color:#ffe9a8;box-shadow:none;font-size:calc(14*var(--u));padding:calc(8*var(--u)) calc(20*var(--u))}
+.dk-title{font-size:calc(34*var(--u));font-weight:900;line-height:1.25;color:#ffe9a8;text-shadow:0 0 calc(18*var(--u)) rgba(255,190,60,.8)}
+.dk-slots{display:flex;gap:calc(6*var(--u));justify-content:center;margin:calc(10*var(--u)) 0}
+.dk-slot{width:calc(64*var(--u));padding:calc(8*var(--u)) 0;border-radius:calc(14*var(--u));background:rgba(74,44,16,.12);font-size:calc(30*var(--u));font-weight:800}
+.dk-slot small{display:block;font-size:calc(10*var(--u))}
+.dk-slot.no{filter:grayscale(1) brightness(.5);opacity:.6}
+.dk-burnov{position:absolute;left:0;right:0;top:calc(250*var(--u));display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.dk-burnov .dk-btn{pointer-events:auto}
+.dk-puchi{font-size:calc(26*var(--u));font-weight:900;color:#ffd23f;text-shadow:0 0 calc(10*var(--u)) #ff5a1f;animation:pop .35s ease-out}
+.dk-memo{text-align:left;font-size:calc(12.5*var(--u));line-height:1.6;font-weight:700}
+.dk-memo li{margin-bottom:calc(4*var(--u))}
+
+/* ---- タップ領域 44px 以上 ---- */
+.dk-ibtn{min-width:44px;min-height:44px;width:max(44px,calc(40*var(--u)));height:max(44px,calc(40*var(--u)));touch-action:manipulation}
+.dk-fbtn{min-height:44px;touch-action:manipulation}
+.dk-btn{min-height:44px;touch-action:manipulation}
+.dk-btn.ghost{min-height:44px}
+.dk-pill{padding:calc(6*var(--u)) calc(9*var(--u))}
+.dk-hud{top:calc(4*var(--u))}
+.dk-memo{padding-left:1.2em;margin:calc(6*var(--u)) 0}
+.dk-memo rt{font-size:.55em}
+.dk-stage,.dk-stage *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.dk-card{max-height:88%;overflow-y:auto}
+
+/* ---- lab 画面 ---- */
+.dkt-top{display:flex;justify-content:space-between;align-items:center;padding:10px var(--content-gutter) 0;flex:none}
+.dkt-top .btn{min-height:44px;padding:6px 14px;font-size:14px;width:auto}
+.dk-steps{margin:12px 0;padding-left:1.4em}
+.dk-steps li{margin:8px 0;font-size:16px;line-height:1.6;font-weight:700}
+.dk-small{font-size:12px;color:var(--muted);font-weight:700}
+.dk-link{display:block;margin-top:6px;color:var(--primary-dark);font-weight:800;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.dk-src li{margin:8px 0;font-size:13px!important;line-height:1.6}
+.dk-src ul{padding-left:1.1em;margin:8px 0 0}
+.dk-final-items{display:flex;gap:8px;justify-content:center;margin:4px 0 12px}
+.dk-final-items span{width:64px;padding:8px 0;border-radius:14px;background:#f3faf8;border:1px solid var(--line);font-size:30px;text-align:center;font-weight:800}
+.dk-final-items span small{display:block;font-size:10px;color:var(--muted)}
+.dk-final-items span.no{filter:grayscale(1);opacity:.55}
+
+.more{flex:none;display:none;text-align:center;font-size:12px;font-weight:900;color:var(--primary-dark);background:#eef7f5;padding:3px 0;line-height:1.3}
+.more.show{display:block}
+
+/* タイトルを低い画面でもスクロールなしで収める */
+.title-screen .title-content{padding-top:8px;padding-bottom:calc(14px + var(--safe-bottom));min-height:0;flex:1}
+.title-screen .demo-object{margin:10px 0;font-size:clamp(56px,16vw,84px)}
+.title-screen .btn-wide{min-height:46px;font-size:18px}
+@media (max-height:650px){.title-screen .lead{margin-top:4px;font-size:15px;line-height:1.5}.title-screen .demo-object{margin:6px 0;font-size:56px}.title-screen .eyebrow{margin-bottom:4px}.title-screen .microcopy{margin-top:8px}}
+@media (min-width:700px){.app-shell{height:min(calc(var(--app-height,100dvh) - 32px),900px)}}
