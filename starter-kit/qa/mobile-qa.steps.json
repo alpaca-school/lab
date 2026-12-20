@@ -1,0 +1,21 @@
+{
+ "_comment": "スマホ見切れチェック(lab_mobile_qa)の手順ひな形。新作では画面名とセレクタをゲームに合わせて直す。タイトル・お話・体験・結果・最終・おとなの方へ（・ずかん／ヘルプ）の全画面を通す。starter-kit/ で実行する想定（file は相対パス）。",
+ "file": "index.html",
+ "more_hint": ".more.show",
+ "start_wait": 800,
+ "steps": [
+  {"check": "title"},
+  {"click": "[data-go='screen-adult']"},
+  {"check": "adult"},
+  {"click": "#screen-adult [data-go='screen-title']"},
+  {"click": "#start-btn"},
+  {"check": "intro"},
+  {"click": "#intro-go"},
+  {"check": "play"},
+  {"click": "#action-btn"},
+  {"click": "#complete-btn"},
+  {"check": "story"},
+  {"click": "#screen-story [data-go='screen-final']"},
+  {"check": "final"}
+ ]
+}
