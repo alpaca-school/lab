@@ -32,3 +32,32 @@ export const sfx = {
   good: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.2, 'triangle', 0.08, i * 0.09)),
   big: () => [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => tone(f, 0.28, 'triangle', 0.08, i * 0.1)),
 };
+
+// BGM：Web Audioだけで鳴らす（外部素材なし）
+let bgmTimer = null, bgmStep = 0, bgmNext = 0;
+const SCALE = [392, 440, 523.25, 587.33, 659.25, 784, 880];
+const PAT = [0, 2, 4, 2, 3, 2, 1, 2, 0, 2, 4, 5, 4, 3, 2, 1];
+const note = (f, t, d, vol) => {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'sine'; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.05);
+};
+export const bgm = {
+  start() {
+    if (bgmTimer) return;
+    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { return; }
+    bgmStep = 0; bgmNext = AC.currentTime + 0.1;
+    bgmTimer = setInterval(() => {
+      while (bgmNext < AC.currentTime + 0.4) {
+        if (!MUTED) {
+          const i = PAT[bgmStep % PAT.length];
+          note(SCALE[i], bgmNext, 0.7, 0.025);
+          if (bgmStep % 4 === 0) note(SCALE[i] / 2, bgmNext, 1.4, 0.03);
+        }
+        bgmNext += 0.5; bgmStep++;
+      }
+    }, 150);
+  },
+  stop() { if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } },
+};

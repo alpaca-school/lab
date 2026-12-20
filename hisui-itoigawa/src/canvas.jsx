@@ -78,7 +78,7 @@ function bgColors(f) {
 
 /* ===== ステージ1：蛇紋岩をのぼる ===== */
 export function Climb({ onDone }) {
-  const [banner, setBanner] = useState({ id: 1, a: 'うまれたよ！', b: 'ふかい うみの そこ' });
+  const [banner, setBanner] = useState({ id: 1, a: 'うまれたよ！', b: 'ちきゅうの ふかい ところ' });
   const [hud, setHud] = useState({ f: 0, n: 0 });
   const [hint, setHint] = useState(true);
   useEffect(() => { const t = setTimeout(() => setHint(false), 6000); return () => clearTimeout(t); }, []);
@@ -195,12 +195,11 @@ export function Climb({ onDone }) {
     };
     return { update, draw, dispose: () => { cv.removeEventListener('pointerdown', down); cv.removeEventListener('pointermove', move); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); } };
   });
-  const km = Math.round(60 * (1 - hud.f));
   return (
-    <div className="screen">
+    <div className="gscreen">
       <canvas ref={ref} className="cv" />
-      <div className="hud">
-        <div className="chip">ふかさ <b>{km}</b>km<small>（かり）</small></div>
+      <div className="ghud">
+        <div className="chip">ちじょうまで <b>{Math.round(hud.f * 100)}</b>%</div>
         <div style={{ flex: 1 }} />
         <div className="chip">✨ <b>{hud.n}</b></div>
       </div>
@@ -309,9 +308,9 @@ export function Rift({ onDone }) {
     return { update, draw, dispose: () => { cv.removeEventListener('pointerdown', down); window.removeEventListener('keydown', kd); } };
   });
   return (
-    <div className="screen">
+    <div className="gscreen">
       <canvas ref={ref} className="cv" />
-      <div className="hud dark">
+      <div className="ghud dark">
         <div className="chip dark">みぞを こえよう</div>
         <div style={{ flex: 1 }} />
         <div className="chip dark">{[0, 1, 2, 3].map(i => <span key={i} className={'dot' + (i < passed ? ' on' : '')} />)}</div>

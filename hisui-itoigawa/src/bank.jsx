@@ -6,12 +6,12 @@ import { mulberry32 } from './canvas.jsx';
 export const TYPES = {
   jw: { jade: true, w: 5, shine: 1, base: '#e9f1e5', vein: '#5fb277', name: 'ヒスイ', fact: 'しろに みどりの すじ。ずっしり おもくて、ぬらすと つやつや！' },
   jg: { jade: true, w: 5, shine: 1, base: '#3f9a62', vein: '#a5e6b8', name: 'ヒスイ', fact: 'こい みどりの ヒスイ。ずっしり おもい！' },
-  jl: { jade: true, w: 5, shine: 1, base: '#bfa9dc', vein: '#f4edff', name: 'ヒスイ', fact: 'むらさきの ヒスイ。めずらしい ラベンダー ヒスイ！' },
-  sp: { w: 2, shine: 0.35, base: '#34603f', vein: '#7fae7c', name: '{蛇紋岩|じゃもんがん}', fact: 'ぬるっと して かるい。ヒスイを おしあげた いわ！' },
-  li: { w: 1, shine: 0, base: '#efece0', vein: '#b9b3a0', name: '{石灰岩|せっかいがん}', fact: 'しろくて かるい。おきなわの {琉球石灰岩|りゅうきゅうせっかいがん}と おなじ なかま！' },
-  ba: { w: 3, shine: 0, base: '#30333b', vein: '#6c7280', name: '{玄武岩|げんぶがん}', fact: 'くろくて かたい。かざんから できた いし。' },
-  gr: { w: 3, shine: 0, base: '#bfaea8', vein: '#6e5a58', name: '{花崗岩|かこうがん}', fact: 'つぶつぶ もようの いし。マグマが ゆっくり かたまった よ。' },
-  sa: { w: 2, shine: 0, base: '#a98f6b', vein: '#7d6644', name: '{砂岩|さがん}', fact: 'すなが かたまって できた いし。' },
+  jl: { jade: true, w: 5, shine: 1, base: '#bfa9dc', vein: '#f4edff', name: 'ヒスイ', fact: 'むらさきいろの ヒスイも あるんだよ。ずっしり おもい！' },
+  sp: { w: 2, shine: 0.35, base: '#34603f', vein: '#7fae7c', name: '蛇紋岩《じゃもんがん》', fact: 'ヒスイと いっしょに ちじょうへ あがってきた いわ。' },
+  li: { w: 1, shine: 0, base: '#efece0', vein: '#b9b3a0', name: '石灰岩《せっかいがん》', fact: 'しろっぽくて かるい いし。' },
+  ba: { w: 3, shine: 0, base: '#30333b', vein: '#6c7280', name: '流紋岩《りゅうもんがん》', fact: 'かたい いし。' },
+  gr: { w: 3, shine: 0, base: '#bfaea8', vein: '#6e5a58', name: '花崗岩《かこうがん》', fact: 'つぶつぶ もようの いし。' },
+  sa: { w: 2, shine: 0, base: '#a98f6b', vein: '#7d6644', name: '砂岩《さがん》', fact: 'すなが かたまった いし。' },
 };
 const ORDER = ['jw', 'jg', 'jl', 'sp', 'sp', 'li', 'li', 'ba', 'ba', 'gr', 'gr', 'sa'];
 
@@ -29,11 +29,11 @@ function blobPath(rnd, r) {
 function makeStones(seed) {
   const rnd = mulberry32(seed);
   const order = [...ORDER].sort(() => rnd() - 0.5);
-  const cols = [66, 180, 294], rows = 4;
+  const cols = [72, 180, 288], rows = 4;
   return order.map((k, i) => {
     const col = i % 3, row = Math.floor(i / 3);
     return {
-      id: i, k, t: TYPES[k], x: cols[col] + (rnd() - 0.5) * 26, y: 168 + row * 92 + (rnd() - 0.5) * 16,
+      id: i, k, t: TYPES[k], x: cols[col] + (rnd() - 0.5) * 14, y: 168 + row * 92 + (rnd() - 0.5) * 16,
       r: 30 + rnd() * 8, rot: (rnd() - 0.5) * 60, path: blobPath(rnd, 30 + rnd() * 6), spots: Array.from({ length: 7 }, () => [(rnd() - 0.5) * 40, (rnd() - 0.5) * 30, 2 + rnd() * 5]),
     };
   });
@@ -114,7 +114,7 @@ export function Riverbank({ onDone }) {
   const close = () => { sfx.tap(); setSel(null); };
 
   return (
-    <div className="screen bank">
+    <div className="gscreen bank">
       <svg className="cv" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
         <defs>
           <linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4ec1d8" /><stop offset="1" stopColor="#8be0e8" /></linearGradient>
@@ -137,7 +137,7 @@ export function Riverbank({ onDone }) {
           );
         })}
       </svg>
-      <div className="hud">
+      <div className="ghud">
         <div className="chip slots">{[0, 1, 2].map(i => <span key={i} className="slot">{found[i] != null ? <Gem size={26} /> : <i />}</span>)}<span style={{ marginLeft: '1.5cqw' }}>ヒスイ {found.length}/3</span></div>
         <div style={{ flex: 1 }} />
         <div className="chip">しらべた <b>{checked.length + found.length}</b>/12</div>
@@ -148,7 +148,7 @@ export function Riverbank({ onDone }) {
       {cur && (
         <div className="sheet-wrap">
           <div className="sheet">
-            <button className="x" onClick={close}>×</button>
+            <button className="x" aria-label="とじる" onClick={close}>×</button>
             <div className={'stone-big' + (shake ? ' sh' : '')} key={shake}>
               <svg viewBox="-60 -60 120 120" width="100%" height="100%">
                 <g style={{ transform: `translateY(${lift ? Math.min(cur.t.w, 5) * 3 : 0}px)`, transition: 'transform .4s cubic-bezier(.3,1.6,.5,1)' }} className={lift ? 'lifted' : ''} key={lift}>
@@ -165,16 +165,16 @@ export function Riverbank({ onDone }) {
             {phase === 'inspect' ? (
               <>
                 <div className="row">
-                  <button className="btn sub" onClick={doWet}>💧 みずで ぬらす</button>
-                  <button className="btn sub" onClick={doLift}>✋ もってみる</button>
+                  <button className="gbtn sub" onClick={doWet}>💧 みずで ぬらす</button>
+                  <button className="gbtn sub" onClick={doLift}>✋ もってみる</button>
                 </div>
                 <div className="row">
-                  <button className="btn" onClick={() => decide(true)}>ヒスイだ！</button>
-                  <button className="btn warn" onClick={() => decide(false)}>ちがう</button>
+                  <button className="gbtn" onClick={() => decide(true)}>ヒスイだ！</button>
+                  <button className="gbtn warn" onClick={() => decide(false)}>ちがう</button>
                 </div>
               </>
             ) : (
-              <div className="row"><button className="btn" onClick={close}>つぎの いしへ</button></div>
+              <div className="row"><button className="gbtn" onClick={close}>つぎの いしへ</button></div>
             )}
           </div>
         </div>

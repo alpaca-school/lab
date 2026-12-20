@@ -1,15 +1,12 @@
 import React from 'react';
 
-// {漢字|よみ} → ruby
+// 漢字《よみ》 → LabCore.renderRubyText（ラボ共通のルビ処理）
 export const K = ({ s }) => {
-  const parts = []; const re = /\{([^|}]+)\|([^}]+)\}/g; let i = 0, m, k = 0;
-  while ((m = re.exec(s))) {
-    if (m.index > i) parts.push(s.slice(i, m.index));
-    parts.push(<ruby key={k++}>{m[1]}<rt>{m[2]}</rt></ruby>);
-    i = m.index + m[0].length;
-  }
-  if (i < s.length) parts.push(s.slice(i));
-  return <>{parts}</>;
+  const ref = React.useRef(null);
+  React.useLayoutEffect(() => {
+    if (ref.current && window.LabCore) window.LabCore.renderRubyText(ref.current, s);
+  }, [s]);
+  return <span ref={ref} />;
 };
 
 export const Gem = ({ size = 80, style, className }) => (
