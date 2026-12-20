@@ -266,23 +266,30 @@ function drawElectrons(ctx, eng) {
     const pt = pointAt(loop, e.s)
     const k = e.k || 0
     const x = pt.x + pt.nx * e.o * k
-    const y = pt.y + pt.ny * e.o * k
+    let y = pt.y + pt.ny * e.o * k
     const r = 6.2 + e.flash * 1.6
     if (eng.type === 'led') {
       // LEDの中: でんしは 左(−がわ)から まんなかへ。あなは 右(＋がわ)の ふちから まんなかへ。
       // あなは「でんしが ぬけた あとの あき」。どうせんや あしには でない。
       const mxx = (F0.x + F1.x) / 2
       const inBand = Math.abs(y - F0.y) < 18 && x > F0.x - 3 && x < F1.x + 14
-      if (inBand && x >= mxx) continue // であって きえた あと
-      if (inBand && x < mxx) {
-        const u = clamp((x - (F0.x - 3)) / (mxx - (F0.x - 3)), 0, 1)
-        const hx = (F1.x + 8) - u * ((F1.x + 8) - mxx)
+      const landX = mxx + 9
+      if (inBand && x >= landX) continue // あなに とびこんで きえた あと
+      if (inBand) {
+        // あな：右(＋がわ)の ふちから、とびこみ場所(まんなか すこし右)へ
+        const u = clamp((x - (F0.x - 3)) / ((mxx - 10) - (F0.x - 3)), 0, 1)
+        const hx = (F1.x + 8) - u * ((F1.x + 8) - landX)
         const hy = F0.y + Math.sin(e.s * 0.37) * 6
         ctx.beginPath(); ctx.arc(hx, hy, 6.2, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fill()
         ctx.setLineDash([2.5, 2]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([])
         ctx.fillStyle = '#fff'
         ctx.beginPath(); ctx.arc(hx - 2.2, hy - 1.4, 0.95, 0, 7); ctx.arc(hx + 2.2, hy - 1.4, 0.95, 0, 7); ctx.fill()
         ctx.fillRect(hx - 1.8, hy + 1.7, 3.6, 1)
+        // でんしくんは エネルギーを もっている（きいろい かがやき）。まんなかで ジャンプ
+        const tj = clamp((x - (mxx - 10)) / 19, 0, 1)
+        const gl = ctx.createRadialGradient(x, y, 2, x, y, 12); gl.addColorStop(0, 'rgba(255,220,90,.6)'); gl.addColorStop(1, 'rgba(255,220,90,0)')
+        ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y - Math.sin(Math.PI * tj) * 9, 12, 0, Math.PI * 2); ctx.fill()
+        y -= Math.sin(Math.PI * tj) * 9
       }
     }
     ctx.fillStyle = e.flash > 0.4 ? '#fff6b0' : '#ffe14a'

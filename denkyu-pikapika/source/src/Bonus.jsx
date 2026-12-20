@@ -22,7 +22,7 @@ function newE(x) { return { x: x ?? rnd(40, 150), y: rnd(208, 302), k: rnd(0.8, 
 function newH(x) { return { x: x ?? rnd(210, 320), y: rnd(208, 302), k: rnd(0.8, 1.2), wait: false, ph: rnd(0, 6) } }
 function makeState(mode) {
   return {
-    mode, p: 0, count: 0, flash: 0, ledLight: 0, heat: 0, bulbLight: 0, lamp: 0, emit: 0, total: 0, tried: { led: mode === 'led', bulb: mode === 'bulb' },
+    mode, p: 0, count: 0, flash: 0, ledLight: 0, heat: 0, bulbLight: 0, lamp: 0, emit: 0, total: 0, tried: { led: mode === 'led', bulb: mode === 'bulb' }, dives: [],
     e: Array.from({ length: 7 }, () => newE()), h: Array.from({ length: 7 }, () => newH()),
     atoms: [208, 245, 282, 306].map((y) => ({ y, heat: 0, hit: 0 })), ph: [], t: 0, fireOn: false, done: false, progress: 0,
   }
@@ -42,15 +42,24 @@ function step(S, dt, hold, sfx) {
       let best = null, bd = 70
       for (const h of S.h) { if (h.wait) { const d = Math.abs(h.y - e.y); if (d < bd) { bd = d; best = h } } }
       if (best) {
-        const y = (e.y + best.y) / 2
-        for (let i = 0; i < 2; i++) S.ph.push({ x: JX, y, vx: 0, vy: 0, life: 1, fly: true, c: 'led' })
-        for (let i = 0; i < 2; i++) S.ph.push({ x: JX, y, vx: rnd(-70, 70), vy: rnd(-110, -30), life: 0.8 })
-        S.total += 2
-        S.count++; S.ledLight = Math.min(1, S.ledLight + 0.22); S.flash = 1
-        sfx && sfx(900 + rnd(0, 300))
+        // でんしくんが エネルギーを もって、あなに とびこむ
+        S.dives.push({ x0: e.x, y0: e.y, x1: best.x, y1: best.y, t: 0 })
         Object.assign(e, newE(rnd(40, 70))); Object.assign(best, newH(rnd(290, 320)))
       }
     }
+    for (const d of S.dives) {
+      d.t += dt / 0.3
+      if (d.t >= 1 && !d.done) {
+        d.done = true
+        const y = d.y1
+        for (let i = 0; i < 2; i++) S.ph.push({ x: d.x1, y, vx: 0, vy: 0, life: 1, fly: true, c: 'led' })
+        for (let i = 0; i < 2; i++) S.ph.push({ x: d.x1, y, vx: rnd(-70, 70), vy: rnd(-110, -30), life: 0.8 })
+        S.total += 2
+        S.count++; S.ledLight = Math.min(1, S.ledLight + 0.22); S.flash = 1
+        sfx && sfx(900 + rnd(0, 300))
+      }
+    }
+    S.dives = S.dives.filter((d) => !d.done)
     S.ledLight = Math.max(0, S.ledLight - dt * 1.3)
     S.heat += ((0.03 + 0.05 * S.p) - S.heat) * Math.min(1, dt * 0.8) // LEDも すこしだけ あつくなる（仮設定）
     S.bulbLight = Math.max(0, S.bulbLight - dt * 1.5)
@@ -157,6 +166,7 @@ function drawScene(ctx, S, t) {
     }
   }
   // でんし・あな
+  if (led) for (const e of S.e) { const gg = ctx.createRadialGradient(e.x, e.y, 3, e.x, e.y, 17); gg.addColorStop(0, 'rgba(255,214,90,.55)'); gg.addColorStop(1, 'rgba(255,214,90,0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(e.x, e.y, 17, 0, 6.283); ctx.fill() }
   for (const e of S.e) face(ctx, e.x, e.y + (e.wait ? Math.sin(t * 9 + e.ph) * 1.5 : 0), 9, e.wait)
   if (led) for (const hh of S.h) {
     const yy = hh.y + (hh.wait ? Math.sin(t * 9 + hh.ph) * 1.5 : 0)
@@ -164,6 +174,14 @@ function drawScene(ctx, S, t) {
     ctx.setLineDash([3, 3]); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([])
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hh.x - 3.2, yy - 2, 1.4, 0, 6.283); ctx.arc(hh.x + 3.2, yy - 2, 1.4, 0, 6.283); ctx.fill(); ctx.fillRect(hh.x - 2.6, yy + 2.4, 5.2, 1.4)
     if (hh.wait) { ctx.beginPath(); ctx.arc(hh.x, yy, 13, 0, 6.283); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.5; ctx.stroke() }
+  }
+  // とびこみ：でんしくんが ジャンプして あなに はいる
+  if (led) for (const d of S.dives) {
+    const k = clamp(d.t, 0, 1)
+    const ex = d.x0 + (d.x1 - d.x0) * k, ey = d.y0 + (d.y1 - d.y0) * k - Math.sin(Math.PI * k) * 26
+    ctx.beginPath(); ctx.arc(d.x1, d.y1, 9, 0, 6.283); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fill()
+    ctx.setLineDash([3, 3]); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([])
+    face(ctx, ex, ey, 9, false)
   }
   // ひかりのつぶ
   for (const q of S.ph) { ctx.globalAlpha = clamp(q.life, 0, 1); ctx.fillStyle = q.c === 'bulb' ? '#ffe2a0' : '#d6f0ff'; ctx.shadowColor = q.c === 'bulb' ? '#ffb347' : '#9fd8ff'; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(q.x, q.y, 4, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0 }
@@ -307,7 +325,7 @@ export default function Bonus({ sound, setSound, onExit, onFinish, onCollected }
             <div className="dk-card">
               <div className="dk-big">✨</div>
               <div className="dk-h1">ランプが ぴかぴか！</div>
-              <div className="dk-t">LEDは でんしと あなが<br />つなぎめで であって ひかりに なるよ！</div>
+              <div className="dk-t">でんしが エネルギーを もって<br />あなに とびこむと ひかりに なるよ！</div>
               <div className="dk-sub">{tried.bulb ? 'でんきゅうは ねつが たまってから ひかったね。くらべて みた！ ✓' : 'でんきゅうは どうだったかな？ くらべて みよう！'}</div>
               <button className="dk-btn" onClick={() => onFinish()}>ぜんぶ おわり ▶</button>
               <div><button className="dk-btn ghost" onClick={() => { clearRef.current = false; setClear(false); if (!tried.bulb) pick('bulb') }}>{tried.bulb ? 'もう すこし あそぶ' : 'でんきゅうで くらべる'}</button></div>
