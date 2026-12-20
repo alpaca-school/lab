@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>ひすいのつぶ、ちじょうへ！ 第2版</title>
+<link rel="stylesheet" href="./lab-core.css">
+<style>
+:root{--primary:#176b87;--primary-dark:#0e4d64}
+body{background:#dcefeb}.app-shell{height:100dvh}.screen{padding:20px;overflow:auto}.screen.active{display:flex}
+.card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:var(--shadow);max-width:440px;width:100%;margin:auto}
+h1,h2{line-height:1.35;margin:0 0 14px;color:var(--primary-dark)}
+p,li{line-height:1.7;font-weight:700}.muted{color:var(--muted);font-size:.92rem}
+.actions{display:grid;gap:10px;margin-top:18px}.btn{min-height:48px;border:0;border-radius:999px;padding:12px 16px;font-weight:900}.btn-primary{background:var(--primary);color:#fff}.btn-secondary{background:#fff;color:var(--primary-dark);border:2px solid var(--line)}
+.stone{font-size:92px;text-align:center;margin:12px}.meter{height:16px;border-radius:999px;background:#e2eeee;overflow:hidden}.meter i{display:block;height:100%;width:0;background:#48a78e;transition:width .3s}
+.feedback{min-height:50px;padding:12px;border-radius:14px;background:#eef7f5;text-align:center;margin-top:14px}
+.source-card{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:16px;background:#f8fcfb}.source-card a{color:var(--primary-dark);word-break:break-all}
+@media(min-width:700px){.app-shell{height:min(800px,100dvh);margin:16px auto;border-radius:28px}}
+</style>
+</head>
+<body>
+<main class="app-shell">
+<section id="screen-intro" class="screen active" data-screen>
+<div class="card">
+<p class="eyebrow">アルパカすく〜るラボ｜第2版</p>
+<h1><span data-ruby>ひすい《ヒスイ》のつぶ、ちじょうへ！</span></h1>
+<p>いしを見つけて、ぬらして、よく見よう。これは、<strong>あそびながら観察する</strong>ためのゲームです。</p>
+<ul class="intro-steps"><li>いしをタップ</li><li>みずでぬらす</li><li>おもさをくらべる</li></ul>
+<div class="actions"><button class="btn btn-primary" id="start">はじめる</button><button class="btn btn-secondary" id="adult">おとなの方へ</button></div>
+</div>
+</section>
+<section id="screen-game" class="screen" data-screen>
+<div class="card">
+<p class="eyebrow">かわらで観察</p><h2>このいしを見てみよう</h2>
+<div class="stone" aria-hidden="true">🪨</div>
+<div class="actions"><button class="btn btn-secondary" id="wet">みずでぬらす</button><button class="btn btn-secondary" id="lift">もってみる</button><button class="btn btn-primary" id="check">ヒスイかも？</button></div>
+<p class="feedback" id="feedback" aria-live="polite">まず、いしをぬらしてみよう。</p>
+<div class="meter" aria-label="観察の進み具合"><i id="progress"></i></div>
+<div class="actions"><button class="btn btn-primary" id="finish" disabled>おしまいへ</button><button class="btn btn-secondary" id="home">はじめにもどる</button></div>
+</div>
+</section>
+<section id="screen-result" class="screen" data-screen>
+<div class="card">
+<p class="eyebrow">おしまい</p><h2>観察できたね！</h2>
+<p>いしは、光り方・手ざわり・おもさをくらべると、ちがいに気づけます。ゲームの答えは、ほんものの判定ではありません。</p>
+<div class="actions"><button class="btn btn-primary" id="again">もう一度</button><button class="btn btn-secondary" id="sources">出典を見る</button></div>
+</div>
+</section>
+<section id="screen-adult" class="screen" data-screen>
+<div class="card"><p class="eyebrow">保護者・先生へ</p><h2>このゲームについて</h2>
+<p>第2版では、確認できない説明をゲーム内の事実として出さず、観察遊びにしぼりました。河原で石を拾う場合は、地域のルールと安全を確認してください。</p>
+<p class="muted">本ゲームの「ヒスイかも？」は、遊びのための選択です。鑑定結果ではありません。</p>
+<div class="actions"><button class="btn btn-secondary" id="adultBack">もどる</button><button class="btn btn-primary" id="adultSources">出典一覧</button></div>
+</div>
+</section>
+<section id="screen-sources" class="screen" data-screen>
+<div class="card"><p class="eyebrow">出典・確認</p><h2>確認できた範囲</h2>
+<p>ゲーム内の説明は、下の確認表にある範囲に限定しています。</p>
+<div class="source-card"><strong>糸魚川市公式サイト</strong><br><a href="https://www.city.itoigawa.lg.jp/" target="_blank" rel="noopener">https://www.city.itoigawa.lg.jp/</a></div>
+<div class="source-card"><strong>フォッサマグナミュージアム（糸魚川市）</strong><br><a href="https://www.city.itoigawa.lg.jp/fmm/" target="_blank" rel="noopener">https://www.city.itoigawa.lg.jp/fmm/</a></div>
+<p class="muted">リンク先の内容・利用ルールは、公開前におとなが確認してください。</p>
+<div class="actions"><button class="btn btn-secondary" id="sourceBack">もどる</button></div>
+</div>
+</section>
+</main>
+<script src="./lab-core.js"></script>
+<script>
+"use strict";
+LabCore.init();
+const screens=["screen-intro","screen-game","screen-result","screen-adult","screen-sources"];
+const show=id=>LabCore.showScreen(id);
+document.querySelectorAll("[data-ruby]").forEach(el=>LabCore.renderRubyText(el,el.textContent));
+let step=0;
+const feedback=document.getElementById("feedback"), progress=document.getElementById("progress"), finish=document.getElementById("finish");
+function act(kind,msg){step=Math.min(3,step+1);feedback.textContent=msg;progress.style.width=(step/3*100)+"%";LabCore.beep(kind);finish.disabled=step<3}
+document.getElementById("start").onclick=()=>{step=0;progress.style.width="0";finish.disabled=true;feedback.textContent="まず、いしをぬらしてみよう。";show("screen-game");LabCore.beep("start")};
+document.getElementById("wet").onclick=()=>act("tap","ぬらすと、色やつやが見やすくなったね。");
+document.getElementById("lift").onclick=()=>act("tap","もってみると、おもさをくらべられるね。");
+document.getElementById("check").onclick=()=>act("success","「ヒスイかも？」を選んだよ。ほんものの判定ではないよ。");
+document.getElementById("finish").onclick=()=>show("screen-result");
+document.getElementById("home").onclick=()=>show("screen-intro");
+document.getElementById("again").onclick=()=>show("screen-game");
+document.getElementById("adult").onclick=()=>show("screen-adult");
+document.getElementById("adultBack").onclick=()=>show("screen-intro");
+document.getElementById("sources").onclick=()=>show("screen-sources");
+document.getElementById("adultSources").onclick=()=>show("screen-sources");
+document.getElementById("sourceBack").onclick=()=>show("screen-intro");
+</script>
+</body></html>
