@@ -1,0 +1,48 @@
+/* しずくのたび：ゲーム固有のスタイル。共通部分は lab/lab-core.css（Starter Kit原本）を使う。
+   クラス名は sz- で始め、lab-core.css と衝突させない。 */
+.sz-play{background:#123;overflow:hidden}
+.sz-play canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.sz-hud{position:absolute;left:0;right:0;top:0;z-index:5;padding:calc(6px + var(--safe-top)) 10px 8px;display:flex;align-items:center;gap:6px;pointer-events:none;background:linear-gradient(#000a,#0000);color:#fff}
+.sz-hud>*{pointer-events:auto}
+.sz-name{font-weight:800;font-size:14px;line-height:2;padding-top:4px;min-width:0;flex:1;text-shadow:0 1px 3px #000a;white-space:nowrap;overflow:visible}
+.sz-name rt{color:#dff8ff}
+.sz-pill{background:#0007;border-radius:99px;padding:4px 10px;font-size:13px;font-weight:800;white-space:nowrap;pointer-events:none}
+.sz-iconbtn{min-width:44px;min-height:44px;border-radius:50%;border:2px solid #ffffff88;background:#ffffff26;color:#fff;font-size:20px;display:grid;place-items:center;padding:0;touch-action:manipulation}
+.sz-hint{position:absolute;left:0;right:0;top:34%;text-align:center;pointer-events:none;font-weight:800;font-size:20px;color:#fff;text-shadow:0 2px 6px #000a;animation:szfl 1.6s ease-in-out infinite}
+.sz-hint small{display:block;font-size:14px;margin-top:6px}
+@keyframes szfl{50%{transform:translateX(18px)}}
+.sz-banner{position:absolute;left:12px;right:12px;bottom:calc(20px + var(--safe-bottom));z-index:6;background:#fffffff2;color:#17313a;border-radius:20px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 0 #0004;max-height:60%;overflow:auto;animation:szpop .25s ease-out;border:0;width:calc(100% - 24px);text-align:left;font:inherit}
+.sz-banner .al{font-size:38px;flex:none}
+.sz-banner b{display:block;font-size:16px;color:#0a6;line-height:1.5}
+.sz-banner span{display:block;font-size:14px;line-height:1.7;font-weight:700}
+.sz-banner i{font-size:12px;color:#5e747b;display:block;margin-top:4px;font-style:normal;font-weight:800}
+@keyframes szpop{from{transform:translateY(30px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.sz-stampbig{font-size:72px;text-align:center;animation:szst .5s cubic-bezier(.2,2,.4,1)}
+@keyframes szst{from{transform:scale(3) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
+.sz-stage{width:100%;display:flex;align-items:center;gap:12px;text-align:left;margin:10px 0 0;padding:12px 14px;min-height:64px;border-radius:18px;border:2px solid var(--line);background:#fff;color:var(--ink);font-weight:800;touch-action:manipulation}
+.sz-stage .em{font-size:34px;flex:none}
+.sz-stage small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.sz-stamps{letter-spacing:2px;font-size:18px}
+.sz-list>div{background:#f3faf8;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px;line-height:1.7;font-weight:700}
+.sz-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px var(--content-gutter) 0;flex:none}
+.sz-top .btn{min-height:44px;padding:6px 14px;font-size:14px}
+.sz-labl{font-size:14px;text-decoration:none}
+.sz-actions{display:grid;gap:10px;margin-top:16px}
+.sz-link{display:block;margin-top:6px;color:var(--primary-dark);font-weight:800;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.sz-src li{margin:6px 0;font-size:13px!important;line-height:1.6}
+.sz-src ul{padding-left:1.1em;margin:8px 0 0}
+.sz-small{font-size:12px;color:var(--muted);font-weight:700}
+
+.more{flex:none;display:none;text-align:center;font-size:12px;font-weight:900;color:var(--primary-dark);background:#eef7f5;padding:3px 0;line-height:1.3}
+.more.show{display:block}
+
+/* タイトルを低い画面でもスクロールなしで収める */
+.title-screen .title-content{padding-top:8px;padding-bottom:calc(14px + var(--safe-bottom))}
+.title-screen .demo-object{margin:10px 0;font-size:clamp(56px,16vw,84px)}
+.title-screen .btn-wide{min-height:46px;font-size:18px}
+@media (max-height:650px){.title-screen .lead{margin-top:4px;font-size:15px;line-height:1.5}.title-screen .demo-object{margin:6px 0;font-size:56px}.title-screen .title-content h1{font-size:clamp(30px,9vw,42px)}.title-screen .eyebrow{margin-bottom:4px}.title-screen .microcopy{margin-top:8px}}
+
+.title-screen .title-content{min-height:0;flex:1}
+
+/* 広い画面（PC）：lab-core.css の余白ぶんだけ高さを引いて、下のボタンが画面外に出ないようにする */
+@media (min-width:700px){.app-shell{height:min(calc(var(--app-height,100dvh) - 32px),900px)}}
