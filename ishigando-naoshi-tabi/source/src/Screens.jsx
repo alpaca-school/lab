@@ -343,20 +343,20 @@ export function Ending({ stars, onAgain, onSources, onAdult }) {
         <div className="title-note dark"><T>{'試作版《しさくばん》 ・ 外部《がいぶ》公開《こうかい》・課金《かきん》は ありません'}</T></div>
       </div>
       <Cue target={ref} st={st} />
-      <div className="end-nav" aria-label={plain('さいごの そうさ')}>
-          <button className="big-btn" onClick={() => { sfx.tap(); onAgain(); }}>
-            もういちど あそぶ
-          </button>
-          <div className="end-row">
-            <button className="sub-btn dark" onClick={() => { sfx.tap(); onSources(); }}>
-              <T>{'📚 出典《しゅってん》'}</T>
-            </button>
-            <button className="sub-btn dark" onClick={() => { sfx.tap(); onAdult(); }}>
-              <T>{'👪 おとなの方《かた》へ'}</T>
-            </button>
-          </div>
-          <a className="lab-home-link end-lab" href={LAB_URL}>← 🔬 ラボ一覧にもどる{/* kanji-ok：標準の表示名（第2版 §3.1） */}</a>
-        </div>
+      <div className="end-nav" role="group" aria-label="さいごの そうさ">
+        <button className="eb primary" onClick={() => { sfx.tap(); onAgain(); }}>
+          もういちど あそぶ
+        </button>
+        <button className="eb" onClick={() => { sfx.tap(); onSources(); }}>
+          <T>{'📚 出典《しゅってん》'}</T>
+        </button>
+        <button className="eb" onClick={() => { sfx.tap(); onAdult(); }}>
+          <T>{'👪 おとなの方《かた》へ'}</T>
+        </button>
+        <a className="eb lab-home-link" href={LAB_URL}>
+          ← 🔬 ラボ一覧{/* kanji-ok：標準の表示名（第2版 §3.1） */}
+        </a>
+      </div>
     </div>
   );
 }

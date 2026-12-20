@@ -175,3 +175,16 @@ html { line-break: strict; word-break: keep-all; overflow-wrap: anywhere; }
 }
 
 .more { flex: none; display: block; position: relative; margin: 6px auto 8px; z-index: 5; min-height: 44px; min-width: 120px; padding: 6px 18px; font-family: inherit; font-size: 16px; font-weight: 900; color: #3b2400; background: linear-gradient(#ffe27a, #ffb83a); border: 3px solid #b9561c; border-radius: 22px; box-shadow: 0 4px 0 rgba(0,0,0,.25); cursor: pointer; }
+
+/* エンディングの操作は2×2の低いボタンにして、本文の高さを守る（第2版 §30.1・§30.3） */
+.end-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); }
+.eb { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 4px 8px; font-family: inherit; font-size: 15px; font-weight: 900; line-height: 1.3; text-align: center; text-decoration: none; color: #3a2f6b; background: #fff; border: 3px solid #5b4f8a; border-radius: 16px; cursor: pointer; }
+.eb.primary { color: #3b2400; background: linear-gradient(#ffe27a, #ffb83a); border-color: #b9561c; }
+@media (max-height: 720px) {
+  .end-maji { top: 26px; height: 70px; }
+  .end-maji .maji { width: 52px; height: 52px; }
+  .end-maji .word { top: -16px; font-size: 10px; }
+  .end-scroll { margin-top: 92px; }
+}
+.eb.primary { grid-column: 1 / -1; font-size: 17px; }
+.eb.lab-home-link { grid-column: 1 / -1; }
