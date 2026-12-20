@@ -297,7 +297,7 @@ export default function Bonus({ sound, setSound, onExit, onFinish, onCollected }
         </div>
 
         {found && !clear && (
-          <div style={{ position: 'absolute', left: 0, right: 0, top: px(474, 640), textAlign: 'center' }} onPointerDown={stop}>
+          <div style={{ position: 'absolute', left: px(14, 360), top: px(78, 640) }} onPointerDown={stop}>
             <button className="dk-btn" style={{ fontSize: 'calc(15*var(--u))', padding: 'calc(8*var(--u)) calc(22*var(--u))' }} onClick={() => onFinish()}>おわり ▶</button>
           </div>
         )}

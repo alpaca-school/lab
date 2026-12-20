@@ -259,6 +259,7 @@ function drawLedChip(ctx, eng, time) {
   void time
 }
 
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 function drawElectrons(ctx, eng) {
   const { loop } = eng
   for (const e of eng.electrons) {
@@ -268,16 +269,20 @@ function drawElectrons(ctx, eng) {
     const y = pt.y + pt.ny * e.o * k
     const r = 6.2 + e.flash * 1.6
     if (eng.type === 'led') {
+      // LEDの中: でんしは 左(−がわ)から まんなかへ。あなは 右(＋がわ)の ふちから まんなかへ。
+      // あなは「でんしが ぬけた あとの あき」。どうせんや あしには でない。
       const mxx = (F0.x + F1.x) / 2
-      if (x > F0.x + 2 && x < F1.x - 2) {
-        if (x >= mxx) continue // であって きえた あと
-        // あなさん: でんしと ならんで、まんなかへ むかってくる
-        const hx = 2 * mxx - x
-        ctx.beginPath(); ctx.arc(hx, y, 6.2, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fill()
+      const inBand = Math.abs(y - F0.y) < 18 && x > F0.x - 3 && x < F1.x + 14
+      if (inBand && x >= mxx) continue // であって きえた あと
+      if (inBand && x < mxx) {
+        const u = clamp((x - (F0.x - 3)) / (mxx - (F0.x - 3)), 0, 1)
+        const hx = (F1.x + 8) - u * ((F1.x + 8) - mxx)
+        const hy = F0.y + Math.sin(e.s * 0.37) * 6
+        ctx.beginPath(); ctx.arc(hx, hy, 6.2, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fill()
         ctx.setLineDash([2.5, 2]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([])
         ctx.fillStyle = '#fff'
-        ctx.beginPath(); ctx.arc(hx - 2.2, y - 1.4, 0.95, 0, 7); ctx.arc(hx + 2.2, y - 1.4, 0.95, 0, 7); ctx.fill()
-        ctx.fillRect(hx - 1.8, y + 1.7, 3.6, 1)
+        ctx.beginPath(); ctx.arc(hx - 2.2, hy - 1.4, 0.95, 0, 7); ctx.arc(hx + 2.2, hy - 1.4, 0.95, 0, 7); ctx.fill()
+        ctx.fillRect(hx - 1.8, hy + 1.7, 3.6, 1)
       }
     }
     ctx.fillStyle = e.flash > 0.4 ? '#fff6b0' : '#ffe14a'
