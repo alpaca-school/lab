@@ -3,13 +3,18 @@
 糸魚川・ヒスイ・蛇紋岩・フォッサマグナを題材にした、IQ80前後の子向けスマホ縦画面ゲームの**試作（初版）**です。
 作業はこのブランチ `work/hisui-itoigawa` の中だけで行ってください。main・PR・公開・ラボ一覧への追加は、佐渡山さんの承認後です。
 
+## 初版は残す（佐渡山さんの指示）
+- 初版（v1）のファイル `index.html` / `src/` / `build.mjs` / `package.json` は**変更しない・消さない**
+- 初版はGitタグ `hisui-itoigawa-v1`（コミット 72e9f07）でも保存済み
+- 第2版は `hisui-itoigawa/v2/` フォルダに、初版をコピーして作る。修正はすべて `v2/` の中だけ
+
 ## いまの状態
 - `index.html`：初版を1ファイルにまとめた完成物（そのまま開いて遊べる）
 - `src/`：React＋Canvasのソース。`npm i && npm run build` で `dist/` に出る（`dist/single.html` が1ファイル版）
 - 場面：のぼる（Canvas）→フォッサマグナをジャンプ（Canvas）→川（SVG）→河原の石ひろい（SVG）→おしまい
 - 初版は **starter-kit（LabCore）を使っていません**。ふりがなは `<ruby>` を直接書いています。
 
-## 第2版・starter-kit への修正タスク（共通）
+## 第2版・starter-kit への修正タスク（共通・`v2/` の中で行う）
 1. `starter-kit/` を土台に取り込む（`lab-core.css` / `lab-core.js`、`LabCore.init()`、`showScreen`）
 2. 必須画面：`screen-intro`（このゲームのお話）、`screen-adult`（おとなの方へ）、出典一覧
 3. `noindex` を入れる
