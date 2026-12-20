@@ -13,10 +13,14 @@
 - ✅ 押せる物は44px以上（見切れチェックで確認）
 - ✅ prefers-reduced-motion で動きを止める CSS あり（動作の目視は未）
 
+- ✅ 横広げ（iOSの字幅を想定）：390×560・390×625 で NG 0（他サイズは未）
+- ✅ Visual Viewport 同期（§32.2）をコードに追加後、375×560・1280×800 ほかで再確認 NG 0
+- ⚠ npm audit：Critical 1・moderate 1（Vite5／esbuild の開発サーバー用。公開ファイルには入らない）。未解決、要判断
+- 項目別の状態は SECOND_EDITION_CHECK.md
+
 ## 未実施（公開前に必要）
 - ⬜ iPhone 実機（Safari UI 表示中・回転・ピンチズーム）
 - ⬜ Android 実機
-- ⬜ 横広げ（--wide）チェック
 - ⬜ 音・BGM の実機確認（ミュート切替と連動はコード上のみ）
 - ⬜ prefers-reduced-motion 有効時の目視
 - ⬜ 佐渡山さんの試遊

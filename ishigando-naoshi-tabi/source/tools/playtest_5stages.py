@@ -11,7 +11,7 @@ PORT = 8765
 srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1", "-d", LAB], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(0.8)
 URL = f"http://127.0.0.1:{PORT}/ishigando-naoshi-tabi/"
-SH = f"shots/{VW}x{VH}/"
+SH = f"shots/{VW}x{VH}{'-wide' if os.environ.get('LAB_WIDE') == '1' else ''}/"
 
 os.makedirs(SH, exist_ok=True)
 QA = None
@@ -41,6 +41,8 @@ async def main():
         b = await p.chromium.launch(executable_path=os.environ.get("CHROME_PATH") or None, args=["--no-sandbox"])
         ctx = await b.new_context(viewport={"width":VW,"height":VH}, device_scale_factor=2)
         page = await ctx.new_page()
+        if os.environ.get("LAB_WIDE") == "1":  # iOSの字幅の広さを想定した負荷テスト（lab_mobile_qa の --wide と同じ）
+            await page.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='body *{letter-spacing:.07em!important}';document.head.appendChild(s)})")
         errs = []
         page.on("pageerror", lambda e: errs.append(str(e)))
         page.on("console", lambda m: errs.append("console:"+m.text) if m.type=="error" else None)

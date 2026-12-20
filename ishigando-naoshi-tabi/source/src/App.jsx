@@ -21,6 +21,26 @@ export default function App() {
 
   // 画面を離れたら BGM を止める（タイマーを残さない）
   useEffect(() => () => bgm.stop(), []);
+  // 第2版 §32.2：ブラウザ下部UIを含む「見えている高さ」を --app-height に反映（ピンチズーム中は更新しない）
+  useEffect(() => {
+    const sync = () => {
+      const vv = window.visualViewport;
+      if (vv && Math.abs((vv.scale || 1) - 1) > 0.01) return;
+      const h = vv ? vv.height : window.innerHeight;
+      if (h) document.documentElement.style.setProperty('--app-height', Math.round(h) + 'px');
+    };
+    sync();
+    const t = setTimeout(sync, 120);
+    window.addEventListener('resize', sync, { passive: true });
+    window.addEventListener('orientationchange', sync, { passive: true });
+    window.visualViewport?.addEventListener('resize', sync, { passive: true });
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener('resize', sync);
+      window.removeEventListener('orientationchange', sync);
+      window.visualViewport?.removeEventListener('resize', sync);
+    };
+  }, []);
 
   const begin = () => {
     initAudio();
