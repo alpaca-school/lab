@@ -82,7 +82,10 @@ async def main():
             await click_text('ボーナスへ'); await pg.wait_for_timeout(500)
             # --- ボーナス：LEDで であう → ホタルを みつける → でんきゅうと くらべる
             await audit('bonus_start')
-            await hold(2.5); await audit('bonus_led_mid')
+            x0, y0 = P(180, 565); await pg.mouse.move(x0, y0); await pg.mouse.down(); await pg.wait_for_timeout(700)
+            await pg.screenshot(path=f'{OUT}/{w}x{h}_bonus_lamp_low.png'); await pg.wait_for_timeout(1800)
+            await pg.screenshot(path=f'{OUT}/{w}x{h}_bonus_lamp_high.png'); await pg.mouse.up()
+            await audit('bonus_led_mid')
             await hold(4.0)
             await tap(85, 130); await pg.wait_for_timeout(1200)
             if not await pg.get_by_text('みつけた').count():

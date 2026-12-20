@@ -12,6 +12,9 @@ const JX = 180 // つなぎめの中心
 const GOAL = 12 // であう回数（仮設定）
 const CX = 180, CY = 255
 const FIRE = { x: 85, y: 130 }
+const LAMP = { x: 285, y: 108 } // となりの ランプ：ひかりの つぶが とどくと あかるくなる
+const PH_GAIN = 0.1 // つぶ1つで ふえる あかるさ（仮設定）
+const LAMP_DECAY = 0.8
 const rnd = (a, b) => a + Math.random() * (b - a)
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 const px = (v, base) => `${(v / base) * 100}%`
@@ -20,7 +23,7 @@ function newE(x) { return { x: x ?? rnd(40, 150), y: rnd(208, 302), k: rnd(0.8, 
 function newH(x) { return { x: x ?? rnd(210, 320), y: rnd(208, 302), k: rnd(0.8, 1.2), wait: false, ph: rnd(0, 6) } }
 function makeState(mode) {
   return {
-    mode, p: 0, count: 0, flash: 0, ledLight: 0, heat: 0, bulbLight: 0, tried: { led: mode === 'led', bulb: mode === 'bulb' },
+    mode, p: 0, count: 0, flash: 0, ledLight: 0, heat: 0, bulbLight: 0, lamp: 0, emit: 0, total: 0, tried: { led: mode === 'led', bulb: mode === 'bulb' },
     e: Array.from({ length: 7 }, () => newE()), h: Array.from({ length: 7 }, () => newH()),
     atoms: [208, 245, 282, 306].map((y) => ({ y, heat: 0, hit: 0 })), ph: [], t: 0, fireOn: false, done: false, progress: 0,
   }
@@ -41,7 +44,9 @@ function step(S, dt, hold, sfx) {
       for (const h of S.h) { if (h.wait) { const d = Math.abs(h.y - e.y); if (d < bd) { bd = d; best = h } } }
       if (best) {
         const y = (e.y + best.y) / 2
-        for (let i = 0; i < 3; i++) S.ph.push({ x: JX, y, vx: rnd(-70, 70), vy: rnd(-110, -30), life: 1 })
+        for (let i = 0; i < 2; i++) S.ph.push({ x: JX, y, vx: 0, vy: 0, life: 1, fly: true, c: 'led' })
+        for (let i = 0; i < 2; i++) S.ph.push({ x: JX, y, vx: rnd(-70, 70), vy: rnd(-110, -30), life: 0.8 })
+        S.total += 2
         S.count++; S.ledLight = Math.min(1, S.ledLight + 0.22); S.flash = 1
         sfx && sfx(900 + rnd(0, 300))
         Object.assign(e, newE(rnd(40, 70))); Object.assign(best, newH(rnd(290, 320)))
@@ -66,15 +71,26 @@ function step(S, dt, hold, sfx) {
     const g = clamp((m / S.atoms.length) * 1.7, 0, 1)
     S.heat += (g - S.heat) * Math.min(1, dt * 6)
     S.bulbLight += (S.heat - S.bulbLight) * Math.min(1, dt * 1.0) // ひかりは ねつに おくれてついてくる
+    S.emit += dt * 14 * S.bulbLight // ひかりが つよいほど つぶが たくさん でる（仮設定）
+    while (S.emit >= 1) { S.emit -= 1; S.ph.push({ x: JX, y: rnd(215, 300), vx: 0, vy: 0, life: 1, fly: true, c: 'bulb' }); S.total += 1 }
     S.ledLight = Math.max(0, S.ledLight - dt * 1.3)
   }
-  for (const q of S.ph) { q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt * 0.9 }
+  for (const q of S.ph) {
+    if (q.fly) {
+      const dx = LAMP.x - q.x, dy = LAMP.y - q.y, d = Math.hypot(dx, dy) || 1
+      const sp = 300 * dt
+      if (d <= sp + 8) { q.life = 0; S.lamp = Math.min(1, S.lamp + PH_GAIN); S.pulse = 1; continue }
+      q.x += (dx / d) * sp; q.y += (dy / d) * sp
+    } else { q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt * 0.9 }
+  }
   S.ph = S.ph.filter((q) => q.life > 0)
+  S.lamp = Math.max(0, S.lamp - dt * LAMP_DECAY)
+  S.pulse = Math.max(0, (S.pulse || 0) - dt * 6)
   S.progress = Math.min(1, S.count / GOAL)
 }
 
 function roomRadius(S) {
-  const led = 20 + S.progress * 270 + S.ledLight * 40
+  const led = 20 + S.progress * 270 + S.ledLight * 40 + S.lamp * 30
   return Math.max(led, S.mode === 'bulb' ? 20 + S.bulbLight * 90 : 0)
 }
 function fireAlpha(S) { return clamp((roomRadius(S) - Math.hypot(FIRE.x - CX, FIRE.y - CY)) / 40, 0, 1) }
@@ -99,6 +115,21 @@ function drawScene(ctx, S, t) {
   const dg = ctx.createRadialGradient(CX, CY, r * 0.25, CX, CY, r)
   dg.addColorStop(0, 'rgba(4,7,18,0)'); dg.addColorStop(1, 'rgba(4,7,18,0.93)')
   ctx.fillStyle = dg; ctx.fillRect(0, 0, W, H)
+  // となりの ランプ（ひかりの つぶが とどくと あかるくなる）
+  {
+    const L = S.lamp, led2 = led
+    const col = led2 ? [190, 228, 255] : [255, 214, 120]
+    if (L > 0.02) {
+      const gg = ctx.createRadialGradient(LAMP.x, LAMP.y, 6, LAMP.x, LAMP.y, 28 + L * 70)
+      gg.addColorStop(0, `rgba(${col[0]},${col[1]},${col[2]},${0.2 + L * 0.7})`); gg.addColorStop(1, `rgba(${col[0]},${col[1]},${col[2]},0)`)
+      ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(LAMP.x, LAMP.y, 28 + L * 70, 0, 6.283); ctx.fill()
+    }
+    ctx.beginPath(); ctx.arc(LAMP.x, LAMP.y - 2, 22, 0, 6.283)
+    ctx.fillStyle = `rgb(${Math.round(60 + (col[0] - 60) * L)},${Math.round(66 + (col[1] - 66) * L)},${Math.round(90 + (col[2] - 90) * L)})`; ctx.fill()
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.stroke()
+    ctx.fillStyle = '#8a93b8'; ctx.beginPath(); ctx.roundRect(LAMP.x - 11, LAMP.y + 19, 22, 11, 3); ctx.fill()
+    ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillText('ランプ', LAMP.x, LAMP.y + 44)
+  }
   // ホタル
   const fa = fireAlpha(S)
   if (fa > 0.02) {
@@ -152,11 +183,11 @@ function drawScene(ctx, S, t) {
     if (hh.wait) { ctx.beginPath(); ctx.arc(hh.x, yy, 13, 0, 6.283); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.5; ctx.stroke() }
   }
   // ひかりのつぶ
-  for (const q of S.ph) { ctx.globalAlpha = clamp(q.life, 0, 1); ctx.fillStyle = '#d6f0ff'; ctx.shadowColor = '#9fd8ff'; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(q.x, q.y, 4, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0 }
+  for (const q of S.ph) { ctx.globalAlpha = clamp(q.life, 0, 1); ctx.fillStyle = q.c === 'bulb' ? '#ffe2a0' : '#d6f0ff'; ctx.shadowColor = q.c === 'bulb' ? '#ffb347' : '#9fd8ff'; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(q.x, q.y, 4, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0 }
   ctx.globalAlpha = 1
   // かず
-  ctx.font = '800 15px sans-serif'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'
-  ctx.fillText(led ? `であった かず  ${Math.min(S.count, GOAL)} / ${GOAL}` : 'ねつが たまってから ひかるよ', W / 2, 158)
+  ctx.font = '800 15px sans-serif'; ctx.fillStyle = '#fff'; ctx.textAlign = 'left'
+  ctx.fillText(led ? `であった かず  ${Math.min(S.count, GOAL)} / ${GOAL}` : 'ねつが さきに あがるよ', 30, 158)
   // ゲージ（ねつ と ひかり）
   const bar = (yy, label, val, c1, c2) => {
     ctx.font = '800 13px sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.fillText(label, 24, yy + 12)
@@ -164,7 +195,7 @@ function drawScene(ctx, S, t) {
     if (val > 0.005) { const gg = ctx.createLinearGradient(104, 0, 330, 0); gg.addColorStop(0, c1); gg.addColorStop(1, c2); ctx.fillStyle = gg; ctx.beginPath(); ctx.roundRect(104, yy, Math.max(10, 226 * val), 16, 8); ctx.fill() }
   }
   bar(345, '🔥 ねつ', S.heat, '#ff9a3a', '#ff4a2a')
-  bar(372, '✨ ひかり', led ? Math.max(S.ledLight, S.flash * 0.6) : S.bulbLight, led ? '#bfe6ff' : '#fff2b0', led ? '#6fc3ff' : '#ffc94a')
+  bar(372, '✨ ひかり', S.lamp, led ? '#bfe6ff' : '#fff2b0', led ? '#6fc3ff' : '#ffc94a')
   // でんち
   const bx = 100, by = 540, bw = 160, bh = 60
   ctx.fillStyle = '#2b3a66'; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 14); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#9fb4ee'; ctx.stroke()
