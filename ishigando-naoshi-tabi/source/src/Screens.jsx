@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ADULT, ENDING_CARDS, INTRO, SOURCES, STAGES, TAG_COLOR } from './data.js';
 import { MajiArt, Scene } from './Art.jsx';
-import { Pair, Saraba, Shizu } from './Chars.jsx';
+import { Pair, Shizu, SvgFace } from './Chars.jsx';
 import { sfx } from './sfx.js';
 import { T, plain } from './ruby.jsx';
 
@@ -289,21 +289,13 @@ export function MapScreen({ from, to, stars, onNext }) {
         <g transform={`translate(${NODES[N].x} ${NODES[N].y})`}>
           <circle r="32" fill="#fff" opacity=".5" />
           <text x="0" y="8" textAnchor="middle" fontSize="30">🏡</text>
-          <foreignObject x="22" y="-10" width="34" height="34">
-            <div xmlns="http://www.w3.org/1999/xhtml" style={{ width: 34, height: 34 }}>
-              <Shizu size={34} />
-            </div>
-          </foreignObject>
+          <SvgFace who="shizu" x={22} y={-10} size={34} />
           <text x="0" y="48" textAnchor="middle" fontSize="12" fontWeight="700" fill="#2b2140" stroke="#fff" strokeWidth="3" paintOrder="stroke">{NODES[N].label}</text>
         </g>
         <g style={{ transform: `translate(${n.x}px, ${n.y - 6}px)`, transition: 'transform 1.9s ease-in-out' }}>
           <g className={arrived ? '' : 'walk'}>
             <ellipse cx="0" cy="16" rx="13" ry="4" fill="rgba(0,0,0,.25)" />
-            <foreignObject x="-19" y="-24" width="38" height="38">
-              <div xmlns="http://www.w3.org/1999/xhtml" style={{ width: 38, height: 38 }}>
-                <Saraba size={38} />
-              </div>
-            </foreignObject>
+            <SvgFace who="saraba" x={-19} y={-24} size={38} />
           </g>
         </g>
       </svg>

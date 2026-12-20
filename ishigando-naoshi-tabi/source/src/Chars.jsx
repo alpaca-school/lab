@@ -32,3 +32,21 @@ export function Pair({ size = 64, cheer = false }) {
     </span>
   );
 }
+
+// 地図用：foreignObject は iPhone(Safari)で CSS の移動と合わないため、入れ子の <svg> で描く
+const inner = (svg) => svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+export function SvgFace({ who, x = 0, y = 0, size = 36 }) {
+  const svg = who === 'shizu' ? SHIZU_SVG : SARABA_SVG;
+  return (
+    <svg
+      x={x}
+      y={y}
+      width={size}
+      height={size}
+      viewBox="0 0 256 256"
+      overflow="hidden"
+      aria-hidden="true"
+      dangerouslySetInnerHTML={{ __html: inner(svg) }}
+    />
+  );
+}
