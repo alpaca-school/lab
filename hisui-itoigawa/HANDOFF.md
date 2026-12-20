@@ -5,7 +5,7 @@
 
 ## 初版は残す（佐渡山さんの指示）
 - 初版（v1）のファイル `index.html` / `src/` / `build.mjs` / `package.json` は**変更しない・消さない**
-- 初版はGitタグ `hisui-itoigawa-v1`（コミット 72e9f07）でも保存済み
+- 初版はブランチ `work/hisui-itoigawa-v1`（コミット 72e9f07）にも保存済み。このブランチには触らない
 - 第2版は `hisui-itoigawa/v2/` フォルダに、初版をコピーして作る。修正はすべて `v2/` の中だけ
 
 ## いまの状態
