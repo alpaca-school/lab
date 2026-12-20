@@ -1,7 +1,7 @@
 import React from 'react';
 import { STAGES, STAMPS, ORBS } from './stages.js';
 import { createGame } from './engine.js';
-import { setSoundOn } from './sfx.js';
+import { setSoundOn, unlockAudio, setBgmMood } from './sfx.js';
 
 const h = React.createElement;
 const LAB_URL = 'https://lab.alpaca-school.okinawa/';
@@ -71,7 +71,9 @@ function Title({go,onHelp}){
   return h(Screen,{cls:'title-screen'},
     h('div',{className:'sz-top'},
       h('a',{className:'btn btn-secondary btn-link sz-labl',style:{width:'auto'},href:LAB_URL},h(T,{text:'← 🔬 ラボ 一覧《いちらん》'})),
-      h('button',{className:'btn btn-secondary',type:'button',onClick:onHelp},'📖 せつめい')),
+      h('div',{style:{display:'flex',gap:6}},
+        h('button',{className:'btn btn-secondary',type:'button',onClick:()=>go('intro')},'🦙 お話'),
+        h('button',{className:'btn btn-secondary',type:'button',onClick:onHelp},'📖 せつめい'))),
     h('div',{className:'title-content'},
       h('p',{className:'eyebrow'},h(T,{text:'アルパカすく〜るラボ（試作《しさく》）'})),
       h('h1',{style:{fontSize:'clamp(34px,10vw,50px)'}},'しずくのたび'),
@@ -83,23 +85,35 @@ function Title({go,onHelp}){
       h(T,{tag:'p',className:'microcopy',text:'試作版《ばん》です。配置《はいち》や 数字《すうじ》は 仮設定《かりせってい》です。'})));
 }
 
-/* ===== お話（第2版 §13.4） ===== */
+/* ===== お話（第2版 §13.4・§36）：3ページの紙芝居。とばせる／タイトルから読み返せる ===== */
+const STORY = [
+  {title:'空《そら》から ぽとん',  emoji:'☁️💧', text:'空《そら》の 上《うえ》の 雲《くも》から、雨《あめ》つぶの 子《こ》ども「ポタ」が ぽとんと おちて きた。\n「ぼくは これから どこへ いくのかな？」'},
+  {title:'ガンジューと であう',    emoji:'🦙',   text:'地面《じめん》の 上《うえ》で、アルパカの ガンジューが 手《て》を ふって いる。\n「ポタ、水《みず》は ぐるぐる めぐる もの。いっしょに 旅《たび》して、水《みず》の ひみつを さがそう！」'}
+];
 function Intro({go}){
+  const [p,setP] = React.useState(0);
+  const last = p===STORY.length, pg = STORY[p];
   return h(Screen,{cls:'reading-screen'},
     h(Scroll,null,
       h('article',{className:'reading-card'},
-        h('p',{className:'eyebrow'},'はじめに'),
-        h('h2',{tabIndex:-1},h(T,{text:'📖 このゲームの お 話《はなし》'})),
-        h(T,{tag:'p',className:'story-text',budoux:true,text:'雨《あめ》が ふると、水《みず》は どこへ いくのかな？ 雨《あめ》つぶの「ポタ」に なって、森《もり》から 海《うみ》まで、そして 空《そら》まで 旅《たび》を しよう。'}),
-        h('ol',{className:'intro-steps'},
-          h('li',null,h(T,{text:'ゆびを ひだり みぎに うごかして おちる'})),
-          h('li',null,h(T,{text:'タップで なかまを あつめて 大《おお》きく なる'})),
-          h('li',null,h(T,{text:'★を とって 水《みず》の ひみつを 知《し》る'})),
-        ),
-        h(T,{tag:'p',className:'story-text',budoux:true,text:'まちがえても だいじょうぶ。何回《なんかい》でも ためせるよ。'}))),
+        h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8}},
+          h('p',{className:'eyebrow',style:{margin:0}},'お話 '+(p+1)+' / '+(STORY.length+1)),
+          !last && h('button',{className:'btn btn-secondary',type:'button',style:{minHeight:44,padding:'4px 12px',fontSize:13},onClick:()=>go('play0')},h(T,{text:'とばして はじめる'}))),
+        last ? h(React.Fragment,null,
+          h('h2',{tabIndex:-1,style:{marginTop:10}},h(T,{text:'📖 あそびかた'})),
+          h('ol',{className:'intro-steps'},
+            h('li',null,h(T,{text:'ゆびを ひだり みぎに うごかして おちる'})),
+            h('li',null,h(T,{text:'タップで なかまを あつめて 大《おお》きく なる'})),
+            h('li',null,h(T,{text:'★を とって 水《みず》の ひみつを 知《し》る'}))),
+          h(T,{tag:'p',className:'story-text',budoux:true,text:'まちがえても だいじょうぶ。何回《なんかい》でも ためせるよ。'}))
+        : h(React.Fragment,null,
+          h('div',{style:{fontSize:56,textAlign:'center',margin:'6px 0'},'aria-hidden':'true'},pg.emoji),
+          h('h2',{tabIndex:-1},h(T,{text:pg.title})),
+          h(T,{tag:'p',className:'story-text',budoux:true,text:pg.text})))),
     h('nav',{className:'nav nav-sticky safe-bottom','aria-label':'お話ページの操作'},
-      h('button',{className:'btn btn-secondary',type:'button',onClick:()=>go('title')},h(T,{text:'◀ 戻《もど》る'})),
-      h('button',{className:'btn btn-primary',type:'button',onClick:()=>go('play0')},'はじめる ▶')));
+      h('button',{className:'btn btn-secondary',type:'button',onClick:()=>p===0?go('title'):setP(p-1)},h(T,{text:'◀ 戻《もど》る'})),
+      last ? h('button',{className:'btn btn-primary',type:'button',onClick:()=>go('play0')},'はじめる ▶')
+           : h('button',{className:'btn btn-primary',type:'button',onClick:()=>setP(p+1)},h(T,{text:'つぎへ ▶'}))));
 }
 
 /* ===== おとなの方へ（確認できた事実だけを書く） ===== */
@@ -249,6 +263,11 @@ export default function App(){
   const start = s=>{ setResult(null); setStage(s); setRun(r=>r+1); setScreen('play'); };
   const go = id=>{ if(id==='play0') start(STAGES[0]); else setScreen(id); };
 
+  const [unlocked,setUnlocked] = React.useState(false);
+  React.useEffect(()=>{ const f=()=>{ unlockAudio(); setUnlocked(true); }; document.addEventListener('pointerdown',f,{once:true,capture:true}); return ()=>document.removeEventListener('pointerdown',f,true); },[]);
+  React.useEffect(()=>{ if(!unlocked) return;
+    const mood = screen==='play' && stage ? (stage.id===1?'forest':stage.id===2?'cave':'sky') : 'calm';
+    setBgmMood(mood); },[unlocked,screen,stage,sound]);
   React.useEffect(()=>{ const sc=document.querySelector('[data-reading-scroll]'); if(sc) sc.scrollTop=0;
     const hd=document.querySelector('h1,h2[tabindex="-1"]'); if(hd&&hd.focus) hd.focus({preventScroll:true}); },[screen]);
 

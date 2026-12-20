@@ -16,6 +16,18 @@
    "click": ".nav-sticky .btn-primary"
   },
   {
+   "check": "intro2"
+  },
+  {
+   "click": ".nav-sticky .btn-primary"
+  },
+  {
+   "check": "intro3"
+  },
+  {
+   "click": ".nav-sticky .btn-primary"
+  },
+  {
    "wait": 1500
   },
   {
