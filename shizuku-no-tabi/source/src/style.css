@@ -4,7 +4,7 @@
 .sz-play canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 .sz-hud{position:absolute;left:0;right:0;top:0;z-index:5;padding:calc(6px + var(--safe-top)) 10px 8px;display:flex;align-items:center;gap:6px;pointer-events:none;background:linear-gradient(#000a,#0000);color:#fff}
 .sz-hud>*{pointer-events:auto}
-.sz-name{font-weight:800;font-size:12px;line-height:1.3;min-width:0;flex:1;text-shadow:0 1px 3px #000a;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.sz-name{font-weight:800;font-size:14px;line-height:2;padding-top:4px;min-width:0;flex:1;text-shadow:0 1px 3px #000a;white-space:nowrap;overflow:visible}
 .sz-name rt{color:#dff8ff}
 .sz-pill{background:#0007;border-radius:99px;padding:4px 10px;font-size:13px;font-weight:800;white-space:nowrap;pointer-events:none}
 .sz-iconbtn{min-width:44px;min-height:44px;border-radius:50%;border:2px solid #ffffff88;background:#ffffff26;color:#fff;font-size:20px;display:grid;place-items:center;padding:0;touch-action:manipulation}

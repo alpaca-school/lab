@@ -173,7 +173,7 @@ function Play({stage,known,onOrb,onEnd,onExit,sound,setSound}){
     h('canvas',{ref:cvs,'aria-label':'ゲームの画面。ゆびを ひだり みぎに うごかして あそぶ'}),
     h('div',{className:'sz-hud'},
       h('button',{className:'sz-iconbtn',type:'button','aria-label':'ステージ選択へ戻る',onClick:onExit},'⬅'),
-      h('div',{className:'sz-name'},h(T,{text:stage.name})),
+      h('div',{className:'sz-name'},h(T,{text:stage.hud||stage.name})),
       h('div',{className:'sz-pill'},'💧×'+hud.size),
       h('div',{className:'sz-pill'},'★ '+hud.orbs+'/3'),
       h('button',{className:'sz-iconbtn',type:'button','aria-pressed':!sound,'aria-label':sound?'音をオフにする':'音をオンにする',onClick:()=>setSound(!sound)},sound?'🔊':'🔇')),

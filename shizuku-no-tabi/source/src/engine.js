@@ -166,14 +166,14 @@ export function createGame(canvas, S0, cb, known){
       ctx.fillStyle='#ffe066'; ctx.beginPath(); ctx.arc(300,60+0,34,0,6.3); ctx.fill(); ctx.strokeStyle='#ffe066aa'; ctx.lineWidth=4;
       for(let i=0;i<12;i++){ const a=i/12*6.283+time*0.3; ctx.beginPath(); ctx.moveTo(300+Math.cos(a)*42,60+Math.sin(a)*42); ctx.lineTo(300+Math.cos(a)*56,60+Math.sin(a)*56); ctx.stroke(); }
       ctx.fillStyle='#ffffffdd'; for(const [cx,cy,cr] of [[60,60,34],[110,80,40],[170,50,36],[230,90,30],[20,100,28]]){ ctx.beginPath(); ctx.arc(cx,cy,cr,0,6.3); ctx.fill(); }
-      ctx.fillStyle='#ffffff88'; ctx.font='bold 13px sans-serif'; ctx.fillText('☁ ここが くも',130,30);
+      ctx.fillStyle='#ffffff88'; ctx.font='bold 13px sans-serif'; ctx.fillText('☁ ここが くも',130,150);
     }
     // 雨
     if(S.id===1&&cam.y<420){ ctx.strokeStyle='#ffffffaa'; ctx.lineWidth=1.5; for(const r of rain){ const yy=((r.y+time*r.s)%340); ctx.beginPath(); ctx.moveTo(r.x,yy); ctx.lineTo(r.x-3,yy+12); ctx.stroke(); } }
     // ゴール
     for(const g of S.goals){ if(g.y2<y0||g.y1>y1) continue; const a=0.18+0.1*Math.sin(time*3);
       ctx.fillStyle='rgba(255,240,140,'+a+')'; ctx.fillRect(g.x1,g.y1,g.x2-g.x1,Math.min(140,g.y2-g.y1));
-      ctx.fillStyle='#fff'; ctx.font='bold 15px sans-serif'; ctx.textAlign='center'; ctx.fillText(g.label,(g.x1+g.x2)/2,g.y1+28); ctx.textAlign='left'; }
+      ctx.fillStyle='#fff'; ctx.font='bold 15px sans-serif'; ctx.textAlign='center'; ctx.fillText(g.label,(g.x1+g.x2)/2,g.y1+(g.y1<=0?110:28)); ctx.textAlign='left'; }
     // かべ・足場
     ctx.lineCap='round';
     for(const s of S.bars){ if(s.broken) continue; if(Math.max(s.y1,s.y2)<y0||Math.min(s.y1,s.y2)>y1) continue;
