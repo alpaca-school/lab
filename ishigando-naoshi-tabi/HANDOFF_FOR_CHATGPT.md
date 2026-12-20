@@ -3,7 +3,7 @@
 - リポジトリ：https://github.com/alpaca-school/lab
 - 作業用ブランチ：`work/ishigando-naoshi-tabi`（**このブランチ内だけで作業**）
 - 場所：リポジトリ内の `ishigando-naoshi-tabi/` フォルダ（ほかのゲームのフォルダには触れない）
-- ビルド済みファイル：`ishigando-naoshi-tabi/dist/index.html`（`npm run build` で作り直す）
+- ビルド済みファイル：`ishigando-naoshi-tabi/index.html`（`source/` で `npm run build` → ラボのルートで `tools/lab_publish.py` で作り直す。README参照）
 - 実装済み・動作確認・未実装・既知の問題：`README.md`
 - push前に必ずfetchして最新を取り込む。強制pushはしない。
 
@@ -34,24 +34,24 @@ npm run build    # dist/index.html（単体ファイル）ができる
 ## ファイル構成
 | ファイル | 役割 |
 |---|---|
-| `src/data.js` | **文章・ステージ定義はここ。** カード文、道具、ステージごとの設定（kind／tools／maji／wrongIdx／wrongCh） |
-| `src/Stage.jsx` | 修復画面の本体。Canvas描画・ドラッグ処理・進み具合・ヒント・完成演出 |
-| `src/Screens.jsx` | タイトル／ひとことカード／地図／エンディング |
-| `src/Art.jsx` | ガンちゃん・マジムン・背景・ミナ（すべてSVG） |
-| `src/sfx.js` | 効果音（Web Audio）と振動 |
-| `src/styles.css` | 見た目とアニメーション |
-| `tools/playtest_5stages.py` | 通しテスト（Playwright） |
+| `source/src/data.js` | **文章・ステージ定義はここ。** カード文、道具、ステージごとの設定（kind／tools／maji／wrongIdx／wrongCh） |
+| `source/src/Stage.jsx` | 修復画面の本体。Canvas描画・ドラッグ処理・進み具合・ヒント・完成演出 |
+| `source/src/Screens.jsx` | タイトル／ひとことカード／地図／エンディング |
+| `source/src/Art.jsx` | ガンちゃん・マジムン・背景・ミナ（すべてSVG） |
+| `source/src/sfx.js` | 効果音（Web Audio）と振動 |
+| `source/src/styles.css` | 見た目とアニメーション |
+| `source/tools/playtest_5stages.py` | 通しテスト（Playwright） |
 
 ## 仕組みの要点（Stage.jsx）
 - 石は論理座標 300×420 のCanvas。文字は `CY=[110,212,314]` の3か所。
 - ステージの種類 `kind`：`dirt`（よごれ）／`faded`（かすれ）／`wrong`（字まちがい）／`crack`（ひび）／`finale`（よごれ→字まちがい）。
 - 「なぞる」判定：字やひびの形（マスク）から4px間隔の点を取り、指が通った点の割合で進み具合を出す。字は88〜90%で完成。
 - よごれ：12px格子の「よごれの粒」。みずで濡らした粒だけ、たわしで落とせる。残り6%以下で完成。
-- ステージを足すには：`src/data.js` の `STAGES` に1つ足す。新しい `kind` が要るときは `Stage.jsx` の `applyAt` と描画に分岐を足す。地図は `STAGES` の数に合わせて自動で増える（`Screens.jsx` の `POS` に座標を足す）。
+- ステージを足すには：`source/src/data.js` の `STAGES` に1つ足す。新しい `kind` が要るときは `Stage.jsx` の `applyAt` と描画に分岐を足す。地図は `STAGES` の数に合わせて自動で増える（`Screens.jsx` の `POS` に座標を足す）。
 - テスト用に `window.__ishi` へ内部状態を出している（公開版では外してよい）。
 
 ## 動作確認
-`tools/playtest_5stages.py` は、全5ステージを実際のマウス操作で通す。先に `npm run build` する。
+`source/tools/playtest_5stages.py` は、全5ステージを実際のマウス操作で通す。先に `npm run build` する。
 `playwright`（Python）とChromeが必要。ファイル先頭のパス（`URL`）と、`executable_path` を自分の環境に直して使う。
 スクリーンショットも保存される。確認する画面サイズ：390×560／390×650／390×760／1280×800（ラボの基準）。
 
@@ -61,3 +61,12 @@ npm run build    # dist/index.html（単体ファイル）ができる
 3. ラボ掲載用の画面（このゲームのお話／おとなの方へ／出典一覧）、noindex
 4. 遊びの追加案：前に提案した「置いて止める」遊びを、石を直したあとの追加ステージにする
 5. ゲームアイコン（ラボ統一の「飛び出す絵本」型）
+
+
+## 2026-12-20 更新（第2版・スターターキット対応）
+- ソースは `source/` 配下。作業は `cd source`。公開用の `index.html` は `lab_publish.py` で作る（手で編集しない）。
+- 新しい画面：お話（Intro）・おとなの方へ（Adult）・出典（Sources）は `Screens.jsx`、文章は `data.js` の INTRO／ADULT／SOURCES。文章のふりがなは `漢字《かな》` 記法（`ruby.jsx`）。
+- 守ること：画面の漢字は5年生まで＋ルビ（石敢當は例外）。`python3 -I source/tools/check_kanji.py` が OK になること。出典にない事実を足さない。
+- 未確認：iPhone／Android実機、横広げ、音。`QA_CHECKLIST.md` を正直に更新すること。
+- 同じ題材の `ishiganto`／`ishiganto-kanji` がラボにある。公開・一覧追加の前に佐渡山さんの判断が必要。
+- main・PR・公開・一覧追加は承認後。

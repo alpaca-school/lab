@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { FONT, TOOLS, MAJI_WORDS, STAGES } from './data.js';
 import { sfx, initAudio, vib } from './sfx.js';
 import { Gan, MajiArt, Scene } from './Art.jsx';
+import { T } from './ruby.jsx';
+import { HomeIcon, MuteBtn } from './Screens.jsx';
 
 // ---- 論理座標（canvas 300x420） ----
 const W = 300;
@@ -9,7 +11,7 @@ const H = 420;
 const CX = 150;
 const CY = [110, 212, 314];
 const GS = 104;
-const CHARS = ['石', '敢', '當'];
+const CHARS = ['石', '敢', '當']; // kanji-ok：石に彫る字（ゲームの絵）
 
 // ひびわれ（ステージ4）
 const CRACKS = [
@@ -187,7 +189,7 @@ function makeCells(seed, thr) {
   return cells;
 }
 
-export default function Stage({ index, stage, fixed, onDone, muted, onMute }) {
+export default function Stage({ index, stage, fixed, onDone, muted, onMute, onHome }) {
   const cvRef = useRef(null);
   const fieldRef = useRef(null);
   const apiRef = useRef(null);
@@ -207,6 +209,7 @@ export default function Stage({ index, stage, fixed, onDone, muted, onMute }) {
   const [done, setDone] = useState(false);
   const [finger, setFinger] = useState(index === 0);
   const [stars, setStars] = useState(3);
+  const [askHome, setAskHome] = useState(false);
 
   const say = (t, ms = 2600) => {
     setFlash(t);
@@ -237,7 +240,7 @@ export default function Stage({ index, stage, fixed, onDone, muted, onMute }) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const kind = stage.kind;
     const wi = stage.wrongIdx ?? 0;
-    const wch = stage.wrongCh ?? '右';
+    const wch = stage.wrongCh ?? '右'; // kanji-ok：まちがい字（ゲームの絵）
     const WR = CHARS.slice();
     WR[wi] = wch;
     const hasDirt = kind === 'dirt' || kind === 'finale';
@@ -248,6 +251,7 @@ export default function Stage({ index, stage, fixed, onDone, muted, onMute }) {
       kind,
       phase: kind === 'wrong' ? 'find' : kind === 'finale' ? 'dirt' : 'main',
       mistakes: 0,
+      seen: new Set(),
       down: false,
       last: null,
       done: false,
@@ -314,18 +318,18 @@ export default function Stage({ index, stage, fixed, onDone, muted, onMute }) {
         b = wetRemain ? 'たわしで ごしごし こすろう！' : 'まず みずを かけよう！';
         n = wetRemain ? 'brush' : 'water';
       } else if (kind === 'faded') {
-        b = 'すみふでで、かすれた字を なぞろう！';
+        b = 'すみふでで、かすれた 字《じ》を なぞろう！';
         n = 'ink';
       } else if (kind === 'crack') {
         b = 'しっくいで、ひびを なぞって うめよう！';
         n = 'trowel';
       } else if (st.phase === 'find') {
-        b = 'おてほんと くらべて、ちがう字を タップ！';
+        b = 'おてほんと 見《み》くらべて、ちがう 字《じ》を タップ！';
       } else if (st.phase === 'scrape') {
-        b = 'のみで まちがいの字を けずろう！';
+        b = 'のみで まちがいの 字《じ》を けずろう！';
         n = 'chisel';
       } else {
-        b = 'すみふでで、正しい字を なぞろう！';
+        b = 'すみふでで、正《ただ》しい 字《じ》を なぞろう！';
         n = 'ink';
       }
       setBase(b);
@@ -355,7 +359,11 @@ export default function Stage({ index, stage, fixed, onDone, muted, onMute }) {
       st.lastHint = now;
       st.mistakes++;
       sfx.wrong();
-      say(text);
+      // 案内役のコメントは控えめに（第2版 §13.3）：同じヒントは1つの石で1回だけ話す
+      if (!st.seen.has(text)) {
+        st.seen.add(text);
+        say(text);
+      }
     };
 
     const finish = () => {
@@ -448,7 +456,7 @@ export default function Stage({ index, stage, fixed, onDone, muted, onMute }) {
       sfx.ok();
       vib(20);
       burst(CX, 210, 22, 'spark');
-      say('ぴかぴか！ でも… 字が なんか へん？');
+      say('ぴかぴか！ でも… 字《じ》が なんか へん？');
     };
 
     const applyAt = (x, y) => {
@@ -460,7 +468,7 @@ export default function Stage({ index, stage, fixed, onDone, muted, onMute }) {
       else if (kind === 'crack') changed = paintAt(x, y, st.maskCrack, 'trowel', '#f6f1e4', 13, 'ひびは しっくいの こてで うめよう！', 'scrub');
       else if (ph === 'scrape') {
         if (toolRef.current !== 'chisel') {
-          hint('まちがいの字は、のみで けずろう！');
+          hint('まちがいの 字《じ》は、のみで けずろう！');
         } else {
           scrX.fillStyle = '#fff';
           scrX.beginPath();
@@ -475,7 +483,7 @@ export default function Stage({ index, stage, fixed, onDone, muted, onMute }) {
             sfx.ok();
             vib(20);
             burst(CX, CY[wi], 14, 'chip');
-            say('きれいに けずれた！ つぎは 正しい字を すみで！');
+            say('きれいに けずれた！ つぎは 正《ただ》しい 字《じ》を すみで！');
           }
         }
       } else if (ph === 'trace') {
@@ -524,7 +532,7 @@ export default function Stage({ index, stage, fixed, onDone, muted, onMute }) {
             st.flashI = wi;
             st.flashT = performance.now();
             st.wig = false;
-            say(`そう！ 「${wch}」が まちがい。のみを えらんでね`);
+            say(`そう！ 「${wch === '右' ? '右《みぎ》' : '富《ふ》'}」が まちがい。のみを えらんでね`); // kanji-ok：ルビつきの表示
             afterChange();
           } else {
             st.mistakes++;
@@ -532,7 +540,7 @@ export default function Stage({ index, stage, fixed, onDone, muted, onMute }) {
             sfx.wrong();
             st.flashI = i;
             st.flashT = performance.now();
-            say('そこは あってるよ。おてほんと くらべてみよう');
+            say('そこは あってるよ。おてほんと 見《み》くらべてみよう');
             if (st.wrongTaps >= 2) st.wig = true;
           }
         }
@@ -721,10 +729,7 @@ export default function Stage({ index, stage, fixed, onDone, muted, onMute }) {
       <header className="hud">
         <div className="hud-l">
           <div className="hud-title">
-            <ruby>
-              石敢當<rt>いしがんとう</rt>
-            </ruby>{' '}
-            {nStone}/{total}
+            <T>{'石敢當《いしがんとう》'}</T> {nStone}/{total}
           </div>
           <div className="hud-sub">{stage.name}</div>
         </div>
@@ -733,9 +738,10 @@ export default function Stage({ index, stage, fixed, onDone, muted, onMute }) {
             <i key={k} className={k < index ? 'ok' : k === index ? 'now' : ''} />
           ))}
         </div>
-        <button className="mute" onClick={() => onMute(!muted)} aria-label="おと">
-          {muted ? '🔇' : '🔊'}
+        <button type="button" className="mute home" aria-label="タイトルがめんに もどる" onClick={() => setAskHome(true)}>
+          <HomeIcon />
         </button>
+        <MuteBtn muted={muted} onMute={onMute} />
       </header>
       <div className="bar">
         <i style={{ width: `${prog}%` }} />
@@ -775,7 +781,7 @@ export default function Stage({ index, stage, fixed, onDone, muted, onMute }) {
         <div className="gan-wrap">
           <Gan size={52} cheer={done} />
           <div className="bubble" key={msg}>
-            {done ? 'なおったよ！ ありがとう！' : msg}
+            <T>{done ? 'なおったよ！ ありがとう！' : msg}</T>
           </div>
         </div>
 
@@ -783,8 +789,9 @@ export default function Stage({ index, stage, fixed, onDone, muted, onMute }) {
           <div className="ref-card">
             <div className="ref-t">おてほん</div>
             <div className="ref-c" style={{ fontFamily: FONT }}>
-              石敢當
+              石敢當{/* kanji-ok：おてほんの お手本の字（ゲームの絵） */}
             </div>
+            <div className="ref-r" aria-hidden="true">いしがんとう</div>
           </div>
         )}
 
@@ -813,6 +820,18 @@ export default function Stage({ index, stage, fixed, onDone, muted, onMute }) {
           </button>
         ))}
       </div>
+
+      {askHome && (
+        <div className="modal-back" onClick={() => setAskHome(false)}>
+          <div className="modal" role="dialog" aria-modal="true" aria-label="タイトルがめんに もどる？" onClick={(e) => e.stopPropagation()}>
+            <p><T>{'タイトルに もどる？ ここまでの 進《すす》みは きえるよ。'}</T></p>
+            <div className="modal-row">
+              <button type="button" className="nav-btn" onClick={() => setAskHome(false)}>つづける</button>
+              <button type="button" className="nav-btn primary" onClick={() => onHome?.()}>もどる</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

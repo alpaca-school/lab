@@ -77,3 +77,49 @@ export const vib = (p) => {
     /* ignore */
   }
 };
+
+// ---------- BGM（WebAudio・外部音源なし）----------
+// 琉球音階（ド・ミ・ファ・ソ・シ）のゆったりした繰り返し。音がなくても進められる。
+const SCALE = [262, 330, 349, 392, 494, 523, 659];
+const PATTERN = [0, 2, 3, 2, 1, 3, 4, 3, 5, 4, 3, 2, 3, 1, 0, 1];
+let bgmTimer = 0;
+let bgmStep = 0;
+let bgmOn = false;
+let bgmMuted = false;
+
+function bgmNote() {
+  if (!ac || bgmMuted || !bgmOn) return;
+  const f = SCALE[PATTERN[bgmStep % PATTERN.length]];
+  const t = ac.currentTime;
+  const o = ac.createOscillator();
+  const g = ac.createGain();
+  o.type = 'triangle';
+  o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.022, t + 0.06);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+  o.connect(g).connect(ac.destination);
+  o.start(t);
+  o.stop(t + 0.95);
+  bgmStep++;
+}
+
+export const bgm = {
+  start() {
+    if (bgmOn) return;
+    bgmOn = true;
+    clearInterval(bgmTimer);
+    bgmTimer = setInterval(bgmNote, 780);
+  },
+  stop() {
+    bgmOn = false;
+    clearInterval(bgmTimer);
+    bgmTimer = 0;
+  },
+  setMuted(m) {
+    bgmMuted = m;
+  },
+  get playing() {
+    return bgmOn && !bgmMuted;
+  },
+};

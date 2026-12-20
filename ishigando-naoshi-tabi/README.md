@@ -15,7 +15,9 @@ npm run dev        # 開発サーバー。スマホ幅（390×844）で開く
 npm run build      # dist/index.html（外部ファイルなしの単体ファイル）ができる
 npm run preview    # ビルド結果の確認
 ```
-`dist/index.html` は**ビルド済みファイル**で、このブランチにも入れてある（約188KB）。ダブルクリックで開いて遊べる（`base: './'`）。
+**フォルダ構成（2026-12-20 から）**：`source/`＝開発用ソース一式（`src/`・`package.json`・`tools/` など。`npm` はここで実行）、`index.html`＝ビルド済みの公開用ファイル（約197KB。`../lab-common/lab-common.css` を読むので、ラボのルートから開く）、`GAME_CONFIG.json`、`QA_CHECKLIST.md`。
+
+作り直し手順：`cd source && npm install && npm run build` → ラボのルートで `python3 tools/lab_publish.py ishigando-naoshi-tabi/source/dist/index.html ishigando-naoshi-tabi`（共通CSSを足して index.html を置き、静的チェックまで行う）。`source/dist/` はgitに入れない。
 
 ## 依存ライブラリと設定ファイル
 | 種類 | 内容 |
@@ -23,10 +25,10 @@ npm run preview    # ビルド結果の確認
 | 実行時 | react ^18.3.1 / react-dom ^18.3.1 |
 | ビルド | vite ^5.4.11 / @vitejs/plugin-react ^4.3.4 / vite-plugin-singlefile ^2.0.3 |
 | 設定 | `package.json`、`package-lock.json`、`vite.config.js`（react＋singlefile、`base: './'`）、`index.html`（viewport） |
-| テスト用（任意） | Python `playwright` と Google Chrome（`tools/playtest_5stages.py`） |
+| テスト用（任意） | Python `playwright` と Google Chrome（`source/tools/playtest_5stages.py`） |
 
 ## 素材（画像・音声・フォント）
-**外部素材はない。** 絵はすべてSVG（`src/Art.jsx`）とCanvas、効果音はWeb Audioで合成（`src/sfx.js`）、フォントは端末のものを使う。BGMはまだない。
+**外部素材はない。** 絵はすべてSVG（`src/Art.jsx`）とCanvas、効果音はWeb Audioで合成（`src/sfx.js`）、フォントは端末のものを使う。BGMはWeb Audioで合成した短い琉球音階（ミュートボタンで効果音と一緒に止まる）。
 
 ## 実装済み機能
 - 画面の流れ：タイトル → 石（5つ）→ ひとことカード → 地図で移動 → … → エンディング（もういちど あそぶ）
@@ -39,7 +41,7 @@ npm run preview    # ビルド結果の確認
 - 1本指のタップ・ドラッグのみ。時間制限なし
 
 ## 動作確認結果（2026-12-20）
-- 方法：`tools/playtest_5stages.py`（headless Chrome、390×844、dpr2）が、実際のマウス操作で全5ステージを通して遊ぶ。
+- 方法：`source/tools/playtest_5stages.py`（headless Chrome、390×844、dpr2）が、実際のマウス操作で全5ステージを通して遊ぶ。
 - 結果：全5ステージが完了。道具のまちがいヒントも表示。コンソールエラー 0（`errors: []`）。
 - 画面を目で確認した範囲：タイトル、5ステージ、カード、地図、エンディング。見切れ・重なりは直した。
 - **確認していないこと：** 実機（iPhone／Android）の手ごたえ、実機での音と振動、390×560 など低い画面での見切れ、1280×800、ラボの `lab-mobile-qa` 基準、Safariでの動作。
@@ -58,4 +60,8 @@ npm run preview    # ビルド結果の確認
 - 実際の石敢當は、勝手にこすったり書き足したりしてはいけない大切な石。エンディングの注意書き（「ほんものの 石は さわらずに…」）は消さない。
 
 ## ファイル構成
-`src/data.js`（文章・ステージ定義）／`src/Stage.jsx`（修復画面）／`src/Screens.jsx`（タイトル・カード・地図・エンディング）／`src/Art.jsx`（SVG絵）／`src/sfx.js`（音）／`src/styles.css`／`tools/playtest_5stages.py`
+`src/data.js`（文章・ステージ定義）／`src/Stage.jsx`（修復画面）／`src/Screens.jsx`（タイトル・カード・地図・エンディング）／`src/Art.jsx`（SVG絵）／`src/sfx.js`（音）／`src/styles.css`／`source/tools/playtest_5stages.py`
+
+
+## 2026-12-20 追加：第2版への対応
+お話・おとなの方へ・出典の画面、ふりがな（5年生まで漢字＋ルビ、それ以上はひらがな）、ラボ一覧リンクとゲーム内ホーム、ミュート連動BGM、44px、ピンチズーム許可、reduced-motion、ヒントは1ステージ1回、noindex、GAME_CONFIG、QA_CHECKLIST。結果の正直な一覧は `QA_CHECKLIST.md`。通しテスト：`cd source && LAB_MOBILE_QA=<lab_mobile_qa.py> CHROME_PATH=<chrome> python3 tools/playtest_5stages.py <ラボのルート> 390 650`。漢字：`python3 -I tools/check_kanji.py`（jamdict が必要）。

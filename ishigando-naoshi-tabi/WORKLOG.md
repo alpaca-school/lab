@@ -15,3 +15,10 @@
 - alpaca-school/lab に作業用ブランチ `work/ishigando-naoshi-tabi` を作り、`ishigando-naoshi-tabi/` フォルダだけを置いた（ソース、ビルド済み `dist/index.html`、設計書、引き継ぎ文、通しテスト）。
 - README に「実装済み／動作確認結果／未実装／既知の問題」を整理した。
 - main・PR・公開・ラボ一覧には触れていない。
+
+
+## 2026-12-20 第2版・スターターキットとの差を直した
+- 差：お話／おとなの方へ／出典なし、ふりがななし（6年生以上の漢字あり）、lab-common.css なし、GAME_CONFIG／QA_CHECKLIST なし、公開用index.htmlなし、user-scalable=no、touch-action:none が広すぎ、ミュート40px、reduced-motion 無視、ヒント連呼、BGMなし。
+- 直した：上記すべて。ひびの事実は出典付きの5件に絞り、「赤がわら」は確認できず削除。フォルダを source/ と公開用 index.html に分けた。
+- 確認：5ステージ通し エラー0、6サイズ×18画面 NG 0（出典ページは補正版チェック。QA_CHECKLIST参照）、漢字チェックOK。
+- 未確認：実機、横広げ、音、reduced-motionの目視。
