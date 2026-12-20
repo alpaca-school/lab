@@ -1,10 +1,11 @@
 import React from 'react';
 import Game from './Game.jsx';
+import Bonus from './Bonus.jsx';
 import { T, Scroll, Screen } from './labui.jsx';
 import { setSoundOn, unlockAudio } from './sfx.js';
 
 const LAB_URL = 'https://lab.alpaca-school.okinawa/';
-const ITEM_LIST = [['gecko', '🦎', 'ヤモリ'], ['shell', '🐚', 'かいがら'], ['shisa', '🦁', 'シーサー'], ['crab', '🦀', 'カニ']];
+const ITEM_LIST = [['gecko', '🦎', 'ヤモリ'], ['shell', '🐚', 'かいがら'], ['shisa', '🦁', 'シーサー'], ['crab', '🦀', 'カニ'], ['firefly', '✨', 'ホタル']];
 
 /* ===== 出典・参考文献（検索結果の本文で内容を確かめたものだけ） ===== */
 const SOURCES = [
@@ -146,7 +147,11 @@ export default function App() {
   }, [screen]);
 
   if (screen === 'play') {
-    return <Game key={run} sound={sound} setSound={setSound} onExit={() => go('title')} onFinish={() => go('final')}
+    return <Game key={run} sound={sound} setSound={setSound} onExit={() => go('title')} onFinish={() => go('final')} onBonus={() => go('bonus')}
+      onCollected={(id) => setCollected((c) => (c.includes(id) ? c : [...c, id]))} />;
+  }
+  if (screen === 'bonus') {
+    return <Bonus key={run} sound={sound} setSound={setSound} onExit={() => go('title')} onFinish={() => go('final')}
       onCollected={(id) => setCollected((c) => (c.includes(id) ? c : [...c, id]))} />;
   }
   if (screen === 'intro') return <Intro go={go} />;

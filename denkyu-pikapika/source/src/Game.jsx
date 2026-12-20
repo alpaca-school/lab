@@ -48,7 +48,7 @@ function FilIcon({ type }) {
   return <svg viewBox="0 0 44 22"><polyline points="4,16 10,5 17,17 24,5 31,17 38,6 41,11" fill="none" stroke="#ffb02e" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" /></svg>
 }
 
-export default function Game({ sound, setSound, onExit, onFinish, onCollected }) {
+export default function Game({ sound, setSound, onExit, onFinish, onBonus, onCollected }) {
   const [screen, setScreen] = useState('play') // play | clear
   const [stageIdx, setStageIdx] = useState(0)
   const [collected, setCollected] = useState([])
@@ -346,7 +346,7 @@ export default function Game({ sound, setSound, onExit, onFinish, onCollected })
                   <div><button className="dk-btn ghost" onClick={() => onFinish()}>おわる</button></div>
                 </>
               ) : (
-                <button className="dk-btn" onClick={() => (last ? onFinish() : startStage(stageIdx + 1))}>{last ? 'ぜんぶ おわり ▶' : 'つぎへ ▶'}</button>
+                <button className="dk-btn" onClick={() => (last ? onBonus() : startStage(stageIdx + 1))}>{last ? 'ボーナスへ ▶' : 'つぎへ ▶'}</button>
               )}
             </div>
           </div>
