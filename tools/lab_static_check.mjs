@@ -44,6 +44,16 @@ for (const [title, re, fix, warnOnly] of RULES) {
   const miss = pages.filter(p => !re.test(fs.readFileSync(path.join(ROOT, p), 'utf8')));
   if (miss.length) (warnOnly ? warns : problems).push({ title, fix, files: miss });
 }
+// ルビ「漢字《かな》」：漢字の直前がかな（空白なし）だと、そのかなまでルビの対象に巻き込まれる。
+// 既存ゲームは注意だけ、今回の変更・新規のページは失敗にする。
+const RUBY_GLUED = /[ぁ-んァ-ヶー][一-龥々〆]+《/;
+// lab-core の renderRubyText を使うページだけが対象（他方式のルビは対象外）
+const rubyBad = pages.filter(p => { const t = fs.readFileSync(path.join(ROOT, p), 'utf8'); return t.includes('renderRubyText') && RUBY_GLUED.test(t); });
+const rubyFix = '漢字の前に半角スペースを入れる（例「ポタの 旅《たび》」。ひらがなだけの語の直後にそのまま漢字を続けない）';
+const rubyNow = rubyBad.filter(p => changed.has(p));
+if (rubyNow.length) problems.push({ title: 'ルビ《》の直前がかなです（ルビの範囲がずれます）', fix: rubyFix, files: rubyNow });
+const rubyOld = rubyBad.filter(p => !changed.has(p));
+if (rubyOld.length) warns.push({ title: 'ルビ《》の直前がかなの箇所があります（既存ページ）', fix: rubyFix, files: rubyOld });
 if (deep.length) problems.push({ title: 'ゲームHTMLがフォルダ1階層目にありません（../ がラボ一覧を指す前提）', fix: '1階層目へ移す', files: deep });
 if (pages.length < 40) problems.push({ title: `ゲームページが少なすぎます（${pages.length}件）`, fix: '実行場所（リポジトリ直下）を確認', files: [] });
 
