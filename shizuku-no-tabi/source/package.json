@@ -9,7 +9,6 @@
     "preview": "vite preview --host"
   },
   "dependencies": {
-    "budoux": "0.8.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
