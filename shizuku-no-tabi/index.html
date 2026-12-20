@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>しずくのたび ― 雨粒になって沖縄の地下をゆく(試作)</title>
+<meta name="claude:search" content="雨粒のポタになって、沖縄の森・石灰岩・どうくつ・湧き水・海・雲をめぐる、スマホ縦画面のアクションゲームの試作。指を左右にドラッグして落ちながら仲間の雨粒を集め、発見の星で地下水のしくみを学ぶ。水の循環がやり直しになる、やさしい玉転がし風ゲーム。">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#0d2a40;overflow:hidden;font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic","Meiryo",sans-serif;color:#fff;touch-action:none}
+#root{height:100%;display:flex;justify-content:center}
+.app{position:relative;width:100%;max-width:480px;height:100%;overflow:hidden;background:#123}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;display:flex;align-items:center;gap:8px;pointer-events:none;background:linear-gradient(#0008,#0000)}
+.hud .name{font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;text-shadow:0 1px 3px #000a;flex:1}
+.pill{background:#0006;border-radius:99px;padding:4px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.btn{pointer-events:auto;border:0;border-radius:16px;padding:12px 18px;font:inherit;font-weight:800;font-size:17px;color:#063;background:#fff;box-shadow:0 4px 0 #0003;cursor:pointer}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #0003}
+.btn.sub{background:#ffffff33;color:#fff;box-shadow:none}
+.btn.small{padding:6px 12px;font-size:13px;border-radius:12px}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:linear-gradient(#1b6fa8,#0c2f4d 60%,#3b2a1e)}
+.screen h1{font-size:34px;margin:0;text-shadow:0 3px 0 #0005;line-height:1.2}
+.screen p{margin:0;font-size:14px;opacity:.9;line-height:1.6}
+.card{width:100%;background:#ffffff1f;border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;border:2px solid #ffffff33;color:#fff;font:inherit}
+.card:active{background:#ffffff38}
+.card .em{font-size:34px}
+.card b{font-size:17px;display:block}
+.card small{opacity:.85;font-size:12px}
+.stamps{font-size:20px;letter-spacing:2px}
+.banner{position:absolute;left:12px;right:12px;bottom:calc(24px + env(safe-area-inset-bottom));background:#fffffff0;color:#234;border-radius:20px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 0 #0004;pointer-events:none;animation:pop .25s ease-out}
+.banner .al{font-size:40px}
+.banner b{display:block;font-size:16px;color:#0a6}
+.banner span{font-size:14px;line-height:1.5}
+.banner i{font-size:11px;opacity:.6;display:block;margin-top:2px;font-style:normal}
+@keyframes pop{from{transform:translateY(30px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.hint{position:absolute;left:0;right:0;top:34%;text-align:center;pointer-events:none;font-weight:800;font-size:20px;text-shadow:0 2px 6px #000a;animation:fl 1.6s ease-in-out infinite}
+.hint small{display:block;font-size:14px;margin-top:6px;opacity:.95}
+@keyframes fl{50%{transform:translateX(18px)}}
+.toast{position:absolute;left:0;right:0;top:80px;text-align:center;pointer-events:none;font-weight:800;font-size:18px;text-shadow:0 2px 6px #000}
+.stampbig{font-size:84px;animation:st .5s cubic-bezier(.2,2,.4,1)}
+@keyframes st{from{transform:scale(3) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
+.list{width:100%;overflow:auto;max-height:62vh;text-align:left;display:flex;flex-direction:column;gap:8px}
+.list div{background:#ffffff1f;border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.5}
+.list b{font-size:14px}
+.note{font-size:11px!important;opacity:.7!important}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script>
+"use strict";
+const h = React.createElement;
+const W = 360;
+
+/* ===== 仮設定: 地層の配置・速さ・大きさの数字はすべて「あそびやすさ」のための仮の値 ===== */
+const B = (x1,y1,x2,y2,type,th) => ({x1,y1,x2,y2,type,th:th||14,broken:false});
+
+const STAGES = [
+{ id:1, mode:'fall', emoji:'🌳', name:'① やんばるの もり', sub:'かたい岩と 森の土(仮)', H:1900, start:[180,40], base:'#59606a',
+  zones:[
+   {x1:0,x2:360,y1:0,y2:330,type:'air',c:'#bfe8ff'},
+   {x1:0,x2:360,y1:330,y2:830,type:'soil',c:'#8b5a3c'},
+   {x1:0,x2:180,y1:830,y2:1450,type:'soil',c:'#7a4d33'},
+   {x1:0,x2:180,y1:1450,y2:1900,type:'water',c:'#3f86c4'},
+   {x1:180,x2:360,y1:830,y2:1750,type:'river',c:'#58a8e0'},
+   {x1:180,x2:360,y1:1750,y2:1900,type:'water',c:'#1f6aa8'} ],
+  bars:[
+   B(60,150,170,185,'leaf',16), B(300,240,190,275,'leaf',16),
+   B(0,400,70,440,'root'), B(360,520,260,560,'root'),
+   B(0,620,150,680,'rock',18), B(360,700,210,760,'rock',18),
+   B(180,830,150,870,'rock',14), B(180,830,210,870,'rock',14), B(180,840,180,1700,'rock',16),
+   B(180,950,260,1000,'rock',14), B(360,1100,280,1150,'rock',14), B(180,1250,260,1300,'rock',14),
+   B(360,1400,280,1450,'rock',14), B(180,1550,260,1600,'rock',14),
+   B(0,950,80,1000,'root'), B(180,1100,100,1150,'root'), B(0,1250,80,1300,'root') ],
+  friends:[[80,110],[260,200],[150,290],[60,380],[300,440],[180,500],[90,590],[280,670],[200,790],
+           [90,900],[40,1180],[100,1350],[250,900],[300,1080],[260,1200],[280,1350],[250,1500]],
+  orbs:[
+   {id:'s1-leaf',x:170,y:215,title:'はっぱの かさ',text:'葉っぱは雨をうけとめるよ。雨はゆっくり地面におちるんだ。'},
+   {id:'s1-soil',x:200,y:470,title:'ふかふかの つち',text:'森の土はスポンジみたい。水をためて、ゆっくり出すよ。'},
+   {id:'s1-rock',x:180,y:790,title:'かたい いわ',text:'かたい岩は水がしみこみにくいよ。だから水は川になって流れるんだ。'} ],
+  goals:[
+   {id:'s1-store',x1:0,x2:180,y1:1450,y2:1900,stamp:'🌳',title:'もりの たくわえ',msg:'森の土が水をためて、ゆっくり川や地下へおくるよ。',label:'🌳 もりの たくわえ'},
+   {id:'s1-sea',x1:180,x2:360,y1:1750,y2:1900,stamp:'🌊',title:'うみに ついた!',msg:'川の水は海へ。海の水は太陽で、また雨になるよ。',label:'🌊 うみへ'} ] },
+
+{ id:2, mode:'fall', emoji:'🕳️', name:'② なんぶの せっかいがん', sub:'石灰岩・どうくつ・泥岩(仮)', H:2000, start:[180,40], base:'#cfc3a4',
+  zones:[
+   {x1:0,x2:360,y1:0,y2:560,type:'lime',c:'#efe6cf'},
+   {x1:0,x2:360,y1:560,y2:1080,type:'cave',c:'#26384a'},
+   {x1:0,x2:360,y1:1080,y2:1330,type:'water',c:'#3f86c4'},
+   {x1:0,x2:360,y1:1330,y2:2000,type:'water',c:'#1f5f98'} ],
+  bars:[
+   B(0,150,240,210,'lime'), B(360,330,130,390,'lime'), B(0,500,240,560,'lime'),
+   B(360,650,120,710,'rock'), B(0,800,240,860,'rock'), B(360,950,130,1010,'rock'),
+   B(0,1180,300,1260,'mud',18) ],
+  friends:[[120,100],[300,150],[260,290],[180,330],[60,430],[150,470],[300,540],[200,620],[60,720],[300,830],[180,770],[60,1030],[250,920],[120,1100]],
+  orbs:[
+   {id:'s2-lime',x:200,y:100,title:'あなだらけの いし',text:'石灰岩は、小さな穴やわれ目がいっぱい。雨がすーっとしみこむよ。'},
+   {id:'s2-cave',x:60,y:760,title:'しょうにゅうどう',text:'しみこんだ水が岩をすこしずつとかして、どうくつができるよ。とても長い時間がかかるんだ。'},
+   {id:'s2-mud',x:80,y:1100,title:'でいがん',text:'泥岩は水を通しにくいよ。水が上にたまって、横に流れて湧き水になるんだ。'} ],
+  goals:[
+   {id:'s2-spring',x1:285,x2:360,y1:1205,y2:1345,stamp:'💧',title:'わきみずに なった!',msg:'泥岩の上でたまった水が、よこに流れて湧き水になるよ。',label:'💧 わきみず'},
+   {id:'s2-deep',x1:0,x2:360,y1:1650,y2:2000,stamp:'🕳️',title:'ふかい 地下水!',msg:'大きな粒が水を通しにくい層をやぶって、さらに深い地下水へ。(あそびの仮設定)',label:'🕳️ ふかい 地下水'} ] },
+
+{ id:3, mode:'rise', emoji:'☁️', name:'③ くもへ のぼろう', sub:'海から空へ。また雨になる', H:1600, start:[180,1480], base:'#9fd8ff',
+  zones:[
+   {x1:0,x2:360,y1:0,y2:1250,type:'air',c:'#9fd8ff'},
+   {x1:0,x2:360,y1:1250,y2:1600,type:'water',c:'#2a78b8'} ],
+  bars:[],
+  friends:[[100,1400],[260,1300],[180,1150],[80,1000],[280,900],[160,760],[60,620],[250,520],[150,380],[280,250]],
+  orbs:[
+   {id:'s3-sea',x:240,y:1180,title:'たいようの ちから',text:'太陽の熱で、海の水があたたまって、水蒸気になるよ。'},
+   {id:'s3-vapor',x:110,y:850,title:'みえない みず',text:'水蒸気は目に見えないよ。空にのぼって、冷えると小さな水つぶになる。'},
+   {id:'s3-cloud',x:200,y:420,title:'くもの たね',text:'水つぶが集まって雲になるよ。雲が重くなると、また雨がふるんだ。'} ],
+  goals:[
+   {id:'s3-cloud',x1:0,x2:360,y1:0,y2:120,stamp:'☁️',title:'くもに なった!',msg:'水じょう気が空で冷えて雲になるよ。そして、また雨に!',label:'☁️ くも'} ] }
+];
+
+const STAMPS = STAGES.flatMap(s => s.goals.map(g => ({id:g.id, stamp:g.stamp, title:g.title, stage:s.id})));
+const ORBS = STAGES.flatMap(s => s.orbs.map(o => ({...o, stage:s.id})));
+
+const MEDIUM = { // [落ちる速さ, 横の速さ, ななめの すべり下限, 色]
+  air:{fall:250,side:200,slide:190}, soil:{fall:85,side:90,slide:70}, lime:{fall:130,side:150,slide:110},
+  cave:{fall:190,side:170,slide:150}, river:{fall:290,side:170,slide:230}, water:{fall:150,side:130,slide:120} };
+const BREAK_SIZE = 5;   // 仮設定: 泥岩をやぶるのに必要な大きさ
+const MAX_SIZE = 10;
+
+/* ===== 音(かんたんなビープ) ===== */
+let AC = null, SOUND = true;
+function beep(f, d, type, vol, slide){
+  if(!SOUND) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended') AC.resume();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type||'sine'; o.frequency.value = f;
+    if(slide) o.frequency.linearRampToValueAtTime(slide, AC.currentTime+d);
+    g.gain.value = vol||0.08; g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime+d);
+    o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime+d);
+  }catch(e){}
+}
+const SFX = {
+  get:()=>beep(700,0.12,'sine',0.08,1000), orb:()=>{beep(880,0.15,'triangle',0.1,1320);setTimeout(()=>beep(1320,0.2,'triangle',0.08),90)},
+  tap:()=>beep(300,0.15,'sine',0.07,520), brk:()=>beep(160,0.35,'sawtooth',0.1,50), goal:()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.25,'triangle',0.1),i*110))},
+  puff:()=>beep(420,0.1,'sine',0.05,640), hit:()=>beep(200,0.05,'sine',0.03) };
+
+/* ===== ゲーム本体(canvas) ===== */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function createGame(canvas, S0, cb, known){
+  const ctx = canvas.getContext('2d');
+  const S = {...S0, bars:S0.bars.map(b=>({...b,broken:false}))};
+  let cw=1,ch=1,scale=1,viewH=640,dpr=1;
+  const rise = S.mode==='rise';
+  const d = {x:S.start[0], y:S.start[1], vx:0, vy:rise?-120:0, size:1, r:11, blink:0, face:'smile'};
+  const friends = S.friends.map(([x,y],i)=>({x,y,vx:0,vy:0,alive:true,ph:i*1.7}));
+  const orbs = S.orbs.map(o=>({...o,got:false}));
+  const parts = []; const trail = [];
+  const ptr = {down:false,x:180,t:0,sx:0,sy:0,moved:0};
+  let stuckT=0, lastY=d.y; let cam = {y:0}; let time=0, tapCd=0, magnet=0, shake=0, ended=false, endTimer=0, endGoal=null;
+  let banner=null, bannerT=0, hintCool=0, toast=null, toastT=0, orbCount=0, running=true, raf=0, last=performance.now();
+  const rnd = mulberry(S.id*977);
+  // 背景のかざり
+  const decor = S.zones.map(z=>{
+    const n = Math.floor((z.x2-z.x1)*(z.y2-z.y1)/ (z.type==='air'?1e9:1800));
+    return Array.from({length:n},()=>({x:z.x1+rnd()*(z.x2-z.x1), y:z.y1+rnd()*(z.y2-z.y1), r:2+rnd()*5, a:rnd()}));
+  });
+  const rain = Array.from({length:40},()=>({x:rnd()*W,y:rnd()*700,s:300+rnd()*200}));
+
+  const radius = ()=> 11 + (d.size-1)*2.6;
+  function medium(x,y){ for(const z of S.zones){ if(x>=z.x1&&x<=z.x2&&y>=z.y1&&y<z.y2) return z; } return S.zones[0]; }
+  function burst(x,y,n,color,sp){ for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(sp||120)*(0.3+Math.random());parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,life:0.6+Math.random()*0.5,max:1,c:color,r:2+Math.random()*3});}}
+
+  function resize(){
+    const r = canvas.getBoundingClientRect(); dpr=Math.min(2,window.devicePixelRatio||1);
+    cw=r.width||360; ch=r.height||640; canvas.width=Math.round(cw*dpr); canvas.height=Math.round(ch*dpr);
+    scale=cw/W; viewH=ch/scale;
+  }
+
+  function collide(s){
+    if(s.broken) return false;
+    const dx=s.x2-s.x1, dy=s.y2-s.y1, len2=dx*dx+dy*dy||1;
+    let t=((d.x-s.x1)*dx+(d.y-s.y1)*dy)/len2; t=Math.max(0,Math.min(1,t));
+    const px=s.x1+t*dx, py=s.y1+t*dy;
+    let nx=d.x-px, ny=d.y-py; let dist=Math.hypot(nx,ny); const minD=d.r+s.th/2;
+    if(dist>=minD) return false;
+    if(s.type==='mud'){
+      if(d.size>=BREAK_SIZE){ s.broken=true; shake=0.5; SFX.brk(); burst(px,py,40,'#b79a82',260); burst(px,py,20,'#7ec8ff',200); showToast('ばきっ!'); return false; }
+      if(hintCool<=0){ showToast('もっと なかまを あつめよう!'); hintCool=3; }
+    }
+    if(dist<0.001){ nx=0; ny=-1; dist=1; } else { nx/=dist; ny/=dist; }
+    d.x+=nx*(minD-dist); d.y+=ny*(minD-dist);
+    const vn=d.vx*nx+d.vy*ny; if(vn<0){ d.vx-=vn*nx; d.vy-=vn*ny; }
+    if(ny<-0.15){ // 上にのっている → ななめにすべる
+      const L=Math.sqrt(len2); let tx=dx/L, ty=dy/L; if(ty<0){tx=-tx;ty=-ty;}
+      if(Math.abs(ty)<0.04){ tx = (d.x<W/2)?1:-1; ty=0.04; }
+      const m=MEDIUM[medium(d.x,d.y).type]||MEDIUM.air;
+      const sp=d.vx*tx+d.vy*ty; const use=Math.max(sp,m.slide);
+      d.vx=tx*use; d.vy=ty*use;
+    }
+    return true;
+  }
+
+  function showToast(t){ toast=t; toastT=1.6; }
+
+  function doTap(){
+    if(ended) return;
+    if(banner){ if(bannerT>0.5) closeBanner(); return; }
+    if(rise) return;
+    if(tapCd<=0){ magnet=0.6; tapCd=0.9; SFX.tap(); burst(d.x,d.y,10,'#bfe8ff',90); }
+  }
+  function closeBanner(){ banner=null; cb.onBanner&&cb.onBanner(null); }
+
+  function step(dt){
+    time+=dt;
+    if(hintCool>0) hintCool-=dt; if(toastT>0) toastT-=dt; if(tapCd>0) tapCd-=dt; if(magnet>0) magnet-=dt; if(shake>0) shake-=dt;
+    if(banner){ bannerT+=dt; if(bannerT>7) closeBanner(); }
+    const ts = banner?0.2:1; dt*=ts;
+    d.r=radius(); d.blink-=dt; if(d.blink<-3) d.blink=0.15;
+    if(ended){ endTimer+=dt/ts; d.vx*=0.9; d.vy*=0.92; d.y+=d.vy*dt; if(endTimer>1.1&&endGoal){ const g=endGoal; endGoal=null; cb.onEnd(g,{size:d.size,orbs:orbCount}); } updateParts(dt); return; }
+    const z = medium(d.x,d.y), m = MEDIUM[z.type]||MEDIUM.air;
+    // 指に向かって横にうごく
+    let want=0; if(ptr.down) want=Math.max(-m.side*(rise?1:1),Math.min(m.side,(ptr.x-d.x)*5));
+    d.vx += (want-d.vx)*Math.min(1,dt*8);
+    if(rise){
+      d.vy += 280*dt; if(d.vy>200) d.vy=200; if(d.vy<-340) d.vy=-340;
+    } else {
+      d.vy += (m.fall-d.vy)*Math.min(1,dt*6);
+    }
+    d.x+=d.vx*dt; d.y+=d.vy*dt;
+    if(d.x<d.r){d.x=d.r; if(d.vx<0)d.vx=0;} if(d.x>W-d.r){d.x=W-d.r; if(d.vx>0)d.vx=0;}
+    if(rise&&d.y>S.H-d.r){d.y=S.H-d.r; if(d.vy>0)d.vy=0;}
+    for(let i=0;i<3;i++){ let any=false; for(const s of S.bars){ if(collide(s)) any=true; } if(!any) break; }
+    if(d.x<d.r){d.x=d.r;} if(d.x>W-d.r){d.x=W-d.r;}
+    // なかま
+    for(const f of friends){ if(!f.alive) continue;
+      const dx=d.x-f.x, dy=d.y-f.y, dist=Math.hypot(dx,dy);
+      const pull = magnet>0 ? 150 : 55;
+      if(dist<pull && dist>1){ const sp=(magnet>0?340:120); f.x+=dx/dist*sp*dt; f.y+=dy/dist*sp*dt; }
+      if(dist<d.r+9){ f.alive=false; if(d.size<MAX_SIZE){ d.size++; cb.onHud({size:d.size,orbs:orbCount}); }
+        SFX.get(); burst(f.x,f.y,8,'#e6f6ff',100); d.face='happy'; setTimeout(()=>{d.face='smile'},500); }
+    }
+    for(const o of orbs){ if(o.got) continue;
+      const dx=d.x-o.x, dy=d.y-o.y, dist=Math.hypot(dx,dy);
+      if(dist<80&&dist>1){ o.x+=dx/dist*90*dt; o.y+=dy/dist*90*dt; }
+      if(dist<d.r+18){ o.got=true; orbCount++; SFX.orb(); burst(o.x,o.y,24,'#ffe066',200); cb.onHud({size:d.size,orbs:orbCount});
+        const isNew=!known.has(o.id); cb.onOrb(o.id);
+        if(isNew){ banner=o; bannerT=0; cb.onBanner({id:o.id,title:o.title,text:o.text}); } else showToast('★ みつけた! '+o.title);
+      }
+    }
+    // ゴール
+    for(const g of S.goals){ if(d.x>=g.x1&&d.x<=g.x2&&d.y>=g.y1&&d.y<=g.y2){ ended=true; endTimer=0; endGoal=g; SFX.goal(); burst(d.x,d.y,50,'#ffffff',280); burst(d.x,d.y,30,'#ffe066',220); d.face='happy'; break; } }
+    if(!rise){ if(Math.abs(d.y-lastY)<8){ stuckT+=dt/ts; } else { stuckT=0; lastY=d.y; }
+      if(stuckT>3){ stuckT=0; lastY=d.y; if(d.size>1){ d.size--; cb.onHud({size:d.size,orbs:orbCount}); } d.y+=d.r*1.6; burst(d.x,d.y,16,'#bfe8ff',120); showToast('ちいさく なって すりぬけた!'); } }
+    trail.push({x:d.x,y:d.y,r:d.r}); if(trail.length>14) trail.shift();
+    // カメラ
+    const target = rise ? d.y-viewH*0.62 : d.y-viewH*0.32;
+    cam.y += (target-cam.y)*Math.min(1,dt*7/ts*ts); cam.y=Math.max(0,Math.min(S.H-viewH,cam.y));
+    updateParts(dt);
+  }
+  function updateParts(dt){ for(const p of parts){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=260*dt; p.life-=dt; } for(let i=parts.length-1;i>=0;i--) if(parts[i].life<=0) parts.splice(i,1); }
+
+  /* ---- 描画 ---- */
+  function drawDrop(x,y,r,vy,face,color,blinkOn){
+    const st=Math.max(-0.25,Math.min(0.3,vy/900)); const sy=1+st, sx=1-st*0.6;
+    ctx.save(); ctx.translate(x,y); ctx.scale(sx,sy);
+    ctx.beginPath(); ctx.moveTo(0,-r*1.5);
+    ctx.bezierCurveTo(r*0.2,-r*1.05,r*1.0,-r*0.4,r,0); ctx.arc(0,0,r,0,Math.PI,false);
+    ctx.bezierCurveTo(-r*1.0,-r*0.4,-r*0.2,-r*1.05,0,-r*1.5); ctx.closePath();
+    const g=ctx.createRadialGradient(-r*0.3,-r*0.3,r*0.1,0,0,r*1.2); g.addColorStop(0,'#f2fbff'); g.addColorStop(0.5,color||'#6cc7ff'); g.addColorStop(1,'#2f8fd8');
+    ctx.fillStyle=g; ctx.fill(); ctx.lineWidth=Math.max(1.5,r*0.1); ctx.strokeStyle='#1d6fb4'; ctx.stroke();
+    // かお
+    if(face){ ctx.fillStyle='#143'; const ey=-r*0.05, ex=r*0.35;
+      if(blinkOn){ ctx.fillRect(-ex-r*0.15,ey,r*0.3,r*0.07); ctx.fillRect(ex-r*0.15,ey,r*0.3,r*0.07); }
+      else { ctx.beginPath(); ctx.arc(-ex,ey,r*0.14,0,6.3); ctx.arc(ex,ey,r*0.14,0,6.3); ctx.fill(); }
+      ctx.beginPath(); ctx.strokeStyle='#143'; ctx.lineWidth=Math.max(1.5,r*0.08);
+      if(face==='happy'){ ctx.arc(0,r*0.22,r*0.3,0.1,Math.PI-0.1); ctx.stroke(); } else { ctx.arc(0,r*0.18,r*0.18,0.2,Math.PI-0.2); ctx.stroke(); }
+      ctx.fillStyle='#ff9fb455'; ctx.beginPath(); ctx.arc(-r*0.6,r*0.2,r*0.14,0,6.3); ctx.arc(r*0.6,r*0.2,r*0.14,0,6.3); ctx.fill(); }
+    ctx.restore();
+  }
+  function barColor(t){ return {leaf:['#2e9d4a','#7be08f'],root:['#5a3520','#8a5a3a'],rock:['#454b55','#79818e'],lime:['#cfc5a8','#fffaf0'],mud:['#6b5546','#a58c78']}[t]||['#555','#999']; }
+
+  function draw(){
+    ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0);
+    const sx = shake>0?(Math.random()-0.5)*8*shake:0, sy2=shake>0?(Math.random()-0.5)*8*shake:0;
+    ctx.fillStyle=S.base; ctx.fillRect(0,0,W,viewH);
+    ctx.save(); ctx.translate(sx,-cam.y+sy2);
+    const y0=cam.y-40, y1=cam.y+viewH+40;
+    // ゾーン
+    S.zones.forEach((z,zi)=>{ if(z.y2<y0||z.y1>y1) return;
+      if(z.type==='air'){ const g=ctx.createLinearGradient(0,z.y1,0,z.y2); g.addColorStop(0,'#7fc6ff'); g.addColorStop(1,z.c); ctx.fillStyle=g; }
+      else if(z.type==='cave'){ const g=ctx.createLinearGradient(0,z.y1,0,z.y2); g.addColorStop(0,'#3a4f66'); g.addColorStop(1,'#17232f'); ctx.fillStyle=g; }
+      else ctx.fillStyle=z.c;
+      ctx.fillRect(z.x1,z.y1,z.x2-z.x1,z.y2-z.y1);
+      const col = z.type==='soil'?'#6a3f27':z.type==='lime'?'#d6caa8':z.type==='cave'?'#ffffff12':z.type==='river'||z.type==='water'?'#ffffff25':null;
+      if(col){ ctx.fillStyle=col; for(const p of decor[zi]){ if(p.y<y0||p.y>y1) continue;
+        if(z.type==='lime'){ ctx.beginPath(); ctx.ellipse(p.x,p.y,p.r*1.2,p.r*0.7,0,0,6.3); ctx.fill(); }
+        else if(z.type==='river'||z.type==='water'){ const w=Math.sin(time*2+p.a*9)*3; ctx.fillRect(p.x+w,p.y,p.r*4,1.5); }
+        else { ctx.beginPath(); ctx.arc(p.x,p.y,p.r*0.6,0,6.3); ctx.fill(); } } }
+    });
+    // 洞窟のつらら
+    if(S.id===2){ ctx.fillStyle='#4d6580'; for(let x=10;x<360;x+=34){ const hh=18+((x*7)%24); ctx.beginPath(); ctx.moveTo(x-8,560); ctx.lineTo(x+8,560); ctx.lineTo(x,560+hh); ctx.fill(); }
+      // 泥岩のおび
+      const mb=S.bars.find(b=>b.type==='mud'); ctx.globalAlpha=mb&&mb.broken?0.3:1; ctx.fillStyle='#7a6757'; ctx.fillRect(0,1190,300,150);
+      ctx.fillStyle='#6b5546'; for(let i=0;i<14;i++){ ctx.fillRect(10+i*21,1215+(i%3)*30,14,3); } ctx.globalAlpha=1;
+      ctx.fillStyle='#fff8'; ctx.font='bold 11px sans-serif'; ctx.fillText('泥岩 (みずを とおしにくい)',10,1322); }
+    if(S.id===1){ ctx.fillStyle='#fff8'; ctx.font='bold 11px sans-serif'; ctx.fillText('かたい岩',10,812); ctx.fillText('土',330,350); }
+    if(S.id===3){ // 太陽
+      ctx.fillStyle='#ffe066'; ctx.beginPath(); ctx.arc(300,60+0,34,0,6.3); ctx.fill(); ctx.strokeStyle='#ffe066aa'; ctx.lineWidth=4;
+      for(let i=0;i<12;i++){ const a=i/12*6.283+time*0.3; ctx.beginPath(); ctx.moveTo(300+Math.cos(a)*42,60+Math.sin(a)*42); ctx.lineTo(300+Math.cos(a)*56,60+Math.sin(a)*56); ctx.stroke(); }
+      ctx.fillStyle='#ffffffdd'; for(const [cx,cy,cr] of [[60,60,34],[110,80,40],[170,50,36],[230,90,30],[20,100,28]]){ ctx.beginPath(); ctx.arc(cx,cy,cr,0,6.3); ctx.fill(); }
+      ctx.fillStyle='#ffffff88'; ctx.font='bold 13px sans-serif'; ctx.fillText('☁ ここが くも',130,30);
+    }
+    // 雨
+    if(S.id===1&&cam.y<420){ ctx.strokeStyle='#ffffffaa'; ctx.lineWidth=1.5; for(const r of rain){ const yy=((r.y+time*r.s)%340); ctx.beginPath(); ctx.moveTo(r.x,yy); ctx.lineTo(r.x-3,yy+12); ctx.stroke(); } }
+    // ゴール
+    for(const g of S.goals){ if(g.y2<y0||g.y1>y1) continue; const a=0.18+0.1*Math.sin(time*3);
+      ctx.fillStyle='rgba(255,240,140,'+a+')'; ctx.fillRect(g.x1,g.y1,g.x2-g.x1,Math.min(140,g.y2-g.y1));
+      ctx.fillStyle='#fff'; ctx.font='bold 15px sans-serif'; ctx.textAlign='center'; ctx.fillText(g.label,(g.x1+g.x2)/2,g.y1+28); ctx.textAlign='left'; }
+    // かべ・足場
+    ctx.lineCap='round';
+    for(const s of S.bars){ if(s.broken) continue; if(Math.max(s.y1,s.y2)<y0||Math.min(s.y1,s.y2)>y1) continue;
+      const [c1,c2]=barColor(s.type); ctx.strokeStyle=c1; ctx.lineWidth=s.th; ctx.beginPath(); ctx.moveTo(s.x1,s.y1); ctx.lineTo(s.x2,s.y2); ctx.stroke();
+      ctx.strokeStyle=c2; ctx.lineWidth=s.th*0.35; ctx.beginPath(); ctx.moveTo(s.x1,s.y1-s.th*0.2); ctx.lineTo(s.x2,s.y2-s.th*0.2); ctx.stroke();
+      if(s.type==='mud'){ ctx.strokeStyle='#3a2c22'; ctx.lineWidth=2; ctx.setLineDash([6,8]); ctx.beginPath(); ctx.moveTo(s.x1,s.y1); ctx.lineTo(s.x2,s.y2); ctx.stroke(); ctx.setLineDash([]); } }
+    // なかま
+    for(const f of friends){ if(!f.alive||f.y<y0||f.y>y1) continue; drawDrop(f.x,f.y+Math.sin(time*3+f.ph)*2.5,8,0,'smile',rise?'#ffffff':'#8fd6ff',false); }
+    // ★
+    for(const o of orbs){ if(o.got||o.y<y0||o.y>y1) continue; const p=1+0.12*Math.sin(time*5);
+      ctx.save(); ctx.translate(o.x,o.y); ctx.scale(p,p); const gl=ctx.createRadialGradient(0,0,2,0,0,26); gl.addColorStop(0,'#fff6a0'); gl.addColorStop(1,'#ffe06600'); ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(0,0,26,0,6.3); ctx.fill();
+      ctx.fillStyle='#ffd23f'; ctx.strokeStyle='#c98a00'; ctx.lineWidth=2; ctx.beginPath(); for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?7:15; ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    // あと
+    for(let i=0;i<trail.length;i++){ const t=trail[i]; ctx.globalAlpha=i/trail.length*0.25; ctx.fillStyle='#bfe8ff'; ctx.beginPath(); ctx.arc(t.x,t.y,t.r*(0.4+i/trail.length*0.5),0,6.3); ctx.fill(); } ctx.globalAlpha=1;
+    // しずく
+    drawDrop(d.x,d.y,d.r,d.vy,d.face,'#6cc7ff',d.blink>0);
+    if(tapCd>0&&!rise){ ctx.strokeStyle='#ffffff99'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(d.x,d.y,d.r+8,-Math.PI/2,-Math.PI/2+6.283*(1-tapCd/0.9)); ctx.stroke(); }
+    if(magnet>0){ ctx.strokeStyle='#ffffff'; ctx.globalAlpha=magnet/0.6*0.7; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(d.x,d.y,150*(1-magnet/0.6)+d.r,0,6.3); ctx.stroke(); ctx.globalAlpha=1; }
+    for(const p of parts){ ctx.globalAlpha=Math.max(0,Math.min(1,p.life*1.5)); ctx.fillStyle=p.c; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.3); ctx.fill(); } ctx.globalAlpha=1;
+    ctx.restore();
+    if(toastT>0){ ctx.globalAlpha=Math.min(1,toastT*2); ctx.fillStyle='#fff'; ctx.strokeStyle='#0008'; ctx.lineWidth=4; ctx.font='bold 18px sans-serif'; ctx.textAlign='center'; ctx.strokeText(toast,W/2,120); ctx.fillText(toast,W/2,120); ctx.textAlign='left'; ctx.globalAlpha=1; }
+    if(banner){ ctx.fillStyle='#0003'; ctx.fillRect(0,0,W,viewH); }
+  }
+
+  function loop(now){
+    if(!running) return; const dt=Math.min(0.033,(now-last)/1000); last=now;
+    step(dt); draw(); raf=requestAnimationFrame(loop);
+  }
+  // 入力
+  function lx(e){ const r=canvas.getBoundingClientRect(); return (e.clientX-r.left)/r.width*W; }
+  canvas.addEventListener('pointerdown',e=>{ try{canvas.setPointerCapture(e.pointerId);}catch(_){} ptr.down=true; ptr.x=lx(e); ptr.t=performance.now(); ptr.sx=e.clientX; ptr.sy=e.clientY; ptr.moved=0;
+    if(AC&&AC.state==='suspended') AC.resume(); beep(1,0.01,'sine',0.0001);
+    if(rise&&!ended){ if(banner){ if(bannerT>0.5) closeBanner(); } else if(tapCd<=0){ d.vy=-300; tapCd=0.14; SFX.puff(); burst(d.x,d.y+d.r,5,'#ffffffcc',60); } } });
+  canvas.addEventListener('pointermove',e=>{ if(!ptr.down) return; ptr.x=lx(e); ptr.moved=Math.max(ptr.moved,Math.hypot(e.clientX-ptr.sx,e.clientY-ptr.sy)); if(ptr.moved>10) cb.onDrag&&cb.onDrag(); });
+  const up=e=>{ if(!ptr.down) return; ptr.down=false; if(!rise&&performance.now()-ptr.t<300&&ptr.moved<12) doTap(); };
+  canvas.addEventListener('pointerup',up); canvas.addEventListener('pointercancel',()=>{ptr.down=false;});
+  window.addEventListener('resize',resize); resize();
+  cb.onHud({size:d.size,orbs:0});
+  raf=requestAnimationFrame(loop);
+  return { stop(){running=false;cancelAnimationFrame(raf);window.removeEventListener('resize',resize);},
+           dismiss(){ if(banner&&bannerT>0.4) closeBanner(); },
+           _debug:{d,friends,orbs,S,step,draw,ptr,get cam(){return cam}} };
+}
+
+/* ===== React UI ===== */
+function loadSave(){ try{ return JSON.parse(localStorage.getItem('shizuku-save')||'{}'); }catch(e){ return {}; } }
+function store(v){ try{ localStorage.setItem('shizuku-save',JSON.stringify(v)); }catch(e){} }
+
+function Zukan({save,onClose}){
+  return h('div',{className:'screen'},
+    h('h1',{style:{fontSize:26}},'📖 ずかん'),
+    h('div',{className:'list'},
+      h('div',null,h('b',null,'スタンプ '+STAMPS.filter(s=>save.stamps&&save.stamps[s.id]).length+' / '+STAMPS.length),h('br'),
+        STAMPS.map(s=>h('span',{key:s.id,className:'stamps',title:s.title},(save.stamps&&save.stamps[s.id])?s.stamp:'❔'))),
+      ORBS.map(o=>{ const ok=save.orbs&&save.orbs[o.id]; return h('div',{key:o.id},h('b',null,ok?('★ '+o.title):'★ ???'),h('br'),ok?o.text:'まだ みつけていないよ'); })),
+    h('button',{className:'btn',onClick:onClose},'もどる'));
+}
+
+function Play({stage,known,onOrb,onEnd,onExit,sound,setSound}){
+  const cvs = React.useRef(null), gameRef = React.useRef(null);
+  const [hud,setHud] = React.useState({size:1,orbs:0});
+  const [banner,setBanner] = React.useState(null);
+  const [hint,setHint] = React.useState(true);
+  const [hint2,setHint2] = React.useState(false);
+  React.useEffect(()=>{
+    setHint(true); setHint2(false);
+    const g = createGame(cvs.current, stage, {
+      onHud:setHud, onOrb, onEnd, onBanner:setBanner, onDrag:()=>setHint(false) }, known);
+    gameRef.current = g; window.__game = g;
+    const t1=setTimeout(()=>setHint2(true),3500), t2=setTimeout(()=>setHint(false),9000);
+    return ()=>{ g.stop(); clearTimeout(t1); clearTimeout(t2); };
+  },[stage]);
+  const rise = stage.mode==='rise';
+  return h('div',{className:'app'},
+    h('canvas',{ref:cvs}),
+    h('div',{className:'hud'},
+      h('button',{className:'btn sub small',style:{pointerEvents:'auto'},onClick:onExit},'⬅'),
+      h('div',{className:'name'},stage.name),
+      h('div',{className:'pill'},'💧×'+hud.size),
+      h('div',{className:'pill'},'★ '+hud.orbs+'/3'),
+      h('button',{className:'btn sub small',style:{pointerEvents:'auto'},onClick:()=>setSound(!sound)},sound?'🔊':'🔇')),
+    hint && !banner && h('div',{className:'hint'},'👆 ゆびを ひだり みぎ',
+      hint2 && h('small',null,rise?'タップで ふわっと のぼる':'タップで なかまを あつめる')),
+    banner && h('div',{className:'banner',onClick:()=>gameRef.current&&gameRef.current.dismiss()},
+      h('div',{className:'al'},'🦙'),
+      h('div',null,h('b',null,'ガンジュー「はっけん! '+banner.title+'」'),h('span',null,banner.text),h('i',null,'タップで つづける'))));
+}
+
+function App(){
+  const [screen,setScreen] = React.useState('title');
+  const [stage,setStage] = React.useState(null);
+  const [run,setRun] = React.useState(0);
+  const [result,setResult] = React.useState(null);
+  const [save,setSave] = React.useState(loadSave);
+  const [sound,setSoundS] = React.useState(true);
+  const setSound = v=>{ SOUND=v; setSoundS(v); };
+  const saveRef = React.useRef(save); saveRef.current=save;
+  const known = React.useMemo(()=>new Set(Object.keys(save.orbs||{})),[screen,stage]);
+  const update = fn=>{ const n=fn(JSON.parse(JSON.stringify(saveRef.current))); saveRef.current=n; setSave(n); store(n); };
+  const onOrb = id=>update(s=>{ s.orbs=s.orbs||{}; s.orbs[id]=1; return s; });
+  const onEnd = (g,info)=>{ update(s=>{ s.stamps=s.stamps||{}; s.stamps[g.id]=1; return s; }); setResult({g,info}); setScreen('result'); };
+  const start = s=>{ setResult(null); setStage(s); setRun(r=>r+1); setScreen('play'); };
+  const nStamps = Object.keys(save.stamps||{}).length, nOrbs = Object.keys(save.orbs||{}).length;
+
+  if(screen==='play') return h(Play,{key:'run'+run,stage,known,onOrb,onEnd,onExit:()=>setScreen('select'),sound,setSound});
+  if(screen==='zukan') return h('div',{className:'app'},h(Zukan,{save,onClose:()=>setScreen('select')}));
+  if(screen==='result'){ const {g,info}=result; const idx=STAGES.findIndex(s=>s.id===stage.id), next=STAGES[idx+1];
+    return h('div',{className:'app'},h('div',{className:'screen'},
+      h('div',{className:'stampbig'},g.stamp), h('h1',{style:{fontSize:28}},g.title), h('p',null,g.msg),
+      h('p',null,'💧 おおきさ '+info.size+'　★ '+info.orbs+'/3'),
+      h('button',{className:'btn',onClick:()=>start(stage)},'🔁 もういちど'),
+      next && h('button',{className:'btn',onClick:()=>start(next)},'つぎへ ▶'),
+      h('button',{className:'btn sub',onClick:()=>setScreen('select')},'えらぶ へ'))); }
+  if(screen==='select') return h('div',{className:'app'},h('div',{className:'screen'},
+    h('h1',{style:{fontSize:26}},'どこへ いく?'),
+    STAGES.map(s=>h('button',{key:s.id,className:'card',onClick:()=>start(s)},
+      h('span',{className:'em'},s.emoji),
+      h('span',null,h('b',null,s.name),h('small',null,s.sub),h('br'),
+        h('small',{className:'stamps'},s.goals.map(g=>(save.stamps&&save.stamps[g.id])?g.stamp:'▫️').join(' '))))),
+    h('button',{className:'btn sub',onClick:()=>setScreen('zukan')},'📖 ずかん  スタンプ'+nStamps+'/'+STAMPS.length+' ★'+nOrbs+'/'+ORBS.length),
+    h('button',{className:'btn sub small',onClick:()=>setScreen('title')},'タイトルへ')));
+  return h('div',{className:'app'},h('div',{className:'screen'},
+    h('div',{style:{fontSize:70}},'💧'),
+    h('h1',null,'しずくのたび'),
+    h('p',null,'雨つぶ「ポタ」になって、沖縄の地面の下を旅しよう。'),
+    h('button',{className:'btn',style:{fontSize:22,padding:'16px 40px'},onClick:()=>start(STAGES[0])},'▶ はじめる'),
+    h('button',{className:'btn sub',onClick:()=>setScreen('select')},'ステージを えらぶ'),
+    h('p',{className:'note'},'試作版です。地層の配置や数字は、あそびやすくするための「仮設定」です。')));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
