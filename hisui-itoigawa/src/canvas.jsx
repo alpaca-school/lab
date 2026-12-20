@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { sfx } from './audio.js';
+import { sfx, bgm } from './audio.js';
 import { K, Harly } from './ui.jsx';
 
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -140,13 +140,13 @@ export function Climb({ onDone }) {
         for (const s of sparks) if (!s.got && Math.abs(s.y - pos) < 40 && Math.hypot(s.x - x, s.y - pos) < 25) { s.got = true; n++; sfx.spark(n); burst(x, PY - (s.y - pos), '#fff3a0', 6, 70); }
         if (f > 0.28 && zone < 1) { zone = 1; setBanner({ id: ++bid, a: 'じゃもんがんの みち', b: 'ぬるぬるに のると ぐ〜んと はやい！' }); sfx.zone(); }
         if (f > 0.85 && zone < 2) { zone = 2; setBanner({ id: ++bid, a: 'もうすぐ ちじょう！', b: 'あと すこし！' }); sfx.zone(); }
-        if (pos >= TOTAL) { endT = 0; sfx.big(); burst(x, PY, '#ffffff', 24, 200); }
+        if (pos >= TOTAL) { endT = 0; sfx.arrive(); burst(x, PY, '#ffffff', 24, 200); }
       }
       shake = Math.max(0, shake - dt);
       for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }
       for (let i = parts.length - 1; i >= 0; i--) if (parts[i].life <= 0) parts.splice(i, 1);
       if (Math.random() < 0.6 && endT < 0) parts.push({ x: x + (Math.random() - 0.5) * 8, y: PY + 14, vx: (Math.random() - 0.5) * 20, vy: 40 + v * 0.3, life: 0.4, col: 'rgba(160,255,200,.7)' });
-      hudT += dt; if (hudT > 0.12) { hudT = 0; setHud({ f: clamp(pos / TOTAL, 0, 1), n }); }
+      hudT += dt; if (hudT > 0.12) { hudT = 0; const ff = clamp(pos / TOTAL, 0, 1); setHud({ f: ff, n }); bgm.intensity(ff); }
     };
 
     const draw = (c) => {
@@ -215,6 +215,10 @@ export function Rift({ onDone }) {
   const [passed, setPassed] = useState(0);
   const [hint, setHint] = useState(true);
   const [oops, setOops] = useState(0);
+  const [arrive, setArrive] = useState(false);
+  const finRef = useRef(false);
+  const finish = () => { if (finRef.current) return; finRef.current = true; onDone({ falls: oops }); };
+  useEffect(() => { if (!arrive) return; const t = setTimeout(finish, 4000); return () => clearTimeout(t); }, [arrive]);
   useEffect(() => { const t = setTimeout(() => setHint(false), 7000); return () => clearTimeout(t); }, []);
   const ref = useGameCanvas((cv) => {
     const GY = 470, SPEED = 170, END = 2650, PX = 100;
@@ -230,7 +234,7 @@ export function Rift({ onDone }) {
     const gapAt = (px) => cracks.some(c => px > c.x + 10 && px < c.x + c.w - 10);
     const update = (dt) => {
       t += dt; blinkT = Math.max(0, blinkT - dt); buf = Math.max(0, buf - dt); coyote = Math.max(0, coyote - dt);
-      sp = falling || blinkT > 0 ? 0 : Math.min(SPEED, sp + 260 * dt);
+      sp = falling || blinkT > 0 || done ? 0 : Math.min(SPEED, sp + 260 * dt);
       wx += sp * dt;
       const px = wx + PX;
       if (buf > 0 && (ground || coyote > 0) && !falling) { vy = -570; ground = false; coyote = 0; buf = 0; sfx.jump(); puff(PX, GY + 14, 4); }
@@ -255,7 +259,7 @@ export function Rift({ onDone }) {
       rot += (ground ? 0 : 6) * dt;
       const np = cracks.filter(c => px > c.x + c.w).length;
       if (np !== pass) { pass = np; setPassed(np); sfx.good(); puff(PX, GY, 10); }
-      if (!done && px > END) { done = true; onDone({ falls }); }
+      if (!done && px > END) { done = true; sfx.arrive(); bgm.intensity(1); setArrive(true); }
       for (const p of parts) { p.x += p.vx * dt - sp * dt; p.y += p.vy * dt; p.life -= dt; }
       for (let i = parts.length - 1; i >= 0; i--) if (parts[i].life <= 0) parts.splice(i, 1);
     };
@@ -294,7 +298,7 @@ export function Rift({ onDone }) {
         c.fillStyle = 'rgba(255,200,120,.85)'; c.font = '800 13px "Hiragino Maru Gothic ProN","Yu Gothic",sans-serif'; c.textAlign = 'center'; c.fillText('ここ！', sx + k.w / 2, GY - 8 + Math.sin(t * 6) * 2 - 70);
         c.beginPath(); c.moveTo(sx + k.w / 2 - 7, GY - 66 + Math.sin(t * 6) * 2); c.lineTo(sx + k.w / 2 + 7, GY - 66 + Math.sin(t * 6) * 2); c.lineTo(sx + k.w / 2, GY - 54 + Math.sin(t * 6) * 2); c.fillStyle = '#ff9d3d'; c.fill();
       }
-      board(c, 230, 250, 250, 62, 'フォッサマグナ', 'ひがしと にしを わける おおきな みぞ');
+      board(c, 230, 250, 250, 62, 'フォッサマグナ', 'ラテンごで「おおきな みぞ」');
       board(c, END - 150, 250, 190, 62, 'いといがわ →', 'ひめかわが ちかいよ！');
       // particles
       for (const p of parts) { c.globalAlpha = clamp(p.life * 2, 0, 1); c.fillStyle = '#e8dcc0'; c.beginPath(); c.arc(p.x, p.y, 3.5, 0, 7); c.fill(); }
@@ -316,7 +320,17 @@ export function Rift({ onDone }) {
         <div className="chip dark">{[0, 1, 2, 3].map(i => <span key={i} className={'dot' + (i < passed ? ' on' : '')} />)}</div>
       </div>
       {hint && <div className="tap-hint"><Harly size={56} /><div className="bubble">タップで ジャンプ！<br />みぞの てまえで ポン！</div></div>}
-      {oops > 0 && <div className="oops" key={oops}>だいじょうぶ！ もういちど！</div>}
+      {oops > 0 && !arrive && <div className="oops" key={oops}>だいじょうぶ！ もういちど！</div>}
+      {arrive && (
+        <div className="arrive" onClick={finish}>
+          <div className="arrive-box">
+            <div className="arrive-t"><K s="にしの ふちに ついた！" /></div>
+            <div className="arrive-s"><K s="ここは フォッサマグナの にしの ふち。 糸魚川《いといがわ》—静岡《しずおか》 構造線《こうぞうせん》 と いうよ。" /></div>
+            <div className="arrive-n">（みぞを とびこえるのは ゲームの えんしゅつだよ）</div>
+            <div className="arrive-go">タップで すすむ</div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

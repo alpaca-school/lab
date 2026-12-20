@@ -46,3 +46,5 @@
 
 /* 広い画面（PC）：lab-core.css の余白ぶんだけ高さを引いて、下のボタンが画面外に出ないようにする */
 @media (min-width:700px){.app-shell{height:min(calc(var(--app-height,100dvh) - 32px),900px)}}
+/* BudouX を外した代わりに、対応ブラウザでは文節で折り返す（未対応ブラウザは通常の折り返し） */
+budoux-ja,.story-text,.lead,.note-card{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}

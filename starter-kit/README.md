@@ -11,6 +11,7 @@
 - `lab-core.css` — Safe Area / 可視領域 / 読書カード / ナビ / reduced motion
 - `lab-core.js` — Visual Viewport / 画面遷移 / ruby / 音 / PWA登録
 - `QA_CHECKLIST.md` — 公開前の共通QA
+- `qa/MOBILE_QA.md` / `qa/mobile-qa.steps.json` — スマホ見切れチェックの手順とひな形（作る途中から回す）
 - `LEARNING_GAME_AI_GUIDE.md` — 学習ゲームの設計・制作フロー・AI協働ガイド
 - `manifest.webmanifest` / `sw.js` / `icon.svg` — 任意PWAの最小構成
 
@@ -24,7 +25,7 @@
    - 長文結果画面
    - 最終3〜4ボタン画面
 5. 合格した設計を残りのステージへ展開する
-6. `QA_CHECKLIST.md` を複製してチェックする
+6. `QA_CHECKLIST.md` を複製してチェックする。画面を作るたびに `qa/MOBILE_QA.md` の見切れチェックを回す
 7. 公開後は品質9軸＋開発効率6指標を必要に応じて記録する
 
 ## 3. 共通API

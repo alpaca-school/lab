@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { sfx } from './audio.js';
+import { sfx, bgm } from './audio.js';
 import { K, Harly, Gem, Magatama } from './ui.jsx';
 import { mulberry32 } from './canvas.jsx';
 
@@ -81,6 +81,7 @@ export function Riverbank({ onDone }) {
   const [phase, setPhase] = useState('inspect'); // inspect | solved
   const [shake, setShake] = useState(0);
   const [all, setAll] = useState(false);
+  const [reveal, setReveal] = useState(0);
   const fin = useRef(false);
 
   useEffect(() => { window.__bank = { stones, found, checked }; });
@@ -102,9 +103,11 @@ export function Riverbank({ onDone }) {
     const s = cur;
     if (guessJade) {
       if (s.t.jade) {
-        sfx.big(); setFound(f => [...f, s.id]); setPhase('solved'); setMsg(`ヒスイ みつけた！ ${s.t.fact}`);
         const nf = found.length + 1;
-        if (nf >= 3 && !fin.current) { fin.current = true; setTimeout(() => setAll(true), 1400); setTimeout(() => onDone({ checked: checked.length }), 4200); }
+        sfx.found(nf); navigator.vibrate && navigator.vibrate([40, 30, 40, 30, 120]); bgm.intensity(0.4 + 0.2 * nf);
+        setReveal(nf); setTimeout(() => setReveal(0), 1700);
+        setFound(f => [...f, s.id]); setPhase('solved'); setMsg(`ヒスイ みつけた！ ${s.t.fact}`);
+        if (nf >= 3 && !fin.current) { fin.current = true; setTimeout(() => setAll(true), 1900); setTimeout(() => onDone({ checked: checked.length }), 6000); }
       } else { sfx.no(); setShake(x => x + 1); setMsg(`あれれ、これは ${'__N__'}。${s.t.w <= 2 ? 'もったら かるかったよ。' : 'ヒスイほど おもくないよ。'}`.replace('__N__', s.t.name)); }
     } else {
       if (!s.t.jade) { sfx.good(); setChecked(c => c.includes(s.id) ? c : [...c, s.id]); setPhase('solved'); setMsg(`せいかい！ これは ${s.t.name}。${s.t.fact}`); }
@@ -179,10 +182,18 @@ export function Riverbank({ onDone }) {
           </div>
         </div>
       )}
+      {reveal > 0 && (
+        <div className="reveal" key={reveal}>
+          <div className="rv-flash" /><div className="rv-rays" />
+          <div className="rv-gem"><Gem size={105} /></div>
+          <div className="rv-t">ヒスイだ！！</div>
+          <div className="rv-n">{reveal}こめ！</div>
+        </div>
+      )}
       {all && (
         <div className="celebrate">
           <div className="confetti">{Array.from({ length: 26 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 9) * 0.12}s`, background: ['#4fd18b', '#ffe066', '#7cc7f2', '#f6a9a0', '#bfa9dc'][i % 5] }} />)}</div>
-          <div className="cel-box"><div className="cel-t">ぜんぶ みつけた！</div><div style={{ display: 'flex', justifyContent: 'center', gap: '3cqw' }}><Magatama size={90} color="#e2ede0" /><Magatama size={90} /><Magatama size={90} color="#bfa9dc" hi="#f4edff" /></div></div>
+          <div className="cel-box"><div className="cel-t">ぜんぶ みつけた！</div><div style={{ display: 'flex', justifyContent: 'center', gap: '3cqw' }}><Magatama size={90} color="#e2ede0" /><Magatama size={90} /><Magatama size={90} color="#bfa9dc" hi="#f4edff" /></div><div className="cel-s"><K s="糸魚川《いといがわ》の ヒスイは、 約《やく》5億年《おくねん》 まえに できた 「世界《せかい》さいこ」の ヒスイと いわれているよ。" /></div></div>
         </div>
       )}
     </div>

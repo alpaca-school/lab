@@ -2,8 +2,10 @@
 
 - ゲームID：shizuku-no-tabi
 - リポジトリ：alpaca-school/lab（公開）
-- 作業ブランチ：work/shizuku-no-tabi（**main へのマージ・ラボ一覧への掲載・本番公開は承認があるまでしない**）
-- 状態：試作（面白さの検証用）。ラボ一覧には載せない（載せる場合も visible:false）
+- 作業ブランチ：work/shizuku-no-tabi（2026-12-20 に PR #53 で main へマージ済み、マージコミット a6d17ca）
+- 公開状態：**「開発中」として公開済み** https://lab.alpaca-school.okinawa/shizuku-no-tabi/ ／ ラボ一覧（Sheets lab タブ 42行目、game_id=shizuku-no-tabi、sort_order=360）。本公開（status=公開中）は未承認
+- 状態：試作（面白さの検証用）。ラボ一覧には「開発中」で掲載中（本公開は未承認）
+- **このファイルが引き継ぎの正本。** 別チャットへの依頼は「alpaca-school/lab の shizuku-no-tabi/HANDOFF.md を読み、「次の作業」の続きを進めて」の一文で足りる。経緯は WORKLOG.md、全体の記録は Obsidian Layer 1（アルパカすく〜る/2026-12-20-しずくのたび-制作・公開作業記録.md）。同じ内容を別の場所に書き写さない
 - Claudeでの試遊ページ：https://claude.ai/artifact/VELHMwTcKi3foF5kbZDCTL
 
 ## ねらい
@@ -116,7 +118,7 @@ npm run build     # dist/index.html を作り、../index.html（ゲーム直下�
 - `npm audit --omit=dev` の moderate 2件（uuid, gaxios）は budoux のCLI用の依存。ブラウザ用バンドルには含まれない（index.html に該当コードなし）
 
 ## 守ること
-1. main へのマージ、ラボ一覧への掲載、本番公開は、依頼者の承認があるまでしない。他のゲームのフォルダ・共通ファイルは変更しない
+1. 「開発中」→「公開中」への切り替え（本公開）は、依頼者の承認があるまでしない。他のゲームのフォルダ・共通ファイルは変更しない
 2. 未確認の事実は画面に出さない（仮設定は仮設定と書く）
 3. 長い説明を読ませない。操作しながら遊び方が分かるようにする
 4. 失敗しても気軽にやり直せる作りを保つ
@@ -128,4 +130,5 @@ npm run build     # dist/index.html を作り、../index.html（ゲーム直下�
 2. 漢字の学年別配当表との機械照合（未照合のまま）
 3. BREAK_SIZE とステージ3の難しさの調整
 4. 宮古島の地下ダムステージ（おまけ案。出典は内閣官房「日本の地下水」宮古島の抜粋）
-5. 承認後：game_id・表示設定シート・data-game-id・lab-common 読み込みなど一覧登録の準備（visible:false から）
+5. BudouX 除去の実験（ブランチ exp/shizuku-no-budoux、627KB→202KB、QA合格）：iPhone Safari で長文画面の折り返しを確認 → 問題なければPRで公開版へ反映
+6. 本公開（開発中→公開中）の判断：独立レビュー・Safari実機・漢字学年照合の後
