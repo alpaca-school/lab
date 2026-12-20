@@ -223,38 +223,75 @@ function drawBulb(ctx, eng, view, time) {
 function drawLedChip(ctx, eng, time) {
   const L = eng.L
   const mx = (F0.x + F1.x) / 2
-  const y0 = F0.y - 11
+  const y0 = F0.y - 17, CH = 34
+  const xl = F0.x - 14, xr = F1.x + 14
   ctx.lineWidth = 1.5
   ctx.strokeStyle = '#1d2a4a'
   ctx.fillStyle = '#4a7bd8'
-  roundRect(ctx, F0.x + 3, y0, mx - F0.x - 4, 22, 3); ctx.fill(); ctx.stroke()
+  roundRect(ctx, xl, y0, mx - xl - 1, CH, 4); ctx.fill(); ctx.stroke()
   ctx.fillStyle = '#e0663f'
-  roundRect(ctx, mx + 1, y0, F1.x - mx - 4, 22, 3); ctx.fill(); ctx.stroke()
+  roundRect(ctx, mx + 1, y0, xr - mx - 1, CH, 4); ctx.fill(); ctx.stroke()
   ctx.fillStyle = 'rgba(255,255,255,.85)'
-  ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-  ctx.fillText('−', (F0.x + mx) / 2 + 1, F0.y)
-  ctx.fillText('+', (F1.x + mx) / 2 - 1, F0.y)
+  ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+  ctx.fillText('−', xl + 9, F0.y)
+  ctx.fillText('+', xr - 9, F0.y)
+  ctx.font = '800 10px sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,30,60,.75)'; ctx.fillStyle = '#fff'
+  ctx.strokeText('でんし', (xl + mx) / 2, y0 - 7); ctx.fillText('でんし', (xl + mx) / 2, y0 - 7)
+  ctx.strokeText('あな', (xr + mx) / 2, y0 - 7); ctx.fillText('あな', (xr + mx) / 2, y0 - 7)
   // ひかる つなぎめ
   ctx.globalCompositeOperation = 'lighter'
   const g = ctx.createRadialGradient(mx, F0.y, 1, mx, F0.y, 26 + 10 * L)
-  g.addColorStop(0, `rgba(235,246,255,${0.2 + 0.8 * L})`)
+  g.addColorStop(0, `rgba(235,246,255,${0.12 + 0.4 * L})`)
   g.addColorStop(1, 'rgba(120,180,255,0)')
   ctx.fillStyle = g
   ctx.beginPath(); ctx.arc(mx, F0.y, 26 + 10 * L, 0, Math.PI * 2); ctx.fill()
   ctx.globalCompositeOperation = 'source-over'
-  ctx.fillStyle = `rgba(255,255,255,${0.35 + 0.65 * L})`
-  ctx.fillRect(mx - 1.5, y0 - 1, 3, 24)
+  ctx.fillStyle = `rgba(255,255,255,${0.3 + 0.4 * L})`
+  ctx.fillRect(mx - 1, y0 - 1, 2, CH + 2)
+  if (eng.midFlash > 0.02) {
+    const mf = eng.midFlash
+    ctx.globalCompositeOperation = 'lighter'
+    const g2 = ctx.createRadialGradient(mx, F0.y, 0, mx, F0.y, 14 + 10 * mf)
+    g2.addColorStop(0, `rgba(255,255,255,${0.9 * mf})`); g2.addColorStop(1, 'rgba(160,210,255,0)')
+    ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(mx, F0.y, 14 + 10 * mf, 0, Math.PI * 2); ctx.fill()
+    ctx.globalCompositeOperation = 'source-over'
+  }
   void time
 }
 
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 function drawElectrons(ctx, eng) {
   const { loop } = eng
   for (const e of eng.electrons) {
     const pt = pointAt(loop, e.s)
     const k = e.k || 0
     const x = pt.x + pt.nx * e.o * k
-    const y = pt.y + pt.ny * e.o * k
+    let y = pt.y + pt.ny * e.o * k
     const r = 6.2 + e.flash * 1.6
+    if (eng.type === 'led') {
+      // LEDの中: でんしは 左(−がわ)から まんなかへ。あなは 右(＋がわ)の ふちから まんなかへ。
+      // あなは「でんしが ぬけた あとの あき」。どうせんや あしには でない。
+      const mxx = (F0.x + F1.x) / 2
+      const inBand = Math.abs(y - F0.y) < 18 && x > F0.x - 3 && x < F1.x + 14
+      const landX = mxx + 9
+      if (inBand && x >= landX) continue // あなに とびこんで きえた あと
+      if (inBand) {
+        // あな：右(＋がわ)の ふちから、とびこみ場所(まんなか すこし右)へ
+        const u = clamp((x - (F0.x - 3)) / ((mxx - 10) - (F0.x - 3)), 0, 1)
+        const hx = (F1.x + 8) - u * ((F1.x + 8) - landX)
+        const hy = F0.y + Math.sin(e.s * 0.37) * 6
+        ctx.beginPath(); ctx.arc(hx, hy, 6.2, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fill()
+        ctx.setLineDash([2.5, 2]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([])
+        ctx.fillStyle = '#fff'
+        ctx.beginPath(); ctx.arc(hx - 2.2, hy - 1.4, 0.95, 0, 7); ctx.arc(hx + 2.2, hy - 1.4, 0.95, 0, 7); ctx.fill()
+        ctx.fillRect(hx - 1.8, hy + 1.7, 3.6, 1)
+        // でんしくんは エネルギーを もっている（きいろい かがやき）。まんなかで ジャンプ
+        const tj = clamp((x - (mxx - 10)) / 19, 0, 1)
+        const gl = ctx.createRadialGradient(x, y, 2, x, y, 12); gl.addColorStop(0, 'rgba(255,220,90,.6)'); gl.addColorStop(1, 'rgba(255,220,90,0)')
+        ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y - Math.sin(Math.PI * tj) * 9, 12, 0, Math.PI * 2); ctx.fill()
+        y -= Math.sin(Math.PI * tj) * 9
+      }
+    }
     ctx.fillStyle = e.flash > 0.4 ? '#fff6b0' : '#ffe14a'
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill()
     ctx.strokeStyle = '#d29a00'; ctx.lineWidth = 1.2; ctx.stroke()

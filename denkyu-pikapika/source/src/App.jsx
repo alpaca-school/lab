@@ -1,5 +1,6 @@
 import React from 'react';
 import Game from './Game.jsx';
+import Bonus from './Bonus.jsx';
 import { T, Scroll, Screen } from './labui.jsx';
 import { setSoundOn, unlockAudio } from './sfx.js';
 
@@ -45,7 +46,7 @@ function Intro({ go }) {
     <Screen cls="reading-screen">
       <Scroll>
         <article className="reading-card">
-          <p className="eyebrow"><T text="このゲームの お話《はなし》" /></p>
+          <p className="eyebrow"><T text="このゲームの お​話《はなし》" /></p>
           <h2 tabIndex={-1}><T text="停電《ていでん》の 夜《よる》の ふるい おうち" /></h2>
           <div style={{ fontSize: 56, textAlign: 'center', margin: '4px 0 8px' }} aria-hidden="true">🕯️💡</div>
           <T tag="p" className="story-text" budoux text="まっくらに なった おうちに、でんしくんが やって きた。でんちを おして はしらせれば、電球《でんきゅう》が ひかるよ！" />
@@ -71,12 +72,12 @@ function Adult({ go }) {
         <article className="reading-card">
           <p className="eyebrow"><T text="保護者《ほごしゃ》や 先生《せんせい》、まわりの おとなへ" /></p>
           <h2 tabIndex={-1}><T text="👪 おとなの 方《かた》へ" /></h2>
-          <T tag="p" className="story-text" budoux text="「電子《でんし》が おくられ続《つづ》け、フィラメントに ぶつかって 電球《でんきゅう》が ひかる」という 依頼《いらい》から 作《つく》った 試作版《しさくばん》です。" />
+          <T tag="p" className="story-text" budoux text="「電子《でんし》が おくられ​続《つづ》け、フィラメントに ぶつかって 電球《でんきゅう》が ひかる」という 依頼《いらい》から 作《つく》った 試作版《しさくばん》です。" />
           <p className="story-text" style={{ marginTop: 12 }}><T budoux text="学《まな》べること：白熱電球《はくねつでんきゅう》は フィラメントが 熱《あつ》く なって ひかること。LEDは 熱《ねつ》では なく、電子《でんし》が 光《ひかり》に なる ちがう しくみで ひかること。" /></p>
           <p className="story-text" style={{ marginTop: 12 }}><T budoux text="話《はな》して みよう：「どれが いちばん あかるかった？」「LEDは 電球《でんきゅう》と どこが ちがった？」「家《いえ》の あかりは どれかな？」" /></p>
           <aside className="note-card">
             <strong><T text="仮設定《かりせってい》について" /></strong>
-            <T tag="p" budoux text="太《ふと》い・細《ほそ》い・ぐるぐるの ひかりかたの 差《さ》、でんしくんの はやさや かず、電池《でんち》の へりかた、あつさ・あかるさの 数字《すうじ》は、あそびやすくする ための 仮設定《かりせってい》で、実際《じっさい》の 電球《でんきゅう》の 性能《せいのう》では ありません。確認《かくにん》できた 内容《ないよう》だけを 最後《さいご》の ページに 出典《しゅってん》つきで のせて います。" />
+            <T tag="p" budoux text="太《ふと》い・​細《ほそ》い・ぐるぐるの ひかりかたの 差《さ》、でんしくんの はやさや かず、電池《でんち》の へりかた、あつさ・あかるさの 数字《すうじ》は、あそびやすくする ための 仮設定《かりせってい》で、実際《じっさい》の 電球《でんきゅう》の 性能《せいのう》では ありません。確認《かくにん》できた 内容《ないよう》だけを 最後《さいご》の ページに 出典《しゅってん》つきで のせて います。" />
           </aside>
           <p className="dk-small" style={{ marginTop: 10 }}><T budoux text="個人情報《こじんじょうほう》は 集《あつ》めません。記録《きろく》は 保存《ほぞん》せず、ブラウザを 閉《と》じると きえます。" /></p>
         </article>
@@ -146,7 +147,11 @@ export default function App() {
   }, [screen]);
 
   if (screen === 'play') {
-    return <Game key={run} sound={sound} setSound={setSound} onExit={() => go('title')} onFinish={() => go('final')}
+    return <Game key={run} sound={sound} setSound={setSound} onExit={() => go('title')} onFinish={() => go('final')} onBonus={() => go('bonus')}
+      onCollected={(id) => setCollected((c) => (c.includes(id) ? c : [...c, id]))} />;
+  }
+  if (screen === 'bonus') {
+    return <Bonus key={run} sound={sound} setSound={setSound} onExit={() => go('title')} onFinish={() => go('final')}
       onCollected={(id) => setCollected((c) => (c.includes(id) ? c : [...c, id]))} />;
   }
   if (screen === 'intro') return <Intro go={go} />;

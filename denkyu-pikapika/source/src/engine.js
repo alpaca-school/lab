@@ -221,6 +221,7 @@ export function step(eng, dt, events = {}) {
     if (cfg.led && v > 0 && prevS < eng.ledMid && e.s >= eng.ledMid && e.s - prevS < 40) {
       photons++
       e.flash = 1
+      eng.midFlash = 1
       if (eng.sparks.length < 40) {
         eng.sparks.push({ x: (F0.x + F1.x) / 2 + (eng.rng() - 0.5) * 6, y: F0.y, vx: (eng.rng() - 0.5) * 50, vy: -40 - eng.rng() * 50, life: 0.6, photon: true })
       }
@@ -267,6 +268,7 @@ export function step(eng, dt, events = {}) {
     eng.L = 1 - Math.exp(-T.ledK * eng.ledG)
     eng.meanT = 0.1 * eng.L
     events.hit = 0
+    eng.midFlash = Math.max(0, (eng.midFlash || 0) - dt * 5)
     for (const sp of eng.sparks) { sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.life -= dt }
     eng.sparks = eng.sparks.filter((sp) => sp.life > 0)
     return events
