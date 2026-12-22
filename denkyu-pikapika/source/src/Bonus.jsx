@@ -8,7 +8,11 @@ import { T } from './labui.jsx'
    ※ 数や速さ・ゲージの量は ゲームのための 仮設定 */
 const W = 360, H = 640
 const CHIP = { x: 30, y: 190, w: 300, h: 130 }
-const JX = 180 // つなぎめの中心
+const JX = 180 // つなぎめの中心（でんきゅう面で使う）
+// LED面：たかさ＝エネルギー。左（−）の高い台から、右（＋）の低い台の「あな」へ おちる
+const BX0 = 44, BX1 = 330, EDGE = 172 // 台の左はし・右はし・だんさの 位置
+const TOP = 232, LOW = 300, BASE = 330 // 高い台・低い台・下はし
+const EY = TOP - 9, HY = LOW - 9 // でんし・あなの たつ 高さ
 const GOAL = 12 // であう回数（仮設定）
 const CX = 180, CY = 255
 const LAMP = { x: 285, y: 108 } // となりの ランプ：ひかりの つぶが とどくと あかるくなる
@@ -23,7 +27,9 @@ function newH(x) { return { x: x ?? rnd(210, 320), y: rnd(208, 302), k: rnd(0.8,
 function makeState(mode) {
   return {
     mode, p: 0, count: 0, flash: 0, ledLight: 0, heat: 0, bulbLight: 0, lamp: 0, emit: 0, total: 0, tried: { led: mode === 'led', bulb: mode === 'bulb' }, dives: [],
-    e: Array.from({ length: 7 }, () => newE()), h: Array.from({ length: 7 }, () => newH()),
+    e: Array.from({ length: mode === 'led' ? 5 : 6 }, (_, i) => newE(mode === 'led' ? 52 + i * 20 + rnd(0, 5) : undefined)),
+    h: Array.from({ length: mode === 'led' ? 5 : 6 }, (_, i) => newH(mode === 'led' ? 316 - i * 24 - rnd(0, 5) : undefined)),
+    burst: 0, bx: 0, by: 0,
     atoms: [208, 245, 282, 306].map((y) => ({ y, heat: 0, hit: 0 })), ph: [], t: 0, fireOn: false, done: false, progress: 0,
   }
 }
@@ -34,21 +40,30 @@ function step(S, dt, hold, sfx) {
   const v = 25 + 160 * S.p
   S.flash = Math.max(0, S.flash - dt * 3)
   if (S.mode === 'led') {
-    for (const e of S.e) { if (!e.wait) { e.x += v * e.k * dt; if (e.x >= JX - 12) { e.x = JX - 12 + rnd(0, 6); e.wait = true } } }
-    for (const h of S.h) { if (!h.wait) { h.x -= v * h.k * dt; if (h.x <= JX + 12) { h.x = JX + 12 - rnd(0, 6); h.wait = true } } }
-    // であい：まっているでんしとあなを、近い高さどうしで ペアにする
+    // でんし：高い台を 右へ すすみ、だんさの ふちで まつ（まつ人は 左へ ならぶ）
+    for (const e of S.e) {
+      if (e.wait) continue
+      e.x += v * e.k * dt
+      const lim = Math.max(86, EDGE - 12 - S.e.filter((o) => o.wait).length * 26)
+      if (e.x >= lim) { e.x = lim; e.wait = true }
+    }
+    // あな：低い台を 左へ すすみ、だんさの したで まつ
+    for (const h of S.h) {
+      if (h.wait) continue
+      h.x -= v * h.k * dt
+      const lim = Math.min(300, EDGE + 20 + S.h.filter((o) => o.wait).length * 26)
+      if (h.x <= lim) { h.x = lim; h.wait = true }
+    }
+    // であい：まっている でんしが、まっている あなへ おちる
     for (const e of S.e) {
       if (!e.wait) continue
-      let best = null, bd = 70
-      for (const h of S.h) { if (h.wait) { const d = Math.abs(h.y - e.y); if (d < bd) { bd = d; best = h } } }
-      if (best) {
-        // でんしくんが エネルギーを もって、あなに とびこむ
-        S.dives.push({ x0: e.x, y0: e.y, x1: best.x, y1: best.y, t: 0 })
-        Object.assign(e, newE(rnd(40, 70))); Object.assign(best, newH(rnd(290, 320)))
-      }
+      const best = S.h.find((h) => h.wait)
+      if (!best) break
+      S.dives.push({ x0: e.x, y0: EY, x1: best.x, y1: HY, t: 0 })
+      Object.assign(e, newE(rnd(48, 76))); Object.assign(best, newH(rnd(292, 322)))
     }
     for (const d of S.dives) {
-      d.t += dt / 0.3
+      d.t += dt / 0.36
       if (d.t >= 1 && !d.done) {
         d.done = true
         const y = d.y1
@@ -56,9 +71,11 @@ function step(S, dt, hold, sfx) {
         for (let i = 0; i < 2; i++) S.ph.push({ x: d.x1, y, vx: rnd(-70, 70), vy: rnd(-110, -30), life: 0.8 })
         S.total += 2
         S.count++; S.ledLight = Math.min(1, S.ledLight + 0.22); S.flash = 1
+        S.burst = 1; S.bx = d.x1; S.by = d.y1
         sfx && sfx(900 + rnd(0, 300))
       }
     }
+    S.burst = Math.max(0, S.burst - dt * 3.2)
     S.dives = S.dives.filter((d) => !d.done)
     S.ledLight = Math.max(0, S.ledLight - dt * 1.3)
     S.heat += ((0.03 + 0.05 * S.p) - S.heat) * Math.min(1, dt * 0.8) // LEDも すこしだけ あつくなる（仮設定）
@@ -108,6 +125,67 @@ function face(ctx, x, y, r, wait) {
   if (wait) { ctx.beginPath(); ctx.arc(x, y, r + 4, 0, 6.283); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.5; ctx.stroke() }
 }
 
+function drawEnergy(ctx, S, t) {
+  // たかさ ＝ エネルギー。左(−)の高い台 → 右(＋)の低い台。でんしが あなへ おちると ひかる
+  const glow = 0.1 + S.ledLight * 0.4 + S.flash * 0.3
+  // 高い台（でんし側）
+  ctx.fillStyle = '#23407f'; ctx.beginPath(); ctx.roundRect(BX0, TOP, EDGE - BX0, BASE - TOP, [14, 0, 0, 14]); ctx.fill()
+  ctx.fillStyle = '#5b88e6'; ctx.fillRect(BX0 + 8, TOP, EDGE - BX0 - 8, 4)
+  // 低い台（あな側）
+  ctx.fillStyle = '#7d4130'; ctx.beginPath(); ctx.roundRect(EDGE, LOW, BX1 - EDGE, BASE - LOW, [0, 14, 14, 0]); ctx.fill()
+  ctx.fillStyle = '#e08a68'; ctx.fillRect(EDGE, LOW, BX1 - EDGE - 8, 4)
+  // つなぎめの ひかり
+  const gg = ctx.createRadialGradient(EDGE + 16, LOW - 8, 4, EDGE + 16, LOW - 8, 56)
+  gg.addColorStop(0, `rgba(215,242,255,${glow})`); gg.addColorStop(1, 'rgba(215,242,255,0)')
+  ctx.fillStyle = gg; ctx.fillRect(EDGE - 50, TOP - 10, 130, 110)
+  // たかさの やじるし
+  ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2
+  ctx.beginPath(); ctx.moveTo(24, LOW); ctx.lineTo(24, TOP + 4); ctx.stroke()
+  ctx.beginPath(); ctx.moveTo(24, TOP - 2); ctx.lineTo(18, TOP + 9); ctx.lineTo(30, TOP + 9); ctx.closePath(); ctx.fill()
+  ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center'
+  ctx.fillText('たかい', 24, TOP - 8); ctx.fillText('ひくい', 24, LOW + 16)
+  // ラベル
+  ctx.font = '700 12px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.72)'; ctx.textAlign = 'left'
+  ctx.fillText('たかい ところ ほど エネルギーが おおい', BX0, 184)
+  ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.textAlign = 'center'
+  ctx.fillText('でんしくん（−）', (BX0 + EDGE) / 2, TOP - 30)
+  ctx.fillText('あなさん（＋）', 251, LOW - 34)
+  ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillText('▼ つなぎめ', EDGE + 38, TOP - 8)
+  // あな（低い台の上）
+  for (const hh of S.h) {
+    const yy = HY + (hh.wait ? Math.sin(t * 9 + hh.ph) * 1.5 : 0)
+    holeAt(ctx, hh.x, yy, hh.wait)
+  }
+  // でんし（高い台の上）
+  for (const e of S.e) {
+    const gl = ctx.createRadialGradient(e.x, EY, 3, e.x, EY, 17); gl.addColorStop(0, 'rgba(255,214,90,.6)'); gl.addColorStop(1, 'rgba(255,214,90,0)')
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(e.x, EY, 17, 0, 6.283); ctx.fill()
+    const bob = e.wait ? Math.sin(t * 9 + e.ph) * 1.5 : -Math.abs(Math.sin(t * 10 + e.ph)) * 3 * S.p
+    face(ctx, e.x, EY + bob, 9, e.wait)
+  }
+  // おちる でんし：エネルギーを もって したへ
+  for (const d of S.dives) {
+    const k = clamp(d.t, 0, 1)
+    const ex = d.x0 + (d.x1 - d.x0) * k, ey = d.y0 + (d.y1 - d.y0) * k * k
+    holeAt(ctx, d.x1, d.y1, false)
+    const gl = ctx.createRadialGradient(ex, ey, 3, ex, ey, 24); gl.addColorStop(0, 'rgba(255,224,110,.85)'); gl.addColorStop(1, 'rgba(255,224,110,0)')
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(ex, ey, 24, 0, 6.283); ctx.fill()
+    face(ctx, ex, ey, 9, false)
+  }
+  // おちた しゅんかん
+  if (S.burst > 0.02) {
+    ctx.strokeStyle = `rgba(255,255,255,${S.burst})`; ctx.lineWidth = 3
+    ctx.beginPath(); ctx.arc(S.bx, S.by, 10 + (1 - S.burst) * 30, 0, 6.283); ctx.stroke()
+  }
+}
+
+function holeAt(ctx, x, y, wait) {
+  ctx.beginPath(); ctx.arc(x, y, 9, 0, 6.283); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fill()
+  ctx.setLineDash([3, 3]); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([])
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x - 3.2, y - 2, 1.4, 0, 6.283); ctx.arc(x + 3.2, y - 2, 1.4, 0, 6.283); ctx.fill(); ctx.fillRect(x - 2.6, y + 2.4, 5.2, 1.4)
+  if (wait) { ctx.beginPath(); ctx.arc(x, y, 13, 0, 6.283); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.5; ctx.stroke() }
+}
+
 function drawScene(ctx, S, t) {
   const led = S.mode === 'led'
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#101a3a'); g.addColorStop(1, '#0a1022')
@@ -136,52 +214,25 @@ function drawScene(ctx, S, t) {
     ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillText('ランプ', LAMP.x, LAMP.y + 44)
   }
   // ---- チップ ----
-  const { x, y, w, h } = CHIP
-  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 18); ctx.clip()
   if (led) {
-    ctx.fillStyle = '#23407f'; ctx.fillRect(x, y, w / 2, h)
-    ctx.fillStyle = '#7d4130'; ctx.fillRect(x + w / 2, y, w / 2, h)
-    const jg = ctx.createLinearGradient(JX - 16, 0, JX + 16, 0)
-    const a = 0.25 + S.ledLight * 0.6 + S.flash * 0.3
-    jg.addColorStop(0, 'rgba(190,230,255,0)'); jg.addColorStop(0.5, `rgba(210,240,255,${a})`); jg.addColorStop(1, 'rgba(190,230,255,0)')
-    ctx.fillStyle = jg; ctx.fillRect(JX - 16, y, 32, h)
+    drawEnergy(ctx, S, t)
   } else {
+    const { x, y, w, h } = CHIP
+    ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 18); ctx.clip()
     ctx.fillStyle = '#3a2c28'; ctx.fillRect(x, y, w, h)
     const k = S.bulbLight
     if (k > 0.02) { const og = ctx.createRadialGradient(JX, CY, 5, JX, CY, 110); og.addColorStop(0, `rgba(255,${Math.round(150 + 90 * k)},${Math.round(60 + 90 * k)},${0.15 + k * 0.7})`); og.addColorStop(1, 'rgba(255,150,60,0)'); ctx.fillStyle = og; ctx.fillRect(x, y, w, h) }
-  }
-  ctx.restore()
-  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 18); ctx.stroke()
-  // ラベル
-  ctx.font = '700 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.85)'
-  if (led) { ctx.fillText('でんしくん（−）', x + w / 4, y + h + 16); ctx.fillText('あなさん（＋）', x + w * 3 / 4, y + h + 16); ctx.fillText('▲ つなぎめ', JX, y - 6) }
-  else { ctx.fillText('フィラメント（げんし）', JX, y - 6) }
-  // げんし
-  if (!led) {
+    ctx.restore()
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 18); ctx.stroke()
+    ctx.font = '700 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.85)'
+    ctx.fillText('フィラメント（げんし）', JX, y - 6)
     for (const a of S.atoms) {
       const hot = a.heat
       ctx.beginPath(); ctx.arc(JX, a.y, 11 + a.hit * 3, 0, 6.283)
       ctx.fillStyle = `rgb(${Math.round(120 + 135 * hot)},${Math.round(110 + 80 * hot)},${Math.round(120 - 60 * hot)})`; ctx.fill()
       ctx.lineWidth = 2; ctx.strokeStyle = '#1b2442'; ctx.stroke()
     }
-  }
-  // でんし・あな
-  if (led) for (const e of S.e) { const gg = ctx.createRadialGradient(e.x, e.y, 3, e.x, e.y, 17); gg.addColorStop(0, 'rgba(255,214,90,.55)'); gg.addColorStop(1, 'rgba(255,214,90,0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(e.x, e.y, 17, 0, 6.283); ctx.fill() }
-  for (const e of S.e) face(ctx, e.x, e.y + (e.wait ? Math.sin(t * 9 + e.ph) * 1.5 : 0), 9, e.wait)
-  if (led) for (const hh of S.h) {
-    const yy = hh.y + (hh.wait ? Math.sin(t * 9 + hh.ph) * 1.5 : 0)
-    ctx.beginPath(); ctx.arc(hh.x, yy, 9, 0, 6.283); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fill()
-    ctx.setLineDash([3, 3]); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([])
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hh.x - 3.2, yy - 2, 1.4, 0, 6.283); ctx.arc(hh.x + 3.2, yy - 2, 1.4, 0, 6.283); ctx.fill(); ctx.fillRect(hh.x - 2.6, yy + 2.4, 5.2, 1.4)
-    if (hh.wait) { ctx.beginPath(); ctx.arc(hh.x, yy, 13, 0, 6.283); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.5; ctx.stroke() }
-  }
-  // とびこみ：でんしくんが ジャンプして あなに はいる
-  if (led) for (const d of S.dives) {
-    const k = clamp(d.t, 0, 1)
-    const ex = d.x0 + (d.x1 - d.x0) * k, ey = d.y0 + (d.y1 - d.y0) * k - Math.sin(Math.PI * k) * 26
-    ctx.beginPath(); ctx.arc(d.x1, d.y1, 9, 0, 6.283); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fill()
-    ctx.setLineDash([3, 3]); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([])
-    face(ctx, ex, ey, 9, false)
+    for (const e of S.e) face(ctx, e.x, e.y + (e.wait ? Math.sin(t * 9 + e.ph) * 1.5 : 0), 9, e.wait)
   }
   // ひかりのつぶ
   for (const q of S.ph) { ctx.globalAlpha = clamp(q.life, 0, 1); ctx.fillStyle = q.c === 'bulb' ? '#ffe2a0' : '#d6f0ff'; ctx.shadowColor = q.c === 'bulb' ? '#ffb347' : '#9fd8ff'; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(q.x, q.y, 4, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0 }
@@ -310,22 +361,17 @@ export default function Bonus({ sound, setSound, onExit, onFinish, onCollected }
         </div>
         <div className="dk-hint" ref={hintEl} style={{ top: px(498, 640) }}>👉 でんちを ながおし！</div>
         <div className="dk-sel" style={{ top: px(425, 640), gap: 'calc(10*var(--u))' }} onPointerDown={stop}>
-          <button className={`dk-fbtn${mode === 'led' ? ' on' : ''}`} style={{ width: 'calc(92*var(--u))' }} onClick={() => pick('led')}>🔵 LED</button>
-          <button className={`dk-fbtn${mode === 'bulb' ? ' on' : ''}`} style={{ width: 'calc(112*var(--u))' }} onClick={() => pick('bulb')}>💡 でんきゅう</button>
+          <button className={`dk-fbtn${mode === 'led' ? ' on' : ''}`} style={{ width: 'calc(92*var(--u))', justifyContent: 'center' }} onClick={() => pick('led')}>🔵 LED</button>
+          <button className={`dk-fbtn${mode === 'bulb' ? ' on' : ''}`} style={{ width: 'calc(112*var(--u))', justifyContent: 'center' }} onClick={() => pick('bulb')}>💡 でんきゅう</button>
+          {found && !clear && <button className="dk-fbtn go" style={{ width: 'calc(86*var(--u))', justifyContent: 'center' }} onClick={() => onFinish()}>おわり ▶</button>}
         </div>
-
-        {found && !clear && (
-          <div style={{ position: 'absolute', left: px(14, 360), top: px(78, 640) }} onPointerDown={stop}>
-            <button className="dk-btn" style={{ fontSize: 'calc(15*var(--u))', padding: 'calc(8*var(--u)) calc(22*var(--u))' }} onClick={() => onFinish()}>おわり ▶</button>
-          </div>
-        )}
 
         {clear && (
           <div className="dk-ov clear" onPointerDown={stop}>
             <div className="dk-card">
               <div className="dk-big">✨</div>
               <div className="dk-h1">ランプが ぴかぴか！</div>
-              <div className="dk-t">でんしが エネルギーを もって<br />あなに とびこむと ひかりに なるよ！</div>
+              <div className="dk-t">でんしが たかい ところから<br />あなに おちると ひかりに なるよ！</div>
               <div className="dk-sub">{tried.bulb ? 'でんきゅうは ねつが たまってから ひかったね。くらべて みた！ ✓' : 'でんきゅうは どうだったかな？ くらべて みよう！'}</div>
               <button className="dk-btn" onClick={() => onFinish()}>ぜんぶ おわり ▶</button>
               <div><button className="dk-btn ghost" onClick={() => { clearRef.current = false; setClear(false); if (!tried.bulb) pick('bulb') }}>{tried.bulb ? 'もう すこし あそぶ' : 'でんきゅうで くらべる'}</button></div>
@@ -339,6 +385,7 @@ export default function Bonus({ sound, setSound, onExit, onFinish, onCollected }
               <div className="dk-h1">ⓘ <T text="仮設定《かりせってい》" /></div>
               <ul className="dk-memo">
                 <li><T text="でんし・あなの 数《かず》、速《はや》さ、ゲージの 量《りょう》は、ゲームの ための 仮設定《かりせってい》です。" /></li>
+                <li><T text="高《たか》さは エネルギーの 大《おお》きさを あらわす、かんたんな 図《ず》です（仮設定《かりせってい》）。" /></li>
                 <li><T text="LEDは、電子《でんし》と 正孔《せいこう》が つなぎめで 再結合《さいけつごう》して 光《ひかり》に なる、と 資料《しりょう》で 確認《かくにん》しました。" /></li>
                 <li><T text="LEDも 少《すこ》し 熱《あつ》く なります。ゲームでは 熱《ねつ》の ゲージを ひくく して あります（仮設定《かりせってい》）。" /></li>
                 <li><T text="でんきゅうは フィラメントが 熱《あつ》く なって 光《ひかり》ます。" /></li>
