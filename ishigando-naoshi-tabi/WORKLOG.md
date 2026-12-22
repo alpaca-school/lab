@@ -58,3 +58,11 @@
 - 内容：`GAME_CONFIG.json` を visible:true／status:開発中／sort_order:380 に変更。ゲーム本体は変更なし。
 - 手順：PR → CI確認 → main へマージ → 公開URLを確認 → ラボ一覧（Sheets の lab シート）に1行追加（status=開発中、visible=TRUE）。
 - 点検の状況：自己点検（外部通信・保存・入力欄・個人情報なし）と lab_static_check／check_kanji は通過。別の目での点検（独立レビュー）、iPhone・Androidの実機確認、音の確認は未。
+
+## 2026-12-23 依存ライブラリの更新（npm audit の指摘を解消）
+- 依頼：「依存ライブラリ直す」
+- 更新：vite 5.4 → 8.4.5、@vitejs/plugin-react 4 → 6、vite-plugin-singlefile 2.3.4。package.json に engines（Node ^20.19.0 || >=22.12.0）を追記。
+- 結果：`npm audit` は 0 件（それまで Critical 1・moderate 1。開発サーバー用の指摘で、公開ファイルには入っていなかった）。
+- 確認（Chrome headless のみ）：ビルド成功、lab_publish の静的チェック OK、漢字チェック OK、通しテスト（5ステージ）390×625 と 375×560 で errors: []・画面18 NG 0。
+- 未確認：iPhone／Android 実機。ビルド結果の index.html が Vite 8 で変わったため、実機では再確認が必要。
+- 公開（main）への反映は、PR とご承認のあと。
