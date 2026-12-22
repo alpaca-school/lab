@@ -25,7 +25,7 @@ def run(w,h,tag):
             pg.keyboard.down('ArrowRight'); time.sleep(sec); pg.keyboard.up('ArrowRight'); time.sleep(.2)
         snap('04walk0')
         fb=pg.locator('.frame').bounding_box()
-        pg.mouse.click(fb['x']+fb['width']*300/360, fb['y']+fb['height']*320/640); time.sleep(2.2); snap('05walk1'); snap('06sign')
+        pg.locator('.gbtn:not(.warn)').first.click(); time.sleep(2.2); snap('05walk1'); snap('06sign')
         pg.click('.pbox svg g.hot'); time.sleep(.5); snap('06b_sign_read'); time.sleep(2.4); snap('06c_reveal1'); time.sleep(2.6)
         walk(1.6); snap('07nearwall'); pg.click('.gbtn.warn'); time.sleep(.4); snap('08wall')
         for sel in ['0','1','2']:

@@ -10,6 +10,7 @@ const OBJS = [
   { id: 'rock', x: 1050 },
 ];
 const STARS = [140, 215, 380, 450, 690, 770, 880, 960, 1150, 1235, 1320];
+const NAME = { sign: 'かんばん', wall: 'だんそう', rock: 'まくらいわ' };
 const T = { sign: 'かんばんだ！！', wall: 'だんそうだ！！', rock: 'まくらいわだ！！' };
 const Lbl = ({ x, y, t, c = '#fff', st = '#3a5a7a', fs = 14 }) => <text x={x} y={y} textAnchor="middle" fontSize={fs} fontWeight="900" fill={c} stroke={st} strokeWidth="3.5" paintOrder="stroke" pointerEvents="none">{t}</text>;
 const Ring = ({ x, y, n, done }) => (
@@ -183,9 +184,11 @@ function World({ onAll }) {
     else if (r.n >= 3) setArrive(true);
   };
   const Panel = { wall: WallPanel, rock: RockPanel, sign: SignPanel }[panel];
+  const next = OBJS.find(o => !found.includes(o.id));
+  const goNext = () => { if (!next || paused.current) return; tgt.current = next.x; tgtObj.current = next.id; dir.current = 0; setMoved(true); sfx.tap(); };
   const walking = !!(dir.current || tgt.current != null);
   const left = 3 - found.length;
-  const hint = found.length >= 3 ? 'ぜんぶ みつけた！' : near ? 'ついた！ しらべるを タップ！' : !moved ? 'ひかる「！」を タップして いってみよう！' : left === 3 ? '「！」を タップ！（あと 3つ）' : `いいね！ あと ${left}つ みつけよう`;
+  const hint = found.length >= 3 ? 'ぜんぶ みつけた！' : near ? 'ついた！ 「しらべる」を タップ！' : `つぎは「${NAME[next.id]}」を さがそう！ 下《した》の ボタンで いけるよ`;
   return (
     <div className={'gscreen ' + sk} style={{ background: 'linear-gradient(#8fd0f5,#e9f7fc 62%)' }}>
       <svg className="cv" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" onPointerDown={worldTap}>
@@ -213,7 +216,7 @@ function World({ onAll }) {
           {/* ほし */}
           {STARS.map((sx, i) => !got.current[i] && <g key={i} className="bob" style={{ animationDelay: `${i * -.2}s` }}><path d={`M${sx} ${GY - 92}l5 10l11 2l-8 8l2 11l-10 -5l-10 5l2 -11l-8 -8l11 -2z`} fill="#ffe066" stroke="#d99a00" strokeWidth="2" /></g>)}
           {/* ！ */}
-          {OBJS.map(o => !found.includes(o.id) && <g key={o.id} className="bob"><circle cx={o.x} cy={GY - 150} r="17" fill="#ffe066" stroke="#8a6a00" strokeWidth="3.5" /><text x={o.x} y={GY - 143} textAnchor="middle" fontSize="22" fontWeight="900" fill="#8a4b12">!</text><path d={`M${o.x - 6} ${GY - 134}l6 9l6 -9z`} fill="#ffe066" stroke="#8a6a00" strokeWidth="2" /></g>)}
+          {OBJS.map(o => !found.includes(o.id) && <g key={o.id} className="bob"><circle cx={o.x} cy={GY - 150} r="17" fill="#ffe066" stroke="#8a6a00" strokeWidth="3.5" /><text x={o.x} y={GY - 143} textAnchor="middle" fontSize="22" fontWeight="900" fill="#8a4b12">!</text><Lbl x={o.x} y={GY - 178} t={NAME[o.id]} fs={13} st="#4d3010" /><path d={`M${o.x - 6} ${GY - 134}l6 9l6 -9z`} fill="#ffe066" stroke="#8a6a00" strokeWidth="2" /></g>)}
           <ellipse cx={px.current} cy={GY + 4} rx="22" ry="5" fill="rgba(0,0,0,.25)" />
           <g transform={`translate(${px.current} ${GY - 54}) scale(${face.current} 1)`}>
             <g transform={`translate(-26 ${walking ? (Math.floor(px.current / 12) % 2 ? -6 : 0) : 0})`}><Gem size={52} /></g>
@@ -224,12 +227,14 @@ function World({ onAll }) {
       {!moved && <Finger x={OBJS[0].x - cam} y={GY - 130} />}
       <StageTitle n="🔍" text="たんけん スタート！" />
       <Hint s={hint} />
-      <div style={{ position: 'absolute', top: '18cqw', left: '3cqw', zIndex: 20, display: 'flex', gap: '1.5cqw', alignItems: 'center' }}>
-        {OBJS.map(o => <Gem key={o.id} size={34} style={{ opacity: found.includes(o.id) ? 1 : .3, filter: found.includes(o.id) ? 'none' : 'grayscale(1)' }} />)}
-        <span style={{ marginLeft: '2cqw', fontWeight: 900, fontSize: '4cqw', color: '#fff', textShadow: '0 .4cqw 0 rgba(0,0,0,.5)' }}>⭐ {stars}</span>
+      <div style={{ position: 'absolute', top: '17cqw', left: '3cqw', right: '17cqw', zIndex: 20, display: 'flex', gap: '1.5cqw', alignItems: 'center' }}>
+        {OBJS.map((o, i) => { const d = found.includes(o.id), cur = next && next.id === o.id; return (
+          <div key={o.id} style={{ flex: 1, textAlign: 'center', padding: '1.2cqw 0', borderRadius: '3cqw', fontWeight: 900, fontSize: '3.1cqw', whiteSpace: 'nowrap', background: d ? '#43b06a' : cur ? '#ffe066' : 'rgba(255,255,255,.7)', color: d ? '#fff' : '#6b4a10', border: cur ? '.7cqw solid #e0a000' : '.5cqw solid rgba(0,0,0,.15)' }}>{d ? '✓' : i + 1} {NAME[o.id]}</div>); })}
       </div>
+      <div style={{ position: 'absolute', top: '26cqw', left: '3cqw', zIndex: 20, fontWeight: 900, fontSize: '4cqw', color: '#fff', textShadow: '0 .4cqw 0 rgba(0,0,0,.5)' }}>⭐ {stars}</div>
       <button className="mv" style={{ left: '3cqw' }} onPointerDown={press(-1)} onPointerUp={rel(-1)} onPointerCancel={rel(-1)} onPointerLeave={rel(-1)} aria-label="ひだりへ">◀</button>
       <button className="mv" style={{ right: '3cqw' }} onPointerDown={press(1)} onPointerUp={rel(1)} onPointerCancel={rel(1)} onPointerLeave={rel(1)} aria-label="みぎへ">▶</button>
+      {!near && next && !paused.current && <button className="gbtn" style={{ position: 'absolute', bottom: '9cqw', left: '50%', transform: 'translateX(-50%)', zIndex: 22, minWidth: '40cqw', fontSize: '4.2cqw', whiteSpace: 'nowrap', padding: '2.6cqw 3cqw' }} onClick={goNext}>{next.x < px.current ? '◀ ' : ''}{NAME[next.id]}へ いく{next.x < px.current ? '' : ' ▶'}</button>}
       {near && !paused.current && <button className="gbtn warn" style={{ position: 'absolute', bottom: '9cqw', left: '50%', transform: 'translateX(-50%)', zIndex: 22, minWidth: '34cqw', animation: 'blinkgo 1s infinite' }} onClick={open}>しらべる</button>}
       <Cap />
       {Panel && <Panel onFound={() => done(panel)} onClose={() => { setPanel(null); }} />}
