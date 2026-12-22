@@ -16,7 +16,25 @@ const tone = (f, d = 0.12, type = 'sine', vol = 0.08, when = 0, slide = 0) => {
     o.start(t); o.stop(t + d + 0.03);
   } catch (e) {}
 };
+const noise = (d = 0.3, vol = 0.08, f = 800, when = 0) => {
+  if (MUTED) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    const n = Math.floor(AC.sampleRate * d), b = AC.createBuffer(1, n, AC.sampleRate), c = b.getChannelData(0);
+    for (let i = 0; i < n; i++) c[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const s = AC.createBufferSource(), g = AC.createGain(), fl = AC.createBiquadFilter();
+    fl.type = 'lowpass'; fl.frequency.value = f; s.buffer = b; g.gain.value = vol;
+    s.connect(fl); fl.connect(g); g.connect(AC.destination); s.start(AC.currentTime + when);
+  } catch (e) {}
+};
 export const sfx = {
+  rumble: () => { tone(70, 0.35, 'sawtooth', 0.07, 0, -25); noise(0.3, 0.06, 300); },
+  splash: () => { noise(0.45, 0.09, 2200); tone(500, 0.2, 'sine', 0.04, 0, 300); },
+  pop: () => tone(880, 0.07, 'sine', 0.07, 0, 500),
+  erupt: () => { noise(0.5, 0.1, 900); tone(110, 0.5, 'sawtooth', 0.07, 0, 120); },
+  step: () => tone(260, 0.05, 'triangle', 0.04),
+  cheer: () => [392, 523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.25, 'triangle', 0.07, i * 0.06)),
   tap: () => tone(520, 0.08, 'triangle'),
   spark: (n = 0) => tone(700 + (n % 8) * 70, 0.12, 'sine', 0.07),
   bump: () => tone(130, 0.28, 'sawtooth', 0.09, 0, -70),
