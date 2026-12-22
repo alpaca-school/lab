@@ -5,7 +5,7 @@
   "category": "文化（石敢當・マジムン）",
   "icon": "🪨",
   "status": "開発中",
-  "visible": false,
-  "sort_order": null,
+  "visible": true,
+  "sort_order": 380,
   "pwa": false
 }

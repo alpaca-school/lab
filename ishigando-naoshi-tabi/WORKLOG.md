@@ -52,3 +52,9 @@
 - 原因（推定）：顔を `foreignObject` で描いていた。iPhone（Safari系）では、`foreignObject` が CSS の移動（アルパカの歩き）に合わず、位置がずれる。Chromeでは再現しなかった。
 - 直した：地図の顔は入れ子の `<svg>`（`SvgFace`）で描く方式に変更。
 - 確認：Chromeで通し（errors なし）・見切れチェック NG 0（390×625／375×560）。この環境にはSafari系がなく、iPhoneでの再確認は未（佐渡山さん待ち）。
+
+## 2026-12-22 公開（開発中として）
+- 指示（佐渡山さん）：「こちらも、公開して『開発中』として」。直前の試遊版（`e5d2384`）の内容を、そのまま公開する承認。
+- 内容：`GAME_CONFIG.json` を visible:true／status:開発中／sort_order:380 に変更。ゲーム本体は変更なし。
+- 手順：PR → CI確認 → main へマージ → 公開URLを確認 → ラボ一覧（Sheets の lab シート）に1行追加（status=開発中、visible=TRUE）。
+- 点検の状況：自己点検（外部通信・保存・入力欄・個人情報なし）と lab_static_check／check_kanji は通過。別の目での点検（独立レビュー）、iPhone・Androidの実機確認、音の確認は未。
