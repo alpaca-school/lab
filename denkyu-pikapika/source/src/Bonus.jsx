@@ -13,7 +13,6 @@ const JX = 180 // つなぎめの中心（でんきゅう面で使う）
 const BX0 = 44, BX1 = 330, EDGE = 172 // 台の左はし・右はし・だんさの 位置
 const TOP = 232, LOW = 300, BASE = 330 // 高い台・低い台・下はし
 const EY = TOP - 9, HY = LOW - 9 // でんし・あなの たつ 高さ
-const GOAL = 12 // であう回数（仮設定）
 const CX = 180, CY = 255
 const LAMP = { x: 285, y: 108 } // となりの ランプ：ひかりの つぶが とどくと あかるくなる
 const PH_GAIN = 0.1 // つぶ1つで ふえる あかるさ（仮設定）
@@ -26,11 +25,11 @@ function newE(x) { return { x: x ?? rnd(40, 150), y: rnd(208, 302), k: rnd(0.8, 
 function newH(x) { return { x: x ?? rnd(210, 320), y: rnd(208, 302), k: rnd(0.8, 1.2), wait: false, ph: rnd(0, 6) } }
 function makeState(mode) {
   return {
-    mode, p: 0, count: 0, flash: 0, ledLight: 0, heat: 0, bulbLight: 0, lamp: 0, emit: 0, total: 0, tried: { led: mode === 'led', bulb: mode === 'bulb' }, dives: [],
+    mode, p: 0, flash: 0, ledLight: 0, heat: 0, bulbLight: 0, lamp: 0, emit: 0, total: 0, dives: [],
     e: Array.from({ length: mode === 'led' ? 5 : 6 }, (_, i) => newE(mode === 'led' ? 52 + i * 20 + rnd(0, 5) : undefined)),
     h: Array.from({ length: mode === 'led' ? 5 : 6 }, (_, i) => newH(mode === 'led' ? 316 - i * 24 - rnd(0, 5) : undefined)),
     burst: 0, bx: 0, by: 0, flowPos: 0,
-    atoms: [208, 245, 282, 306].map((y) => ({ y, heat: 0, hit: 0 })), ph: [], t: 0, fireOn: false, done: false, progress: 0,
+    atoms: [208, 245, 282, 306].map((y) => ({ y, heat: 0, hit: 0 })), ph: [], t: 0, fireOn: false,
   }
 }
 
@@ -71,7 +70,7 @@ function step(S, dt, hold, sfx) {
         for (let i = 0; i < 2; i++) S.ph.push({ x: d.x1, y, vx: 0, vy: 0, life: 1, fly: true, c: 'led' })
         for (let i = 0; i < 2; i++) S.ph.push({ x: d.x1, y, vx: rnd(-70, 70), vy: rnd(-110, -30), life: 0.8 })
         S.total += 2
-        S.count++; S.ledLight = Math.min(1, S.ledLight + 0.22); S.flash = 1
+        S.ledLight = Math.min(1, S.ledLight + 0.22); S.flash = 1
         S.burst = 1; S.bx = d.x1; S.by = d.y1
         sfx && sfx(900 + rnd(0, 300))
       }
@@ -112,7 +111,6 @@ function step(S, dt, hold, sfx) {
   S.ph = S.ph.filter((q) => q.life > 0)
   S.lamp = Math.max(0, S.lamp - dt * LAMP_DECAY)
   S.pulse = Math.max(0, (S.pulse || 0) - dt * 6)
-  S.progress = Math.min(1, S.count / GOAL)
 }
 
 function roomRadius(S) { return 40 + S.lamp * 300 } // ランプが あかるいほど へやも あかるい
@@ -271,9 +269,9 @@ function drawScene(ctx, S, t) {
   // ひかりのつぶ
   for (const q of S.ph) { ctx.globalAlpha = clamp(q.life, 0, 1); ctx.fillStyle = q.c === 'bulb' ? '#ffe2a0' : '#d6f0ff'; ctx.shadowColor = q.c === 'bulb' ? '#ffb347' : '#9fd8ff'; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(q.x, q.y, 4, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0 }
   ctx.globalAlpha = 1
-  // かず
+  // ひとこと（かずは だしません）
   ctx.font = '800 15px sans-serif'; ctx.fillStyle = '#fff'; ctx.textAlign = 'left'
-  ctx.fillText(led ? `であった かず  ${Math.min(S.count, GOAL)} / ${GOAL}` : 'ねつが さきに あがるよ', 30, 158)
+  ctx.fillText(led ? 'あなに おちると ひかる！' : 'ぶつかると ねつが たまる！', 30, 158)
   // ゲージ（ねつ と ひかり）
   const bar = (yy, label, val, c1, c2) => {
     ctx.font = '800 13px sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.fillText(label, 24, yy + 12)
@@ -292,10 +290,8 @@ function drawScene(ctx, S, t) {
 
 export default function Bonus({ sound, setSound, onExit, onFinish, onCollected }) {
   const [mode, setMode] = useState('led')
-  const [clear, setClear] = useState(false)
   const [memo, setMemo] = useState(false)
   const [found, setFound] = useState(false)
-  const [tried, setTried] = useState({ led: true, bulb: false })
   const stageEl = useRef(null)
   const canvasEl = useRef(null)
   const hintEl = useRef(null)
@@ -304,8 +300,6 @@ export default function Bonus({ sound, setSound, onExit, onFinish, onCollected }
   const keyHold = useRef(false)
   const started = useRef(false)
   const soundRef = useRef(sound)
-  const clearRef = useRef(false)
-  const doneRef = useRef(false)
   soundRef.current = sound
 
   useEffect(() => {
@@ -329,14 +323,6 @@ export default function Bonus({ sound, setSound, onExit, onFinish, onCollected }
       const c = canvasEl.current
       if (c) {
         step(S.current, dt, holdIds.current.size > 0 || keyHold.current, sfx)
-        if (!doneRef.current && S.current.mode === 'led' && S.current.count >= GOAL) {
-          doneRef.current = true
-          setTimeout(() => {
-            if (soundRef.current) [660, 830, 990, 1320].forEach((f, k) => tone(f, 0.18, 'triangle', 0.06, k * 0.09))
-            try { navigator.vibrate && navigator.vibrate(40) } catch { /* noop */ }
-            clearRef.current = true; setFound(true); setClear(true)
-          }, 900)
-        }
         const ctx = c.getContext('2d')
         ctx.setTransform(c.width / W, 0, 0, c.width / W, 0, 0)
         drawScene(ctx, S.current, time)
@@ -349,7 +335,7 @@ export default function Bonus({ sound, setSound, onExit, onFinish, onCollected }
   }, [])
 
   useEffect(() => {
-    const dn = (e) => { if (e.code === 'Space') { keyHold.current = true; started.current = true; unlockAudio(); e.preventDefault() } }
+    const dn = (e) => { if (e.code === 'Space') { keyHold.current = true; started.current = true; setFound(true); unlockAudio(); e.preventDefault() } }
     const up = (e) => { if (e.code === 'Space') keyHold.current = false }
     window.addEventListener('keydown', dn); window.addEventListener('keyup', up)
     return () => { window.removeEventListener('keydown', dn); window.removeEventListener('keyup', up) }
@@ -359,9 +345,9 @@ export default function Bonus({ sound, setSound, onExit, onFinish, onCollected }
     if (m === S.current.mode) return
     const keep = S.current
     const n = makeState(m)
-    n.count = keep.count; n.progress = keep.progress; n.tried = { led: keep.tried.led || m === 'led', bulb: keep.tried.bulb || m === 'bulb' }
+    n.lamp = keep.lamp // ランプの あかるさは そのまま
     S.current = n
-    setMode(m); setTried(n.tried)
+    setMode(m)
   }
 
   const toLogical = (e) => {
@@ -369,12 +355,11 @@ export default function Bonus({ sound, setSound, onExit, onFinish, onCollected }
     return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }
   }
   const onDown = (e) => {
-    if (clearRef.current) return
     unlockAudio()
     const { x, y } = toLogical(e)
     if (y >= 500) {
       try { stageEl.current.setPointerCapture(e.pointerId) } catch { /* noop */ }
-      holdIds.current.add(e.pointerId); started.current = true
+      holdIds.current.add(e.pointerId); started.current = true; setFound(true)
     }
   }
   const onUp = (e) => { holdIds.current.delete(e.pointerId) }
@@ -397,21 +382,8 @@ export default function Bonus({ sound, setSound, onExit, onFinish, onCollected }
         <div className="dk-sel" style={{ top: px(425, 640), gap: 'calc(10*var(--u))' }} onPointerDown={stop}>
           <button className={`dk-fbtn${mode === 'led' ? ' on' : ''}`} style={{ width: 'calc(92*var(--u))', justifyContent: 'center' }} onClick={() => pick('led')}>🔵 LED</button>
           <button className={`dk-fbtn${mode === 'bulb' ? ' on' : ''}`} style={{ width: 'calc(112*var(--u))', justifyContent: 'center' }} onClick={() => pick('bulb')}>💡 でんきゅう</button>
-          {found && !clear && <button className="dk-fbtn go" style={{ width: 'calc(86*var(--u))', justifyContent: 'center' }} onClick={() => onFinish()}>おわり ▶</button>}
+          {found && <button className="dk-fbtn go" style={{ width: 'calc(86*var(--u))', justifyContent: 'center' }} onClick={() => onFinish()}>おわり ▶</button>}
         </div>
-
-        {clear && (
-          <div className="dk-ov clear" onPointerDown={stop}>
-            <div className="dk-card">
-              <div className="dk-big">✨</div>
-              <div className="dk-h1">ランプが ぴかぴか！</div>
-              <div className="dk-t">でんしが たかい ところから<br />あなに おちると ひかりに なるよ！</div>
-              <div className="dk-sub">{tried.bulb ? 'でんきゅうは ねつが たまってから ひかったね。くらべて みた！ ✓' : 'でんきゅうは どうだったかな？ くらべて みよう！'}</div>
-              <button className="dk-btn" onClick={() => onFinish()}>ぜんぶ おわり ▶</button>
-              <div><button className="dk-btn ghost" onClick={() => { clearRef.current = false; setClear(false); if (!tried.bulb) pick('bulb') }}>{tried.bulb ? 'もう すこし あそぶ' : 'でんきゅうで くらべる'}</button></div>
-            </div>
-          </div>
-        )}
 
         {memo && (
           <div className="dk-ov" style={{ zIndex: 5 }} onPointerDown={stop}>
