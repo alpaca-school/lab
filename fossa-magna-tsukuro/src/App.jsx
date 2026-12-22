@@ -34,24 +34,47 @@ const Island = ({ w = 1 }) => (
 );
 const Msg = ({ s }) => <div style={{ position: 'absolute', left: '4cqw', right: '4cqw', bottom: '30cqw', zIndex: 21, pointerEvents: 'none' }}><div className="bubble big" style={{ fontSize: '5.4cqw', animation: 'pop .5s' }}><K s={s} /></div></div>;
 
-// 島（1つながり）：上半分・下半分
-const UP = 'M0 360L0 250L10 225L42 212L74 225L84 250L84 360Z', LO = 'M0 360H84L84 470L74 495L42 508L10 495L0 470Z';
-const Isle = ({ th = 0, sep = 0, crack = false }) => (
+// ---- 日本列島（本物に近い弧の形）。ローカル座標：上=北東、下=南西。切れ目は y=0 ----
+const cx_ = y => 14 - y * y / 1400;
+const edge = (y0, y1, wf, step = 10) => { const L = [], R = []; for (let y = y0; y <= y1; y += step) { const c = cx_(y), w = wf(y) * 1.9; L.push([c - w, y]); R.push([c + w, y]); } return [...L, ...R.reverse()].map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L'); };
+const SW_BODY = 'M' + edge(2, 118, y => 13 - y * .035) + 'Z';
+const NE_BODY = 'M' + edge(-112, -2, y => 12 + Math.sin(-y / 35) * 2) + 'Z';
+const HOKK = 'M-26 -118L-6 -146L18 -156L42 -142L38 -120L14 -106L-12 -106Z';
+const PX = 39, FL = 50;
+const Japan = ({ th = 0, crack = false }) => (
   <g>
-    <g transform={`translate(0 ${-sep}) rotate(${-th} 42 214)`}>
-      <path d={UP} fill="#6cc08b" stroke="#2f7a52" strokeWidth="4" strokeLinejoin="round" />
-      <Tree x={22} y={260} s={.8} /><Tree x={60} y={300} s={.8} /><Tree x={30} y={335} s={.7} />
+    {th > 0 && <path d={`M${PX} 0L${(PX - FL * Math.cos(th * Math.PI / 180)).toFixed(1)} ${(FL * Math.sin(th * Math.PI / 180) + 2).toFixed(1)}L${(PX - FL * Math.cos(th * Math.PI / 180)).toFixed(1)} ${(-FL * Math.sin(th * Math.PI / 180) - 2).toFixed(1)}Z`} fill="#1b6aa5" />}
+    <g transform={`rotate(${th} ${PX} 0)`} className="jp">
+      <path d={SW_BODY} fill="#6cc08b" stroke="#2f7a52" strokeWidth="2.6" strokeLinejoin="round" />
+      <ellipse cx="-4" cy="133" rx="18" ry="16" transform="rotate(12 -4 133)" fill="#6cc08b" stroke="#2f7a52" strokeWidth="2.6" />
+      <ellipse cx="40" cy="104" rx="20" ry="8" transform="rotate(-28 40 104)" fill="#6cc08b" stroke="#2f7a52" strokeWidth="2.6" />
+      <path d="M-6 30q10 8 20 0M-4 60q10 8 20 0M0 85q9 7 18 0" fill="none" stroke="#2f7a52" strokeWidth="2" opacity=".6" />
     </g>
-    <g transform={`translate(0 ${sep}) rotate(${th} 42 506)`}>
-      <path d={LO} fill="#6cc08b" stroke="#2f7a52" strokeWidth="4" strokeLinejoin="round" />
-      <Tree x={58} y={400} s={.8} /><Tree x={24} y={440} s={.8} /><Tree x={50} y={480} s={.7} />
+    <g transform={`rotate(${-th} ${PX} 0)`} className="jp">
+      <path d={NE_BODY} fill="#6cc08b" stroke="#2f7a52" strokeWidth="2.6" strokeLinejoin="round" />
+      <path d={HOKK} fill="#6cc08b" stroke="#2f7a52" strokeWidth="2.6" strokeLinejoin="round" />
+      <path d="M-4 -30q10 -8 20 0M-2 -60q10 -8 20 0M2 -85q9 -7 18 0" fill="none" stroke="#2f7a52" strokeWidth="2" opacity=".6" />
     </g>
-    {crack && <path d="M-6 360L16 352L30 368L48 350L66 366L90 356" fill="none" stroke="#fff" strokeWidth="5" strokeLinejoin="round" className="glow" />}
+    {crack && <path d="M-8 0L8 -5L22 5L38 -4" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinejoin="round" className="glow" />}
+  </g>
+);
+// 大陸（左上）。海岸線は南西〜北東にのびる
+const CA = [0, 430], CB = [330, 0], VX = 0.79, VY = 0.61, JROT = 38;
+const coastPt = (t, s = 0) => [CA[0] + (CB[0] - CA[0]) * t + VX * s, CA[1] + (CB[1] - CA[1]) * t + VY * s];
+const COAST = Array.from({ length: 14 }, (_, i) => { const t = i / 13, p = coastPt(t, (i % 2 ? 7 : -3) + (i % 3) * 2); return p; });
+const LAND = 'M-10 -10L350 -10L' + [...COAST].reverse().map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'L-10 440Z';
+const Mainland = () => (
+  <g>
+    <path d={LAND} fill="#b59a64" stroke="#8a7040" strokeWidth="4" strokeLinejoin="round" />
+    {[[30, 60], [110, 40], [200, 30], [60, 160], [140, 110], [40, 260], [100, 210], [230, 80], [20, 350], [70, 300], [160, 190]].map(([x, y], i) => <Tree key={i} x={x} y={y} s={.9} />)}
   </g>
 );
 const BigBtn = ({ children, onClick }) => <div className="hud"><button className="gbtn" style={{ minWidth: '64%', fontSize: '6cqw', padding: '3.4cqw 4cqw' }} onClick={onClick}>{children}</button></div>;
+const J0 = coastPt(.45, 40);
+const jpos = d => `translate(${(J0[0] + VX * d).toFixed(1)} ${(J0[1] + VY * d).toFixed(1)}) rotate(${JROT}) scale(.8)`;
+const PROW = (f, w) => { const a = f / 2; const seg = (t0, t1) => [coastPt(t0, 0), coastPt(t1, 0), coastPt(t1, w), coastPt(t0, w)].map(q => q.map(v => v.toFixed(1)).join(' ')).join('L'); return `M${seg(0, a)}ZM${seg(1 - a, 1)}Z`; };
 
-// ① はなれろ！：タップで日本が大陸からはなれ、日本海に水が流れ込む
+// ① はなれろ！：タップで日本が左上→右下へ離れ、日本海に水が流れ込む
 function Away({ onDone }) {
   const [n, setN] = useState(0);
   const [add, bnode] = useBursts(); const [sk, shake] = useShake();
@@ -59,36 +82,30 @@ function Away({ onDone }) {
   const tap = () => {
     if (done.current) return;
     const v = n + 1; setN(v); sfx.rumble(); sfx.splash(); vib(30); shake();
-    add(98 + v * 14, 200, '#ffffff', 8); add(98 + v * 14, 480, '#ffffff', 8);
+    const q = coastPt(.5, 22 + v * 20); add(q[0] / 3.6, q[1] / 6.4, '#ffffff', 10);
     if (v >= 5) { done.current = true; sfx.good(); setTimeout(() => sfx.cheer(), 400); setTimeout(onDone, 3400); }
   };
-  const off = n * 14, f = n / 5, half = 230;
+  const d = n * 20, f = n / 5;
+  const gw = Math.max(1, d + 6);
   return (
     <div className={'gscreen ' + sk}>
       <svg className="cv" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
         <Ocean />
-        <defs><clipPath id="gp1"><rect x="98" y="105" width={off + 28} height="470" /></clipPath>
-          <linearGradient id="wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7fe0f5" /><stop offset="1" stopColor="#2b8fc8" /></linearGradient></defs>
-        <rect x="98" y="105" width={off + 28} height="470" fill="url(#crk)" />
-        <Continent />
-        <g clipPath="url(#gp1)">
-          <rect x="98" y="105" width="200" height={half * f} fill="url(#wt)" style={{ transition: 'height .6s' }} />
-          <rect x="98" y={575 - half * f} width="200" height={half * f} fill="url(#wt)" style={{ transition: 'all .6s' }} />
-          {f > 0 && <path className="rwave" d={`M60 ${105 + half * f}q15 -9 30 0t30 0t30 0t30 0t30 0t30 0t30 0`} stroke="#fff" strokeWidth="4" fill="none" style={{ transition: 'all .6s' }} />}
-          {f > 0 && <path className="rwave" d={`M60 ${575 - half * f}q15 -9 30 0t30 0t30 0t30 0t30 0t30 0t30 0`} stroke="#fff" strokeWidth="4" fill="none" style={{ transition: 'all .6s' }} />}
-        </g>
-        <g transform={`translate(${100 + off} 0)`} style={{ transition: 'transform .6s' }}><Isle /></g>
-        <Lbl x="48" y="330" t="アジア" /><Lbl x="48" y="350" t="たいりく" />
-        <Lbl x={100 + off + 42} y="300" t="にほん" st="#2f7a52" fs={14} />
-        {n >= 5 && <Lbl x={98 + (off + 28) / 2} y="340" t="にほんかい" c="#fff" st="#1d5d86" fs={17} />}
-        <Lbl x="318" y="95" t="たいへいよう" c="#1d5d86" st="#fff" fs={13} /><Lbl x="60" y="95" t="にほんかい" c="#1d5d86" st="#fff" fs={13} />
+        <defs><linearGradient id="wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7fe0f5" /><stop offset="1" stopColor="#2b8fc8" /></linearGradient></defs>
+        <path d={PROW(1, gw + 14)} fill="#4a2f20" />
+        <path d={PROW(f, gw + 14)} fill="url(#wt)" style={{ transition: 'd .6s' }} />
+        <Mainland />
+        <g transform={jpos(d)} style={{ transition: 'transform .6s' }}><Japan /></g>
+        <Lbl x="70" y="130" t="アジア たいりく" fs={14} />
+        <Lbl x="300" y="520" t="たいへいよう" c="#1d5d86" st="#fff" fs={13} />
+        {n >= 5 && <Lbl x={coastPt(.5, d / 2 + 8)[0] - 24} y={coastPt(.5, d / 2 + 8)[1] + 4} t="にほんかい" c="#fff" st="#1d5d86" fs={16} />}
       </svg>
       {bnode}
       <StageTitle n="1" text="はなれろ！" />
       <Hint s={n >= 5 ? '日本海《にほんかい》が できた！ 水《みず》が ながれこんだよ！' : 'ボタンを タップ！ プレートの ちからで 日本《にほん》が はなれていくよ'} />
       <div className="prog"><i style={{ width: (f * 100) + '%' }} /></div>
       {n === 0 && <Finger x={180} y={575} />}
-      <BigBtn onClick={tap}>ぐーっ！ ➡</BigBtn>
+      <BigBtn onClick={tap}>ぐーっ！ ↘</BigBtn>
       <Cap />
     </div>
   );
@@ -99,24 +116,25 @@ function Doors({ onDone }) {
   const [n, setN] = useState(0);
   const [add, bnode] = useBursts(); const [sk, shake] = useShake();
   const done = useRef(false);
+  const D = 100;
   const tap = () => {
     if (done.current) return;
     const v = n + 1; setN(v); shake(); vib(40);
-    if (v === 1) { sfx.erupt(); add(240, 360, '#ffe066', 14); } else { sfx.rumble(); sfx.splash(); add(250, 360, '#ffffff', 8); }
+    if (v === 1) { sfx.erupt(); add(74, 46, '#ffe066', 14); } else { sfx.rumble(); sfx.splash(); add(70, 44, '#ffffff', 8); }
     if (v >= 5) { done.current = true; sfx.good(); setTimeout(() => sfx.cheer(), 400); setTimeout(onDone, 3600); }
   };
-  const th = Math.max(0, n - 1) * 7, sep = Math.max(0, n - 1) * 5;
+  const th = Math.max(0, n - 1) * 8;
   return (
     <div className={'gscreen ' + sk}>
       <svg className="cv" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
         <Ocean />
-        <rect x="98" y="105" width="98" height="470" fill="#3aa7c8" /><path className="rwave" d="M60 200q15 -9 30 0t30 0t30 0t30 0t30 0" stroke="#fff" strokeWidth="4" fill="none" /><path className="rwave" d="M60 480q15 -9 30 0t30 0t30 0t30 0t30 0" stroke="#fff" strokeWidth="4" fill="none" />
-        <Continent />
-        {n >= 2 && <ellipse cx={196 + th * 1.6} cy="360" rx={30 + th * 2.5} ry={16 + sep * 1.6} fill="#1b6aa5" />}
-        <g transform="translate(170 0)"><Isle th={th} sep={sep} crack={n === 1} /></g>
-        {n >= 5 && <g className="bob"><path d="M200 360h70l-14 -14m14 14l-14 14" fill="none" stroke="#fff" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" /><path d="M200 360h70l-14 -14m14 14l-14 14" fill="none" stroke="#1d5d86" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></g>}
-        <Lbl x="60" y="95" t="にほんかい" c="#1d5d86" st="#fff" fs={15} /><Lbl x="318" y="95" t="たいへいよう" c="#1d5d86" st="#fff" fs={13} />
-        {n >= 5 && <Lbl x="246" y="318" t="かいきょう！" c="#fff" st="#1d5d86" fs={19} />}
+        <path d={PROW(1, D + 20)} fill="#3aa7c8" />
+        <Mainland />
+        <g transform={jpos(D)}><Japan th={th} crack={n === 1} /></g>
+        <Lbl x="70" y="130" t="アジア たいりく" fs={14} />
+        <Lbl x="300" y="520" t="たいへいよう" c="#1d5d86" st="#fff" fs={13} />
+        <Lbl x={coastPt(.5, 40)[0] - 30} y={coastPt(.5, 40)[1]} t="にほんかい" c="#fff" st="#1d5d86" fs={15} />
+        {n >= 5 && <Lbl x="262" y="440" t="かいきょう！" c="#fff" st="#1d5d86" fs={17} />}
       </svg>
       {bnode}
       <StageTitle n="2" text="ぱっかん！" />
