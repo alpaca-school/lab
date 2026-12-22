@@ -23,21 +23,20 @@ def run(w,h,tag):
         pg.click('#screen-adult [data-go=screen-title]'); pg.click('#start-btn'); pg.click('#intro-go'); time.sleep(.8); snap('04pull')
         def walk(sec):
             pg.keyboard.down('ArrowRight'); time.sleep(sec); pg.keyboard.up('ArrowRight'); time.sleep(.2)
-        snap('04walk0'); walk(0.7); snap('05walk1')
-        walk(0.7)
-        pg.click('.gbtn.warn'); time.sleep(.4); snap('06sign'); pg.click('.pbox svg g.hot'); time.sleep(.5); snap('06b_sign_read'); time.sleep(2.3); snap('06c_reveal1'); time.sleep(2.5)
-        pg.mouse.click(5,5) if False else None
-        time.sleep(.5)
+        snap('04walk0')
+        fb=pg.locator('.frame').bounding_box()
+        pg.mouse.click(fb['x']+fb['width']*300/360, fb['y']+fb['height']*320/640); time.sleep(2.2); snap('05walk1'); snap('06sign')
+        pg.click('.pbox svg g.hot'); time.sleep(.5); snap('06b_sign_read'); time.sleep(2.4); snap('06c_reveal1'); time.sleep(2.6)
         walk(1.6); snap('07nearwall'); pg.click('.gbtn.warn'); time.sleep(.4); snap('08wall')
         for sel in ['0','1','2']:
             pg.locator('.pbox svg rect.hot').nth(int(sel)).click(force=True); time.sleep(.3)
-        snap('08b_wall_done'); time.sleep(2.2); snap('08c_reveal2'); time.sleep(2.2)
+        snap('08b_wall_done'); time.sleep(2.2); snap('08c_reveal2'); time.sleep(2.4)
         # hold-button walk (touch-like) to the rock
         bb=pg.locator('.mv').nth(1).bounding_box()
         pg.mouse.move(bb['x']+bb['width']/2,bb['y']+bb['height']/2); pg.mouse.down(); time.sleep(2.8); pg.mouse.up(); time.sleep(.3); snap('09rockwalk')
         pg.click('.gbtn.warn'); time.sleep(.4); snap('10rock')
         for i in range(3): pg.locator('.pbox svg g.hot').nth(i).click(force=True); time.sleep(.3)
-        snap('10b_rock_done'); time.sleep(2.6); snap('11reveal3'); time.sleep(2.2); snap('12arrive'); pg.click('.arrive'); time.sleep(.5); snap('13end')
+        snap('10b_rock_done'); time.sleep(2.6); snap('11reveal3'); time.sleep(2.2); snap('11b_flood'); time.sleep(5.0); snap('12arrive'); pg.click('.arrive'); time.sleep(.5); snap('13end')
         pg.click('.ending .gbtn.sub'); time.sleep(.5); snap('14story'); b.close()
     if errs: bad.append((tag,'errors',errs[:3]))
 for w,h in [(390,760),(390,650),(390,560),(1280,800)]: run(w,h,f'{w}x{h}')
