@@ -22,11 +22,16 @@ def run(w,h,tag):
         pg.click('#screen-intro [data-go=screen-title]'); pg.click('#screen-title [data-go=screen-adult]'); time.sleep(.3); snap('03adult')
         pg.click('#screen-adult [data-go=screen-title]'); pg.click('#start-btn'); pg.click('#intro-go'); time.sleep(.8); snap('04pull')
         fr=pg.locator('.frame').bounding_box(); cx=fr['x']+fr['width']/2; cy=fr['y']+fr['height']/2
-        pg.mouse.move(cx-60,cy); pg.mouse.down(); pg.mouse.move(cx+20,cy,steps=6); snap('04b_pulling'); pg.mouse.move(cx+fr['width']*.5,cy,steps=10); pg.mouse.up(); time.sleep(.5); snap('04c_pulled'); time.sleep(2)
         for i in range(5):
-            pg.mouse.click(cx,cy); time.sleep(.25)
-            if i==2: snap('05sea_mid')
-        time.sleep(.6); snap('05b_sea_done'); time.sleep(2.2)
+            pg.click('.hud .gbtn'); time.sleep(.5)
+            if i==2: snap('04b_away_mid')
+        time.sleep(.5); snap('04c_away_done'); time.sleep(3.2)
+        snap('05doors_start')
+        for i in range(5):
+            pg.click('.hud .gbtn'); time.sleep(.5)
+            if i==1: snap('05b_doors_crack')
+            if i==3: snap('05c_doors_mid')
+        time.sleep(.5); snap('05d_doors_done'); time.sleep(3.4)
         # fill: click on columns
         fb=pg.locator('.frame').bounding_box()
         def colx(c): return fb['x']+fb['width']*((60+c*40+20)/360)

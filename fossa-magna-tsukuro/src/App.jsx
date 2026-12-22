@@ -34,86 +34,97 @@ const Island = ({ w = 1 }) => (
 );
 const Msg = ({ s }) => <div style={{ position: 'absolute', left: '4cqw', right: '4cqw', bottom: '30cqw', zIndex: 21, pointerEvents: 'none' }}><div className="bubble big" style={{ fontSize: '5.4cqw', animation: 'pop .5s' }}><K s={s} /></div></div>;
 
-// ① ひっぱれ！
-function Pull({ onDone }) {
-  const [off, setOff] = useState(0);
-  const [add, bnode] = useBursts(); const [sk, shake] = useShake();
-  const done = useRef(false), drag = useRef(null), svg = useRef(null), last = useRef(0);
-  const set = (v) => {
-    v = Math.max(0, Math.min(110, v)); setOff(v);
-    const st = Math.floor(v / 15);
-    if (st !== last.current) { last.current = st; sfx.rumble(); vib(20); add(100 + v * .6, 180 + Math.random() * 260, '#a98a5a', 7); if (v < 100) shake(); }
-    if (v >= 105 && !done.current) { done.current = true; sfx.erupt(); sfx.good(); vib(80); shake(); add(160, 320, '#ffe066', 14); setTimeout(onDone, 2200); }
-  };
-  const down = (e) => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} drag.current = { x: e.clientX, o: off, moved: false }; };
-  const move = (e) => {
-    if (!drag.current || !svg.current) return;
-    const k = 360 / svg.current.getBoundingClientRect().width, dx = (e.clientX - drag.current.x) * k;
-    if (Math.abs(dx) > 3) drag.current.moved = true;
-    set(drag.current.o + dx);
-  };
-  const up = () => { if (drag.current && !drag.current.moved) { sfx.tap(); set(off + 30); } drag.current = null; };
-  return (
-    <div className={'gscreen ' + sk} style={{ touchAction: 'none' }}>
-      <svg ref={svg} className="cv" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" style={{ touchAction: 'none' }}
-        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-        <Ocean />
-        <rect x="98" y="100" width={off + 28} height="460" fill="url(#crk)" />
-        <Continent />
-        <g transform={`translate(${100 + off} 0)`}><Island />
-          <g className="bob"><Gem size={40} style={{ overflow: 'visible' }} /></g>
-        </g>
-        <Lbl x="48" y="330" t="アジア" /><Lbl x="48" y="350" t="たいりく" />
-        <g transform={`translate(${100 + off} 0)`}><Lbl x="62" y="320" t="にほん" c="#fff" st="#2f7a52" /><Lbl x="62" y="340" t="れっとう" st="#2f7a52" /></g>
-      </svg>
-      {bnode}
-      {off < 4 && <Finger x={190} y={330} drag dx={110} />}
-      <StageTitle n="1" text="ひっぱれ！" />
-      <Hint s={off >= 105 ? 'わぁ！ 大陸《たいりく》から はなれた！ 大《おお》きな さけめが できたよ！' : '日本列島《にほんれっとう》を、ゆびで みぎへ ぐ〜っと ひっぱって！'} />
-      <div className="prog"><i style={{ width: (off / 105 * 100) + '%' }} /></div>
-      <Cap />
-    </div>
-  );
-}
+// 島（1つながり）：上半分・下半分
+const UP = 'M0 360L0 250L10 225L42 212L74 225L84 250L84 360Z', LO = 'M0 360H84L84 470L74 495L42 508L10 495L0 470Z';
+const Isle = ({ th = 0, sep = 0, crack = false }) => (
+  <g>
+    <g transform={`translate(0 ${-sep}) rotate(${-th} 42 214)`}>
+      <path d={UP} fill="#6cc08b" stroke="#2f7a52" strokeWidth="4" strokeLinejoin="round" />
+      <Tree x={22} y={260} s={.8} /><Tree x={60} y={300} s={.8} /><Tree x={30} y={335} s={.7} />
+    </g>
+    <g transform={`translate(0 ${sep}) rotate(${th} 42 506)`}>
+      <path d={LO} fill="#6cc08b" stroke="#2f7a52" strokeWidth="4" strokeLinejoin="round" />
+      <Tree x={58} y={400} s={.8} /><Tree x={24} y={440} s={.8} /><Tree x={50} y={480} s={.7} />
+    </g>
+    {crack && <path d="M-6 360L16 352L30 368L48 350L66 366L90 356" fill="none" stroke="#fff" strokeWidth="5" strokeLinejoin="round" className="glow" />}
+  </g>
+);
+const BigBtn = ({ children, onClick }) => <div className="hud"><button className="gbtn" style={{ minWidth: '64%', fontSize: '6cqw', padding: '3.4cqw 4cqw' }} onClick={onClick}>{children}</button></div>;
 
-// ② 海を入れろ！
-function SeaIn({ onDone }) {
+// ① はなれろ！：タップで日本が大陸からはなれ、日本海に水が流れ込む
+function Away({ onDone }) {
   const [n, setN] = useState(0);
   const [add, bnode] = useBursts(); const [sk, shake] = useShake();
   const done = useRef(false);
   const tap = () => {
     if (done.current) return;
-    const v = n + 1; setN(v); sfx.splash(); vib(25); shake();
-    const f = v / 5, half = 220;
-    add(167, 110 + half * f, '#ffffff', 8); add(167, 550 - half * f, '#ffffff', 8);
-    if (v >= 5) { done.current = true; sfx.good(); setTimeout(() => sfx.cheer(), 500); setTimeout(onDone, 3200); }
+    const v = n + 1; setN(v); sfx.rumble(); sfx.splash(); vib(30); shake();
+    add(98 + v * 14, 200, '#ffffff', 8); add(98 + v * 14, 480, '#ffffff', 8);
+    if (v >= 5) { done.current = true; sfx.good(); setTimeout(() => sfx.cheer(), 400); setTimeout(onDone, 3400); }
   };
-  const f = Math.min(1, n / 5), half = 220;
+  const off = n * 14, f = n / 5, half = 230;
   return (
     <div className={'gscreen ' + sk}>
       <svg className="cv" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
         <Ocean />
-        <defs><clipPath id="gapc"><rect x="100" y="110" width="134" height="440" /></clipPath>
+        <defs><clipPath id="gp1"><rect x="98" y="105" width={off + 28} height="470" /></clipPath>
           <linearGradient id="wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7fe0f5" /><stop offset="1" stopColor="#2b8fc8" /></linearGradient></defs>
-        <rect x="98" y="100" width="138" height="460" fill="url(#crk)" />
-        <Continent /><g transform="translate(234 0)"><Island /></g>
-        <g clipPath="url(#gapc)">
-          <rect x="100" y="110" width="134" height={half * f} fill="url(#wt)" style={{ transition: 'height .5s' }} />
-          <rect x="100" y={550 - half * f} width="134" height={half * f} fill="url(#wt)" style={{ transition: 'all .5s' }} />
-          {f > 0 && <path className="rwave" d={`M60 ${110 + half * f}q15 -9 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0`} stroke="#fff" strokeWidth="4" fill="none" style={{ transition: 'all .5s' }} />}
-          {f > 0 && <path className="rwave" d={`M60 ${550 - half * f}q15 -9 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0`} stroke="#fff" strokeWidth="4" fill="none" style={{ transition: 'all .5s' }} />}
-          {n >= 5 && [0, 1].map(i => <g key={i} className="fish" style={{ animationDelay: `${-i * 4}s`, animationDuration: '6s' }}><ellipse cx="60" cy={300 + i * 90} rx="14" ry="7" fill="#ffb04d" /><path d={`M46 ${300 + i * 90}l-10 -8v16z`} fill="#ff8a2a" /><circle cx="68" cy={298 + i * 90} r="2" fill="#222" /></g>)}
+        <rect x="98" y="105" width={off + 28} height="470" fill="url(#crk)" />
+        <Continent />
+        <g clipPath="url(#gp1)">
+          <rect x="98" y="105" width="200" height={half * f} fill="url(#wt)" style={{ transition: 'height .6s' }} />
+          <rect x="98" y={575 - half * f} width="200" height={half * f} fill="url(#wt)" style={{ transition: 'all .6s' }} />
+          {f > 0 && <path className="rwave" d={`M60 ${105 + half * f}q15 -9 30 0t30 0t30 0t30 0t30 0t30 0t30 0`} stroke="#fff" strokeWidth="4" fill="none" style={{ transition: 'all .6s' }} />}
+          {f > 0 && <path className="rwave" d={`M60 ${575 - half * f}q15 -9 30 0t30 0t30 0t30 0t30 0t30 0t30 0`} stroke="#fff" strokeWidth="4" fill="none" style={{ transition: 'all .6s' }} />}
         </g>
-        <rect x="40" y="110" width="250" height="440" fill="transparent" className="hot" onPointerDown={tap} />
-        <g><rect x="95" y="72" width="145" height="30" rx="15" fill="#fff" opacity=".9" /><Lbl x="167" y="94" t="にほんかい" c="#1d5d86" st="#fff" fs={17} /><path d="M167 104v14l-7 -8m7 8l7 -8" stroke="#1d5d86" strokeWidth="4" fill="none" strokeLinecap="round" /></g>
-        <g><rect x="95" y="560" width="145" height="30" rx="15" fill="#fff" opacity=".9" /><Lbl x="167" y="582" t="たいへいよう" c="#1d5d86" st="#fff" fs={17} /><path d="M167 556v-14l-7 8m7 -8l7 8" stroke="#1d5d86" strokeWidth="4" fill="none" strokeLinecap="round" /></g>
-        {n >= 5 && <Lbl x="167" y="335" t="かいきょう！" c="#fff" st="#1d5d86" fs={22} />}
+        <g transform={`translate(${100 + off} 0)`} style={{ transition: 'transform .6s' }}><Isle /></g>
+        <Lbl x="48" y="330" t="アジア" /><Lbl x="48" y="350" t="たいりく" />
+        <Lbl x={100 + off + 42} y="300" t="にほん" st="#2f7a52" fs={14} />
+        {n >= 5 && <Lbl x={98 + (off + 28) / 2} y="340" t="にほんかい" c="#fff" st="#1d5d86" fs={17} />}
+        <Lbl x="318" y="95" t="たいへいよう" c="#1d5d86" st="#fff" fs={13} /><Lbl x="60" y="95" t="にほんかい" c="#1d5d86" st="#fff" fs={13} />
       </svg>
       {bnode}
-      {n === 0 && <Finger x={167} y={330} />}
-      <StageTitle n="2" text="海《うみ》を いれろ！" />
-      <Hint s={n >= 5 ? '日本海《にほんかい》と 太平洋《たいへいよう》が つながった！ ここが 海峡《かいきょう》！' : 'さけめを タップ！ 海《うみ》の 水《みず》が どんどん はいって くるよ'} />
+      <StageTitle n="1" text="はなれろ！" />
+      <Hint s={n >= 5 ? '日本海《にほんかい》が できた！ 水《みず》が ながれこんだよ！' : 'ボタンを タップ！ プレートの ちからで 日本《にほん》が はなれていくよ'} />
       <div className="prog"><i style={{ width: (f * 100) + '%' }} /></div>
+      {n === 0 && <Finger x={180} y={575} />}
+      <BigBtn onClick={tap}>ぐーっ！ ➡</BigBtn>
+      <Cap />
+    </div>
+  );
+}
+
+// ② ぱっかん！：観音開き（考え方のひとつ）
+function Doors({ onDone }) {
+  const [n, setN] = useState(0);
+  const [add, bnode] = useBursts(); const [sk, shake] = useShake();
+  const done = useRef(false);
+  const tap = () => {
+    if (done.current) return;
+    const v = n + 1; setN(v); shake(); vib(40);
+    if (v === 1) { sfx.erupt(); add(240, 360, '#ffe066', 14); } else { sfx.rumble(); sfx.splash(); add(250, 360, '#ffffff', 8); }
+    if (v >= 5) { done.current = true; sfx.good(); setTimeout(() => sfx.cheer(), 400); setTimeout(onDone, 3600); }
+  };
+  const th = Math.max(0, n - 1) * 7, sep = Math.max(0, n - 1) * 5;
+  return (
+    <div className={'gscreen ' + sk}>
+      <svg className="cv" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
+        <Ocean />
+        <rect x="98" y="105" width="98" height="470" fill="#3aa7c8" /><path className="rwave" d="M60 200q15 -9 30 0t30 0t30 0t30 0t30 0" stroke="#fff" strokeWidth="4" fill="none" /><path className="rwave" d="M60 480q15 -9 30 0t30 0t30 0t30 0t30 0" stroke="#fff" strokeWidth="4" fill="none" />
+        <Continent />
+        {n >= 2 && <ellipse cx={196 + th * 1.6} cy="360" rx={30 + th * 2.5} ry={16 + sep * 1.6} fill="#1b6aa5" />}
+        <g transform="translate(170 0)"><Isle th={th} sep={sep} crack={n === 1} /></g>
+        {n >= 5 && <g className="bob"><path d="M200 360h70l-14 -14m14 14l-14 14" fill="none" stroke="#fff" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" /><path d="M200 360h70l-14 -14m14 14l-14 14" fill="none" stroke="#1d5d86" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></g>}
+        <Lbl x="60" y="95" t="にほんかい" c="#1d5d86" st="#fff" fs={15} /><Lbl x="318" y="95" t="たいへいよう" c="#1d5d86" st="#fff" fs={13} />
+        {n >= 5 && <Lbl x="246" y="318" t="かいきょう！" c="#fff" st="#1d5d86" fs={19} />}
+      </svg>
+      {bnode}
+      <StageTitle n="2" text="ぱっかん！" />
+      <Hint s={n >= 5 ? '日本海《にほんかい》と 太平洋《たいへいよう》が つながった！ ここが フォッサマグナの みぞ！' : n === 0 ? 'ボタンを タップ！ 日本列島《にほんれっとう》に きれこみが はいるよ' : 'つづけて タップ！ 観音開《かんのんびら》きの とびらのように ひらいていくよ'} />
+      <div className="prog"><i style={{ width: (n / 5 * 100) + '%' }} /></div>
+      {n === 0 && <Finger x={180} y={575} />}
+      <BigBtn onClick={tap}>{n === 0 ? 'ピシッ！ ⚡' : 'ぱかっ！ ↔'}</BigBtn>
+      <div style={{ position: 'absolute', left: '4cqw', bottom: '9cqw', zIndex: 20, fontSize: '3.2cqw', fontWeight: 800, color: '#fff', textShadow: '0 .3cqw 0 rgba(0,0,0,.6)' }}>※ かんがえかたの ひとつ</div>
       <Cap />
     </div>
   );
@@ -194,7 +205,7 @@ function Fill({ onDone }) {
       <div className="gauge"><div className="gl">うみ</div><div className="gtrack"><i style={{ height: (depth * 100) + '%' }} /></div><div className="gl">ふかさ</div></div>
       {!tapped.current && <Finger x={X0 + CW * 3} y={420} />}
       <StageTitle n="3" text="うめろ！" />
-      <Hint s={done ? 'うみが どんどん あさく なっていく…！' : tool === 'sand' ? '海《うみ》を タップ！ 土砂《どしゃ》が つもって うまって いくよ' : '海《うみ》を タップ！ 海底火山《かいていかざん》の ふんかで うまるよ'} />
+      <Hint s={done ? 'うみが どんどん あさく なっていく…！' : tool === 'sand' ? 'みぞを タップ！ 土砂《どしゃ》が つもって うまって いくよ' : 'みぞを タップ！ 海底火山《かいていかざん》の ふんかで うまるよ'} />
       <div className="prog"><i style={{ width: (prog * 100) + '%' }} /></div>
       <div className="hud">
         <button className={'gbtn tgl' + (tool === 'sand' ? ' on' : '')} onClick={() => { sfx.tap(); setTool('sand'); }}>🏖️ <K s="土砂《どしゃ》" /></button>
@@ -295,7 +306,7 @@ function Book({ onDone }) {
 }
 
 export default function App() {
-  const init = { '#s1': 'pull', '#s2': 'sea', '#s3': 'fill', '#s4': 'push', '#s5': 'book', '#end': 'end' }[location.hash] || 'pull';
+  const init = { '#s1': 'away', '#s2': 'doors', '#s3': 'fill', '#s4': 'push', '#s5': 'book', '#end': 'end' }[location.hash] || 'away';
   const [scr, setScr] = useState(init);
   return (
     <Shell name="TsukuroGame" shellName="TsukuroShell">
@@ -303,12 +314,12 @@ export default function App() {
         const go = (s) => () => setScr(s);
         return (
           <>
-            {scr === 'pull' && <Pull key={run} onDone={go('sea')} />}
-            {scr === 'sea' && <SeaIn key={run} onDone={go('fill')} />}
+            {scr === 'away' && <Away key={run} onDone={go('doors')} />}
+            {scr === 'doors' && <Doors key={run} onDone={go('fill')} />}
             {scr === 'fill' && <Fill key={run} onDone={go('push')} />}
             {scr === 'push' && <Push key={run} onDone={go('book')} />}
             {scr === 'book' && <Book key={run} onDone={go('end')} />}
-            {scr === 'end' && <Ending title={"フォッサマグナが\nできた！"} lines={[['🌊', 'さけめに 海《うみ》が 入《はい》り'], ['🌋', '土砂《どしゃ》と 海底火山《かいていかざん》で うまり'], ['📍', '西《にし》の ふちが 糸魚川《いといがわ》だよ！']]} onAgain={() => { setScr('pull'); again(); }} onMore={more} />}
+            {scr === 'end' && <Ending title={"フォッサマグナが\nできた！"} lines={[['🧭', 'プレートの ちからで 日本《にほん》が はなれ'], ['🚪', '観音開《かんのんびら》きに ひらいて 海《うみ》が はいり'], ['🌋', '土砂《どしゃ》と 海底火山《かいていかざん》で うまり'], ['📍', '西《にし》の ふちが 糸魚川《いといがわ》だよ！']]} onAgain={() => { setScr('away'); again(); }} onMore={more} />}
           </>
         );
       }}
