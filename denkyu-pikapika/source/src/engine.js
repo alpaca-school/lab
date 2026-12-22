@@ -268,6 +268,7 @@ export function step(eng, dt, events = {}) {
     eng.L = 1 - Math.exp(-T.ledK * eng.ledG)
     eng.meanT = 0.1 * eng.L
     events.hit = 0
+    events.cross = photons // でんしが つなぎめを とおった かず（おと用）
     eng.midFlash = Math.max(0, (eng.midFlash || 0) - dt * 5)
     for (const sp of eng.sparks) { sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.life -= dt }
     eng.sparks = eng.sparks.filter((sp) => sp.life > 0)

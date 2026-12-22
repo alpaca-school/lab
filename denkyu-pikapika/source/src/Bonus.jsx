@@ -29,13 +29,14 @@ function makeState(mode) {
     mode, p: 0, count: 0, flash: 0, ledLight: 0, heat: 0, bulbLight: 0, lamp: 0, emit: 0, total: 0, tried: { led: mode === 'led', bulb: mode === 'bulb' }, dives: [],
     e: Array.from({ length: mode === 'led' ? 5 : 6 }, (_, i) => newE(mode === 'led' ? 52 + i * 20 + rnd(0, 5) : undefined)),
     h: Array.from({ length: mode === 'led' ? 5 : 6 }, (_, i) => newH(mode === 'led' ? 316 - i * 24 - rnd(0, 5) : undefined)),
-    burst: 0, bx: 0, by: 0,
+    burst: 0, bx: 0, by: 0, flowPos: 0,
     atoms: [208, 245, 282, 306].map((y) => ({ y, heat: 0, hit: 0 })), ph: [], t: 0, fireOn: false, done: false, progress: 0,
   }
 }
 
 function step(S, dt, hold, sfx) {
   S.t += dt
+  S.flowPos = (S.flowPos + dt * (0.02 + 0.5 * S.p)) % 1 // どうせんを ながれる でんしの すすみ
   S.p = hold ? Math.min(1, S.p + 0.8 * dt) : Math.max(0, S.p - 0.3 * dt)
   const v = 25 + 160 * S.p
   S.flash = Math.max(0, S.flash - dt * 3)
@@ -140,10 +141,10 @@ function drawEnergy(ctx, S, t) {
   ctx.fillStyle = gg; ctx.fillRect(EDGE - 50, TOP - 10, 130, 110)
   // たかさの やじるし
   ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2
-  ctx.beginPath(); ctx.moveTo(24, LOW); ctx.lineTo(24, TOP + 4); ctx.stroke()
+  ctx.beginPath(); ctx.moveTo(24, LOW - 8); ctx.lineTo(24, TOP + 4); ctx.stroke()
   ctx.beginPath(); ctx.moveTo(24, TOP - 2); ctx.lineTo(18, TOP + 9); ctx.lineTo(30, TOP + 9); ctx.closePath(); ctx.fill()
   ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center'
-  ctx.fillText('たかい', 24, TOP - 8); ctx.fillText('ひくい', 24, LOW + 16)
+  ctx.fillText('たかい', 24, TOP - 8); ctx.fillText('ひくい', 24, LOW + 6)
   // ラベル
   ctx.font = '700 12px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.72)'; ctx.textAlign = 'left'
   ctx.fillText('たかい ところ ほど エネルギーが おおい', BX0, 184)
@@ -186,6 +187,33 @@ function holeAt(ctx, x, y, wait) {
   if (wait) { ctx.beginPath(); ctx.arc(x, y, 13, 0, 6.283); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.5; ctx.stroke() }
 }
 
+// でんちと チップを つなぐ どうせん（でんしが ながれる みち）
+function wirePath(led) {
+  const y = led ? 318 : 255, xl = led ? 48 : CHIP.x, xr = led ? 326 : CHIP.x + CHIP.w
+  return {
+    left: [[100, 570], [16, 570], [16, y], [xl, y]], // −から チップの でんしがわへ
+    right: [[xr, y], [344, y], [344, 570], [260, 570]], // チップの＋がわから でんちの＋へ もどる
+  }
+}
+function drawWire(ctx, pts, color, S, t) {
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'
+  ctx.strokeStyle = 'rgba(8,12,30,.9)'; ctx.lineWidth = 9
+  ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke()
+  ctx.strokeStyle = color; ctx.lineWidth = 5
+  ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke()
+  // ながれる でんし（ながおしの つよさで はやく なる）
+  const seg = []; let tot = 0
+  for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); tot += l }
+  const n = 7
+  for (let k = 0; k < n; k++) {
+    let d = (((k / n) + S.flowPos) % 1) * tot, i = 0
+    while (i < seg.length - 1 && d > seg[i]) { d -= seg[i]; i++ }
+    const u = seg[i] ? d / seg[i] : 0
+    const x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u, y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u
+    ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 6.283); ctx.fillStyle = '#ffe14a'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = '#d29a00'; ctx.stroke()
+  }
+}
+
 function drawScene(ctx, S, t) {
   const led = S.mode === 'led'
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#101a3a'); g.addColorStop(1, '#0a1022')
@@ -212,6 +240,12 @@ function drawScene(ctx, S, t) {
     ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.stroke()
     ctx.fillStyle = '#8a93b8'; ctx.beginPath(); ctx.roundRect(LAMP.x - 11, LAMP.y + 19, 22, 11, 3); ctx.fill()
     ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillText('ランプ', LAMP.x, LAMP.y + 44)
+  }
+  // ---- どうせん（でんち ⇄ チップ）----
+  {
+    const w = wirePath(led)
+    drawWire(ctx, w.left, led ? '#6f9bf0' : '#9fb4ee', S, t)
+    drawWire(ctx, w.right, led ? '#e08a68' : '#9fb4ee', S, t)
   }
   // ---- チップ ----
   if (led) {

@@ -124,6 +124,11 @@ export default function Game({ sound, setSound, onExit, onFinish, onBonus, onCol
         lastHitSound = now
         tone(380 + Math.random() * 260 + eng.p * 300, 0.05, 'triangle', 0.025)
       }
+      // LED：ぶつからない かわりに、つなぎめを とおるたび 光る音（でんきゅうの「コツ」とは ちがう やさしい音）
+      if (ev.cross && !mutedRef.current && now - lastHitSound > 70 && scr === 'play') {
+        lastHitSound = now
+        tone(880 + Math.random() * 300 + eng.p * 300, 0.09, 'sine', 0.035)
+      }
       if (ev.burn) {
         setBurned(true)
         if (!mutedRef.current) { tone(120, 0.25, 'sawtooth', 0.07); tone(70, 0.35, 'square', 0.05, 0.05) }
