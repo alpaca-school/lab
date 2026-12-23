@@ -77,3 +77,11 @@
 @media (max-height:650px){.title-screen .lead{margin-top:4px;font-size:15px;line-height:1.5}.title-screen .demo-object{margin:6px 0;font-size:56px}.title-screen .eyebrow{margin-bottom:4px}.title-screen .microcopy{margin-top:8px}}
 @media (min-width:700px){.app-shell{height:min(calc(var(--app-height,100dvh) - 32px),900px)}}
 .dk-card .dk-btn.ghost{background:rgba(74,44,16,.1);color:#4a2c10}
+
+/* えらぶメニュー */
+.dk-menu{display:grid;gap:10px;margin:14px 0 18px}
+.dk-menu-btn{display:flex;flex-direction:column;gap:2px;min-height:56px;padding:10px 16px;border-radius:16px;border:2px solid #86b9c9;background:#fff;color:#0f4c5c;text-align:left;font:inherit;cursor:pointer}
+.dk-menu-btn b{font-size:18px}
+.dk-menu-btn span{font-size:14px;color:#456}
+.dk-menu-btn:active{transform:translateY(1px);background:#eaf7fb}
+.dk-menu-btn:last-child{border-color:#e0b43a;background:#fff8dc}

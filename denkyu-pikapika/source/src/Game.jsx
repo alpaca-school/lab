@@ -48,11 +48,11 @@ function FilIcon({ type }) {
   return <svg viewBox="0 0 44 22"><polyline points="4,16 10,5 17,17 24,5 31,17 38,6 41,11" fill="none" stroke="#ffb02e" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" /></svg>
 }
 
-export default function Game({ sound, setSound, onExit, onFinish, onBonus, onCollected }) {
+export default function Game({ sound, setSound, onExit, onFinish, onBonus, onCollected, startAt = 0 }) {
   const [screen, setScreen] = useState('play') // play | clear
-  const [stageIdx, setStageIdx] = useState(0)
+  const [stageIdx, setStageIdx] = useState(startAt)
   const [collected, setCollected] = useState([])
-  const [ftype, setFtype] = useState('thin')
+  const [ftype, setFtype] = useState(STAGES[startAt].filament)
   const [burned, setBurned] = useState(false)
   const [empty, setEmpty] = useState(false)
   const [memo, setMemo] = useState(false)
@@ -66,7 +66,7 @@ export default function Game({ sound, setSound, onExit, onFinish, onBonus, onCol
   const hintEl = useRef(null)
   const engRef = useRef(null)
   const screenRef = useRef('play')
-  const stageRef = useRef(0)
+  const stageRef = useRef(startAt)
   const mutedRef = useRef(false)
   const holdIds = useRef(new Set())
   const startedRef = useRef(false)
@@ -83,7 +83,11 @@ export default function Game({ sound, setSound, onExit, onFinish, onBonus, onCol
   burnedRef.current = burned
   emptyRef.current = empty
 
-  if (!engRef.current) engRef.current = createEngine('thin', 7, { burnEnabled: false })
+  if (!engRef.current) {
+    const c0 = STAGES[startAt]
+    engRef.current = startAt === 0 ? createEngine('thin', 7, { burnEnabled: false })
+      : createEngine(c0.filament, 7 + startAt, { burnEnabled: c0.burn, useCharge: !!c0.charge, chargeStart: c0.charge })
+  }
 
   // ---- 画面サイズ(--u) ----
   useEffect(() => {

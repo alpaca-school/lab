@@ -16,7 +16,7 @@ const SOURCES = [
 ];
 
 /* ===== タイトル ===== */
-function Title({ go }) {
+function Title({ go, cleared }) {
   return (
     <Screen cls="title-screen">
       <div className="dkt-top">
@@ -28,6 +28,7 @@ function Title({ go }) {
         <T tag="p" className="lead" budoux text="停電《ていでん》の 夜《よる》。でんしくんを はしらせて、あかりを つけよう！" />
         <div className="demo-object" aria-hidden="true">💡</div>
         <button className="btn btn-primary btn-wide" type="button" onClick={() => go('intro')}>はじめる</button>
+        {cleared && <button className="btn btn-secondary btn-wide" style={{ marginTop: 12 }} type="button" onClick={() => go('menu')}>すきな ところから</button>}
         <button className="btn btn-secondary btn-wide" style={{ marginTop: 12 }} type="button" onClick={() => go('adult')}><T text="👪 おとなの 方《かた》へ" /></button>
         <T tag="p" className="microcopy" text="試作版《ばん》です。数字《すうじ》や ひかりかたは 仮設定《かりせってい》です。" />
       </div>
@@ -89,6 +90,38 @@ function Adult({ go }) {
   );
 }
 
+/* ===== えらぶメニュー（ボーナスを おえたら すきな ところから） ===== */
+const MENU = [
+  ['ステージ 1', 'ほそい フィラメントで ひからせよう', 'play', 0],
+  ['ステージ 2', 'フィラメントを とりかえよう', 'play', 1],
+  ['ステージ 3', 'ほどよい つよさで ピカピカ', 'play', 2],
+  ['ステージ 4', 'LEDと くらべよう', 'play', 3],
+  ['ボーナス ✨', 'ひかりの つなぎめ', 'bonus', 0],
+];
+function Menu({ go }) {
+  return (
+    <Screen cls="reading-screen">
+      <Scroll>
+        <article className="reading-card">
+          <p className="eyebrow">すきな ところから</p>
+          <h2 tabIndex={-1}>どこから あそぶ？</h2>
+          <div className="dk-menu">
+            {MENU.map(([t, d, to, i]) => (
+              <button key={t} type="button" className="dk-menu-btn" onClick={() => go(to, i)}>
+                <b>{t}</b><span>{d}</span>
+              </button>
+            ))}
+          </div>
+          <nav className="nav nav-final" aria-label="メニューの操作">
+            <button className="btn btn-secondary" type="button" onClick={() => go('title')}><T text="◀ タイトル" /></button>
+            <button className="btn btn-primary" type="button" onClick={() => go('final')}><T text="まとめを 見《み》る" /></button>
+          </nav>
+        </article>
+      </Scroll>
+    </Screen>
+  );
+}
+
 /* ===== 最後のページ ===== */
 function Final({ go, collected }) {
   return (
@@ -115,7 +148,7 @@ function Final({ go, collected }) {
           </section>
           <nav className="nav nav-final" aria-label="最終ページの操作">
             <button className="btn btn-secondary" type="button" onClick={() => go('title')}><T text="◀ タイトル" /></button>
-            <button className="btn btn-primary" type="button" onClick={() => go('play')}><T text="もう 一度《いちど》" /></button>
+            <button className="btn btn-primary" type="button" onClick={() => go('menu')}><T text="すきな ところから" /></button>
             <a className="btn btn-secondary btn-link" href={LAB_URL} style={{ gridColumn: '1 / -1' }}><T text="ラボ 一覧《いちらん》" /></a>
           </nav>
         </article>
@@ -129,9 +162,12 @@ export default function App() {
   const [run, setRun] = React.useState(0);
   const [sound, setSoundS] = React.useState(true);
   const [collected, setCollected] = React.useState([]);
+  const [startAt, setStartAt] = React.useState(0);
+  const [cleared, setCleared] = React.useState(false); // ボーナスまで おわったら メニューを ひらく
   const setSound = (v) => { setSoundOn(v); setSoundS(v); };
-  const go = (id) => {
-    if (id === 'play') { setCollected([]); setRun((r) => r + 1); }
+  const go = (id, idx = 0) => {
+    if (id === 'play') { setStartAt(idx); if (idx === 0) setCollected([]); setRun((r) => r + 1); }
+    if (id === 'bonus') setRun((r) => r + 1);
     setScreen(id);
   };
   React.useEffect(() => {
@@ -147,15 +183,16 @@ export default function App() {
   }, [screen]);
 
   if (screen === 'play') {
-    return <Game key={run} sound={sound} setSound={setSound} onExit={() => go('title')} onFinish={() => go('final')} onBonus={() => go('bonus')}
+    return <Game key={run} startAt={startAt} sound={sound} setSound={setSound} onExit={() => go('title')} onFinish={() => go('final')} onBonus={() => go('bonus')}
       onCollected={(id) => setCollected((c) => (c.includes(id) ? c : [...c, id]))} />;
   }
   if (screen === 'bonus') {
-    return <Bonus key={run} sound={sound} setSound={setSound} onExit={() => go('title')} onFinish={() => go('final')}
+    return <Bonus key={run} sound={sound} setSound={setSound} onExit={() => go('title')} onFinish={() => { setCleared(true); go('menu'); }}
       onCollected={(id) => setCollected((c) => (c.includes(id) ? c : [...c, id]))} />;
   }
+  if (screen === 'menu') return <Menu go={go} />;
   if (screen === 'intro') return <Intro go={go} />;
   if (screen === 'adult') return <Adult go={go} />;
   if (screen === 'final') return <Final go={go} collected={collected} />;
-  return <Title go={go} />;
+  return <Title go={go} cleared={cleared} />;
 }

@@ -14,7 +14,7 @@ const BX0 = 44, BX1 = 330, EDGE = 172 // 台の左はし・右はし・だんさ
 const TOP = 232, LOW = 300, BASE = 330 // 高い台・低い台・下はし
 const EY = TOP - 9, HY = LOW - 9 // でんし・あなの たつ 高さ
 const CX = 180, CY = 255
-const LAMP = { x: 285, y: 108 } // となりの ランプ：ひかりの つぶが とどくと あかるくなる
+const LAMP = { x: 287, y: 114 } // みぎうえの ちいさな かいろ：ひかりの つぶが とどくと でんきゅうが ひかる
 const PH_GAIN = 0.1 // つぶ1つで ふえる あかるさ（仮設定）
 const LAMP_DECAY = 0.8
 const rnd = (a, b) => a + Math.random() * (b - a)
@@ -87,15 +87,15 @@ function step(S, dt, hold, sfx) {
       if (px0 < JX && e.x >= JX) {
         let a = null, bd = 24
         for (const at of S.atoms) { const d = Math.abs(at.y - e.y); if (d < bd) { bd = d; a = at } }
-        if (a) { a.heat = Math.min(1, a.heat + 0.2); a.hit = 1; sfx && sfx(160 + rnd(0, 40), true) }
+        if (a) { a.heat = Math.min(1, a.heat + 0.55); a.hit = 1; sfx && sfx(160 + rnd(0, 40), true) }
       }
       if (e.x > CHIP.x + CHIP.w - 6) Object.assign(e, newE(CHIP.x + 8))
     }
     let m = 0
     for (const a of S.atoms) { a.heat = Math.max(0, a.heat - dt * 0.35); a.hit = Math.max(0, a.hit - dt * 4); m += a.heat }
-    const g = clamp((m / S.atoms.length) * 1.7, 0, 1)
+    const g = clamp((m / S.atoms.length) * 4.2, 0, 1)
     S.heat += (g - S.heat) * Math.min(1, dt * 6)
-    S.bulbLight += (S.heat - S.bulbLight) * Math.min(1, dt * 1.0) // ひかりは ねつに おくれてついてくる
+    S.bulbLight += (S.heat - S.bulbLight) * Math.min(1, dt * 1.4) // ひかりは ねつに おくれてついてくる
     S.emit += dt * 14 * S.bulbLight // ひかりが つよいほど つぶが たくさん でる（仮設定）
     while (S.emit >= 1) { S.emit -= 1; S.ph.push({ x: JX, y: rnd(215, 300), vx: 0, vy: 0, life: 1, fly: true, c: 'bulb' }); S.total += 1 }
     S.ledLight = Math.max(0, S.ledLight - dt * 1.3)
@@ -111,6 +111,108 @@ function step(S, dt, hold, sfx) {
   S.ph = S.ph.filter((q) => q.life > 0)
   S.lamp = Math.max(0, S.lamp - dt * LAMP_DECAY)
   S.pulse = Math.max(0, (S.pulse || 0) - dt * 6)
+}
+
+
+// フィラメントの いろ：つめたい はいいろ → あかぐろい → だいだい → きいろ → しろく かがやく
+const RAMP = [[0, [92, 78, 78]], [0.22, [150, 44, 26]], [0.5, [255, 112, 32]], [0.76, [255, 204, 80]], [1, [255, 249, 224]]]
+function heatRGB(h) {
+  h = clamp(h, 0, 1)
+  for (let i = 1; i < RAMP.length; i++) {
+    if (h <= RAMP[i][0]) {
+      const [h0, c0] = RAMP[i - 1], [h1, c1] = RAMP[i], u = (h - h0) / (h1 - h0)
+      return [0, 1, 2].map((k) => Math.round(c0[k] + (c1[k] - c0[k]) * u))
+    }
+  }
+  return RAMP[RAMP.length - 1][1]
+}
+
+// みぎうえの ちいさな かいろ（でんち→でんきゅう）。ひかりの つぶが とどくと でんきゅうが ひかる
+function drawLampCircuit(ctx, S, led, t) {
+  const L = S.lamp
+  const col = led ? [190, 228, 255] : [255, 214, 120]
+  ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.beginPath(); ctx.roundRect(226, 90, 124, 90, 12); ctx.fill()
+  ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.stroke()
+  const XL = 244, XR = 332, YT = LAMP.y, YB = 154
+  const wc = `rgb(${Math.round(127 + (col[0] - 127) * L)},${Math.round(139 + (col[1] - 139) * L)},${Math.round(184 + (col[2] - 184) * L)})`
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = wc; ctx.lineWidth = 3
+  ctx.beginPath()
+  ctx.moveTo(XL, 130); ctx.lineTo(XL, YT); ctx.lineTo(LAMP.x - 14, YT)
+  ctx.moveTo(LAMP.x + 14, YT); ctx.lineTo(XR, YT); ctx.lineTo(XR, YB); ctx.lineTo(XL, YB); ctx.lineTo(XL, 140)
+  ctx.stroke()
+  // でんち（ながい線＝＋、みじかい 太い線＝−）
+  ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(XL - 9, 130); ctx.lineTo(XL + 9, 130); ctx.stroke()
+  ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(XL - 5, 140); ctx.lineTo(XL + 5, 140); ctx.stroke()
+  // でんきゅうの ひかり
+  if (L > 0.02) {
+    const R = 24 + L * 80
+    const gg = ctx.createRadialGradient(LAMP.x, LAMP.y, 4, LAMP.x, LAMP.y, R)
+    gg.addColorStop(0, `rgba(${col[0]},${col[1]},${col[2]},${0.25 + L * 0.65})`); gg.addColorStop(1, `rgba(${col[0]},${col[1]},${col[2]},0)`)
+    ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(LAMP.x, LAMP.y, R, 0, 6.283); ctx.fill()
+  }
+  ctx.beginPath(); ctx.arc(LAMP.x, LAMP.y, 14, 0, 6.283)
+  ctx.fillStyle = `rgb(${Math.round(46 + (col[0] - 46) * L)},${Math.round(52 + (col[1] - 52) * L)},${Math.round(78 + (col[2] - 78) * L)})`; ctx.fill()
+  ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.stroke()
+  // フィラメント（ちいさな ぐるぐる）
+  ctx.lineWidth = 2; ctx.strokeStyle = L > 0.05 ? `rgb(255,${Math.round(190 + 60 * L)},${Math.round(90 + 140 * L)})` : '#8a93b8'
+  ctx.beginPath(); ctx.moveTo(LAMP.x - 9, LAMP.y)
+  for (let i = 1; i <= 6; i++) ctx.lineTo(LAMP.x - 9 + i * 3, LAMP.y + (i % 2 ? -5 : 5))
+  ctx.lineTo(LAMP.x + 9, LAMP.y); ctx.stroke()
+  if (S.pulse > 0.05) { ctx.beginPath(); ctx.arc(LAMP.x, LAMP.y, 14 + (1 - S.pulse) * 12, 0, 6.283); ctx.strokeStyle = `rgba(255,255,255,${S.pulse * 0.7})`; ctx.lineWidth = 2; ctx.stroke() }
+  // かいろを ながれる でんし（ひかるほど はやい）
+  if (L > 0.04) {
+    const pts = [[XL, 130], [XL, YT], [LAMP.x - 14, YT], [LAMP.x + 14, YT], [XR, YT], [XR, YB], [XL, YB], [XL, 140]]
+    const seg = []; let tot = 0
+    for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); tot += l }
+    S.lampFlow = ((S.lampFlow || 0) + (0.03 + 0.5 * L) * (1 / 60)) % 1
+    for (let k = 0; k < 9; k++) {
+      let d = (((k / 9) + S.lampFlow) % 1) * tot, i = 0
+      while (i < seg.length - 1 && d > seg[i]) { d -= seg[i]; i++ }
+      const u = seg[i] ? d / seg[i] : 0
+      ctx.beginPath(); ctx.arc(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u, 2.6, 0, 6.283); ctx.fillStyle = '#ffe14a'; ctx.fill()
+    }
+  }
+  ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillText('あかり', LAMP.x, 173)
+}
+
+// でんきゅうの フィラメント（ぐるぐる）。ねつで いろが かわり、ひかりが ひろがる
+function drawFilament(ctx, S, t) {
+  const y0 = 204, y1 = 312, k = S.bulbLight
+  const coil = () => {
+    ctx.beginPath()
+    const n = 14
+    for (let i = 0; i <= n; i++) {
+      const yy = y0 + (y1 - y0) * (i / n), xx = JX + (i % 2 ? 15 : -15)
+      i ? ctx.lineTo(xx, yy) : ctx.moveTo(JX, yy)
+    }
+    ctx.lineTo(JX, y1)
+  }
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'
+  // ひろい あかり（へやに ひろがる）
+  if (k > 0.02) {
+    const c = heatRGB(0.45 + k * 0.55)
+    const og = ctx.createRadialGradient(JX, CY, 6, JX, CY, 150)
+    og.addColorStop(0, `rgba(${c[0]},${c[1]},${c[2]},${0.25 + k * 0.6})`); og.addColorStop(0.45, `rgba(${c[0]},${Math.round(c[1] * 0.8)},${Math.round(c[2] * 0.5)},${k * 0.3})`); og.addColorStop(1, 'rgba(255,120,30,0)')
+    ctx.fillStyle = og; ctx.fillRect(CHIP.x, CHIP.y, CHIP.w, CHIP.h)
+  }
+  // ぐるぐるの 線：ひかるほど ふとい ひかりの そうが かさなる
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'
+  const base = heatRGB(k)
+  if (k > 0.05) {
+    for (const [lw, a] of [[30, 0.1], [20, 0.18], [12, 0.3]]) { ctx.lineWidth = lw * (0.5 + k); ctx.strokeStyle = `rgba(${base[0]},${base[1]},${base[2]},${a * k * 1.4})`; coil(); ctx.stroke() }
+  }
+  ctx.restore()
+  ctx.lineWidth = 6 + k * 3; ctx.strokeStyle = `rgb(${base[0]},${base[1]},${base[2]})`
+  if (k > 0.1) { ctx.shadowColor = `rgb(${base[0]},${base[1]},${base[2]})`; ctx.shadowBlur = 8 + 26 * k }
+  coil(); ctx.stroke(); ctx.shadowBlur = 0
+  if (k > 0.5) { ctx.lineWidth = 2.5; ctx.strokeStyle = `rgba(255,255,240,${(k - 0.5) * 2})`; coil(); ctx.stroke() } // しろく ひかる しん
+  // げんし（ぶつかった ところは いっしゅん あかるく）
+  for (const a of S.atoms) {
+    const h = clamp(k * 0.85 + a.heat * 0.5, 0, 1), c = heatRGB(h)
+    if (h > 0.3) { const g2 = ctx.createRadialGradient(JX, a.y, 3, JX, a.y, 26 + 14 * h); g2.addColorStop(0, `rgba(${c[0]},${c[1]},${c[2]},${0.5 * h})`); g2.addColorStop(1, `rgba(${c[0]},${c[1]},${c[2]},0)`); ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(JX, a.y, 40, 0, 6.283); ctx.fill() }
+    ctx.beginPath(); ctx.arc(JX, a.y, 10 + a.hit * 3, 0, 6.283); ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`; ctx.fill()
+    ctx.lineWidth = 2; ctx.strokeStyle = h > 0.5 ? 'rgba(255,255,255,.7)' : '#1b2442'; ctx.stroke()
+  }
 }
 
 function roomRadius(S) { return 40 + S.lamp * 300 } // ランプが あかるいほど へやも あかるい
@@ -217,28 +319,13 @@ function drawScene(ctx, S, t) {
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#101a3a'); g.addColorStop(1, '#0a1022')
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H)
   // へやのかげ（ひかりで見える）
-  ctx.fillStyle = '#26345f'; ctx.fillRect(235, 70, 84, 96); ctx.fillStyle = '#16203f'; ctx.fillRect(240, 75, 34, 86); ctx.fillRect(280, 75, 34, 86)
   ctx.fillStyle = '#2a3560'; ctx.fillRect(30, 360, 120, 12); ctx.fillRect(40, 372, 8, 60); ctx.fillRect(132, 372, 8, 60)
   // くらやみ
   const r = roomRadius(S)
   const dg = ctx.createRadialGradient(CX, CY, r * 0.25, CX, CY, r)
   dg.addColorStop(0, 'rgba(4,7,18,0)'); dg.addColorStop(1, 'rgba(4,7,18,0.93)')
   ctx.fillStyle = dg; ctx.fillRect(0, 0, W, H)
-  // となりの ランプ（ひかりの つぶが とどくと あかるくなる）
-  {
-    const L = S.lamp, led2 = led
-    const col = led2 ? [190, 228, 255] : [255, 214, 120]
-    if (L > 0.02) {
-      const gg = ctx.createRadialGradient(LAMP.x, LAMP.y, 6, LAMP.x, LAMP.y, 28 + L * 70)
-      gg.addColorStop(0, `rgba(${col[0]},${col[1]},${col[2]},${0.2 + L * 0.7})`); gg.addColorStop(1, `rgba(${col[0]},${col[1]},${col[2]},0)`)
-      ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(LAMP.x, LAMP.y, 28 + L * 70, 0, 6.283); ctx.fill()
-    }
-    ctx.beginPath(); ctx.arc(LAMP.x, LAMP.y - 2, 22, 0, 6.283)
-    ctx.fillStyle = `rgb(${Math.round(60 + (col[0] - 60) * L)},${Math.round(66 + (col[1] - 66) * L)},${Math.round(90 + (col[2] - 90) * L)})`; ctx.fill()
-    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.stroke()
-    ctx.fillStyle = '#8a93b8'; ctx.beginPath(); ctx.roundRect(LAMP.x - 11, LAMP.y + 19, 22, 11, 3); ctx.fill()
-    ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillText('ランプ', LAMP.x, LAMP.y + 44)
-  }
+  drawLampCircuit(ctx, S, led, t)
   // ---- どうせん（でんち ⇄ チップ）----
   {
     const w = wirePath(led)
@@ -252,18 +339,11 @@ function drawScene(ctx, S, t) {
     const { x, y, w, h } = CHIP
     ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 18); ctx.clip()
     ctx.fillStyle = '#3a2c28'; ctx.fillRect(x, y, w, h)
-    const k = S.bulbLight
-    if (k > 0.02) { const og = ctx.createRadialGradient(JX, CY, 5, JX, CY, 110); og.addColorStop(0, `rgba(255,${Math.round(150 + 90 * k)},${Math.round(60 + 90 * k)},${0.15 + k * 0.7})`); og.addColorStop(1, 'rgba(255,150,60,0)'); ctx.fillStyle = og; ctx.fillRect(x, y, w, h) }
+    drawFilament(ctx, S, t)
     ctx.restore()
     ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 18); ctx.stroke()
     ctx.font = '700 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.85)'
     ctx.fillText('フィラメント（げんし）', JX, y - 6)
-    for (const a of S.atoms) {
-      const hot = a.heat
-      ctx.beginPath(); ctx.arc(JX, a.y, 11 + a.hit * 3, 0, 6.283)
-      ctx.fillStyle = `rgb(${Math.round(120 + 135 * hot)},${Math.round(110 + 80 * hot)},${Math.round(120 - 60 * hot)})`; ctx.fill()
-      ctx.lineWidth = 2; ctx.strokeStyle = '#1b2442'; ctx.stroke()
-    }
     for (const e of S.e) face(ctx, e.x, e.y + (e.wait ? Math.sin(t * 9 + e.ph) * 1.5 : 0), 9, e.wait)
   }
   // ひかりのつぶ
@@ -271,7 +351,7 @@ function drawScene(ctx, S, t) {
   ctx.globalAlpha = 1
   // ひとこと（かずは だしません）
   ctx.font = '800 15px sans-serif'; ctx.fillStyle = '#fff'; ctx.textAlign = 'left'
-  ctx.fillText(led ? 'あなに おちると ひかる！' : 'ぶつかると ねつが たまる！', 30, 158)
+  ctx.fillText(led ? 'あなに おちると ひかる！' : 'ぶつかると あつくなる！', 30, 158)
   // ゲージ（ねつ と ひかり）
   const bar = (yy, label, val, c1, c2) => {
     ctx.font = '800 13px sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.fillText(label, 24, yy + 12)
