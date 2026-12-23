@@ -83,8 +83,9 @@ function Adult({ go }) {
           <p className="dk-small" style={{ marginTop: 10 }}><T budoux text="個人情報《こじんじょうほう》は 集《あつ》めません。記録《きろく》は 保存《ほぞん》せず、ブラウザを 閉《と》じると きえます。" /></p>
         </article>
       </Scroll>
-      <nav className="nav nav-sticky safe-bottom" aria-label="おとなの方へページの操作" style={{ gridTemplateColumns: '1fr' }}>
-        <button className="btn btn-primary" type="button" onClick={() => go('title')}><T text="◀ 戻《もど》る" /></button>
+      <nav className="nav nav-sticky safe-bottom" aria-label="おとなの方へページの操作" style={{ gridTemplateColumns: '1fr 1fr' }}>
+        <button className="btn btn-secondary" type="button" onClick={() => go('title')}><T text="◀ 戻《もど》る" /></button>
+        <button className="btn btn-primary" type="button" onClick={() => go('menu')}><T text="すきな ところから" /></button>
       </nav>
     </Screen>
   );
