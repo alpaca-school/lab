@@ -65,4 +65,10 @@
 - 結果：`npm audit` は 0 件（それまで Critical 1・moderate 1。開発サーバー用の指摘で、公開ファイルには入っていなかった）。
 - 確認（Chrome headless のみ）：ビルド成功、lab_publish の静的チェック OK、漢字チェック OK、通しテスト（5ステージ）390×625 と 375×560 で errors: []・画面18 NG 0。
 - 未確認：iPhone／Android 実機。ビルド結果の index.html が Vite 8 で変わったため、実機では再確認が必要。
-- 公開（main）への反映は、PR とご承認のあと。
+- 公開（main）への反映：PR #65（head 65f89bb）→ CI 2件 success → sha 指定でマージ（merge commit a0feacb）→ pages build and deployment success。
+- 公開URLの中身確認：この環境から公開URLに接続できず、未確認（main 上の index.html は 205,929 バイトで手元のビルドと同サイズ）。マージ後の Lab common CSS / nav pause QA は確認時点で実行中、結果は未確認。
+
+## 2026-12-23 公開版の確認と記録
+- 佐渡山さんが公開版（ラボ一覧「開発中」）を実機で開いて遊び、「OK」との連絡（機種・遊んだ範囲・音・地図のアルパカ表示の個別確認の詳細は未聴取）。QA表では実機は「ユーザー報告のみ」と扱い、スクショ・機種の記録は未取得。
+- 現在の状態：main = a0feacb（PR #64 と #65 を反映）。一覧は Sheets「lab」44行目、状態「開発中」・visible TRUE・sort_order 380（変更なし）。
+- 未了：独立レビュー、Android 実機、音の確認、§34 採点、キャラ使用表への登録、歴史・文化タグ、BudouX 判断、第2版チェック表（SECOND_EDITION_CHECK.md）の最新化、Layer 1 の公開記録。
