@@ -4,6 +4,7 @@ import { sfx, initAudio, vib } from './sfx.js';
 import { MajiArt, Scene } from './Art.jsx';
 import { Shizu } from './Chars.jsx';
 import { T } from './ruby.jsx';
+import { PHOTO_STONE } from './photoStone.js';
 import { HomeIcon, MuteBtn } from './Screens.jsx';
 
 // ---- 論理座標（canvas 300x420） ----
@@ -163,6 +164,32 @@ function drawBody(x) {
   x.restore();
 }
 
+// 写真の石（ステージ1）：石のかたちで切りぬいて、写真をはめこむ
+function drawPhotoBody(x, img) {
+  x.save();
+  x.beginPath();
+  x.moveTo(55, 400);
+  x.lineTo(55, 52);
+  x.quadraticCurveTo(55, 24, 83, 24);
+  x.lineTo(217, 24);
+  x.quadraticCurveTo(245, 24, 245, 52);
+  x.lineTo(245, 400);
+  x.closePath();
+  x.clip();
+  x.drawImage(img, 55, 24, 190, 376);
+  x.restore();
+  x.beginPath();
+  x.moveTo(55, 400);
+  x.lineTo(55, 52);
+  x.quadraticCurveTo(55, 24, 83, 24);
+  x.lineTo(217, 24);
+  x.quadraticCurveTo(245, 24, 245, 52);
+  x.lineTo(245, 400);
+  x.lineWidth = 4;
+  x.strokeStyle = '#6a655a';
+  x.stroke();
+}
+
 function makeCells(seed, thr) {
   const r = rng(seed);
   const ph = [r() * 6, r() * 6, r() * 6];
@@ -268,7 +295,19 @@ export default function Stage({ index, stage, fixed, onDone, muted, onMute, onHo
     const [bodyC, bodyX] = mk(dpr);
     drawBody(bodyX);
     st.body = bodyC;
-    st.carvedAll = carved(dpr, CHARS, [0, 1, 2]);
+    // 写真のステージは、字が写真にもう彫ってあるので、絵の字は重ねない
+    st.carvedAll = stage.photo ? mk(dpr)[0] : carved(dpr, CHARS, [0, 1, 2]);
+    let photoAlive = true;
+    if (stage.photo) {
+      const img = new Image();
+      img.onload = () => {
+        if (!photoAlive) return;
+        bodyX.setTransform(dpr, 0, 0, dpr, 0, 0);
+        bodyX.clearRect(0, 0, W, H);
+        drawPhotoBody(bodyX, img);
+      };
+      img.src = PHOTO_STONE;
+    }
     const [inkC, inkX] = mk(dpr);
     const [tmpC, tmpX] = mk(dpr);
     const [scrC, scrX] = mk(dpr);
@@ -708,6 +747,7 @@ export default function Stage({ index, stage, fixed, onDone, muted, onMute, onHo
     };
     raf = requestAnimationFrame(draw);
     return () => {
+      photoAlive = false;
       cancelAnimationFrame(raf);
       clearTimeout(flashTimer.current);
     };
@@ -732,7 +772,7 @@ export default function Stage({ index, stage, fixed, onDone, muted, onMute, onHo
           <div className="hud-title">
             <T>{'石敢當《いしがんとう》'}</T> {nStone}/{total}
           </div>
-          <div className="hud-sub">{stage.name}</div>
+          <div className="hud-sub">{stage.nameRuby ? <T>{stage.nameRuby}</T> : stage.name}</div>
         </div>
         <div className="hud-dots">
           {STAGES.map((_, k) => (
