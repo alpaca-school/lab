@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { sfx, bgm } from './audio.js';
 import { K } from './ui.jsx';
 import { Reveal, Arrive, Hint, Cap, vib, useShake, Finger, StageTitle } from './common.jsx';
-import { createAway } from './away3d.js';
+import { createAway, HONSHU, HOKKAIDO, KYUSHU, SHIKOKU, ASIA, CUT_LAT, CUT_LON0, CUT_LON1 } from './away3d.js';
 import { createWorld, NC, U, TARGET, D, HW } from './world3d.js';
 
 const BigBtn = ({ children, onClick }) => <div className="hud"><button className="gbtn" style={{ minWidth: '64%', fontSize: '6cqw', padding: '3.4cqw 4cqw' }} onClick={onClick}>{children}</button></div>;
@@ -27,6 +27,26 @@ function Stage3D({ stage, onWorld, onTap, onSkip, away }) {
   );
 }
 
+
+// 右上の小さな地図：いま どこの だんめん（よこから 見た絵）を 見ているか
+const mapPath = (ll) => ll.map((p, i) => (i ? 'L' : 'M') + ((p[0] - 127) * 4.2).toFixed(1) + ' ' + ((48 - p[1]) * 5.4).toFixed(1)).join(' ') + 'Z';
+function MiniMap({ onlyLine }) {
+  const x0 = (CUT_LON0 - 127) * 4.2, x1 = (CUT_LON1 - 127) * 4.2, y = (48 - CUT_LAT) * 5.4;
+  return (
+    <div style={{ position: 'absolute', right: '2.5cqw', bottom: '27cqw', width: '27cqw', background: 'rgba(255,255,255,.88)', borderRadius: '2.5cqw', padding: '1cqw', boxShadow: '0 1px 6px rgba(0,0,0,.25)', pointerEvents: 'none', zIndex: 5 }}>
+      <svg viewBox="0 0 76 86" style={{ width: '100%', display: 'block' }}>
+        <rect width="76" height="86" rx="3" fill="#7cc3ee" />
+        <path d={mapPath(ASIA.filter((p) => p[0] >= 127 && p[1] <= 48).concat([[127, 34], [127, 48]]))} fill="#9bc58a" />
+        {[HONSHU, HOKKAIDO, KYUSHU, SHIKOKU].map((a, i) => <path key={i} d={mapPath(a)} fill="#5aa860" stroke="#2f7040" strokeWidth=".5" />)}
+        <line x1={x0} x2={x1} y1={y} y2={y} stroke="#ff2a1a" strokeWidth="1.8" />
+        <text x={x0 - 1} y={y - 2.2} fontSize="5.2" fontWeight="900" fill="#c8281a" textAnchor="start">にし</text>
+        <text x={x1 + 1} y={y - 2.2} fontSize="5.2" fontWeight="900" fill="#c8281a" textAnchor="end">ひがし</text>
+      </svg>
+      <div style={{ fontSize: '2.9cqw', fontWeight: 900, textAlign: 'center', color: '#c8281a', lineHeight: 1.25 }}>赤い線を<br />よこから 見ているよ</div>
+    </div>
+  );
+}
+
 export function Pull3({ onDone }) {
   const [n, setN] = useState(0); const [sk, shake] = useShake(); const w = useRef(null); const done = useRef(false);
   const tap = () => {
@@ -38,8 +58,10 @@ export function Pull3({ onDone }) {
   return (
     <div className={'gscreen ' + sk}>
       <Stage3D stage="pull" onWorld={x => { w.current = x; }} onSkip={onDone} />
+      <div className="whiteout" />
       <StageTitle n="2" text="ひっぱれ！" />
-      <Hint s={n >= 5 ? '大《おお》きく われた！ 日本列島《にほんれっとう》の まん中《なか》が さけたよ！' : 'さっきの われめを よこから 見《み》てみよう。ボタンを タップ！ もっと ひっぱると まん中《なか》が われるよ'} />
+      <MiniMap />
+      <Hint s={n >= 5 ? '大《おお》きく われた！ 日本列島《にほんれっとう》の まん中《なか》が さけたよ！' : '右上《みぎうえ》の ちずの 赤《あか》い 線《せん》で 地面《じめん》を 切《き》って、よこから 見《み》ているよ。ボタンを タップ！ ひっぱってみよう'} />
       <div className="prog"><i style={{ width: (n / 5 * 100) + '%' }} /></div>
       {n === 0 && <Finger x={180} y={575} />}
       <BigBtn onClick={tap}>ぐーっ！ ⬅➡</BigBtn>
@@ -60,6 +82,7 @@ export function SeaIn3({ onDone }) {
     <div className={'gscreen ' + sk}>
       <Stage3D stage="sea" onWorld={x => { w.current = x; }} onSkip={onDone} />
       <StageTitle n="3" text="うみが ひろがる！" />
+      <MiniMap />
       <Hint s={n >= 5 ? '日本海《にほんかい》が できた！ われめに 海《うみ》が 入《はい》ったよ' : 'ボタンを タップ！ われめに 海《うみ》が 入《はい》って 日本海《にほんかい》に なるよ'} />
       <div className="prog"><i style={{ width: (n / 5 * 100) + '%' }} /></div>
       {n === 0 && <Finger x={180} y={575} />}
@@ -102,6 +125,7 @@ export function Fill3({ onDone }) {
       <div className="gauge"><div className="gl">うみ</div><div className="gtrack"><i style={{ height: (depth * 100) + '%' }} /></div><div className="gl">ふかさ</div></div>
       {!tapped && <Finger x={180} y={380} />}
       <StageTitle n="4" text="うめろ！" />
+      <MiniMap />
       <Hint s={done ? 'うみが どんどん あさく なっていく…！' : tool === 'sand' ? 'みぞを タップ！ 川《かわ》から 土砂《どしゃ》が はこばれて つもるよ' : 'みぞを タップ！ 火山《かざん》の ふんかで 火山灰《かざんばい》が つもるよ'} />
       <div className="prog"><i style={{ width: (prog * 100) + '%' }} /></div>
       <div className="hud">
@@ -127,6 +151,7 @@ export function Push3({ onDone }) {
     <div className={'gscreen ' + sk}>
       <Stage3D stage="push" onWorld={x => { w.current = x; }} onSkip={onDone} />
       <StageTitle n="5" text="おしあげろ！" />
+      <MiniMap />
       <Hint s={n >= 6 ? '山《やま》と 盆地《ぼんち》が できた！ まん中《なか》の 大《おお》きな 地帯《ちたい》が フォッサマグナ！' : n >= 3 ? 'いいね！ もっと ぐっと おしあげよう！' : 'ボタンを タップ！ 東西《とうざい》から ぐーっと おして、地層《ちそう》を もりあげよう'} />
       <div className="prog"><i style={{ width: (n / 6 * 100) + '%' }} /></div>
       {n === 0 && <Finger x={180} y={590} />}
@@ -138,24 +163,23 @@ export function Push3({ onDone }) {
 }
 
 export function Away3({ onDone }) {
-  const [n, setN] = useState(0); const [fade, setFade] = useState(false); const [sk, shake] = useShake(); const w = useRef(null); const done = useRef(false);
+  const [n, setN] = useState(0); const [cut, setCut] = useState(false); const veil = useRef(null); const [sk, shake] = useShake(); const w = useRef(null); const done = useRef(false);
   const tap = () => {
     if (done.current || !w.current) return;
-    const v = n + 1; setN(v); sfx.rumble(); vib(35); shake();
-    if (v <= 3) w.current.setProgress(v / 3); else w.current.setRift((v - 3) / 3);
-    if (v >= 6) { done.current = true; sfx.big(); setTimeout(() => sfx.cheer(), 500); setTimeout(() => { setFade(true); w.current.dive(() => onDone()); }, 1800); }
+    const v = n + 1; setN(v); sfx.rumble(); vib(35); shake(); w.current.setProgress(v / 6);
+    if (v >= 6) { done.current = true; sfx.big(); setTimeout(() => sfx.cheer(), 500); setTimeout(() => { w.current.showCut(); setCut(true); sfx.good(); }, 1400); setTimeout(() => { w.current.dive(() => onDone(), (p) => { if (veil.current) veil.current.style.opacity = String(Math.max(0, Math.min(1, (p - 0.72) / 0.26))); }); }, 4200); }
   };
-  const hint = n >= 6 ? 'パカン！ われめに ぐーっと ちかづくよ…' : n >= 3 ? 'つぎは 東西《とうざい》に ひっぱるよ！ まん中《なか》が われるよ' : n >= 1 ? '観音開《かんのんびら》きみたいに ひらきながら はなれていく…！' : 'ボタンを タップ！ 大陸《たいりく》から 日本《にほん》が 左上《ひだりうえ》から 右下《みぎした》へ はなれるよ';
+  const hint = cut ? '赤《あか》い 線《せん》で 地面《じめん》を スパッと 切《き》って、南《みなみ》から よこ向《む》きに 見《み》てみるよ！ 左《ひだり》が 西《にし》、右《みぎ》が 東《ひがし》' : n >= 6 ? 'ひらききった！ 2まいの 扉《とびら》の あいだの すきまが フォッサマグナの もとだよ。ぐーっと ちかづくよ…' : n >= 3 ? 'まん中《なか》に すきまが できて、日本海《にほんかい》に 海《うみ》が 入《はい》るよ' : n >= 1 ? '西日本《にしにほん》は 時計《とけい》まわり、東日本《ひがしにほん》は 反時計《はんとけい》まわりに まわって ひらくよ' : 'ボタンを タップ！ 日本《にほん》は 大陸《たいりく》に そって ならんでいたよ。観音開《かんのんびら》きみたいに ひらいていくよ';
   return (
     <div className={'gscreen ' + sk}>
       <Stage3D away stage="away" onWorld={x => { w.current = x; }} onSkip={onDone} />
-      <StageTitle n="1" text="はなれろ！" />
+      <StageTitle n="1" text="ひらけ！" />
       <Hint s={hint} />
       <div className="prog"><i style={{ width: (n / 6 * 100) + '%' }} /></div>
       {n === 0 && <Finger x={180} y={575} />}
-      <BigBtn onClick={tap}>{n < 3 ? 'ぐーっ！ ↘' : 'パカッ！ ↔'}</BigBtn>
+      <BigBtn onClick={tap}>ひらく！ ↻↺</BigBtn>
       <Cap />
-      <div style={{ position: 'absolute', inset: 0, background: '#fff', opacity: fade ? 1 : 0, transition: 'opacity 1.1s ease-in 1.5s', pointerEvents: 'none' }} />
+      <div ref={veil} style={{ position: 'absolute', inset: 0, background: '#fff', opacity: 0, pointerEvents: 'none' }} />
     </div>
   );
 }

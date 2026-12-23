@@ -177,3 +177,6 @@ rt{font-size:.5em;font-weight:700}
 .pring{animation:prg 1s ease-out infinite;transform-box:fill-box;transform-origin:center}
 .flood{position:absolute;inset:0;z-index:28;pointer-events:none;background:linear-gradient(rgba(70,170,230,.35),rgba(20,100,180,.8));animation:fld 4.2s forwards}
 @keyframes fld{0%{transform:translateY(100%)}22%{transform:translateY(0)}78%{transform:translateY(0);opacity:1}100%{transform:translateY(0);opacity:0}}
+
+@keyframes whiteOut{from{opacity:1}to{opacity:0}}
+.whiteout{position:absolute;inset:0;background:#fff;pointer-events:none;animation:whiteOut 1.2s ease-out forwards;z-index:30}
