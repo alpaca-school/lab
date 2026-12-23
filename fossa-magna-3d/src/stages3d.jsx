@@ -39,7 +39,7 @@ export function Pull3({ onDone }) {
     <div className={'gscreen ' + sk}>
       <Stage3D stage="pull" onWorld={x => { w.current = x; }} onSkip={onDone} />
       <StageTitle n="2" text="ひっぱれ！" />
-      <Hint s={n >= 5 ? '大《おお》きく われた！ 日本列島《にほんれっとう》の まん中《なか》が さけたよ！' : 'ボタンを タップ！ 日本列島《にほんれっとう》を 東西《とうざい》に ひっぱると まん中《なか》が われるよ'} />
+      <Hint s={n >= 5 ? '大《おお》きく われた！ 日本列島《にほんれっとう》の まん中《なか》が さけたよ！' : 'さっきの われめを よこから 見《み》てみよう。ボタンを タップ！ もっと ひっぱると まん中《なか》が われるよ'} />
       <div className="prog"><i style={{ width: (n / 5 * 100) + '%' }} /></div>
       {n === 0 && <Finger x={180} y={575} />}
       <BigBtn onClick={tap}>ぐーっ！ ⬅➡</BigBtn>
@@ -138,14 +138,14 @@ export function Push3({ onDone }) {
 }
 
 export function Away3({ onDone }) {
-  const [n, setN] = useState(0); const [sk, shake] = useShake(); const w = useRef(null); const done = useRef(false);
+  const [n, setN] = useState(0); const [fade, setFade] = useState(false); const [sk, shake] = useShake(); const w = useRef(null); const done = useRef(false);
   const tap = () => {
     if (done.current || !w.current) return;
     const v = n + 1; setN(v); sfx.rumble(); vib(35); shake();
-    if (v <= 3) w.current.setDrift(v / 3); else w.current.setOpen((v - 3) / 3);
-    if (v >= 6) { done.current = true; sfx.good(); setTimeout(() => sfx.cheer(), 400); setTimeout(onDone, 3200); }
+    if (v <= 3) w.current.setProgress(v / 3); else w.current.setRift((v - 3) / 3);
+    if (v >= 6) { done.current = true; sfx.big(); setTimeout(() => sfx.cheer(), 500); setTimeout(() => { setFade(true); w.current.dive(() => onDone()); }, 1800); }
   };
-  const hint = n >= 6 ? 'パカン！ 日本列島《にほんれっとう》の まん中《なか》が われた！' : n >= 3 ? 'つぎは まん中《なか》が 観音開《かんのんびら》きに われるよ！ タップ！' : n >= 1 ? '大陸《たいりく》から 日本《にほん》が はなれていく…！' : 'ボタンを タップ！ 大陸《たいりく》から 日本《にほん》が 左上《ひだりうえ》から 右下《みぎした》へ はなれるよ';
+  const hint = n >= 6 ? 'パカン！ われめに ぐーっと ちかづくよ…' : n >= 3 ? 'つぎは 東西《とうざい》に ひっぱるよ！ まん中《なか》が われるよ' : n >= 1 ? '観音開《かんのんびら》きみたいに ひらきながら はなれていく…！' : 'ボタンを タップ！ 大陸《たいりく》から 日本《にほん》が 左上《ひだりうえ》から 右下《みぎした》へ はなれるよ';
   return (
     <div className={'gscreen ' + sk}>
       <Stage3D away stage="away" onWorld={x => { w.current = x; }} onSkip={onDone} />
@@ -155,6 +155,7 @@ export function Away3({ onDone }) {
       {n === 0 && <Finger x={180} y={575} />}
       <BigBtn onClick={tap}>{n < 3 ? 'ぐーっ！ ↘' : 'パカッ！ ↔'}</BigBtn>
       <Cap />
+      <div style={{ position: 'absolute', inset: 0, background: '#fff', opacity: fade ? 1 : 0, transition: 'opacity 1.1s ease-in 1.5s', pointerEvents: 'none' }} />
     </div>
   );
 }

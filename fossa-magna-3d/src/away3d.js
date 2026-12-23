@@ -13,7 +13,8 @@ const SAKHALIN = [[142.0,46.0],[142.7,47.0],[143.5,49.0],[143.2,52.0],[142.2,53.
 const CUT = [[137.86, 37.04], [138.38, 34.97]];     // 糸魚川—静岡 構造線（あらい線）
 const HINGE_LL = [138.4, 34.9];
 
-const side = (p) => { const [a, b] = CUT; return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]); }; // <0: 東, >0: 西（あとで確認）
+
+const side = (p) => { const [a, b] = CUT; return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]); };
 function clip(poly, keepPositive) {
   const out = [], n = poly.length;
   for (let i = 0; i < n; i++) {
@@ -23,113 +24,105 @@ function clip(poly, keepPositive) {
   }
   return out;
 }
-const orient = (pts) => { let s = 0; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; s += a[0] * b[1] - b[0] * a[1]; } return s; };
-function inset(pts, d) {                              // 海岸線をすこし内がわへ（段々の山すそ用）
-  const sgn = orient(pts) > 0 ? 1 : -1, n = pts.length, out = [];
-  for (let i = 0; i < n; i++) {
-    const a = pts[(i + n - 1) % n], b = pts[i], c = pts[(i + 1) % n];
-    const n1 = [-(b[1] - a[1]), b[0] - a[0]], n2 = [-(c[1] - b[1]), c[0] - b[0]];
-    const l1 = Math.hypot(...n1) || 1, l2 = Math.hypot(...n2) || 1;
-    let nx = n1[0] / l1 + n2[0] / l2, ny = n1[1] / l1 + n2[1] / l2; const l = Math.hypot(nx, ny) || 1;
-    out.push([b[0] + sgn * nx / l * d, b[1] + sgn * ny / l * d]);
-  }
-  return out;
-}
-const toShape = (pts) => new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1])));
-function slab(pts, y0, h, topColor, sideColor = '#8a6a3c') {
-  const g = new THREE.ExtrudeGeometry(toShape(pts), { depth: h, bevelEnabled: false });
-  const m = new THREE.Mesh(g, [new THREE.MeshLambertMaterial({ color: topColor }), new THREE.MeshLambertMaterial({ color: sideColor })]);
-  m.rotation.x = -Math.PI / 2; m.position.y = y0; return m;
-}
-// 陸地：うき（あさい海）→ 低地 → 台地 → 山 と段々にかさねる
-function land(ll, origin, cols) {
+// ---- 地形づくり：海岸線からの距離で山と谷をつくり、高さで色をぬる ----
+const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+const vnoise = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf); return hash(xi, yi) * (1 - u) * (1 - v) + hash(xi + 1, yi) * u * (1 - v) + hash(xi, yi + 1) * (1 - u) * v + hash(xi + 1, yi + 1) * u * v; };
+const fbm = (x, y) => vnoise(x * 1.3, y * 1.3) * .5 + vnoise(x * 2.9 + 7, y * 2.9) * .3 + vnoise(x * 6.5, y * 6.5 + 3) * .2;
+const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const STOPS = [[-0.6, '#1d4f7a'], [-0.2, '#3b8cb5'], [-0.04, '#8fd3e0'], [0.03, '#e3d9a0'], [0.12, '#7cb85c'], [0.45, '#4f964a'], [0.8, '#7b7a4a'], [1.1, '#8c7b66'], [1.4, '#f2f2f2']].map(([h, c]) => [h, new THREE.Color(c)]);
+const colorAt = (h, out) => { if (h <= STOPS[0][0]) return out.copy(STOPS[0][1]); for (let i = 1; i < STOPS.length; i++) if (h <= STOPS[i][0]) { const a = STOPS[i - 1], b = STOPS[i]; return out.copy(a[1]).lerp(b[1], (h - a[0]) / (b[0] - a[0])); } return out.copy(STOPS[STOPS.length - 1][1]); };
+function terrain(ll, origin, res, mount = 1) {
   const pts = ll.map(p => { const q = P(p[0], p[1]); return [q[0] - origin[0], q[1] - origin[1]]; });
-  const g = new THREE.Group();
-  g.add(slab(inset(pts, -0.22), -0.04, 0.05, '#7fd9e6', '#7fd9e6'));
-  g.add(slab(pts, 0, 0.5, cols[0]));
-  g.add(slab(inset(pts, 0.16), 0.5, 0.18, cols[1]));
-  g.add(slab(inset(pts, 0.34), 0.68, 0.18, cols[2]));
-  return g;
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; pts.forEach(p => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
+  const pad = 3.2; x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
+  const W = Math.ceil((x1 - x0) / res) + 1, H = Math.ceil((y1 - y0) / res) + 1;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d'); cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H); cx.fillStyle = '#fff'; cx.beginPath();
+  pts.forEach((p, i) => { const X = (p[0] - x0) / res, Y = (y1 - p[1]) / res; i ? cx.lineTo(X, Y) : cx.moveTo(X, Y); }); cx.closePath(); cx.fill();
+  const im = cx.getImageData(0, 0, W, H).data; const inside = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) inside[i] = im[i * 4] > 127 ? 1 : 0;
+  const dist = (target) => { const d = new Float32Array(W * H).fill(1e6); for (let i = 0; i < W * H; i++) if (inside[i] === target) d[i] = 0; const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 1e6 : d[y * W + x];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; d[i] = Math.min(d[i], at(x - 1, y) + 1, at(x, y - 1) + 1, at(x - 1, y - 1) + 1.414, at(x + 1, y - 1) + 1.414); }
+    for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) { const i = y * W + x; d[i] = Math.min(d[i], at(x + 1, y) + 1, at(x, y + 1) + 1, at(x + 1, y + 1) + 1.414, at(x - 1, y + 1) + 1.414); } return d; };
+  const dOut = dist(1), dIn = dist(0);                 // dOut: 陸までのきょり（海がわ）、dIn: 海までのきょり（陸がわ）
+  const pos = new Float32Array(W * H * 3), col = new Float32Array(W * H * 3), c = new THREE.Color();
+  let HT = new Float32Array(W * H);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const k = j * W + i, x = x0 + i * res, y = y1 - j * res; let h;
+    if (inside[k]) { const d = dIn[k] * res, n = fbm(x + origin[0], y + origin[1]); h = 0.06 + mount * (0.95 * Math.pow(sstep(0, 1.9, d), 1.15) * (0.3 + 1.0 * n) + 0.05 * n); }
+    else { const d = dOut[k] * res; h = -0.05 - 1.3 * sstep(0, 2.2, d); }
+    HT[k] = h;
+  }
+  for (let pass = 0; pass < 3; pass++) { const B = new Float32Array(W * H); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { let sum = 0, n = 0; for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const ii = i + di, jj = j + dj; if (ii >= 0 && jj >= 0 && ii < W && jj < H) { sum += HT[jj * W + ii]; n++; } } B[j * W + i] = sum / n; } HT = B; }
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const k = j * W + i, x = x0 + i * res, y = y1 - j * res, h = HT[k]; pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = -y; colorAt(h + (fbm(x * 3, y * 3) - .5) * .05, c); col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b; }
+  const idx = new Uint32Array((W - 1) * (H - 1) * 6); let q = 0; for (let j = 0; j < H - 1; j++) for (let i = 0; i < W - 1; i++) { const a = j * W + i, b = a + 1, d = a + W, e = d + 1; idx[q++] = a; idx[q++] = d; idx[q++] = b; idx[q++] = b; idx[q++] = d; idx[q++] = e; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeVertexNormals();
+  return new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }));
 }
 const arrowMesh = (color = '#e0452b') => {
   const s = new THREE.Shape([[0, -.3], [1.4, -.3], [1.4, -.75], [2.4, 0], [1.4, .75], [1.4, .3], [0, .3]].map(p => new THREE.Vector2(p[0], p[1])));
   const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: .3, bevelEnabled: false }), new THREE.MeshLambertMaterial({ color }));
   m.rotation.x = -Math.PI / 2; const g = new THREE.Group(); g.add(m); return g;
 };
+const NE_PIV = [141.4, 43.9], SW_PIV = [130.6, 33.4];          // 観音開きのちょうつがい（東の北はし／西の南西はし）
+const ALPHA = 0.34, BETA = 0.26, START = [-3.1, 2.5], RIFT = 1.5;
 
 export function createAway(container) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   const el = renderer.domElement; el.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; container.appendChild(el);
-  const scene = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(38, 9 / 16, 1, 200);
-  scene.add(new THREE.AmbientLight('#fff', 0.95)); const dl = new THREE.DirectionalLight('#fff', 1.15); dl.position.set(-8, 16, 10); scene.add(dl);
+  const scene = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(38, 9 / 16, 0.5, 250);
+  scene.add(new THREE.AmbientLight('#fff', 0.62)); const dl = new THREE.DirectionalLight('#fff', 1.25); dl.position.set(-14, 18, 10); scene.add(dl);
   const resize = () => { const w = container.clientWidth || 360, h = container.clientHeight || 640; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
   resize(); const ro = new ResizeObserver(resize); ro.observe(container);
-  // 海（ゆっくりゆれる）
-  const seaG = new THREE.PlaneGeometry(160, 160, 64, 64); seaG.rotateX(-Math.PI / 2);
-  const sea = new THREE.Mesh(seaG, new THREE.MeshLambertMaterial({ color: '#2f8fcf' })); sea.position.y = -0.1; scene.add(sea);
+  // 海（半とうめい。あさい所は下の地形の色がすけて明るく見える）
+  const seaG = new THREE.PlaneGeometry(200, 200, 64, 64); seaG.rotateX(-Math.PI / 2);
+  const sea = new THREE.Mesh(seaG, new THREE.MeshLambertMaterial({ color: '#1b7fc4', transparent: true, opacity: 0.8, depthWrite: false })); sea.position.y = 0.0; sea.renderOrder = 2; scene.add(sea);
+  const deep = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#14527f' })); deep.position.y = -0.7; scene.add(deep);
   const base = seaG.attributes.position.array.slice();
-  const root = new THREE.Group(); root.rotation.y = 0; scene.add(root);     // 日本列島が縦長に見えるよう、地図を少しかたむける
-  // 大陸（アジア＋サハリン）
-  const cont = new THREE.Group(); root.add(cont);
-  cont.add(land(ASIA, [0, 0], ['#79b86a', '#6aa85d', '#5a9a50']));
-  cont.add(land(SAKHALIN, [0, 0], ['#79b86a', '#6aa85d', '#5a9a50']));
-  // 日本列島：東（東北・関東・北海道）と西（中部の西・近畿・中国・四国・九州）
+  const root = new THREE.Group(); scene.add(root);
+  const cont = new THREE.Group(); root.add(cont); cont.add(terrain(ASIA, [0, 0], 0.17, 0.9)); cont.add(terrain(SAKHALIN, [0, 0], 0.1, 0.9));
   const japan = new THREE.Group(); root.add(japan);
-  const hg = P(...HINGE_LL);
-  const east = new THREE.Group(), west = new THREE.Group();
-  [east, west].forEach(g => { g.position.set(hg[0], 0, -hg[1]); japan.add(g); });
-  const eastLL = clip(HONSHU, side(HONSHU[0]) < 0 ? true : false); // 後で向きを決めるため仮
-  const sA = HONSHU.filter(p => side(p) > 0).length, sB = HONSHU.filter(p => side(p) < 0).length;
-  // 中央のさかい線より「東」（経度の大きいほう）を選ぶ
-  const pickEast = side([145, 40]) > 0;
-  const eastPoly = clip(HONSHU, pickEast), westPoly = clip(HONSHU, !pickEast);
-  const toLocal = (ll) => ll;                                           // 経緯度のまま渡して land() 側で原点を引く
-  east.add(land(eastPoly, hg, ['#58b268', '#4aa05d', '#3d8e50']));
-  east.add(land(HOKKAIDO, hg, ['#58b268', '#4aa05d', '#3d8e50']));
-  west.add(land(westPoly, hg, ['#58b268', '#4aa05d', '#3d8e50']));
-  west.add(land(KYUSHU, hg, ['#58b268', '#4aa05d', '#3d8e50']));
-  west.add(land(SHIKOKU, hg, ['#58b268', '#4aa05d', '#3d8e50']));
-  // land() の座標は P() で変換済み＋原点引き。ひとつの箱のなかで整合させる
-  const START = [-4.2 * KX, 2.7];                                        // 大陸にぴったりくっついていた位置（北西）
-  // 矢印とラベル
-  const arrows = new THREE.Group(); scene.add(arrows);
-  const aD = arrowMesh(); root.add(aD);
-  const aE = arrowMesh(), aW = arrowMesh(); aE.visible = aW.visible = false; root.add(aE, aW);
+  const pe = P(...NE_PIV), pw = P(...SW_PIV);
+  const east = new THREE.Group(), west = new THREE.Group(); east.position.set(pe[0], 0, -pe[1]); west.position.set(pw[0], 0, -pw[1]); japan.add(east, west);
+  const pickEast = side([145, 40]) > 0; const eastPoly = clip(HONSHU, pickEast), westPoly = clip(HONSHU, !pickEast);
+  east.add(terrain(eastPoly, pe, 0.075)); east.add(terrain(HOKKAIDO, pe, 0.075));
+  west.add(terrain(westPoly, pw, 0.075)); west.add(terrain(KYUSHU, pw, 0.075)); west.add(terrain(SHIKOKU, pw, 0.075));
+  const aD = arrowMesh(); root.add(aD); const aE = arrowMesh(), aW = arrowMesh(); aE.visible = aW.visible = false; root.add(aE, aW);
   const mkL = (t, o, w = 4.8, s = 58) => { const l = label(t, Object.assign({ color: '#fff', stroke: '#1d5f8f', w, h: .95, size: s }, o)); scene.add(l); return l; };
   const L1 = mkL('アジア たいりく', { stroke: '#2f6b3a' }); const L2 = mkL('にほんれっとう', { stroke: '#2f6b3a' });
   const L3 = mkL('にほんかい', {}, 4, 60); L3.visible = false; const L4 = mkL('たいへいよう', {}, 4.2, 60); const L5 = mkL('われめ', { color: '#e0452b', stroke: '#fff' }, 3.2, 64); L5.visible = false;
   const foam = []; const fg = new THREE.SphereGeometry(.12, 6, 5);
-  const state = { drift: 0, driftT: 0, open: 0, openT: 0, t: 0 };
+  const st = { p: 0, pT: 0, r: 0, rT: 0, t: 0, dive: -1 };
+  const w3 = (lon, lat, y = 0) => { const q = P(lon, lat); return new THREE.Vector3(q[0], y, -q[1]); };
   const api = {
-    setDrift(f) { state.driftT = f; L3.visible = f > 0.3; },
-    setOpen(f) { state.openT = f; if (f > 0) L5.visible = true; },
+    setProgress(f) { st.pT = f; L3.visible = f > 0.3; },
+    setRift(f) { st.rT = f; if (f > 0) L5.visible = true; },
+    dive(cb) { st.dive = 0; st.cb = cb; },
     dispose() { cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose(); el.remove(); },
   };
-  const w3 = (lon, lat, y = 0) => { const q = P(lon, lat); const v = new THREE.Vector3(q[0], y, -q[1]); return v; };
+  const ease = (t) => t * t * (3 - 2 * t);
   let raf, last = performance.now();
   const loop = (now) => {
-    const dt = Math.min(.05, (now - last) / 1000); last = now; state.t += dt; const k = 1 - Math.pow(.004, dt);
-    state.drift += (state.driftT - state.drift) * k; state.open += (state.openT - state.open) * k;
-    const rem = 1 - state.drift; japan.position.set(START[0] * rem, 0, -START[1] * rem);
-    east.rotation.y = -0.45 * state.open; west.rotation.y = 0.5 * state.open;
-    // 海のなみ
-    const pa = seaG.attributes.position; for (let i = 0; i < pa.count; i++) { const x = base[i * 3], z = base[i * 3 + 2]; pa.array[i * 3 + 1] = Math.sin(x * .5 + state.t * 1.3) * .06 + Math.cos(z * .45 + state.t) * .05; } pa.needsUpdate = true;
-    // 矢印（ゆれる）
-    const bob = Math.sin(state.t * 4) * .25;
-    const jc = w3(139.2, 38.6); aD.position.set(jc.x + japan.position.x + 4.6 + bob, 1.2, jc.z + japan.position.z - 0.2 + bob); aD.rotation.y = -0.785; aD.visible = state.drift < 0.98;
-    const he = w3(HINGE_LL[0], HINGE_LL[1]); const ee = w3(141.2, 41.8), ww = w3(131.3, 34.3);
-    aE.visible = aW.visible = state.openT > 0 && state.open < 0.97;
-    aE.position.set(ee.x + 0.6 + bob, 1.2, ee.z - 0.2); aE.rotation.y = 0.785; aW.position.set(ww.x + 1.4 - bob, 1.2, ww.z + 2.6); aW.rotation.y = -2.58;
-    // ラベルは画面（あたらしい向き）に合わせて置く
-    const place = (spr, v, dx = 0, dz = 0) => { const p = v.clone(); root.localToWorld(p); spr.position.set(p.x + dx, 1.8, p.z + dz); };
-    place(L1, w3(131.5, 47.2)); place(L2, new THREE.Vector3(w3(139.2, 38.2).x + japan.position.x, 0, w3(139.2, 38.2).z + japan.position.z), 1.8, 0);
-    place(L3, w3(133.5, 40.0), 0, 0); place(L4, w3(143.8, 34.6), 0, 0);
-    const lp = he.clone().add(new THREE.Vector3(japan.position.x - .6, 0, japan.position.z - 4.6)); root.localToWorld(lp); L5.position.set(lp.x, 2, lp.z);
-    // あわ（われめの下）
-    if (state.open > 0.05 && state.open < 0.97 && Math.random() < .5) { const m = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: '#fff', transparent: true })); const p = he.clone().add(new THREE.Vector3(japan.position.x + (Math.random() - .5) * 1.2, .8, japan.position.z - Math.random() * 4)); root.localToWorld(p); m.position.copy(p); scene.add(m); foam.push({ m, life: 1 }); }
+    const dt = Math.min(.05, (now - last) / 1000); last = now; st.t += dt; const k = 1 - Math.pow(.006, dt);
+    st.p += (st.pT - st.p) * k; st.r += (st.rT - st.r) * k;
+    const rem = 1 - ease(st.p);
+    japan.position.set(START[0] * rem, 0, -START[1] * rem);
+    east.rotation.y = -ALPHA * rem; west.rotation.y = BETA * rem;
+    east.position.set(pe[0] + RIFT * st.r, 0, -pe[1] - 0.12 * st.r); west.position.set(pw[0] - RIFT * st.r, 0, -pw[1] + 0.12 * st.r);
+    const pa = seaG.attributes.position; for (let i = 0; i < pa.count; i++) { const x = base[i * 3], z = base[i * 3 + 2]; pa.array[i * 3 + 1] = Math.sin(x * .6 + st.t * 1.3) * .035 + Math.cos(z * .5 + st.t) * .03; } pa.needsUpdate = true;
+    const bob = Math.sin(st.t * 4) * .25, jx = japan.position.x, jz = japan.position.z;
+    const jc = w3(143.6, 38.2); aD.position.set(jc.x + jx + bob, 1.6, jc.z + jz + bob); aD.rotation.y = -0.785; aD.visible = st.p < 0.97 && st.dive < 0;
+    aE.visible = aW.visible = st.r > 0.02 && st.r < 0.98 && st.dive < 0;
+    const ee = w3(139.6, 37.0), ww = w3(137.2, 36.6); aE.position.set(ee.x + 0.2 + bob, 1.6, ee.z); aE.rotation.y = 0; aW.position.set(ww.x - 0.2 - bob, 1.6, ww.z); aW.rotation.y = Math.PI;
+    const place = (spr, v) => spr.position.set(v.x, 2.2, v.z);
+    place(L1, w3(131.5, 47.8)); place(L2, new THREE.Vector3(w3(139.0, 39.0).x + jx, 0, w3(139.0, 39.0).z + jz)); place(L3, w3(133.5, 40.4)); place(L4, w3(144.0, 33.6));
+    const lp = w3(138.1, 38.1); L5.position.set(lp.x + jx, 2.4, lp.z + jz);
+    if (st.r > 0.05 && st.r < 0.97 && st.dive < 0 && Math.random() < .5) { const m = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: '#fff', transparent: true })); const c0 = w3(138.2, 36.0); m.position.set(c0.x + jx + (Math.random() - .5) * 1.2, .3, c0.z + jz - Math.random() * 3.2); scene.add(m); foam.push({ m, life: 1 }); }
     for (let i = foam.length - 1; i >= 0; i--) { const f = foam[i]; f.life -= dt; f.m.position.y += dt * .8; f.m.material.opacity = Math.max(0, f.life); if (f.life <= 0) { scene.remove(f.m); f.m.material.dispose(); foam.splice(i, 1); } }
-    cam.position.set(1.3 + Math.sin(state.t * .3) * .4, 46, 10); cam.lookAt(1.3, 0, -0.2);
+    // カメラ：ふだんは上空から。さいごは「われめ」へ近づいて、つぎの断面の場面へつなぐ
+    const sx = 1.3 - 3.2 * (1 - ease(st.p)); const top = new THREE.Vector3(sx + Math.sin(st.t * .3) * .4, 46, 10), topL = new THREE.Vector3(sx, 0, -0.2);
+    const c0 = w3(138.1, 36.4), tgt = new THREE.Vector3(c0.x, 0.4, c0.z), near = new THREE.Vector3(c0.x, 7.5, c0.z + 8.5);
+    if (st.dive >= 0) { st.dive = Math.min(1, st.dive + dt / 2.6); const e = ease(st.dive); cam.position.lerpVectors(top, near, e); cam.lookAt(topL.clone().lerp(tgt, e)); if (st.dive >= 1 && st.cb) { const f = st.cb; st.cb = null; f(); } }
+    else { cam.position.copy(top); cam.lookAt(topL); }
     renderer.render(scene, cam); raf = requestAnimationFrame(loop);
   };
   raf = requestAnimationFrame(loop);

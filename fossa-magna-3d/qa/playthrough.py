@@ -25,7 +25,7 @@ def run(w,h,tag):
         for i in range(6):
             pg.click('.hud .gbtn'); time.sleep(.9)
             if i in (1,2,4): snap(f'03m_map{i}')
-        time.sleep(.8); snap('03n_map_done'); time.sleep(3.2)
+        time.sleep(.8); snap('03n_map_done'); time.sleep(6.5)
         snap('04pull2')
         for i in range(5):
             pg.click('.hud .gbtn'); time.sleep(.5)
