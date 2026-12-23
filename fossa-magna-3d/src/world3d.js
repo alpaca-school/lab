@@ -13,7 +13,7 @@ function extrude(pts, depth = DEPTH) {
   const s = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1])));
   const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false }); g.translate(0, 0, -depth / 2); return g;
 }
-function label(text, { color = '#ffffff', stroke = '#3a5a7a', w = 4.2, h = 0.9, size = 64 } = {}) {
+export function label(text, { color = '#ffffff', stroke = '#3a5a7a', w = 4.2, h = 0.9, size = 64 } = {}) {
   const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w); const g = c.getContext('2d');
   g.font = `900 ${size}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 14; g.strokeStyle = stroke; g.fillStyle = color;
   g.strokeText(text, 256, c.height / 2); g.fillText(text, 256, c.height / 2);

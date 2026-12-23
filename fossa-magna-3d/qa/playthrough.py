@@ -22,6 +22,11 @@ def run(w,h,tag):
         pg.click('#screen-intro [data-go=screen-title]'); pg.click('#screen-title [data-go=screen-adult]'); time.sleep(.3); snap('03adult')
         pg.click('#screen-adult [data-go=screen-title]'); pg.click('#start-btn'); pg.click('#intro-go'); time.sleep(.8); snap('04pull')
         fr=pg.locator('.frame').bounding_box(); cx=fr['x']+fr['width']/2; cy=fr['y']+fr['height']/2
+        for i in range(6):
+            pg.click('.hud .gbtn'); time.sleep(.9)
+            if i in (1,2,4): snap(f'03m_map{i}')
+        time.sleep(.8); snap('03n_map_done'); time.sleep(3.2)
+        snap('04pull2')
         for i in range(5):
             pg.click('.hud .gbtn'); time.sleep(.5)
             if i==2: snap('04b_away_mid')

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { sfx, bgm } from './audio.js';
 import { K } from './ui.jsx';
 import { Reveal, Arrive, Hint, Cap, vib, useShake, Finger, StageTitle } from './common.jsx';
+import { createAway } from './away3d.js';
 import { createWorld, NC, U, TARGET, D, HW } from './world3d.js';
 
 const BigBtn = ({ children, onClick }) => <div className="hud"><button className="gbtn" style={{ minWidth: '64%', fontSize: '6cqw', padding: '3.4cqw 4cqw' }} onClick={onClick}>{children}</button></div>;
@@ -9,12 +10,12 @@ const SED = ['#c9a46a', '#b8905a', '#d6b27a', '#a98250'];
 const ASHC = ['#9a9a9a', '#b5b5b5'];
 
 // 3Dの舞台。WebGLが使えないときは、ことわりを出して先へすすめる
-function Stage3D({ stage, onWorld, onTap, onSkip }) {
+function Stage3D({ stage, onWorld, onTap, onSkip, away }) {
   const ref = useRef(null); const [fail, setFail] = useState(false);
   const tapRef = useRef(); tapRef.current = onTap;
   useEffect(() => {
     let w;
-    try { w = createWorld(ref.current, stage, { onTap: (x, y) => tapRef.current && tapRef.current(x, y) }); onWorld(w); }
+    try { w = away ? createAway(ref.current) : createWorld(ref.current, stage, { onTap: (x, y) => tapRef.current && tapRef.current(x, y) }); onWorld(w); }
     catch (e) { setFail(true); return; }
     return () => { w.dispose(); };
   }, []);
@@ -37,7 +38,7 @@ export function Pull3({ onDone }) {
   return (
     <div className={'gscreen ' + sk}>
       <Stage3D stage="pull" onWorld={x => { w.current = x; }} onSkip={onDone} />
-      <StageTitle n="1" text="ひっぱれ！" />
+      <StageTitle n="2" text="ひっぱれ！" />
       <Hint s={n >= 5 ? '大《おお》きく われた！ 日本列島《にほんれっとう》の まん中《なか》が さけたよ！' : 'ボタンを タップ！ 日本列島《にほんれっとう》を 東西《とうざい》に ひっぱると まん中《なか》が われるよ'} />
       <div className="prog"><i style={{ width: (n / 5 * 100) + '%' }} /></div>
       {n === 0 && <Finger x={180} y={575} />}
@@ -58,7 +59,7 @@ export function SeaIn3({ onDone }) {
   return (
     <div className={'gscreen ' + sk}>
       <Stage3D stage="sea" onWorld={x => { w.current = x; }} onSkip={onDone} />
-      <StageTitle n="2" text="うみが ひろがる！" />
+      <StageTitle n="3" text="うみが ひろがる！" />
       <Hint s={n >= 5 ? '日本海《にほんかい》が できた！ われめに 海《うみ》が 入《はい》ったよ' : 'ボタンを タップ！ われめに 海《うみ》が 入《はい》って 日本海《にほんかい》に なるよ'} />
       <div className="prog"><i style={{ width: (n / 5 * 100) + '%' }} /></div>
       {n === 0 && <Finger x={180} y={575} />}
@@ -100,7 +101,7 @@ export function Fill3({ onDone }) {
       <Stage3D stage="fill" onWorld={x => { w.current = x; x.setCols(colsRef.current); }} onTap={onTap} onSkip={onDone} />
       <div className="gauge"><div className="gl">うみ</div><div className="gtrack"><i style={{ height: (depth * 100) + '%' }} /></div><div className="gl">ふかさ</div></div>
       {!tapped && <Finger x={180} y={380} />}
-      <StageTitle n="3" text="うめろ！" />
+      <StageTitle n="4" text="うめろ！" />
       <Hint s={done ? 'うみが どんどん あさく なっていく…！' : tool === 'sand' ? 'みぞを タップ！ 川《かわ》から 土砂《どしゃ》が はこばれて つもるよ' : 'みぞを タップ！ 火山《かざん》の ふんかで 火山灰《かざんばい》が つもるよ'} />
       <div className="prog"><i style={{ width: (prog * 100) + '%' }} /></div>
       <div className="hud">
@@ -125,13 +126,35 @@ export function Push3({ onDone }) {
   return (
     <div className={'gscreen ' + sk}>
       <Stage3D stage="push" onWorld={x => { w.current = x; }} onSkip={onDone} />
-      <StageTitle n="4" text="おしあげろ！" />
+      <StageTitle n="5" text="おしあげろ！" />
       <Hint s={n >= 6 ? '山《やま》と 盆地《ぼんち》が できた！ まん中《なか》の 大《おお》きな 地帯《ちたい》が フォッサマグナ！' : n >= 3 ? 'いいね！ もっと ぐっと おしあげよう！' : 'ボタンを タップ！ 東西《とうざい》から ぐーっと おして、地層《ちそう》を もりあげよう'} />
       <div className="prog"><i style={{ width: (n / 6 * 100) + '%' }} /></div>
       {n === 0 && <Finger x={180} y={590} />}
       <div className="hud"><button className="gbtn" style={{ minWidth: '64%', fontSize: '6.4cqw', padding: '3.4cqw 4cqw' }} onClick={go}>ぐっ！ ➡⬅</button></div>
       <Cap />
       {arrive && <Arrive title="ふちが 見《み》えた！" text="西《にし》の ふちは 糸魚川《いといがわ》—静岡《しずおか》 構造線《こうぞうせん》。 東《ひがし》の ふちは 柏崎《かしわざき》—千葉《ちば》 構造線《こうぞうせん》だよ。" note="（ゲームの 絵《え》は わかりやすく した えんしゅつだよ）" onDone={onDone} />}
+    </div>
+  );
+}
+
+export function Away3({ onDone }) {
+  const [n, setN] = useState(0); const [sk, shake] = useShake(); const w = useRef(null); const done = useRef(false);
+  const tap = () => {
+    if (done.current || !w.current) return;
+    const v = n + 1; setN(v); sfx.rumble(); vib(35); shake();
+    if (v <= 3) w.current.setDrift(v / 3); else w.current.setOpen((v - 3) / 3);
+    if (v >= 6) { done.current = true; sfx.good(); setTimeout(() => sfx.cheer(), 400); setTimeout(onDone, 3200); }
+  };
+  const hint = n >= 6 ? 'パカン！ 日本列島《にほんれっとう》の まん中《なか》が われた！' : n >= 3 ? 'つぎは まん中《なか》が 観音開《かんのんびら》きに われるよ！ タップ！' : n >= 1 ? '大陸《たいりく》から 日本《にほん》が はなれていく…！' : 'ボタンを タップ！ 大陸《たいりく》から 日本《にほん》が 左上《ひだりうえ》から 右下《みぎした》へ はなれるよ';
+  return (
+    <div className={'gscreen ' + sk}>
+      <Stage3D away stage="away" onWorld={x => { w.current = x; }} onSkip={onDone} />
+      <StageTitle n="1" text="はなれろ！" />
+      <Hint s={hint} />
+      <div className="prog"><i style={{ width: (n / 6 * 100) + '%' }} /></div>
+      {n === 0 && <Finger x={180} y={575} />}
+      <BigBtn onClick={tap}>{n < 3 ? 'ぐーっ！ ↘' : 'パカッ！ ↔'}</BigBtn>
+      <Cap />
     </div>
   );
 }
