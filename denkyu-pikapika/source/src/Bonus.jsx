@@ -14,6 +14,7 @@ const BX0 = 44, BX1 = 330, EDGE = 172 // 台の左はし・右はし・だんさ
 const TOP = 232, LOW = 300, BASE = 330 // 高い台・低い台・下はし
 const EY = TOP - 9, HY = LOW - 9 // でんし・あなの たつ 高さ
 const CX = 180, CY = 255
+const UP = 26 // 画面の中身を 上へ ずらす量
 const LAMP = { x: 287, y: 114 } // みぎうえの ちいさな かいろ：ひかりの つぶが とどくと でんきゅうが ひかる
 const PH_GAIN = 0.1 // つぶ1つで ふえる あかるさ（仮設定）
 const LAMP_DECAY = 0.8
@@ -318,6 +319,7 @@ function drawScene(ctx, S, t) {
   const dg = ctx.createRadialGradient(CX, CY, r * 0.25, CX, CY, r)
   dg.addColorStop(0, 'rgba(4,7,18,0)'); dg.addColorStop(1, 'rgba(4,7,18,0.93)')
   ctx.fillStyle = dg; ctx.fillRect(0, 0, W, H)
+  ctx.save(); ctx.translate(0, -UP) // ぜんたいを すこし 上へ（左上の よはくを へらす）
   drawLampCircuit(ctx, S, led, t)
   // ---- どうせん（でんち ⇄ チップ）----
   {
@@ -359,6 +361,7 @@ function drawScene(ctx, S, t) {
   ctx.font = '900 26px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('−', bx + 16, by + 38); ctx.fillText('＋', bx + bw - 16, by + 38)
   for (let i = 0; i < 8; i++) { ctx.fillStyle = S.p * 8 > i ? `hsl(${50 - i * 5},95%,58%)` : 'rgba(255,255,255,.18)'; ctx.fillRect(bx + 34 + i * 11.5, by + 14, 8, 22) }
   ctx.font = '800 11px sans-serif'; ctx.fillStyle = '#cfd9ff'; ctx.fillText('ながおし！', bx + bw / 2, by + 52)
+  ctx.restore()
 }
 
 export default function Bonus({ sound, setSound, onExit, onFinish, onCollected }) {
@@ -451,8 +454,8 @@ export default function Bonus({ sound, setSound, onExit, onFinish, onCollected }
             <button className="dk-ibtn" aria-label={sound ? 'おとを けす' : 'おとを だす'} onClick={() => { setSound(!sound); unlockAudio() }}>{muted ? '🔇' : '🔊'}</button>
           </div>
         </div>
-        <div className="dk-hint" ref={hintEl} style={{ top: px(498, 640) }}>👉 でんちを ながおし！</div>
-        <div className="dk-sel" style={{ top: px(425, 640), gap: 'calc(10*var(--u))' }} onPointerDown={stop}>
+        <div className="dk-hint" ref={hintEl} style={{ top: px(498 - UP, 640) }}>👉 でんちを ながおし！</div>
+        <div className="dk-sel" style={{ top: px(425 - UP, 640), gap: 'calc(10*var(--u))' }} onPointerDown={stop}>
           <button className={`dk-fbtn${mode === 'led' ? ' on' : ''}`} style={{ width: 'calc(92*var(--u))', justifyContent: 'center' }} onClick={() => pick('led')}>🔵 LED</button>
           <button className={`dk-fbtn${mode === 'bulb' ? ' on' : ''}`} style={{ width: 'calc(112*var(--u))', justifyContent: 'center' }} onClick={() => pick('bulb')}>💡 でんきゅう</button>
           {found && <button className="dk-fbtn go" style={{ width: 'calc(86*var(--u))', justifyContent: 'center' }} onClick={() => onFinish()}>おわり ▶</button>}
