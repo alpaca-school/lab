@@ -2,12 +2,12 @@
 """ふりがな・漢字の学年チェック（第2版 §12.2）。
 使い方: python3 -I tools/check_kanji.py   （source/ で実行。jamdict と jamdict-data が必要）
 決まり: 画面に出る漢字は、小学5年生までなら「漢字《かな》」でルビ付き。6年生以上はひらがな。
-例外: 石敢當（核になる語）。書名・記事名（SOURCES の title）、ゲームの絵として描く字（行に kanji-ok）。
+例外: 石敢當（核になる語）、古波蔵の「蔵」（地名・固有名詞）。書名・記事名（SOURCES の title）、ゲームの絵として描く字（行に kanji-ok）。
 結果: NG があれば一覧を出して終了コード1。"""
 import re, sys, glob
 from jamdict import Jamdict
 
-EXCEPT = set('敢當')           # 核になる語：石敢當
+EXCEPT = set('敢當蔵')         # 核になる語：石敢當／地名（固有名詞）：古波蔵の「蔵」
 KANJI = re.compile(r'[\u4e00-\u9fff々]')
 j = Jamdict()
 grade = {}
@@ -48,4 +48,4 @@ if ng:
     print(f'NG {len(ng)}件')
     for f, n, ch, why in ng: print(f'  {f}:{n}  「{ch}」 {why}')
     sys.exit(1)
-print('OK: 画面の漢字はすべて 5年生まで＋ルビ（例外：石敢當）')
+print('OK: 画面の漢字はすべて 5年生まで＋ルビ（例外：石敢當・古波蔵の蔵）')
