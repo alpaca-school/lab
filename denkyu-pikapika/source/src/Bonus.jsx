@@ -22,7 +22,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 const px = (v, base) => `${(v / base) * 100}%`
 
 function newE(x) { return { x: x ?? rnd(40, 150), y: rnd(208, 302), k: rnd(0.8, 1.2), wait: false, ph: rnd(0, 6) } }
-function newB(x) { return { ...newE(x), y: CY + rnd(-30, 30) } } // でんきゅう面：フィラメントに そって はしる
+const coilY = (x) => 15 * Math.sin(((clamp(x, 56, 296) - 56) / 60) * Math.PI * 2) // フィラメント（コイル）の高さ
+function newB(x) { const lane = rnd(-8, 8); return { ...newE(x), lane, y: CY + lane + coilY(x ?? 40) } } // でんきゅう面：フィラメントに そって はしる
 function newH(x) { return { x: x ?? rnd(210, 320), y: rnd(208, 302), k: rnd(0.8, 1.2), wait: false, ph: rnd(0, 6) } }
 function makeState(mode) {
   return {
@@ -85,6 +86,7 @@ function step(S, dt, hold, sfx) {
     for (const e of S.e) {
       const px0 = e.x
       e.x += v * e.k * dt
+      e.y = CY + e.lane + coilY(e.x) // コイルに そって はしる
       for (const a of S.atoms) {
         if (px0 < a.x && e.x >= a.x && Math.abs(a.y - e.y) < 24) { a.heat = Math.min(1, a.heat + 0.55); a.hit = 1; sfx && sfx(160 + rnd(0, 40), true) }
       }
@@ -170,7 +172,7 @@ function drawLampCircuit(ctx, S, led, t) {
 
 // でんきゅうの フィラメント（ぐるぐる）。ねつで いろが かわり、ひかりが ひろがる
 function drawFilament(ctx, S, t) {
-  const x0 = 56, x1 = 304, k = S.bulbLight
+  const x0 = 56, x1 = 296, k = S.bulbLight
   const coil = () => {
     ctx.beginPath()
     for (let x = x0; x <= x1; x += 4) {
