@@ -269,17 +269,16 @@ function drawElectrons(ctx, eng) {
     let y = pt.y + pt.ny * e.o * k
     const r = 6.2 + e.flash * 1.6
     if (eng.type === 'led') {
-      // LEDの中: でんしは 左(−がわ)から まんなかへ。あなは 右(＋がわ)の ふちから まんなかへ。
+      // LEDの中: でんしは 左(−がわ)から まんなかへ。あなは ＋がわで じっと まつ。
       // あなは「でんしが ぬけた あとの あき」。どうせんや あしには でない。
       const mxx = (F0.x + F1.x) / 2
       const inBand = Math.abs(y - F0.y) < 18 && x > F0.x - 3 && x < F1.x + 14
       const landX = mxx + 9
       if (inBand && x >= landX) continue // あなに とびこんで きえた あと
       if (inBand) {
-        // あな：右(＋がわ)の ふちから、とびこみ場所(まんなか すこし右)へ
-        const u = clamp((x - (F0.x - 3)) / ((mxx - 10) - (F0.x - 3)), 0, 1)
-        const hx = (F1.x + 8) - u * ((F1.x + 8) - landX)
-        const hy = F0.y + Math.sin(e.s * 0.37) * 6
+        // あな：＋がわに じっと いる（うごかない）。でんしが とびこむ
+        const hx = landX + 3
+        const hy = F0.y + (e.o || 0) * 0.25
         ctx.beginPath(); ctx.arc(hx, hy, 6.2, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fill()
         ctx.setLineDash([2.5, 2]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([])
         ctx.fillStyle = '#fff'
