@@ -37,3 +37,11 @@
 - 公開標準第2版・SECURITY.md・同種先例を確認。ゲーム公開用JSのblob SHA (2a26c63c) とローカル取得物が一致し、node --check合格。前担当の通しテストおよび2画面の見切れ検査は引き継ぐ。
 - 今回のChromiumは実行バイナリが欠け、再通しQAは実行不能。未検証の画面サイズ、独立レビュー、iPhone実機の操作・表示・音・読み上げは引き続き未確認。正式版完了とはしない。
 - 公開先予定: https://lab.alpaca-school.okinawa/mirai-yamahoko/ 。main反映・Pages success・一覧表示は別途確認後記録する。
+
+### 開発中公開・結果（同日）
+- main: dca73017eac224571cdc7b0126a0dd3df6e2a178（対象フォルダの追加と一覧 index.html のフォールバックカードのみ）。変更前main: 37747532678a6d9dea3e7c5b8f855aba8470d3ce。PR・強制push・ブランチ削除なし。
+- Pages: https://github.com/alpaca-school/lab/actions/runs/51497442460、head SHA一致、success。
+- Google Sheets表示設定 lab!A45:M45 に mirai-yamahoko / 開発中 / TRUE / 390 を登録し、読み戻し・入力規則確認済み。
+- 公開URL HTTP 200、ページタイトル取得成功。実際のラボ一覧で『開発中・アイデア募集中』カードと作品URLの掲載を確認。
+- クラウドChromeではWebGLが無効のため THREE.WebGLRenderer のコンテキスト生成に失敗し、紺色の空画面。ゲームの起動成功・通しプレイは未確認。iPhone等のWebGL対応端末で試遊する必要あり。正式公開完了ではない。
+- WebGL非対応時の明示的な案内と2D代替表示、実機QA、見切れ全条件確認は次回課題。
