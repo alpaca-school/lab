@@ -51,8 +51,18 @@ export function createStage(canvas) {
 
   /* カメラ：見たい はんい（w×h）が、ボタンの 板に かくれない 場所へ おさまる */
   const ins = { top: 60, bottom: 220 }, shot = { look: V(0, 5, 0), dir: V(0, .3, 1), w: 8, h: 13, follow: null, k: 3 }, cl = V(0, 5, 0), cd = V(0, .3, 1); let cs = 40, W = 1, HH = 1
-  const goal = () => { const fh = Math.max(120, HH - ins.top - ins.bottom), t = Math.tan(cam.fov * Math.PI / 360), full = shot.h * HH / fh; return Math.max(full / (2 * t), shot.w / (2 * t * W / HH)) }
-  const look = () => shot.follow === 'hoko' ? V(st.x + shot.look.x, shot.look.y, shot.look.z) : shot.follow === 'saraba' ? V(sg.position.x + shot.look.x, shot.look.y, shot.look.z) : shot.look
+  /* fit: 鉾を もとにした 点が、下の板と 見出しの あいだに ぜんぶ 入る 距離と 中心 */
+  const solve = () => {
+    const d = shot.dir.clone().normalize(), rt = V(-d.z, 0, d.x).normalize().negate(), up = new THREE.Vector3().crossVectors(d, rt)
+    if (up.y < 0) { up.negate(); rt.negate() }
+    const t = Math.tan(cam.fov * Math.PI / 360) * .94, ty = t * Math.max(120, HH - ins.top - ins.bottom) / HH, tx = t * W / HH
+    const q = shot.fit.map(p => { const v = V(...p); return [v.dot(rt), v.dot(up), v.dot(d)] })
+    let dist = 0; const mid = (k, half) => { let lo = -1e9, hi = 1e9; for (const p of q) { lo = Math.max(lo, p[k] - half * (dist - p[2])); hi = Math.min(hi, p[k] + half * (dist - p[2])) } return (lo + hi) / 2 }
+    for (const a of q) for (const b of q) dist = Math.max(dist, (a[0] - b[0]) / (2 * tx) + (a[2] + b[2]) / 2, (a[1] - b[1]) / (2 * ty) + (a[2] + b[2]) / 2)
+    return [dist, V(st.x, 0, 0).addScaledVector(rt, mid(0, tx)).addScaledVector(up, mid(1, ty))]
+  }
+  const goal = () => { if (shot.fit) return solve()[0]; const fh = Math.max(120, HH - ins.top - ins.bottom), t = Math.tan(cam.fov * Math.PI / 360), full = shot.h * HH / fh; return Math.max(full / (2 * t), shot.w / (2 * t * W / HH)) }
+  const look = () => shot.fit ? solve()[1] : shot.follow === 'hoko' ? V(st.x + shot.look.x, shot.look.y, shot.look.z) : shot.follow === 'saraba' ? V(sg.position.x + shot.look.x, shot.look.y, shot.look.z) : shot.look
   const snap = () => { cl.copy(look()); cd.copy(shot.dir).normalize(); cs = goal() }
   let off = 0
   function place() { cam.position.copy(cl).addScaledVector(cd, cs); cam.lookAt(cl); const want = (ins.bottom - ins.top) / 2; off += (want - off) * (Math.abs(want - off) < .5 ? 1 : .15); cam.setViewOffset(W, HH, 0, off, W, HH); cam.updateMatrixWorld() }
@@ -91,7 +101,7 @@ export function createStage(canvas) {
   const api = {
     H, st, canvas,
     set(name, l) { sets[name] ||= mk[name](); if (!sets[name].parent) scene.add(sets[name]); Object.entries(sets).forEach(([k, s]) => { s.visible = k === name }); st.set = name; light(l); hideAll() },
-    shot(o, now) { Object.assign(shot, { follow: null, k: 3 }, o); if (o.look) shot.look = V(...o.look); if (o.dir) shot.dir = V(...o.dir).normalize(); if (now) snap() },
+    shot(o, now) { Object.assign(shot, { follow: null, fit: null, k: 3 }, o); if (o.look) shot.look = V(...o.look); if (o.dir) shot.dir = V(...o.dir).normalize(); if (now) snap() },
     insets(t, b) { ins.top = t; ins.bottom = b }, pause(p) { st.paused = p },
     hoko(x, yaw, now) { st.tx = x; st.tyaw = yaw; if (now) { st.x = x; st.yaw = yaw } },
     onFrame(f) { subs.add(f); return () => subs.delete(f) },

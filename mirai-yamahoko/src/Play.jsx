@@ -7,6 +7,9 @@ const HALF = Math.PI / 2
 const useSwipe = (test, hit) => { const s = useRef(null); return { onDown: (x, y) => { s.current = [x, y] }, onMove: (x, y) => { if (s.current && test(x - s.current[0], y - s.current[1])) { s.current = null; hit() } }, onUp: () => { s.current = null } } }
 
 /* 1 くむ */
+// ひく 場面で かならず 見せる 点（鉾の 位置から。前が +x）: てっぺん、車の まわり、ひき手の 列の 先頭
+const PARADE = [[0, 15.2, 0], [-2.6, 0, 2.6], [-2.6, 0, -2.6], [2.6, 0, 2.8], [2.6, 0, -2.8], [14.4, 0, 1.9], [14.4, 0, -1.9], [14.4, 2.4, 1.9], [14.4, 2.4, -1.9]]
+
 export function Build({ done }) {
   const [n, setN] = useState(0), [r, setR] = useState(0), [k, setK] = useState(0), [msg, setMsg] = useState(''), [hold, setHold] = useState(false), miss = useRef(0), nr = useRef(0), rr = useRef(0), kk = useRef(0), ang = useRef(null), snd = useRef(0)
   const over = r >= 4, order = [0, 1, 3, 2]
@@ -43,14 +46,14 @@ export function Deco({ pick, setPick, special, done }) {
 const NEED = 8
 export function Pull({ pick, done }) {
   const [ph, setPh] = useState(0), [n, setN] = useState(0), [msg, setMsg] = useState(''), [help, setHelp] = useState(false), nr = useRef(0), miss = useRef(0), used = useRef(-1), ring = useRef(null), phr = useRef(0); phr.current = ph
-  const VIEW = { follow: 'hoko', look: [6, 5.5, 0], dir: [1, .3, .12], w: 8, h: 17.6, k: 2.2 }
+  const VIEW = { fit: PARADE, dir: [1, .3, .12], k: 2.2 }
   useEffect(() => { A.setMode('calm'); S(st => { st.set('kyoto', 'dusk'); st.hoko(-26, HALF, true); st.H.setBuild({}); st.H.setDeco(pick); st.shot(VIEW, true); st.ropes(true); st.saraba(-20.2, .05, 0, -HALF) }); return () => A.setMode('calm') }, [])
   useEffect(() => { if (ph !== 2) return; A.setMode('fest'); let raf; const f = () => { const { f: k } = A.beat(), el = ring.current; if (el) { const q = Math.min(1, k / .75); el.style.setProperty('--s', 2.5 - 1.5 * q); const now = k > .52; el.classList.toggle('now', now); S(st => { st.st.cue = now }) } raf = requestAnimationFrame(f) }; f(); return () => { cancelAnimationFrame(raf); S(st => { st.st.cue = false }) } }, [ph])
   const alone = () => { A.sfx('creak'); S(st => { st.st.alone = .9; st.tug(.35) }); setTimeout(() => { if (phr.current === 0) setPh(1) }, 950) }
   const call = () => { A.sfx('good'); S(st => { st.team(12); st.ride(true) }); setPh(2) }
   const pull = btn => {
     if (nr.current >= NEED) return; const { i, f } = A.beat(); if (used.current === i) return; used.current = i
-    if (help || f > .5) { miss.current = 0; nr.current++; setN(nr.current); setMsg(['それっ！ {動|うご}いた！', 'いいぞ！ いきが {合|あ}って いる！', 'よいしょ！ すすんだ！'][nr.current % 3]); A.sfx('pull'); S(st => { st.tug(1); st.hoko(-26 + nr.current * 3.25, HALF) }); if (nr.current >= NEED) setTimeout(() => { A.sfx('clear'); S(st => { st.party(3.5); st.shot({ ...VIEW, look: [5, 6, 0], w: 9, h: 18 }) }); setPh(3) }, 900) }
+    if (help || f > .5) { miss.current = 0; nr.current++; setN(nr.current); setMsg(['それっ！ {動|うご}いた！', 'いいぞ！ いきが {合|あ}って いる！', 'よいしょ！ すすんだ！'][nr.current % 3]); A.sfx('pull'); S(st => { st.tug(1); st.hoko(-26 + nr.current * 3.25, HALF) }); if (nr.current >= NEED) setTimeout(() => { A.sfx('clear'); S(st => { st.party(3.5); st.shot(VIEW) }); setPh(3) }, 900) }
     else { miss.current++; A.sfx('soft'); setMsg('すこし {早|はや}いよ。わが {重|かさ}なるまで {待|ま}ってね。'); used.current = -1; if (miss.current >= 3) { setHelp(true); setMsg('いっしょに ひくよ。いつでも だいじょうぶ！') } }
   }
   // ボタンは つぎの 拍に 合わせて ひいて くれる
@@ -69,7 +72,7 @@ export function Turn({ pick, done }) {
   const [ph, setPh] = useState(0), [b, setB] = useState(0), [w, setW] = useState(0), [full, setFull] = useState(false), [q, setQ] = useState(0), [ch, setCh] = useState(0), [msg, setMsg] = useState(''), [hold, setHold] = useState(false)
   const br = useRef(0), wr = useRef(0), fr = useRef(0), qr = useRef(0), cr = useRef(0), miss = useRef(0), lp = useRef(null), sx = useRef(null), timer = useRef(0), tm = useRef(0), live = useRef(true)
   useEffect(() => { live.current = true; A.setMode('calm'); S(st => { st.set('kyoto', 'dusk'); st.hoko(0, HALF, true); st.H.setBuild({}); st.H.setDeco(pick); st.saraba(5, .05, 1.2, -1, {}); st.bamboo(0); st.wet(0) }); return () => { live.current = false; clearInterval(timer.current) } }, [])
-  useEffect(() => { S(st => { if (ph === 0) st.shot({ look: [2.2, 1.6, .6], dir: [-.06, 1.15, 1], w: 9, h: 7.4 }, b === 0); if (ph === 1) { st.shot({ look: [3, .9, 2.4], dir: [-.06, 1.15, 1], w: 9.6, h: 11 }); st.bucket(true); st.spot(null); st.saraba(7.2, .05, -1.8, -.6) } if (ph === 2) { st.bucket(false); st.ropes(false); st.ride(true); st.shot({ look: [0, 5.8, 0], dir: [.18, .4, 1], w: 9.5, h: 15.5 }); A.setMode('fest') } if (ph === 3) { st.party(4); st.shot({ look: [0, 6.4, 0], dir: [.3, .2, 1], w: 9, h: 15.5, k: 1.6 }) } }) }, [ph])
+  useEffect(() => { S(st => { if (ph === 0) st.shot({ look: [2.2, 1.6, .6], dir: [-.06, 1.15, 1], w: 9, h: 7.4 }, b === 0); if (ph === 1) { st.shot({ look: [3, .9, 2.4], dir: [-.06, 1.15, 1], w: 9.6, h: 11 }); st.bucket(true); st.spot(null); st.saraba(7.2, .05, -1.8, -.6) } if (ph === 2) { st.bucket(false); st.ropes(false); st.ride(true); st.shot({ look: [0, 6.8, 0], dir: [.18, .4, 1], w: 9.5, h: 17.4 }); A.setMode('fest') } if (ph === 3) { st.party(4); st.shot({ look: [0, 6.9, 0], dir: [.3, .2, 1], w: 9, h: 17, k: 1.6 }) } }) }, [ph])
   useEffect(() => { S(st => { st.bamboo(b); if (ph === 0 && b < 3) st.spot(st.bamPos(b)) }) }, [b, ph]); useEffect(() => { S(st => st.wet(w)) }, [w])
   const lay = () => { if (br.current >= 3) return; br.current++; miss.current = 0; A.sfx('wood'); setMsg(''); setB(br.current); if (br.current === 3) setTimeout(() => live.current && setPh(1), 700) }
   const scoop = () => { if (fr.current > 0) return; fr.current = 1; setFull(true); A.sfx('water') }
@@ -93,16 +96,16 @@ export function Turn({ pick, done }) {
 /* 5 みらい鉾 */
 export function Mirai({ pick, choice, setChoice, act, setAct, setPhoto, done }) {
   const [ph, setPh] = useState(0), [n, setN] = useState(0), [msg, setMsg] = useState(''), nr = useRef(0), [talk, setTalk] = useState(0), used = useRef(0), peek = useRef(0)
-  const VIEW = { follow: 'hoko', look: [4.2, 6.2, .8], dir: [1, .32, .1], w: 9.5, h: 18, k: 2 }
-  useEffect(() => { A.setMode('oki'); S(st => { st.set('okinawa', 'day'); st.hoko(-26, HALF, true); st.H.setBuild({}); st.H.setDeco(pick); st.effects([]); st.team(12, true); st.ride(true); st.shot({ ...VIEW, look: [2.6, 5.9, .8] }, true) }); return () => { clearTimeout(peek.current); A.setMode('calm') } }, [])
+  const VIEW = { fit: PARADE, dir: [1, .32, .1], k: 2 }
+  useEffect(() => { A.setMode('oki'); S(st => { st.set('okinawa', 'day'); st.hoko(-26, HALF, true); st.H.setBuild({}); st.H.setDeco(pick); st.effects([]); st.team(12, true); st.ride(true); st.shot(VIEW, true) }); return () => { clearTimeout(peek.current); A.setMode('calm') } }, [])
   useEffect(() => { S(st => { st.H.setMirai(choice); st.effects(choice) }) }, [choice])
   useEffect(() => { const i = setInterval(() => setTalk(t => t + 1), 2600); return () => clearInterval(i) }, [])
-  const tap = m => { A.unlock(); if (choice.includes(m.id)) { A.sfx('tap'); setChoice(choice.filter(x => x !== m.id)); setMsg('') } else if (choice.length < 3) { A.sfx('good'); setChoice([...choice, m.id]); setMsg(m.change); clearTimeout(peek.current); const q = { umi: { look: [-3, 1.6, 9.5], dir: [1, .5, -.3], w: 11, h: 9 }, mori: { look: [-4, 3.6, -15], dir: [1, .5, .5], w: 12, h: 10 } }[m.id]; const wide = { ...VIEW, look: [2.6, 5.9, .8] }; S(st => { st.shot(q ? { follow: 'hoko', k: 2.6, ...q } : wide); if (q) peek.current = setTimeout(() => st.shot(wide), 2300) }) } else { A.sfx('soft'); setMsg('3つ えらんだよ。かえる ときは、えらんだ ものを もう1{回|かい} タップ。') } }
-  const pull = () => { if (nr.current >= 6 || performance.now() - used.current < 650) return; used.current = performance.now(); nr.current++; setN(nr.current); A.sfx('pull'); S(st => { st.tug(1); st.hoko(-26 + nr.current * 6, HALF) }); if (nr.current === 6) setTimeout(() => { A.sfx('clear'); S(st => { st.party(5); st.shot({ follow: 'hoko', look: [1, 7.2, .6], dir: [1, .2, -.12], w: 9, h: 17.6, k: 1.8 }) }); setPh(3) }, 1300) }
+  const tap = m => { A.unlock(); if (choice.includes(m.id)) { A.sfx('tap'); setChoice(choice.filter(x => x !== m.id)); setMsg('') } else if (choice.length < 3) { A.sfx('good'); setChoice([...choice, m.id]); setMsg(m.change); clearTimeout(peek.current); const q = { umi: { look: [-3, 1.6, 9.5], dir: [1, .5, -.3], w: 11, h: 9 }, mori: { look: [-4, 3.6, -15], dir: [1, .5, .5], w: 12, h: 10 } }[m.id]; const wide = VIEW; S(st => { st.shot(q ? { follow: 'hoko', k: 2.6, ...q } : wide); if (q) peek.current = setTimeout(() => st.shot(wide), 2300) }) } else { A.sfx('soft'); setMsg('3つ えらんだよ。かえる ときは、えらんだ ものを もう1{回|かい} タップ。') } }
+  const pull = () => { if (nr.current >= 6 || performance.now() - used.current < 650) return; used.current = performance.now(); nr.current++; setN(nr.current); A.sfx('pull'); S(st => { st.tug(1); st.hoko(-26 + nr.current * 6, HALF) }); if (nr.current === 6) setTimeout(() => { A.sfx('clear'); S(st => { st.party(5); st.shot({ fit: PARADE, dir: [1, .2, -.12], k: 1.8 }) }); setPh(3) }, 1300) }
   const sw = useSwipe((x, y) => y > 34, pull), end = () => { S(st => setPhoto(st.photo())); done() }
   const bub = choice.includes('kotoba') && game.stage && ph !== 1 && <Pin3 className="bubble" at={st => { const p = st.talkers().map(m => m.position).filter(p => Math.abs(p.x - st.st.x - 2) < 11)[talk % 2]; return p ? st.vec(p.x, 2.9, p.z) : null }}><span>{TALK[talk % 3]}</span></Pin3>
   if (ph === 0) return <>{bub}<Panel className="tall" say={msg || 'ここは {沖縄|おきなわ}。みらいに {残|のこ}したい ものを 3つ えらぼう！'}><div className="grid2 six">{MIRAI.map(m => <button type="button" key={m.id} data-go={'pick-' + m.id} aria-pressed={choice.includes(m.id)} className={'chip big' + (choice.includes(m.id) ? ' cur' : '')} style={{ '--c': m.c }} onClick={() => tap(m)}><Ic n={m.id} s={26} /><span><T s={m.name} />{m.sub && <small><T s={m.sub} /></small>}</span></button>)}</div>
-    <Btn go="ok" className="main" disabled={choice.length < 3} s={choice.length < 3 ? `あと ${3 - choice.length}つ` : 'これに きめた！'} onClick={() => { clearTimeout(peek.current); S(st => st.shot({ ...VIEW, look: [2.6, 5.9, .8] })); setPh(1) }} /></Panel></>
+    <Btn go="ok" className="main" disabled={choice.length < 3} s={choice.length < 3 ? `あと ${3 - choice.length}つ` : 'これに きめた！'} onClick={() => { clearTimeout(peek.current); S(st => st.shot(VIEW)); setPh(1) }} /></Panel></>
   if (ph === 1) return <Panel say="{町|まち}の {人|ひと}「それを {守|まも}るために、きょう {何|なに}が できる？」"><div className="list">{MIRAI.filter(m => choice.includes(m.id)).map(m => <button type="button" key={m.id} data-go={'act-' + m.id} aria-pressed={act === m.id} className={'chip big' + (act === m.id ? ' cur' : '')} style={{ '--c': m.c }} onClick={() => { A.sfx('good'); setAct(m.id) }}><Ic n={m.id} s={24} /><T s={m.act} /></button>)}</div><Btn go="ok" className="main" disabled={!choice.includes(act)} s="みらい{鉾|ほこ}を ひく！" onClick={() => { setPh(2); S(st => st.shot(VIEW)) }} /></Panel>
   if (ph === 2) return <>{bub}<Touch label="つなを 下へ ひく" {...sw}>{n === 0 && <Hand kind="down" />}</Touch><Panel say={n >= 3 ? '{旗頭|はたがしら}が {出|で}て きた！ {沖縄|おきなわ}にも、みんなで ささえる まつりが あるよ。' : '{画面|がめん}を {下|した}へ なぞって、みらい{鉾|ほこ}を ひこう！'}><div className="row mid"><Meter v={n} n={6} /><Btn quiet go="pull" s="ボタンで ひく" onClick={pull} /></div></Panel></>
   return <>{bub}<Panel say="みんなで {残|のこ}したい みらいが、{町|まち}を {通|とお}ったよ！"><Btn go="next" className="main" s="カードを {見|み}る" onClick={end} /></Panel></>
