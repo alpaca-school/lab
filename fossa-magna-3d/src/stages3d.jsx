@@ -166,7 +166,7 @@ export function Push3({ onDone }) {
       {n === 0 && <BtnFinger />}
       <div className="hud"><button className="gbtn" style={{ minWidth: '64%', fontSize: '6.4cqw', padding: '3.4cqw 4cqw' }} onClick={go}>ぐっ！ ➡⬅</button></div>
       <Cap />
-      {arrive && <Arrive title="ふちが 見《み》えた！" text="西《にし》の ふちは 糸魚川《いといがわ》—静岡《しずおか》 構造線《こうぞうせん》。 東《ひがし》の ふちは 柏崎《かしわざき》—千葉《ちば》 構造線《こうぞうせん》だよ。" note="（ゲームの 絵《え》は わかりやすく した えんしゅつだよ）" onDone={onDone} />}
+      {arrive && <Arrive title="ふちが 見《み》えた！" text="西《にし》の ふちは 糸魚川《いといがわ》—静岡《しずおか》 構造線《こうぞうせん》。 東《ひがし》の ふちは、はっきりした 断層《だんそう》が なくて、柏崎《かしわざき》—千葉《ちば》 あたりと 考《かんが》えられて いるよ。" note="（ゲームの 絵《え》は わかりやすく した えんしゅつだよ）" onDone={onDone} />}
     </div>
   );
 }
@@ -178,7 +178,7 @@ export function Away3({ onDone }) {
     const v = n + 1; setN(v); sfx.rumble(); vib(35); shake(); w.current.setProgress(v / 6);
     if (v >= 6) { done.current = true; sfx.big(); setTimeout(() => sfx.cheer(), 500); setTimeout(() => { w.current.showCut(); setCut(true); sfx.good(); }, 1400); setTimeout(() => { w.current.dive(() => onDone(), (p) => { if (veil.current) veil.current.style.opacity = String(Math.max(0, Math.min(1, (p - 0.72) / 0.26))); }); }, 4200); }
   };
-  const hint = cut ? '赤《あか》い 線《せん》で 地面《じめん》を スパッと 切《き》って、南《みなみ》から よこ向《む》きに 見《み》てみるよ！ 左《ひだり》が 西《にし》、右《みぎ》が 東《ひがし》' : n >= 6 ? 'ひらききった！ 2まいの 扉《とびら》の あいだの すきまが フォッサマグナの もとだよ。ぐーっと ちかづくよ…' : n >= 3 ? 'まん中《なか》に すきまが できて、日本海《にほんかい》に 海《うみ》が 入《はい》るよ' : n >= 1 ? '西日本《にしにほん》は 時計《とけい》まわり、東日本《ひがしにほん》は 反時計《はんとけい》まわりに まわって ひらくよ' : 'ボタンを タップ！ 日本《にほん》は 大陸《たいりく》に そって ならんでいたよ。観音開《かんのんびら》きみたいに ひらいていくよ';
+  const hint = cut ? '赤《あか》い 線《せん》で 地面《じめん》を スパッと 切《き》って、南《みなみ》から よこ向《む》きに 見《み》てみるよ！ 左《ひだり》が 西《にし》、右《みぎ》が 東《ひがし》' : n >= 6 ? 'ひらききった！ 2まいの 扉《とびら》の あいだの この すきまが、北《きた》の フォッサマグナの もとだよ。ぐーっと ちかづくよ…' : n >= 3 ? 'まん中《なか》に すきまが できて、日本海《にほんかい》に 海《うみ》が 入《はい》るよ' : n >= 1 ? '西日本《にしにほん》は 時計《とけい》まわり、東日本《ひがしにほん》は 反時計《はんとけい》まわりに まわって ひらくよ' : 'ボタンを タップ！ 日本《にほん》は 大陸《たいりく》に そって ならんでいたよ。観音開《かんのんびら》きみたいに ひらいていくよ';
   return (
     <div className={'gscreen ' + sk}>
       <Stage3D away stage="away" onWorld={x => { w.current = x; }} onSkip={onDone} />
@@ -195,10 +195,10 @@ export function Away3({ onDone }) {
 
 // ---- ひとつづきの舞台：ひらく → 海が入る → 土砂がたまる → 山になる（画面は切りかえない）----
 const yrs = (ph, v) => Math.round(ph === 'open' ? 2000 - 500 * v / 6 : ph === 'sea' ? 1500 - 200 * v / 4 : ph === 'fill' ? 1300 - 1000 * v / 10 : 300 - 300 * v / 6);
-const YearChip = ({ y }) => { const f = Math.max(0, Math.min(1, 1 - y / 2000)); const sh = Math.max(0, 22 - f * 84) - Math.max(0, f * 84 + 22 - 86);
+const YearChip = ({ y, tent }) => { const f = Math.max(0, Math.min(1, 1 - y / 2000)); const sh = Math.max(0, 22 - f * 84) - Math.max(0, f * 84 + 22 - 86);
   return (
   <div className="tl"><div className="tlbar"><i style={{ width: f * 100 + '%' }} />
-    <div className="tlmark" style={{ left: f * 100 + '%' }}><b style={{ transform: 'translateX(' + sh + 'cqw)' }}>{y > 0 ? <K s={'やく ' + y + ' 万年前《まんねんまえ》'} /> : 'いま！'}</b><u>▼</u></div></div>
+    <div className="tlmark" style={{ left: f * 100 + '%' }}><b style={{ transform: 'translateX(' + sh + 'cqw)' }}>{tent ? <K s="ながい 時間《じかん》（めやす）" /> : y > 0 ? <K s={'やく ' + y + ' 万年前《まんねんまえ》'} /> : 'いま！'}</b><u>▼</u></div></div>
     <div className="tlend"><span><K s="2000 万年前《まんねんまえ》" /></span><span>いま ▼</span></div></div>); };
 
 export function Sim3({ onDone }) {
@@ -224,7 +224,7 @@ export function Sim3({ onDone }) {
   };
   const title = { open: ['1', 'ひらけ！'], sea: ['2', 'うみが ひろがる！'], fill: ['3', 'うめろ！'], push: ['4', 'おしあげろ！'] }[ph];
   const hint = {
-    open: n >= 6 ? 'ひらききった！ 日本《にほん》と 大陸《たいりく》の あいだの 陸地《りくち》は しずんで 海《うみ》に なっていくよ。すきまが フォッサマグナの もとだよ' : n >= 3 ? '西日本《にしにほん》は 時計《とけい》まわり、東日本《ひがしにほん》は 反時計《はんとけい》まわりに まわって ひらくよ' : 'ボタンを タップ！ 日本《にほん》は 大陸《たいりく》に そって ならんでいたよ。観音開《かんのんびら》き みたいに ひらいていくよ',
+    open: n >= 6 ? 'ひらききった！ 日本《にほん》と 大陸《たいりく》の あいだの 陸地《りくち》は しずんで 海《うみ》に なっていくよ。この すきまが、北《きた》の フォッサマグナの もとだよ' : n >= 3 ? '西日本《にしにほん》は 時計《とけい》まわり、東日本《ひがしにほん》は 反時計《はんとけい》まわりに まわって ひらくよ' : 'ボタンを タップ！ 日本《にほん》は 大陸《たいりく》に そって ならんでいたよ。観音開《かんのんびら》き みたいに ひらいていくよ',
     sea: n >= 4 ? '上《うえ》と 下《した》から 海《うみ》が 入《はい》って、つながった！ 日本海《にほんかい》と 太平洋《たいへいよう》を つなぐ 海《うみ》に なったよ' : 'ボタンを タップ！ ひらいた われめの 地面《じめん》が しずんで、日本海《にほんかい》（上《うえ》）からも 太平洋《たいへいよう》（下《した》）からも 海《うみ》が 入《はい》ってくるよ',
     fill: n >= 10 ? 'われめが どんどん うまっていく…！' : 'ボタンを タップ！ 川《かわ》の 土砂《どしゃ》や 火山《かざん》の 火山灰《かざんばい》が われめに つもるよ',
     push: n >= 6 ? '山《やま》が ならんだ！ 飛騨《ひだ》・越後《えちご》の 山《やま》と、富士山《ふじさん》みたいな 山《やま》。南《みなみ》から きた 島《しま》（伊豆《いず》・丹沢《たんざわ》の もと）も ぶつかって 山《やま》に！ まん中《なか》が フォッサマグナ！（かたちは めやす）' : n >= 3 ? 'いいね！ 南《みなみ》の 海《うみ》から きた 島《しま》が ちかづいて ぶつかるよ！ もっと ぐっと おそう！' : 'ボタンを タップ！ 東西《とうざい》から ぐーっと おして、うまった 地面《じめん》を もりあげよう。南《みなみ》の 海《うみ》から 島《しま》も やってくるよ',
@@ -235,7 +235,7 @@ export function Sim3({ onDone }) {
       <StageTitle key={ph} n={title[0]} text={title[1]} />
       <Hint s={hint} />
       <div className="bstack">
-        <YearChip y={yrs(ph, n)} />
+        <YearChip y={yrs(ph, n)} tent={ph !== 'open'} />
         {ph === 'fill' ? (
           <div className="hud">
             <button className="gbtn tgl on" onClick={() => tapFill('sand')}>🏖️ <K s="土砂《どしゃ》" /></button>
@@ -250,7 +250,7 @@ export function Sim3({ onDone }) {
       </div>
       <Cap />
       {reveal && <Reveal title="うまった！！" sub="ながい ながい じかん！" ms={2400} onDone={() => { setReveal(false); next('push', 100, () => { w.current.setPhaseLabel(3); w.current.setTilt(1); }); }} />}
-      {arrive && <Arrive title="ふちが 見《み》えた！" text="西《にし》の ふちは 糸魚川《いといがわ》—静岡《しずおか》 構造線《こうぞうせん》。 東《ひがし》の ふちは 柏崎《かしわざき》—千葉《ちば》 構造線《こうぞうせん》だよ。" note="（ゲームの 絵《え》は わかりやすく した えんしゅつだよ。年代《ねんだい》は めやすだよ）" onDone={onDone} />}
+      {arrive && <Arrive title="ふちが 見《み》えた！" text="西《にし》の ふちは 糸魚川《いといがわ》—静岡《しずおか》 構造線《こうぞうせん》。 東《ひがし》の ふちは、はっきりした 断層《だんそう》が なくて、柏崎《かしわざき》—千葉《ちば》 あたりと 考《かんが》えられて いるよ。" note="（ゲームの 絵《え》は わかりやすく した えんしゅつだよ。年代《ねんだい》は めやすだよ）" onDone={onDone} />}
     </div>
   );
 }
