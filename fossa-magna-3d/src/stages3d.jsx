@@ -235,7 +235,6 @@ export function Sim3({ onDone }) {
       <Hint s={hint} />
       <div className="bstack">
         <YearChip y={yrs(ph, n)} />
-        <Prog key={'p' + swap} v={n} max={ph === 'open' ? 6 : ph === 'sea' ? 4 : ph === 'fill' ? 10 : 6} label={ph === 'fill' ? 'できあがり' : 'タップ'} />
         {ph === 'fill' ? (
           <div className="hud">
             <button className="gbtn tgl on" onClick={() => tapFill('sand')}>🏖️ <K s="土砂《どしゃ》" /></button>
