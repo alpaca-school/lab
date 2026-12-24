@@ -27,9 +27,9 @@ export const WORDS = [
   { id: 'welcome', kyo: 'おいでやす', oki: 'めんそーれ', mean: 'いらっしゃい' },
 ]
 export const CARDS = [
-  { q: '{首里|しゅり}も {京都|きょうと}も、{昔|むかし}の {都|みやこ}。', a: true, why: '{首里|しゅり}は りゅうきゅう{王国|おうこく}の {都|みやこ}。{京都|きょうと}は 1000{年|ねん}より {長|なが}く {日本|にほん}の {中心|ちゅうしん}だったよ。' },
-  { q: '{町|まち}の まわりは どちらも {海|うみ}。', a: false, why: 'ちがうよ。{沖縄|おきなわ}は {海|うみ}に かこまれた {島|しま}。{京都|きょうと}の {町|まち}は {山|やま}に かこまれて いるよ。' },
-  { q: '{町|まち}の みんなで ささえる お{祭|まつ}りが ある。', a: true, why: '{京都|きょうと}には {山鉾|やまほこ}。{那覇|なは}の {大|おお}つな{引|ひ}きには {旗頭|はたがしら}が あるよ。' },
+  { q: '{首里|しゅり}も {京都|きょうと}も、{昔|むかし}は {都|みやこ}だった？', yes: 'どちらも {都|みやこ}', no: 'かたほうだけ', a: true, why: '{首里|しゅり}は りゅうきゅう{王国|おうこく}の {都|みやこ}。{京都|きょうと}は 1000{年|ねん}より {長|なが}く {日本|にほん}の {中心|ちゅうしん}だったよ。' },
+  { q: '{町|まち}の まわりに あるものは、おなじ？', yes: 'おなじ', no: 'ちがう', a: false, why: '{沖縄|おきなわ}は {海|うみ}に かこまれた {島|しま}。{京都|きょうと}の {町|まち}は {山|やま}に かこまれて いるよ。' },
+  { q: '{町|まち}の みんなで ささえる お{祭|まつ}りが あるのは？', yes: 'どちらにも ある', no: 'かたほうだけ', a: true, why: '{京都|きょうと}には {山鉾|やまほこ}。{那覇|なは}の {大|おお}つな{引|ひ}きには {旗頭|はたがしら}が あるよ。' },
 ]
 export const DECO = {
   roof: [ { id: 'ai', name: 'こん{色|いろ}', c: 0x2c3e6b }, { id: 'aka', name: 'しゅ{色|いろ}', c: 0xb83a2b }, { id: 'midori', name: 'みどり', c: 0x2f6b4f }, { id: 'kin', name: '{金色|きんいろ}', c: 0xd9a520, gold: true } ],
@@ -60,6 +60,10 @@ export const SOURCES = [
   ['ANA（首里城）', 'https://www.ana.co.jp/ja/jp/japan-travel-planner/okinawa/0000005.html'],
   ['HIS（しまくとぅば）', 'https://article.his-j.com/kokunai/okinawa/post-5740/'],
   ['JLect（めんそーれ）', 'https://www.jlect.com/entry/51/mensooree/'],
+  ['琉球新報（ちゃーがんじゅー）', 'https://ryukyushimpo.jp/news/entry-378160.html'],
+  ['琉球新報（みーどぅーさん）', 'https://ryukyushimpo.jp/news/entry-378162.html'],
+  ['京阪（辻回しと音頭取り）', 'https://www.keihan.co.jp/navi/kyoto_tsu/tsu200807.html'],
+  ['星野リゾート（掛け声）', 'https://hoshinoresorts.com/jp/guide/area/kinki/kyoto-shiga/gion/gionmatsuri2022/'],
   ['FUN! JAPAN（京ことば）', 'https://www.fun-japan.jp/jp/articles/14126'],
   ['つなぐJapan（京ことば）', 'https://www.tsunagujapan.com/ja/wow_01704/'],
 ]

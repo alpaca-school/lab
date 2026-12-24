@@ -104,7 +104,28 @@ export function createWorld(canvas) {
   box(kyoto, 9, .5, 3, 0x9a6b45, 22, .3, 30)
   // 八坂神社の 門（かんたんな 形）
   const shrine = new THREE.Group(); shrine.position.set(12, 0, 8); kyoto.add(shrine)
-  box(shrine, 1.6, 3.6, 5.4, 0xd9552f, 0, 1.8, 0); for (const z of [-1.8, 1.8]) box(shrine, .08, 1.5, 1.3, 0xfff4dd, -.84, 1.9, z); for (const z of [-2.75, -1.05, 1.05, 2.75]) cyl(shrine, .16, .16, 3.6, 0xb8341f, -.9, 1.8, z, 8); for (let i = 0; i < 3; i++) box(shrine, .5, .16, 6.2 - i * .3, 0xbab2a0, -2 + i * .45, .08 + i * .12, 0); for (const z of [-.55, .55]) ball(shrine, .3, 0xfff4dd, -1.1, 2.3, z); box(shrine, 1.7, 1.8, 2, 0x3b2618, 0, .9, 0); roofShape(shrine, 4, 1.4, 7.4, 0x3f6b55, 0, 4.3, 0)
+  { const RED = 0xd9482b, DARK = 0xa8321c, WHITE = 0xfff4dd, ROOF = 0x3f6b55, GOLD = 0xd9a520, STONE = 0xbab2a0
+    // 石段（手前が -x）
+    for (let i = 0; i < 6; i++) box(shrine, .42, .2, 7.6 - i * .12, i % 2 ? STONE : 0xa59c8c, -3.6 + i * .42, .1 + i * .18, 0)
+    box(shrine, 2.6, 1.1, 6.6, STONE, .2, .55, 0)
+    // 下の 段：朱の 柱と 白い かべ、まん中の 通り口
+    for (const z of [-2.9, -1.15, 1.15, 2.9]) for (const x of [-.8, .8]) { cyl(shrine, .17, .17, 2.3, RED, x, 2.25, z, 10); box(shrine, .42, .16, .42, 0x3b2618, x, 1.18, z) }
+    for (const z of [-2.02, 2.02]) { box(shrine, 1.2, 2.1, 1.55, WHITE, .1, 2.15, z); for (let k = -3; k <= 3; k++) box(shrine, .06, 1.2, .07, RED, -.54, 2, z + k * .2); box(shrine, .1, .14, 1.55, RED, -.55, 2.65, z) }
+    box(shrine, .2, 2.1, 2.1, 0x2a1a10, .7, 2.15, 0)
+    for (const y of [3.35, 3.62]) box(shrine, 2, .14, 6.4, y > 3.5 ? DARK : RED, 0, y, 0)
+    for (let i = -10; i <= 10; i++) box(shrine, .16, .2, .14, GOLD, -1.02, 3.48, i * .3)
+    // 下の やね
+    roofShape(shrine, 3.6, .7, 8, ROOF, 0, 4.05, 0)
+    // 上の 段と てすり
+    box(shrine, 1.3, 1.25, 4.6, WHITE, 0, 4.9, 0); for (let i = -4; i <= 4; i++) box(shrine, .12, 1.25, .12, RED, -.68, 4.9, i * .56)
+    box(shrine, .08, .08, 5.4, RED, -1.05, 4.75, 0); for (let i = -9; i <= 9; i++) box(shrine, .06, .4, .06, RED, -1.05, 4.55, i * .3)
+    box(shrine, 1.8, .16, 5.2, DARK, 0, 5.6, 0)
+    // 上の 大きな やね と むね
+    roofShape(shrine, 3.8, 1.5, 7.4, ROOF, 0, 6.4, 0); box(shrine, .3, .22, 3.6, 0x2b4a3a, 0, 7.2, 0); for (const z of [-1.85, 1.85]) ball(shrine, .24, GOLD, 0, 7.4, z)
+    // ちょうちんと こま{犬}
+    for (const z of [-.62, .62]) { const l = new THREE.Mesh(new THREE.SphereGeometry(.34, 14, 12), new THREE.MeshBasicMaterial({ color: 0xfff1d0 })); l.scale.y = 1.4; l.position.set(-1.05, 2.55, z); shrine.add(l); cyl(shrine, .2, .2, .1, 0x2a1a10, -1.05, 3.05, z, 10); cyl(shrine, .2, .2, .1, 0x2a1a10, -1.05, 2.05, z, 10) }
+    for (const z of [-4.1, 4.1]) { box(shrine, .9, 1, .9, STONE, -2.4, .5, z); ball(shrine, .38, 0x8d8a80, -2.4, 1.35, z); ball(shrine, .28, 0x8d8a80, -2.55, 1.85, z) }
+  }
   const flags = []
   for (let z = -34; z < 70; z += 5) for (const x of [-4.6, 4.6]) { if (Math.abs(z - 30) < 5 || Math.abs(z + 24) < 5 || (z > 3 && z < 15)) continue; cyl(kyoto, .05, .05, 2.2, 0x3b2618, x, 1.1, z, 6); const l = new THREE.Mesh(new THREE.SphereGeometry(.28, 10, 8), new THREE.MeshBasicMaterial({ color: z % 10 ? 0xffd28a : 0xff9a5a })); l.scale.y = 1.3; l.position.set(x, 2.35, z); kyoto.add(l); flags.push(l) }
 
@@ -144,6 +165,24 @@ export function createWorld(canvas) {
   // 辻回し：竹と水
   const bamboo = [0, 1, 2].map(i => { const g = new THREE.Group(); for (let k = 0; k < 5; k++) { const c = cyl(g, .09, .09, 4.2, 0x8fbf4a, -.4 + k * .2, 0, 0, 6); c.rotation.x = Math.PI / 2 } g.position.set([-1.7, 1.7, 0][i], .1, 30 + [0, 0, 1.4][i]); if (i === 2) g.rotation.y = Math.PI / 2; g.visible = false; scene.add(g); return g })
   const puddle = new THREE.Mesh(new THREE.CircleGeometry(3.2, 32), new THREE.MeshBasicMaterial({ color: 0x8fd8ff, transparent: true, opacity: 0 })); puddle.rotation.x = -Math.PI / 2; puddle.position.set(0, .22, 30); scene.add(puddle)
+
+  // 辻回し：桶と ひしゃく（指で うごかす）
+  const tub = new THREE.Group(); tub.position.set(-3.5, 0, 32.6); scene.add(tub); tub.visible = false
+  cyl(tub, .95, .78, 1.1, 0xb98552, 0, .55, 0, 18); for (const y of [.25, .9]) { const t = new THREE.Mesh(new THREE.TorusGeometry(y > .5 ? .93 : .83, .06, 6, 24), M(0x5a3a24)); t.rotation.x = Math.PI / 2; t.position.y = y; tub.add(t) }
+  cyl(tub, .82, .82, .06, 0x4aaaff, 0, 1.12, 0, 18)
+  const ladle = new THREE.Group(); scene.add(ladle); ladle.visible = false
+  cyl(ladle, .5, .42, .62, 0xe2b473, 0, 0, 0, 16); cyl(ladle, .53, .53, .08, 0x5a3a24, 0, .32, 0, 16)
+  const inWater = cyl(ladle, .45, .45, .04, 0x4aaaff, 0, .37, 0, 16); inWater.visible = false
+  { const h = cyl(ladle, .09, .09, 2.2, 0xa8733f, 1.15, .55, 0, 8); h.rotation.z = -1.15 }
+  const home = new THREE.Vector3(-2, 2.2, 32.6); ladle.position.copy(home)
+  const drops = Array.from({ length: 22 }, () => { const m = ball(scene, .13, 0x8fd8ff); m.visible = false; return m }); let pourT = 0
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.7), hit = new THREE.Vector3(), pv = new THREE.Vector3()
+  const toPx = (x, y, z) => { pv.set(x, y, z).project(camera); return [(pv.x + 1) / 2 * canvas.clientWidth, (1 - pv.y) / 2 * canvas.clientHeight] }
+  const spots = () => ({ bucket: toPx(-3.5, 1.2, 32.6), bamboo: toPx(1.7, .2, 31.6) })
+  // 音頭取り：せんすで 合図する
+  const ondo = buildHuman({ robe: 0x1f4e8c, belt: 0xfff4dd, hair: 0x2a1a14, scale: 1 }); ondo.g.position.set(3.3, 0, 32.2); scene.add(ondo.g); ondo.g.visible = false
+  const fan = new THREE.Mesh(new THREE.CircleGeometry(.75, 14, .35, 2.45), new THREE.MeshBasicMaterial({ color: 0xfff4dd, side: THREE.DoubleSide })); scene.add(fan); fan.visible = false
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(.2, 14), new THREE.MeshBasicMaterial({ color: 0xd63f2a, side: THREE.DoubleSide })); disc.position.set(0, .36, .02); fan.add(disc)
 
   // 紙ふぶき
   const N = 140, conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(.2, .3), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), N); scene.add(conf); conf.visible = false; conf.frustumCulled = false
@@ -186,7 +225,7 @@ export function createWorld(canvas) {
     const z = S.z
     if (S.mode === 'title' || S.mode === 'party') frame([0, 5.4, z + 2], [Math.sin(S.t * .15) * .35 + .7, .22, 1], 12.5, 5.6)
     else if (S.mode === 'town') {
-      const at = { yasaka: [[12, 2.4, 8], [-1, .4, .35], 4.6, 4.6], kamo: [[18, 1, 30], [-.6, .8, 1], 7, 8], machiya: [[-7, 1.4, 8.4], [1, .42, .3], 3.2, 3.2], kado: [[0, 3, 30], [.5, .7, 1], 9, 8] }[S.spot]
+      const at = { yasaka: [[11.4, 3.9, 8], [-1, .16, .42], 4.3, 4.9], kamo: [[18, 1, 30], [-.6, .8, 1], 7, 8], machiya: [[-7, 1.4, 8.4], [1, .42, .3], 3.2, 3.2], kado: [[0, 3, 30], [.5, .7, 1], 9, 8] }[S.spot]
       if (at) frame(...at); else frame([2, 0, 24], [.35, 1.7, 1], 20, 15)
     } else if (S.mode === 'build') frame([0, 3.6, z], [.75, .35, 1], 4.6, 3.4)
     else if (S.mode === 'deco') frame([0, 7.1, z], [Math.sin(S.t * .4) * .5 + .5, .1, 1], 7.6, 3.4)
@@ -212,6 +251,8 @@ export function createWorld(canvas) {
     oki.visible = isOki; kyoto.visible = !isOki
     Object.entries(items).forEach(([k, g]) => { g.visible = S.mirai.includes(k) })
     team.visible = !['build', 'town', 'deco'].includes(S.mode)
+    tub.visible = ladle.visible = S.mode === 'turn' && !!S.ladle
+    ondo.g.visible = fan.visible = S.mode === 'turn' && !!S.ondo
     bamboo.forEach((b, i) => { b.visible = S.mode === 'turn' && i < (S.bamboo || 0) })
     puddle.material.opacity = S.mode === 'turn' ? (S.water || 0) * .6 : 0
     scene.background = new THREE.Color(isOki ? 0x8fd6ee : 0xf2a878)
@@ -260,6 +301,9 @@ export function createWorld(canvas) {
     river.material = M(0x4f9bc4); sea.position.y = .02 + Math.sin(t) * .02
     conf.visible = S.party > 0
     if (S.party > 0) { S.party -= dt; cp.forEach((c, i) => { c.y -= dt * c.s * (calm ? .3 : 1); if (c.y < 0) c.y += 14; dummy.position.set(c.x + Math.sin(t + c.r) * .3, c.y, S.z + c.z + 2); dummy.rotation.set(t * c.s + c.r, c.r, t); dummy.updateMatrix(); conf.setMatrixAt(i, dummy.matrix) }); conf.instanceMatrix.needsUpdate = true }
+    if (ondo.g.visible) { const up = S.cue ? 1 : 0; ondo.arms[1].rotation.z = 1.2 + up * 1.4 + (up && !calm ? Math.sin(t * 8) * .25 : 0); fan.position.set(3.95 - up * .2, 1.6 + up * 1.1, 32.3); fan.rotation.z = up && !calm ? Math.sin(t * 8) * .35 : -.9 }
+    if (pourT > 0) { pourT -= dt; drops.forEach((d, i) => { const u = 1 - pourT / .9 - i * .025; d.visible = pourT > 0 && u > 0 && u < .7; d.position.set(ladle.position.x + Math.cos(i * 2.4) * u * 1.4, Math.max(.2, ladle.position.y - u * u * 5), ladle.position.z + Math.sin(i * 2.4) * u * 1.4) }) }
+    ladle.rotation.z = pourT > 0 ? .9 : 0
     views.tick(t, calm)
     const v = views.view(); if (v) frame(v.look, [v.dir[0] + (calm ? 0 : Math.sin(t * .5) * .12), v.dir[1], v.dir[2]], v.half, v.wide); else camFor()
     if (S.cut) { S.cut = false; camPos.copy(wantP); camLook.copy(wantL); if (v && !calm) camPos.lerp(camLook, -.18) }
@@ -273,6 +317,16 @@ export function createWorld(canvas) {
     // 話す人の 頭が 画面の どこに あるか（canvas の 左上から px）
     talkers() { const v = new THREE.Vector3(); return talkers.map(p => { v.set(...p).project(camera); return [(v.x + 1) / 2 * canvas.clientWidth, (1 - v.y) / 2 * canvas.clientHeight] }) },
     jolt() { S.jolt = 1 },
+    spots,
+    // 指の 位置（canvas の px）へ ひしゃくを うごかし、桶か 竹の 上なら 名前を 返す
+    ladleMove(x, y) {
+      if (x === null) { ladle.position.copy(home); return null }
+      ndc.set(x / canvas.clientWidth * 2 - 1, 1 - y / canvas.clientHeight * 2); ray.setFromCamera(ndc, camera)
+      if (ray.ray.intersectPlane(plane, hit)) ladle.position.copy(hit)
+      const sp = spots(); return Object.keys(sp).find(k => Math.hypot(sp[k][0] - x, sp[k][1] - y) < 58) || null
+    },
+    ladleFull(v) { inWater.visible = v },
+    pourFx() { pourT = .9 },
     party(sec = 5) { S.party = sec },
     dispose() { cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose() },
   }

@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createWorld } from './world.js'
 import * as A from './audio.js'
@@ -133,7 +134,6 @@ function Town({ world, done }) {
   const [cur, setCur] = useState(null)
   const [at, setAt] = useState([50, 88])
   const [word, setWord] = useState({}), [side, setSide] = useState(null)
-  const [ci, setCi] = useState(0), [ans, setAns] = useState(null)
   const POS = { yasaka: [78, 72], kamo: [76, 24], machiya: [20, 72], kado: [30, 24] }
   const walk = s => {
     A.sfx('tap'); const [x, y] = POS[s.id]
@@ -166,21 +166,41 @@ function Town({ world, done }) {
       </button>)}
     </div> })}
     <R as="p" className="small" s="ちいきや {人|ひと}で いい{方|かた}は ちがうよ" />
-    {allWords && <Btn className="primary" s="にてる？ちがう？" onClick={() => { setStep(2); world().set({ view: 'c0q', say: false }) }} />}
+    {allWords && <Btn className="primary" s="くらべっこ クイズへ" onClick={() => { setStep(2); world().set({ view: 'c0q', say: false }) }} />}
   </>
-  const c = CARDS[ci]
-  const SHOW = [['{京都|きょうと}{御所|ごしょ}（{昔|むかし}の てんのうの すまい）', '{首里|しゅり}{城|じょう}'], ['{山|やま}に かこまれた {京都|きょうと}の {町|まち}', '{海|うみ}に かこまれた {沖縄|おきなわ}の {島|しま}'], ['{夜|よる}の {山鉾|やまほこ}（{祇園祭|ぎおんまつり}）', '{那覇|なは}の {大|おお}つな{引|ひ}きと {旗頭|はたがしら}']]
-  const answer = v => { setAns(v); A.sfx(v === c.a ? 'good' : 'miss'); world().set({ view: `c${ci}a` }) }
+  return <Compare world={world} done={done} />
+}
+
+/* ── くらべっこ：京都と 沖縄を 両方 見てから こたえる ── */
+const SHOW = [['{京都|きょうと}{御所|ごしょ}', '{首里|しゅり}{城|じょう}'], ['{山|やま}に かこまれた {町|まち}', '{海|うみ}に かこまれた {島|しま}'], ['{祇園祭|ぎおんまつり}の {山鉾|やまほこ}', '{那覇|なは}の {大|おお}つな{引|ひ}き']]
+function Compare({ world, done }) {
+  const [ci, setCi] = useState(-1), [ans, setAns] = useState(null)
+  const [side, setSide] = useState(0), [seen, setSeen] = useState([true, false])
+  const open = i => { setCi(i); setAns(null); setSide(0); setSeen([true, false]); world().set({ view: `c${i}q` }) }
+  const look = k => { A.sfx('tap'); setSide(k); setSeen(v => v.map((x, i) => x || i === k)); world().set({ view: `c${ci}${k ? 'a' : 'q'}` }) }
+  if (ci < 0) return <>
+    <R as="h3" className="ask" s="くらべっこ クイズ" />
+    <R as="p" className="say" s="{京都|きょうと}と {沖縄|おきなわ}を {見|み}くらべよう。にている ところ、ちがう ところは どこかな？ 3もん あるよ。" long />
+    <Btn className="primary" s="はじめる" onClick={() => open(0)} />
+  </>
+  const c = CARDS[ci], both = seen[0] && seen[1]
+  const answer = v => { setAns(v); A.sfx(v === c.a ? 'good' : 'miss') }
   return <>
-    <R as="p" className="count" s={`にてる？ちがう？ ${ci + 1} / ${CARDS.length}`} />
-    <R as="p" className="small" s={`うえの {絵|え}：${SHOW[ci][ans === null ? 0 : 1]}`} />
-    <R as="p" className="say big" s={c.q} long />
-    {ans === null ? <div className="row">
-      <Btn s="⭕ そうだね" onClick={() => answer(true)} />
-      <Btn s="❌ ちがうね" onClick={() => answer(false)} />
-    </div> : <>
-      <R as="p" className="say" s={(ans === c.a ? 'そのとおり！ ' : 'なるほど メモしよう。') + c.why} long />
-      <Btn className="primary" s={ci < CARDS.length - 1 ? 'つぎへ' : '{山鉾|やまほこ}を くみに {行|い}く'} onClick={() => { if (ci < CARDS.length - 1) { setCi(ci + 1); setAns(null); world().set({ view: `c${ci + 1}q` }) } else done() }} />
+    <R as="p" className="count" s={`くらべっこ ${ci + 1} / ${CARDS.length}　2つの {絵|え}を {見|み}よう`} />
+    <div className="word-row two">
+      {['{京都|きょうと}', '{沖縄|おきなわ}'].map((n, k) => <button type="button" key={k} aria-pressed={side === k} className={'wbtn ' + (k ? 'oki' : 'kyo') + (side === k ? ' on' : '')} onClick={() => look(k)}>
+        <small><R s={n} />{seen[k] ? ' ✓' : ''}</small><span><R s={SHOW[ci][k]} /></span>
+      </button>)}
+    </div>
+    {!both ? <R as="p" className="say" s="「{沖縄|おきなわ}」も タップして {見|み}よう" /> : <>
+      <R as="p" className="say big" s={c.q} long />
+      {ans === null ? <div className="row">
+        <Btn s={c.yes} onClick={() => answer(true)} />
+        <Btn s={c.no} onClick={() => answer(false)} />
+      </div> : <>
+        <R as="p" className="say" s={(ans === c.a ? 'そのとおり！ ' : 'なるほど メモしよう。') + c.why} long />
+        <Btn className="primary" s={ci < CARDS.length - 1 ? 'つぎへ' : '{山鉾|やまほこ}を くみに {行|い}く'} onClick={() => { if (ci < CARDS.length - 1) open(ci + 1); else done() }} />
+      </>}
     </>}
   </>
 }
@@ -308,23 +328,21 @@ function Pull({ world, done }) {
 /* ── 辻回し ── */
 function Turn({ world, done }) {
   const [step, setStep] = useState(0) // 0 bamboo 1 water 2 pull
-  const [b, setB] = useState(0), [w, setW] = useState(0), [turns, setTurns] = useState(0), [hold, setHold] = useState(0)
-  const last = useRef(null), down = useRef(null), timer = useRef(null)
+  const [b, setB] = useState(0), [w, setW] = useState(0), [turns, setTurns] = useState(0)
+  const down = useRef(null)
   const [dy, setDy] = useState(0)
-  const [full, setFull] = useState(false), [lad, setLad] = useState(null), [splash, setSplash] = useState(0)
-  const fullRef = useRef(false), held = useRef(false), moved = useRef(false)
-  const scoop = () => { if (fullRef.current) return; fullRef.current = true; setFull(true); A.sfx('tap') }
-  const pour = () => { if (!fullRef.current) return; fullRef.current = false; setFull(false); setSplash(v => v + 1); addW(.34) }
-  // 左の 桶で くむ、右の 竹で まく
-  const ladleAt = e => {
-    const r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top
-    setLad([x, y]); if (x < r.width * .36) scoop(); else if (x > r.width * .52) pour()
-  }
-  useEffect(() => { world().set({ bamboo: b, water: w, tyaw: -turns * Math.PI / 6 }) }, [b, w, turns])
-  useEffect(() => () => clearInterval(timer.current), [])
+  const [full, setFull] = useState(false), [near, setNear] = useState(null)
+  const [cue, setCue] = useState(false), [prog, setProg] = useState(0)
+  const fullRef = useRef(false), progRef = useRef(0)
+  const scoop = () => { if (fullRef.current) return; fullRef.current = true; setFull(true); A.sfx('tap'); world().ladleFull(true) }
+  const pour = () => { if (!fullRef.current) return; fullRef.current = false; setFull(false); A.sfx('water'); world().pourFx(); world().ladleFull(false); addW(.34) }
+  useEffect(() => { world().set({ bamboo: b, water: w, ladle: step === 1, ondo: step === 2 && turns < 3 }) }, [b, w, step, turns])
+  useEffect(() => { world().set({ tyaw: -(Math.min(3, turns + prog)) * Math.PI / 6 }) }, [turns, prog])
+  useEffect(() => { if (step !== 2 || turns >= 3) return; setCue(false); world().set({ cue: false }); const t = setTimeout(() => { setCue(true); A.sfx('good'); world().set({ cue: true }) }, 1100); return () => clearTimeout(t) }, [step, turns])
+  useEffect(() => () => world().set({ ladle: false, ondo: false, cue: false }), [])
   const addB = () => { if (b >= 3) return; A.sfx('wood'); setB(b + 1); if (b + 1 >= 3) setStep(1) }
-  const addW = v => { A.sfx('water'); setW(o => { const n = Math.min(1, o + v); if (n >= 1) setStep(s => s === 1 ? 2 : s); return n }) }
-  const turnNow = () => { setTurns(t => { if (t >= 3) return t; const n = t + 1; A.sfx('pull'); world().jolt(); if (n === 3) { world().party(4); A.sfx('clear') } return n }); setHold(0) }
+  const addW = v => { setW(o => { const n = Math.min(1, o + v); if (n >= 1) setStep(s => s === 1 ? 2 : s); return n }) }
+  const turnNow = () => { setTurns(t => { if (t >= 3) return t; const n = t + 1; A.sfx('pull'); world().jolt(); if (n === 3) { world().party(4); A.sfx('clear') } return n }); progRef.current = 0; setProg(0) }
   if (turns >= 3) return <>
     <R as="p" className="say big" s="{辻回|つじまわ}し {成功|せいこう}！ 90{度|ど} まがった！" />
     <R as="p" className="say" s="{本物|ほんもの}も、わった{竹|たけ}を しいて {水|みず}を かけ、すべらせて {向|む}きを かえるよ。" long />
@@ -344,49 +362,63 @@ function Turn({ world, done }) {
     </div>
     <Btn s={`ボタンで しく（${b} / 3）`} onClick={addB} />
   </>
-  if (step === 1) return <>
-    <R as="p" className="say" s={full ? '② ひしゃくを {竹|たけ}へ はこんで まこう' : '① ひしゃくを {桶|おけ}へ {入|い}れて {水|みず}を くもう'} />
-    <div className={'pad ladle' + (full ? ' full' : '')} role="button" tabIndex={0} aria-label="ひしゃくで 水を くんで まく"
-      onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); held.current = true; ladleAt(e) }}
-      onPointerMove={e => { if (held.current) ladleAt(e) }}
-      onPointerUp={() => { held.current = false; setLad(null) }} onPointerCancel={() => { held.current = false; setLad(null) }}
-      onKeyDown={e => { if (e.key === 'Enter') (fullRef.current ? pour : scoop)() }}>
-      <span className="bucket" aria-hidden="true"><i /></span>
-      <span className="bars" style={{ '--p': w }} aria-hidden="true" />
-      {splash > 0 && <span className="pourfx" key={splash} aria-hidden="true">💦💦</span>}
-      <span className={'dipper' + (lad ? ' held' : '')} style={lad ? { left: lad[0], top: lad[1] } : undefined} aria-hidden="true">
-        <svg viewBox="0 0 90 70" width="90" height="70">
-          <path d="M42 36 L84 6" stroke="#b98552" strokeWidth="9" strokeLinecap="round" />
-          <path d="M8 32 L12 60 Q30 68 48 60 L52 32 Z" fill="#d9a866" stroke="#5a3a24" strokeWidth="3" />
-          <ellipse cx="30" cy="32" rx="22" ry="8" fill={full ? '#4aaaff' : '#8a5a33'} stroke="#5a3a24" strokeWidth="3" />
-        </svg>
-      </span>
-      <b className="l"><R s="{桶|おけ}" /></b><b className="r"><R s={`{竹|たけ}　{水|みず} ${Math.round(w * 100)}%`} /></b>
-    </div>
-    <Btn key={full ? 'p' : 's'} s={full ? 'ボタンで まく' : 'ボタンで くむ'} onClick={full ? pour : scoop} />
-  </>
-  const start = e => {
-    e.currentTarget.setPointerCapture(e.pointerId); down.current = e.clientX; clearInterval(timer.current)
-    const s = performance.now(); timer.current = setInterval(() => { const h = Math.min(1, (performance.now() - s) / 700); setHold(h); if (h >= 1) clearInterval(timer.current) }, 50)
+  if (step === 1) {
+    const move = e => { const r = e.currentTarget.getBoundingClientRect(); const n = world().ladleMove(e.clientX - r.left, e.clientY - r.top + e.currentTarget.dataset.top * 1); setNear(n); if (n === 'bucket') scoop(); else if (n === 'bamboo') pour() }
+    return <>
+      <StagePad world={world} label="{上|うえ}の {画面|がめん}で ひしゃくを ゆびで うごかす" marks={[{ id: 'bucket', s: '{桶|おけ}', on: !full }, { id: 'bamboo', s: '{竹|たけ}', on: full }]}
+        onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); down.current = true; move(e) }}
+        onPointerMove={e => { if (down.current) move(e) }}
+        onPointerUp={() => { down.current = null; setNear(null); world().ladleMove(null) }} onPointerCancel={() => { down.current = null; setNear(null); world().ladleMove(null) }} />
+      <R as="p" className="say" s={full ? '② そのまま ひしゃくを {竹|たけ}へ はこんで まこう ⬆' : '① {上|うえ}の {画面|がめん}の {桶|おけ}を さわって {水|みず}を くもう ⬆'} />
+      <R as="p" className="count" s={`{竹|たけ}の {水|みず} ${Math.round(w * 100)}%`} />
+      <Btn key={full ? 'p' : 's'} s={full ? 'ボタンで まく' : 'ボタンで くむ'} onClick={full ? pour : scoop} />
+    </>
   }
-  const end = e => {
-    clearInterval(timer.current)
-    if (down.current !== null && hold >= 1 && Math.abs(e.clientX - down.current) > 40) turnNow(); else setHold(0)
-    down.current = null
+  const pull = e => {
+    if (down.current === null || !cue) return
+    const d = down.current - e.clientX; down.current = e.clientX
+    if (d <= 0) return
+    progRef.current = Math.min(1, progRef.current + d / (e.currentTarget.clientWidth * .45))
+    if (progRef.current >= 1) { down.current = null; turnNow() } else setProg(progRef.current)
   }
   return <>
-    <R as="p" className="say" s={`2つの うごきで {鉾|ほこ}を まわそう（${turns} / 3）`} />
-    <div className="turn-steps"><span className={hold < 1 ? 'on' : 'done'}><R s="① おしたまま まつ" /></span><span className={hold >= 1 ? 'on' : ''}><R s="② {右|みぎ}へ すべらせる" /></span></div>
-    <div className={'pad turn' + (hold >= 1 ? ' now' : '')} role="button" tabIndex={0} aria-label="長おしして 右へ すべらせる" style={{ '--p': hold }} onPointerDown={start} onPointerUp={end} onPointerCancel={() => { clearInterval(timer.current); setHold(0) }} onKeyDown={e => { if (e.key === 'Enter') turnNow() }}>
-      {hold >= 1 ? <><span className="slide" aria-hidden="true">👉</span><b><R s="いまだ！ {右|みぎ}へ ➡➡" /></b></>
-        : <><em aria-hidden="true">✊</em><b><R s={hold > 0 ? `{力|ちから}を ためて いるよ… ${Math.round(hold * 100)}%` : 'ここを おしたまま まって'} /></b></>}
-    </div>
+    <StagePad world={world} label="{上|うえ}の {画面|がめん}を 左へ なぞって 鉾を まわす" marks={[]}
+      onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); down.current = e.clientX }} onPointerMove={pull}
+      onPointerUp={() => { down.current = null }} onPointerCancel={() => { down.current = null }}>
+      <span className={'call' + (cue ? ' go' : '')} aria-live="polite"><R s={cue ? 'エンヤラヤー！' : 'ヨーイ…'} /></span>
+      {cue && <span className="swipe" aria-hidden="true"><i>👈</i><b><R s="{左|ひだり}へ なぞる" /></b></span>}
+    </StagePad>
+    <R as="p" className="say" s={cue ? '{上|うえ}の {画面|がめん}を ゆびで {左|ひだり}へ なぞって、{鉾|ほこ}を まわそう ⬆' : '{音頭取|おんどと}りの {合図|あいず}を まってね…'} />
+    <div className="meter" aria-label={`まわった ${turns * 30}度`}><i style={{ width: Math.min(100, (turns + prog) / 3 * 100) + '%' }} /><R s={`${Math.round(Math.min(3, turns + prog) * 30)}{度|ど} / 90{度|ど}`} /></div>
     <Btn s="ボタンで まわす" onClick={turnNow} />
   </>
 }
 
+// 上の 3D画面に かさねる 指の 操作面
+function StagePad({ world, label, marks, children, ...on }) {
+  const el = useRef(null)
+  useEffect(() => {
+    let raf
+    const step = () => {
+      raf = requestAnimationFrame(step)
+      const d = el.current, c = document.querySelector('canvas.stage'); if (!d || !c) return
+      const top = 72
+      Object.assign(d.style, { left: c.offsetLeft + 'px', top: c.offsetTop + top + 'px', width: c.clientWidth + 'px', height: c.clientHeight - top + 'px' })
+      d.dataset.top = top
+      const sp = world().spots()
+      d.querySelectorAll('[data-mark]').forEach(m => { const [x, y] = sp[m.dataset.mark]; m.style.left = x + 'px'; m.style.top = y - top + 'px' })
+    }
+    raf = requestAnimationFrame(step); return () => cancelAnimationFrame(raf)
+  }, [])
+  const app = document.querySelector('.app'); if (!app) return null
+  return createPortal(<div ref={el} className="stagepad" role="application" aria-label={plain(label)} {...on}>
+    {marks.map(m => <span key={m.id} data-mark={m.id} className={'mark' + (m.on ? ' on' : '')} aria-hidden="true"><b><R s={m.s} /></b></span>)}
+    {children}
+  </div>, app)
+}
+
 // 町の 人の 吹き出し：1人ずつ 出たり 消えたり する
-const SHIMA = ['はいさい', 'にふぇーでーびる', 'めんそーれ', 'ちゅら']
+const SHIMA = [['はいさい', 'こんにちは'], ['ちゃーがんじゅー？', '{元気|げんき}？'], ['みーどぅーさんやー', 'ひさしぶりだね'], ['にふぇーでーびる', 'ありがとう']]
 function Chatter({ world }) {
   const el = useRef(null)
   useEffect(() => {
@@ -394,19 +426,19 @@ function Chatter({ world }) {
     const step = now => {
       raf = requestAnimationFrame(step)
       const b = el.current, canvas = document.querySelector('canvas.stage'); if (!b || !canvas) return
-      const n = Math.floor((now - t0) / 1900), f = ((now - t0) % 1900) / 1900
+      const n = Math.floor((now - t0) / 2600), f = ((now - t0) % 2600) / 2600
       const heads = world().talkers(), W = canvas.clientWidth, H = canvas.clientHeight
       const seen = heads.map((h, i) => [h, i]).filter(([[x, y]]) => x > 30 && x < W - 30 && y > 120 && y < H - 10)
-      if (n !== turn) { turn = n; b.textContent = SHIMA[n % SHIMA.length]; if (seen.length) who = seen[(n * 3) % seen.length][1] }
+      if (n !== turn) { turn = n; b.querySelectorAll(':scope>span').forEach((e, i) => { e.hidden = i !== n % SHIMA.length }); if (seen.length) who = seen[(n * 3) % seen.length][1] }
       const [x, y] = heads[who], half = b.offsetWidth / 2
       const left = Math.max(half + 6, Math.min(W - half - 6, x))
       b.style.left = canvas.offsetLeft + left + 'px'; b.style.top = canvas.offsetTop + y + 'px'
       b.style.setProperty('--tail', Math.max(12, Math.min(b.offsetWidth - 12, half + x - left)) + 'px')
-      b.classList.toggle('show', seen.length > 0 && f < .72)
+      b.classList.toggle('show', seen.length > 0 && f < .8)
     }
     raf = requestAnimationFrame(step); return () => cancelAnimationFrame(raf)
   }, [])
-  return <span className="bubble" ref={el} />
+  return <span className="bubble" ref={el}>{SHIMA.map(([w, m]) => <span key={w}>{w}<small>（<R s={m} />）</small></span>)}</span>
 }
 
 /* ── みらい鉾 ── */
