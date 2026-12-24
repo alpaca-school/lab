@@ -1,6 +1,6 @@
 export const ORDERS = [
   { who: 'kagi', name: 'カーギー', bake: 'gold', tare: 'kokuto', say: '「こんがり」で、「こくとうだれ」が いいな！' },
-  { who: 'shizu', name: 'シズおばぁ', bake: 'light', tare: 'amakara', say: '「うすめ」の やき色《いろ》で、「あまからだれ」を おねがいね。' },
+  { who: 'shizu', name: 'シズおばぁ', bake: 'light', tare: 'amakara', say: '「うすめ」の やき​色《いろ》で、「あまからだれ」を おねがいね。' },
   { who: 'awacchi', name: 'あわっち', bake: 'dark', tare: 'amakara', say: '「しっかり」やいて、「あまからだれ」！ ぽこ！' },
 ];
 export const BAKES = { light: 'うすめ', gold: 'こんがり', dark: 'しっかり' };
@@ -20,8 +20,8 @@ export const CARDS = [
   { id: 'awacchi', icon: '💧', name: 'あわっちの えがお', text: 'ちゅうもん：しっかり・あまからだれ' },
 ];
 export const SOURCES = [
-  ['京都通《きょうとつう》百科事典《ひゃっかじてん》「御手洗《みたらし》祭《まつり》」（民間《みんかん》の事典《じてん》）', 'https://www.kyototuu.jp/Sightseeing/MatsuriMitarashiMatsuri.html'],
-  ['Discover Japan「加茂《かも》みたらし団子《だんご》」（ざっし）', 'https://discoverjapan-web.com/article/119096'],
-  ['macaroni「みたらし団子《だんご》のたれ」（たれの分量《ぶんりょう》の目安《めやす》。ゲームではみりんを省《はぶ》いています）', 'https://macaro-ni.jp/164107'],
-  ['今治《いまばり》市《し》の子《こ》ども向《む》けレシピ（作《つく》り方《かた》の参考《さんこう》）', 'https://www.city.imabari.ehime.jp/kodomo/kirarin/mama/recipe/202403.pdf'],
+  ['京都通《きょうとつう》百科事典《ひゃっかじてん》「御手洗《みたらし》祭《まつり》」（民間《みんかん》の​事典《じてん》）', 'https://www.kyototuu.jp/Sightseeing/MatsuriMitarashiMatsuri.html'],
+  ['Discover Japan「加茂《かも》みたらし​団子《だんご》」（ざっし）', 'https://discoverjapan-web.com/article/119096'],
+  ['macaroni「みたらし​団子《だんご》のたれ」（たれの​分量《ぶんりょう》の​目安《めやす》。ゲームではみりんを​省《はぶ》いています）', 'https://macaro-ni.jp/164107'],
+  ['今治《いまばり》市《し》の​子《こ》ども​向《む》けレシピ（作《つく》り​方《かた》の​参考《さんこう》）', 'https://www.city.imabari.ehime.jp/kodomo/kirarin/mama/recipe/202403.pdf'],
 ];

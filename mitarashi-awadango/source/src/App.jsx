@@ -11,10 +11,10 @@ const load = () => { try { return { cards: [], ...JSON.parse(localStorage.getIte
 const STAGES = ['pond', 'knead', 'boil', 'skewer', 'grill', 'tare', 'serve'];
 const NAMES = { pond: '1 あわの 池《いけ》', knead: '2 こねて まるめる', boil: '3 ゆでる', skewer: '4 くしに さす', grill: '5 やく', tare: '6 たれ', serve: '7 どうぞ！' };
 const PAGES = [
-  '京都《きょうと》の しもがも神社《じんじゃ》には、「みたらし池《いけ》」が あるよ。夏《なつ》には 水《みず》に 足《あし》を つけて、元気《げんき》を ねがう おまつりも あるんだ。',
+  '京都《きょうと》の しもがも​神社《じんじゃ》には、「みたらし​池《いけ》」が あるよ。夏《なつ》には 水《みず》に 足《あし》を つけて、元気《げんき》を ねがう おまつりも あるんだ。',
   'むかし、てんのうが 池《いけ》の 水《みず》を すくったら… あわが 1こ、ぽこん。少《すこ》し まって 4こ、ぽこぽこ！ そんな 言《い》いつたえだよ。',
-  'その あわを まねたのが、みたらし団子《だんご》。1こ はなして 4こ。人《ひと》の 体《からだ》に 見《み》立《た》てて、わるいことを はらう ねがいも あるんだって。',
-  'こんがり やいて、あまくて しょっぱい たれを ぬる。こねる→やく→たれを ぬる の じゅんだよ。まちがえても だいじょうぶ！ 3人《にん》の お客《きゃく》さんに とどけよう。',
+  'その あわを まねたのが、みたらし​団子《だんご》。1こ はなして 4こ。人《ひと》の 体《からだ》に 見《み》立《た》てて、わるいことを はらう ねがいも あるんだって。',
+  'こんがり やいて、あまくて しょっぱい たれを ぬる。こねる→やく→たれを ぬる の じゅんだよ。まちがえても だいじょうぶ！ 3人《にん》の お​客《きゃく》さんに とどけよう。',
 ];
 const FACES = { kagi: kagiFace, shizu: shizuFace, awacchi: awaFace };
 
@@ -60,7 +60,7 @@ export default function App() {
     return next;
   }), []);
 
-  // 確認の まどが 開《あ》いている間《あいだ》は、うしろを 操作《そうさ》できないようにする
+  // 確認の まどが 開《あ》いている​間《あいだ》は、うしろを 操作《そうさ》できないようにする
   useEffect(() => {
     document.querySelectorAll('.app > :not(.modal)').forEach(el => el.toggleAttribute('inert', confirmHome));
   }, [confirmHome]);
@@ -86,35 +86,35 @@ export default function App() {
       {screen === 'title' && (
         <section className="panel title">
           <h1><span>ぽこん、ぽこぽこ！</span><span>みたらし あわだんご</span></h1>
-          <R as="p" className="goal" t="ミッション：3人《にん》の お客《きゃく》さんに、注文《ちゅうもん》どおりの 団子《だんご》を とどけよう！" />
+          <R as="p" className="goal" t="ミッション：3人《にん》の お​客《きゃく》さんに、注文《ちゅうもん》どおりの 団子《だんご》を とどけよう！" />
           <Btn onClick={start}>はじめる ▶</Btn>
           <Btn kind="sub" t="👪 おとなの 方《かた》へ" onClick={() => go('adult')} />
-          <a className="btn sub btn-link" href="../"><R t="← 🔬 ラボ一覧《いちらん》" /></a>
+          <a className="btn sub btn-link" href="../"><R t="← 🔬 ラボ​一覧《いちらん》" /></a>
         </section>
       )}
 
       {screen === 'intro' && (
         <section className="panel">
-          <R as="p" className="page" t={`お話《はなし》 ${page + 1}／${PAGES.length}`} />
+          <R as="p" className="page" t={`お​話《はなし》 ${page + 1}／${PAGES.length}`} />
           <R as="p" className="tale" t={PAGES[page]} />
           <div className="row">
             <Btn kind="sub small" t="◀ もどる" onClick={() => (page ? turn(page - 1) : go('title'))} />
             {page < PAGES.length - 1 ? <Btn t="つぎ ▶" onClick={() => turn(page + 1)} /> : <Btn t="おだんご 作《づく》りへ ▶" onClick={() => play(0)} />}
           </div>
-          {page < PAGES.length - 1 && <button type="button" className="skip" onClick={() => play(0)}><R t="お話《はなし》を とばす" /></button>}
+          {page < PAGES.length - 1 && <button type="button" className="skip" onClick={() => play(0)}><R t="お​話《はなし》を とばす" /></button>}
         </section>
       )}
 
       {screen === 'adult' && (
         <Reading footer={<Btn t="◀ もどる" onClick={() => go('title')} />}>
           <h2><R t="👪 おとなの 方《かた》へ" /></h2>
-          <R as="p" t="由来《ゆらい》：京都《きょうと》・しもがも神社《じんじゃ》の「みたらし団子《だんご》」の言《い》い伝《つた》えをもとにしています。後《ご》だいご天《てん》のうが、みたらし池《いけ》の水《みず》をすくうと、あわが1つ、少《すこ》し間《ま》をおいて4つういた、というお話《はなし》です。" />
-          <R as="p" t="遊《あそ》びの内容《ないよう》：手《て》をあらう、こねる、丸《まる》める、ゆでる、くしにさす、焼《や》く、材料《ざいりょう》を計量《けいりょう》してたれを作《つく》る、ぬる、注文《ちゅうもん》どおりにとどける。" />
-          <R as="p" t="家庭科《かていか》のねらい：衛生《えいせい》、計量《けいりょう》スプーンの使《つか》い方《かた》（大《おお》さじ15mL、小《こ》さじ5mL）、火加減《ひかげん》、でんぷんのとろみ。" />
-          <R as="p" t="こくとうだれは、沖縄《おきなわ》らしい味《あじ》として入《い》れた、ゲームの中《なか》だけのたれです。しもがもの由来《ゆらい》とは関係《かんけい》ありません。" />
-          <R as="p" t="声《こえ》かけの例《れい》：「どのお客《きゃく》さんに、何《なに》を作《つく》った？」「大《おお》さじは、何《なん》ばい入《い》れた？」" />
-          <R as="p" t="実際《じっさい》に作《つく》るときは、大人《おとな》といっしょに。団子《だんご》はのどにつまりやすいので、小《ちい》さく切《き》って、よくかんで食《た》べます。" />
-          <R as="p" t="むずかしい読《よ》み書《か》きが苦手《にがて》な子《こ》も、ボタンと指《ゆび》で進《すす》められるように作《つく》りました。" />
+          <R as="p" t="由来《ゆらい》：京都《きょうと》・しもがも​神社《じんじゃ》の「みたらし​団子《だんご》」の​言《い》い​伝《つた》えをもとにしています。後《ご》だいご​天《てん》のうが、みたらし​池《いけ》の​水《みず》をすくうと、あわが1つ、少《すこ》し​間《ま》をおいて4つういた、というお​話《はなし》です。" />
+          <R as="p" t="遊《あそ》びの​内容《ないよう》：手《て》をあらう、こねる、丸《まる》める、ゆでる、くしにさす、焼《や》く、材料《ざいりょう》を​計量《けいりょう》してたれを​作《つく》る、ぬる、注文《ちゅうもん》どおりにとどける。" />
+          <R as="p" t="家庭科《かていか》のねらい：衛生《えいせい》、計量《けいりょう》スプーンの​使《つか》い​方《かた》（大《おお》さじ15mL、小《こ》さじ5mL）、火加減《ひかげん》、でんぷんのとろみ。" />
+          <R as="p" t="こくとうだれは、沖縄《おきなわ》らしい​味《あじ》として​入《い》れた、ゲームの​中《なか》だけのたれです。しもがもの​由来《ゆらい》とは​関係《かんけい》ありません。" />
+          <R as="p" t="声《こえ》かけの​例《れい》：「どのお​客《きゃく》さんに、何《なに》を​作《つく》った？」「大《おお》さじは、何《なん》ばい​入《い》れた？」" />
+          <R as="p" t="実際《じっさい》に​作《つく》るときは、大人《おとな》といっしょに。団子《だんご》はのどにつまりやすいので、小《ちい》さく​切《き》って、よくかんで​食《た》べます。" />
+          <R as="p" t="むずかしい​読《よ》み​書《か》きが​苦手《にがて》な​子《こ》も、ボタンと​指《ゆび》で​進《すす》められるように​作《つく》りました。" />
           <h3><R t="📚 出典《しゅってん》・参考《さんこう》文献《ぶんけん》" /></h3>
           <ul className="src">{SOURCES.map(([n, u]) => <li key={u}><a href={u} target="_blank" rel="noopener noreferrer"><R t={n} /></a></li>)}</ul>
         </Reading>
@@ -125,12 +125,12 @@ export default function App() {
           <div className="mission">
             <p className="tag">ミッション {round + 1}／3</p>
             <img src={FACES[order.who]} alt="" width="72" height="72" />
-            <R as="h2" t={`${order.name}に みたらし団子《だんご》を とどけよう！`} />
+            <R as="h2" t={`${order.name}に みたらし​団子《だんご》を とどけよう！`} />
             <ol>
-              <li><R t="🔥 やき色《いろ》" /><b>{BAKES[order.bake]}</b></li>
+              <li><R t="🔥 やき​色《いろ》" /><b>{BAKES[order.bake]}</b></li>
               <li><span>🥣 たれ</span><b>{TARES[order.tare].name}</b></li>
             </ol>
-            <R as="p" t="とどけて ⭐、やき色《いろ》が 合《あ》って ⭐、たれが 合《あ》って ⭐。ぜんぶで ⭐3つ！" />
+            <R as="p" t="とどけて ⭐、やき​色《いろ》が 合《あ》って ⭐、たれが 合《あ》って ⭐。ぜんぶで ⭐3つ！" />
           </div>
         </Reading>
       )}
@@ -145,10 +145,10 @@ export default function App() {
 
       {screen === 'ending' && (
         <Reading footer={<div className="grid2">
-          <Btn t="もう一度《いちど》" onClick={() => play(0)} />
+          <Btn t="もう​一度《いちど》" onClick={() => play(0)} />
           <Btn kind="sub" t="📚 カード" onClick={() => go('final')} />
           <Btn kind="sub" t="🏠 ホーム" onClick={() => go('title')} />
-          <a className="btn sub btn-link" href="../"><R t="← 🔬 ラボ一覧《いちらん》" /></a>
+          <a className="btn sub btn-link" href="../"><R t="← 🔬 ラボ​一覧《いちらん》" /></a>
         </div>}>
           <h2 className="end">🎉 おしまい！ 🎉</h2>
           <R as="p" className="ask" t="3人《にん》 みんなに とどけたよ。今日《きょう》の おみせは おしまい！" />
@@ -237,7 +237,7 @@ function Pond({ world, handler, unlock, go }) {
       return;
     }
     if (r.taps === 1 && performance.now() - r.first < 650) {
-      r.taps = 0; setCount(0); w('noWait'); sfx.soft(); setMsg('はやかったね。輪《わ》が できるまで まとう。もう一度《いちど》！');
+      r.taps = 0; setCount(0); w('noWait'); sfx.soft(); setMsg('はやかったね。輪《わ》が できるまで まとう。もう​一度《いちど》！');
       return;
     }
     w('pop', r.taps); r.taps++; setCount(r.taps);
@@ -253,7 +253,7 @@ function Pond({ world, handler, unlock, go }) {
       {(phase === 'demo' || phase === 'wow') && <Btn disabled t="よく 見《み》てね" />}
       {phase === 'play' && <>
         <div className="dots" aria-hidden="true">{[0, 1, 2, 3, 4].map(i => <i key={i} className={`${i < count ? 'on' : ''} ${i === 0 ? 'gap' : ''}`} />)}</div>
-        <div className="row"><Btn kind="sub small" t="もう一度《いちど》 見《み》る" onClick={demo} /><Btn t="🫧 ぽこ！" onClick={tap} /></div>
+        <div className="row"><Btn kind="sub small" t="もう​一度《いちど》 見《み》る" onClick={demo} /><Btn t="🫧 ぽこ！" onClick={tap} /></div>
       </>}
       {phase === 'done' && <Done />}
       {phase === 'done' && <Btn t="おだんごを 作《つく》る ▶" onClick={() => go('mission')} />}
@@ -286,7 +286,7 @@ const Order = ({ order, no, made }) => (
   </div>
 );
 const Recipe = () => (
-  <div className="recipe"><R as="strong" t="📝 たれの 作《つく》り方《かた》" />
+  <div className="recipe"><R as="strong" t="📝 たれの 作《つく》り​方《かた》" />
     <ul>{RECIPE.map(r => <li key={r.name}><span>{r.name}</span><b><R t={r.total} /></b></li>)}</ul>
     <R as="p" t="まぜてから 中火《ちゅうび》。とろみが つくまで まぜつづける。火《ひ》は おとなと いっしょに。" />
   </div>
@@ -308,7 +308,7 @@ function Knead({ world, handler, go, order, made, no }) {
   return (
     <section className="panel">
       <Order order={order} no={no} made={made} />
-      <Say t={done ? 'まんまる！ つぎは ゆでよう。' : phase === 'round' ? `おだんごを タップして まるめよう。あと ${5 - n}こ。` : phase === 'wash' ? '料理《りょうり》の はじめは、手《て》あらい！' : 'お米《こめ》の こなと ぬるま湯《ゆ》。耳《みみ》たぶ くらいの やわらかさまで こねよう！'} />
+      <Say t={done ? 'まんまる！ つぎは ゆでよう。' : phase === 'round' ? `おだんごを タップして まるめよう。あと ${5 - n}こ。` : phase === 'wash' ? '料理《りょうり》の はじめは、手《て》あらい！' : 'お​米《こめ》の こなと ぬるま​湯《ゆ》。耳《みみ》たぶ くらいの やわらかさまで こねよう！'} />
       {done && <Done />}
       <Bar v={phase === 'round' ? n / 5 : p} />
       {done ? <Btn t="ゆでる ▶" onClick={() => go('boil')} />
@@ -386,7 +386,7 @@ function Tare({ world, handler, unlock, go, order, made, no }) {
   };
   const fire = id => { if (id === 'mid') { sfx.ok(); next('cook'); } else { sfx.soft(); setHint(id === 'high' ? '強火《つよび》だと、すぐ こげて しまうよ。' : '弱火《よわび》だと 時間《じかん》が かかるね。はじめは どれかな？'); } };
   const done = n === 5;
-  const msg = hint || (done ? 'つやつやの みたらし団子《だんご》、できあがり！'
+  const msg = hint || (done ? 'つやつやの みたらし​団子《だんご》、できあがり！'
     : phase === 'choose' ? '注文《ちゅうもん》は どっちの たれ？ 上《うえ》の ミッションを 見《み》てね。'
       : phase === 'measure' ? `${name(step)}を「${ing.label}」はかろう。`
         : phase === 'mix' ? (mix >= 1 ? 'かたくりこが とけた！ これで 火《ひ》を つけられる。' : '火《ひ》を つける 前《まえ》に、よく まぜて かたくりこを とかそう。')
@@ -432,7 +432,7 @@ function Serve({ world, handler, unlock, order, made, no, onStars, onNext }) {
         <Done t={`${no}人目《にんめ》 できあがり！`} />
         <ul className="list result">
           <li className="ok"><R t="とどけた" /><span>⭕ ⭐</span></li>
-          <li className={okBake ? 'ok' : ''}><R t={`やき色《いろ》：${BAKES[order.bake]}`} /><span>{okBake ? '⭕ ⭐' : '△'}</span></li>
+          <li className={okBake ? 'ok' : ''}><R t={`やき​色《いろ》：${BAKES[order.bake]}`} /><span>{okBake ? '⭕ ⭐' : '△'}</span></li>
           <li className={okTare ? 'ok' : ''}><R t={TARES[order.tare].name} /><span>{okTare ? '⭕ ⭐' : '△'}</span></li>
         </ul>
         <p className="mine" aria-label={`ほし ${stars}こ`}>{'⭐'.repeat(stars)}{'☆'.repeat(3 - stars)}</p>
