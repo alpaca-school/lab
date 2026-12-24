@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="ガンジュー">
+<defs><clipPath id="c"><circle cx="128" cy="128" r="124"/></clipPath></defs>
+<g clip-path="url(#c)">
+<circle cx="128" cy="128" r="124" fill="#d9efe0"/>
+<g stroke="#5a4636" stroke-width="5" stroke-linejoin="round">
+<path d="M90 196 Q86 238 78 256 L178 256 Q170 238 166 196 Z" fill="#d8dcde"/>
+<path d="M66 96 L56 30 L104 78 Z" fill="#d8dcde"/><path d="M190 96 L200 30 L152 78 Z" fill="#d8dcde"/>
+<path d="M70 86 L64 48 L92 76 Z" fill="#e4b8b4" stroke-width="3"/><path d="M186 86 L192 48 L164 76 Z" fill="#e4b8b4" stroke-width="3"/>
+<circle cx="128" cy="138" r="70" fill="#d8dcde"/>
+<path d="M76 104 Q80 70 112 70 Q128 56 146 70 Q178 70 180 104 Q150 92 128 96 Q104 92 76 104 Z" fill="#d8dcde"/>
+<ellipse cx="128" cy="172" rx="34" ry="26" fill="#8c7f82"/>
+</g>
+<ellipse cx="82" cy="160" rx="15" ry="9" fill="#e4b8b4"/><ellipse cx="174" cy="160" rx="15" ry="9" fill="#e4b8b4"/>
+<g fill="#3b3538"><ellipse cx="100" cy="134" rx="12" ry="14"/><ellipse cx="156" cy="134" rx="12" ry="14"/><ellipse cx="120" cy="166" rx="4" ry="5"/><ellipse cx="136" cy="166" rx="4" ry="5"/></g>
+<g fill="#fff"><circle cx="104" cy="129" r="4.5"/><circle cx="160" cy="129" r="4.5"/></g>
+<path d="M116 180 Q128 190 140 180" fill="none" stroke="#3b3538" stroke-width="4" stroke-linecap="round"/>
+</g>
+<circle cx="128" cy="128" r="124" fill="none" stroke="#5a4636" stroke-width="5"/>
+</svg>

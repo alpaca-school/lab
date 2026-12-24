@@ -1,0 +1,47 @@
+*{box-sizing:border-box}html,body,#root{margin:0;height:100%}
+body{background:#0c1236;font-family:"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;color:#25284a;-webkit-tap-highlight-color:transparent;overflow:hidden}
+#root{max-width:480px;margin:0 auto;height:100vh;height:100dvh;position:relative}
+.title,.page,.play{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.title{align-items:center;justify-content:center;overflow-y:auto;text-align:center;color:#fff;background:linear-gradient(#0c1236,#2b3c78 65%,#e59a7c);padding:16px 22px}
+.title h1{margin:6px 0;font-size:clamp(36px,11.5vw,54px);line-height:1.45;color:#ffe58a;text-shadow:0 0 22px #ffb84d88}
+.title h1 span{display:block;white-space:nowrap}
+.tag{margin:0 0 8px;font-weight:700;font-size:19px}
+.stars{font-size:22px;opacity:.8;color:#fff6c0}
+.eyebrow{margin:0;font-size:13px;font-weight:700;opacity:.8}
+.face{width:56px;height:56px;flex:none}
+.title .face{width:clamp(64px,13vh,108px);height:auto}
+.menu{width:100%;max-width:320px;display:grid;gap:12px;margin-top:14px}
+.btn{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;min-height:52px;padding:6px 14px;border:0;border-radius:30px;background:#ffcf4d;color:#3b2a00;font-weight:700;font-size:17px;line-height:1.6;font-family:inherit;box-shadow:0 4px 0 #c28d12;text-decoration:none;cursor:pointer;width:100%}
+.btn.sub{background:#fff;color:#26346e;box-shadow:0 0 0 2px #9aa6d8 inset}
+.btn:active{transform:translateY(2px)}
+.icon{width:48px;height:48px;flex:none;border-radius:50%;border:0;background:#ffffffe8;font-size:21px;cursor:pointer}
+.corner{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top))}
+.page{background:#e9ecfb}
+.scroll{flex:1;min-height:0;overflow-y:auto;padding:14px 16px}
+.card{background:#fff;border-radius:22px;padding:18px 20px;line-height:2;font-weight:600;font-size:16px}
+.card h2{font-size:21px;margin:0 0 10px;color:#26346e}.card h3{font-size:17px}
+.card ol{padding-left:22px}.card p{margin:8px 0}
+.center{text-align:center}.big{font-size:56px;text-align:center}
+.small{font-size:13px;opacity:.8;text-align:center}
+.quote{background:#fff3c9;border-radius:14px;padding:10px 14px}
+.rating{text-align:center;font-size:42px;color:#d8dbe8;margin:0}.rating .on{color:#f5b800}
+.more{flex:none;align-self:center;min-height:44px;padding:0 22px;border:0;border-radius:22px;background:#fff3c9;font-weight:700;color:#26346e;cursor:pointer}
+.nav{display:flex;gap:12px;padding:10px 16px calc(14px + env(safe-area-inset-bottom));background:#e9ecfb}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.src{padding-left:18px;font-size:14px}.src a{display:inline-block;padding:10px 0;color:#2447a8}
+.play{background:#0c1236}
+.hud{display:flex;align-items:center;gap:8px;padding:6px 10px;color:#fff}
+.where{flex:1;text-align:center;line-height:1.5;font-size:14px}.where b{display:block;font-size:16px}
+canvas{flex:1;min-height:0;width:100%;display:block;touch-action:none;user-select:none}
+footer{background:#fff;padding-bottom:env(safe-area-inset-bottom)}
+.talk{display:flex;align-items:center;gap:8px;padding:6px 10px;min-height:82px}
+.songs{display:flex;gap:6px;padding:0 10px 8px}.songs button{flex:1;min-height:46px;border:0;border-radius:14px;background:#e9ecfb;color:#26346e;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.songs button[aria-pressed=true]{background:#26346e;color:#fff}
+.acts{display:flex;gap:10px;padding:0 10px 10px}.acts .btn{min-height:48px}
+.menu.wide{max-width:none}
+.talk p{flex:1;margin:0;font-size:14px;font-weight:700;line-height:1.9}
+.hint{width:54px;height:54px;flex:none;border-radius:16px;border:0;background:#ffe9a3;font-size:20px;cursor:pointer;padding:0}
+.hint span{display:block;font-size:11px;font-weight:700}
+rt{font-size:.52em}
+button:focus-visible,a:focus-visible{outline:4px solid #ff8a3d;outline-offset:2px}
+
+.lab-back-link{position:absolute;left:10px;top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;background:#ffffffe8;color:#26346e;font-size:14px;font-weight:700;text-decoration:none}
