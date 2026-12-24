@@ -230,18 +230,21 @@ export function Sim3({ onDone }) {
       <Stage3D away stage="away" onWorld={x => { w.current = x; }} onSkip={onDone} />
       <StageTitle key={ph} n={title[0]} text={title[1]} />
       <Hint s={hint} />
-      <YearChip y={yrs(ph, n)} />
-      <Prog key={'p' + swap} v={ph === 'fill' ? n : n} max={ph === 'open' ? 6 : ph === 'sea' ? 4 : ph === 'fill' ? 10 : 6} label={ph === 'fill' ? 'できあがり' : 'タップ'} />
-      {n === 0 && ph !== 'fill' && <BtnFinger />}
-      {ph === 'open' && <BigBtn onClick={tapOpen}>ひらく！ ↻↺</BigBtn>}
-      {ph === 'sea' && <BigBtn onClick={tapSea}>ざばーっ！ 🌊</BigBtn>}
-      {ph === 'push' && <BigBtn onClick={tapPush}>ぐっ！ ➡⬅</BigBtn>}
-      {ph === 'fill' && (
-        <div className="hud">
-          <button className="gbtn tgl on" onClick={() => tapFill('sand')}>🏖️ <K s="土砂《どしゃ》" /></button>
-          <button className="gbtn warn tgl on" onClick={() => tapFill('ash')}>🌋 <K s="火山灰《かざんばい》" /></button>
-        </div>
-      )}
+      <div className="bstack">
+        <YearChip y={yrs(ph, n)} />
+        <Prog key={'p' + swap} v={n} max={ph === 'open' ? 6 : ph === 'sea' ? 4 : ph === 'fill' ? 10 : 6} label={ph === 'fill' ? 'できあがり' : 'タップ'} />
+        {ph === 'fill' ? (
+          <div className="hud">
+            <button className="gbtn tgl on" onClick={() => tapFill('sand')}>🏖️ <K s="土砂《どしゃ》" /></button>
+            <button className="gbtn warn tgl on" onClick={() => tapFill('ash')}>🌋 <K s="火山灰《かざんばい》" /></button>
+          </div>
+        ) : (
+          <div className="hud">
+            <button className="gbtn" style={{ minWidth: '64%', fontSize: '6cqw', padding: '3.4cqw 4cqw' }} onClick={ph === 'open' ? tapOpen : ph === 'sea' ? tapSea : tapPush}>{ph === 'open' ? 'ひらく！ ↻↺' : ph === 'sea' ? 'ざばーっ！ 🌊' : 'ぐっ！ ➡⬅'}</button>
+            {n === 0 && <div className="btnfinger"><span className="fring" /><span className="fhand">👆</span></div>}
+          </div>
+        )}
+      </div>
       <Cap />
       {reveal && <Reveal title="うまった！！" sub="ながい ながい じかん！" ms={2400} onDone={() => { setReveal(false); next('push', 100, () => { w.current.setPhaseLabel(3); w.current.setTilt(1); }); }} />}
       {arrive && <Arrive title="ふちが 見《み》えた！" text="西《にし》の ふちは 糸魚川《いといがわ》—静岡《しずおか》 構造線《こうぞうせん》。 東《ひがし》の ふちは 柏崎《かしわざき》—千葉《ちば》 構造線《こうぞうせん》だよ。" note="（ゲームの 絵《え》は わかりやすく した えんしゅつだよ。年代《ねんだい》は めやすだよ）" onDone={onDone} />}

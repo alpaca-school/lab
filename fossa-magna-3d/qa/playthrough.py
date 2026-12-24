@@ -44,7 +44,7 @@ def run(w,h,tag):
         def walk(sec):
             pg.keyboard.down('ArrowRight'); time.sleep(sec); pg.keyboard.up('ArrowRight'); time.sleep(.2)
         pg.locator('.gbtn:not(.warn)').first.click(); time.sleep(2.4); snap('12sign')
-        pg.click('.pbox svg g.hot'); time.sleep(5.2)
+        [pg.locator('.pbox svg g.hot').nth(k).click(force=True) or time.sleep(.3) for k in range(3)]; time.sleep(5.2)
         walk(1.6); pg.click('.gbtn.warn'); time.sleep(.4); snap('13wall')
         for k in range(3): pg.locator('.pbox svg rect.hot').nth(k).click(force=True); time.sleep(.3)
         time.sleep(4.6)
@@ -52,7 +52,7 @@ def run(w,h,tag):
         pg.mouse.move(bb['x']+bb['width']/2,bb['y']+bb['height']/2); pg.mouse.down(); time.sleep(2.8); pg.mouse.up(); time.sleep(.3)
         pg.click('.gbtn.warn'); time.sleep(.4)
         for k in range(3): pg.locator('.pbox svg g.hot').nth(k).click(force=True); time.sleep(.3)
-        time.sleep(4.8); snap('14flood'); time.sleep(5.0); snap('15arrive'); pg.click('.arrive'); time.sleep(.6); snap('16end')
+        time.sleep(8.8); snap('14flood'); time.sleep(5.0); snap('15arrive'); pg.click('.arrive'); time.sleep(.6); snap('16end')
         pg.click('.ending .gbtn.sub'); time.sleep(.5); snap('17story'); b.close()
     if errs: bad.append((tag,'errors',errs[:3]))
 for w,h in [(390,760),(390,650),(390,560),(1280,800)]: run(w,h,f'{w}x{h}')

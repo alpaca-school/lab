@@ -191,3 +191,9 @@ rt{font-size:.5em;font-weight:700}
 .yearchip{position:absolute;left:50%;transform:translateX(-50%);bottom:35cqw;z-index:18;pointer-events:none;text-align:center;background:rgba(20,40,70,.78);color:#fff;border-radius:3.5cqw;padding:1cqw 4cqw 1.4cqw;box-shadow:0 .6cqw 0 rgba(0,0,0,.25);white-space:nowrap}
 .yearchip span{display:block;font-size:2.8cqw;font-weight:800;opacity:.85}
 .yearchip b{font-size:5.4cqw;font-weight:900;color:#ffe066;letter-spacing:.2cqw}
+
+.bstack{position:absolute;left:3cqw;right:3cqw;bottom:8cqw;z-index:20;display:flex;flex-direction:column;align-items:center;gap:2.6cqw}
+.bstack .yearchip{position:static;transform:none}
+.bstack .prog2{position:static;width:100%;padding:0 4cqw;box-sizing:border-box}
+.bstack .hud{position:relative;left:auto;right:auto;bottom:auto;width:100%}
+.bstack .btnfinger{left:64%;bottom:auto;top:50%}

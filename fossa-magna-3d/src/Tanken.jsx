@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { sfx, bgm } from './audio.js';
 import { K, Gem } from './ui.jsx';
+import { HONSHU, HOKKAIDO, KYUSHU, SHIKOKU } from './away3d.js';
 import { Reveal, Arrive, Ending, Shell, Hint, Cap, vib, Confetti, useBursts, useShake, Finger, StageTitle } from './common.jsx';
 
 const WORLD = 1400, GY = 470, SPEED = 175;
@@ -30,7 +31,7 @@ function WallPanel({ onFound, onClose }) {
   const fired = useRef(false);
   const tap = (k) => {
     sfx.spark(k === 'l' ? 0 : k === 'c' ? 2 : 4); vib(15);
-    setMsg({ l: '①ひだりの そう： いろが こくて ごつごつ して いるよ。', c: '②まんなかの われめが 断層《だんそう》。 ふるい そうと あたらしい そうが となりあって いるよ。', r: '③みぎの そう： うすい いろで しましま に なって いるよ。' }[k]);
+    setMsg({ l: '①ひだりの そう： いろが こくて ごつごつ して いるよ。', c: '②まんなかの われめが 断層《だんそう》。 ふるい そうと あたらしい そうが となりあって いるよ。', r: '③みぎの そう： うすい いろで しましま に なって いるよ。 これで ひだりと みぎが ぜんぜん ちがう そうだと わかったね。 ここが フォッサマグナの 西《にし》の ふち！' }[k]);
     const n = { ...seen, [k]: 1 }; setSeen(n);
     if (n.l && n.c && n.r && !fired.current) { fired.current = true; sfx.good(); setTimeout(onFound, 1800); }
   };
@@ -52,6 +53,8 @@ function WallPanel({ onFound, onClose }) {
         <rect x="0" y="30" width="138" height="200" fill={seen.l ? '#ffe066' : 'transparent'} opacity=".28" className="hot" onPointerDown={() => tap('l')} />
         <rect x="132" y="30" width="36" height="200" fill={seen.c ? '#ffe066' : 'transparent'} opacity=".4" className="hot" onPointerDown={() => tap('c')} />
         <rect x="162" y="30" width="138" height="200" fill={seen.r ? '#ffe066' : 'transparent'} opacity=".28" className="hot" onPointerDown={() => tap('r')} />
+        <rect x="8" y="36" width="56" height="20" rx="6" fill="#fff" opacity=".9" /><text x="36" y="51" textAnchor="middle" fontSize="13" fontWeight="900" fill="#4d3010">にし がわ</text>
+        <rect x="236" y="36" width="56" height="20" rx="6" fill="#fff" opacity=".9" /><text x="264" y="51" textAnchor="middle" fontSize="13" fontWeight="900" fill="#4d3010">ひがし がわ</text>
         <Ring x={68} y={130} n="①" done={seen.l} /><Ring x={150} y={130} n="②" done={seen.c} /><Ring x={232} y={130} n="③" done={seen.r} />
       </svg>
       <div className="ptxt"><K s={msg} /></div><Foot />
@@ -60,7 +63,7 @@ function WallPanel({ onFound, onClose }) {
 }
 
 function RockPanel({ onFound, onClose }) {
-  const [t, setT] = useState([0, 0, 0]);
+  const [t, setT] = useState([0, 0, 0]); const [step, setStep] = useState(0);
   const [msg, setMsg] = useState('①②③の まるい かたまりを タップ！');
   const fired = useRef(false);
   const tap = (i) => {
@@ -68,7 +71,7 @@ function RockPanel({ onFound, onClose }) {
     const n = t.map((v, j) => j === i ? 1 : v); setT(n);
     const c = n.reduce((a, b) => a + b, 0);
     setMsg(c < 3 ? 'ぷくっ！ まくらみたいな かたち だね。 ほかも タップ！' : '枕状溶岩《まくらじょうようがん》！ 水《みず》の 中《なか》の ふんかで できる 岩《いわ》だよ。 ここは むかし 海《うみ》の そこだった しるし！');
-    if (c >= 3 && !fired.current) { fired.current = true; sfx.good(); setTimeout(onFound, 2400); }
+    if (c >= 3 && !fired.current) { fired.current = true; sfx.good(); setStep(1); setTimeout(() => setStep(2), 2400); setTimeout(() => setStep(3), 4800); setTimeout(onFound, 7600); }
   };
   const P = [[85, 150, 62, 38], [195, 145, 66, 40], [140, 95, 58, 34]];
   return (
@@ -87,30 +90,65 @@ function RockPanel({ onFound, onClose }) {
           </g>
         ))}
         {P.map(([x, y], i) => <Ring key={i} x={x} y={y + 20} n={['①', '②', '③'][i]} done={t[i]} />)}
+        {step >= 1 && <g pointerEvents="none">
+          <rect width="300" height="230" fill="#0b2a44" opacity=".72" />
+          <rect y="185" width="300" height="45" fill="#5b4a3a" />
+          <path d="M96 185L130 120H170L204 185Z" fill="#7a3b2a" stroke="#2b1a10" strokeWidth="4" />
+          {step >= 2 && [0, 1, 2, 3, 4].map((i) => <circle key={i} className="bubl" style={{ animationDelay: `${i * -.5}s` }} cx={140 + i * 6} cy="116" r={4 + (i % 3)} fill="#ff9a3c" />)}
+          <ellipse cx="150" cy="110" rx="38" ry="10" fill="#ff7a2a" opacity=".85" />
+          {step >= 3 && P.map(([x, y, rx, ry], i) => <ellipse key={i} cx={x} cy={y + 20} rx={rx * .6} ry={ry * .6} fill="#e07b4a" stroke="#2b1a10" strokeWidth="3" />)}
+          <rect x="14" y="14" width="272" height="44" rx="10" fill="#fffdf3" /><text x="150" y="42" textAnchor="middle" fontSize="17" fontWeight="900" fill="#2a2418">{step === 1 ? '①水の なかで ふんか！' : step === 2 ? '②まるい かたまりが できる' : '③まくらの かたちの 岩に！'}</text>
+        </g>}
       </svg>
-      <div className="ptxt"><K s={msg} /></div><Foot />
+      <div className="ptxt"><K s={step === 3 ? 'いま 見《み》えるのは、そのときの 岩《いわ》。 だから ここは むかし 海《うみ》の そこ だったと わかるんだ！' : msg} /></div><Foot />
     </div></div>
   );
 }
 
+const jp = (ll) => ll.map((p, i) => (i ? 'L' : 'M') + ((p[0] - 129) * 5).toFixed(1) + ' ' + ((46 - p[1]) * 6).toFixed(1)).join(' ') + 'Z';
 function SignPanel({ onFound, onClose }) {
-  const [read, setRead] = useState(false);
-  const tap = () => { if (read) return; setRead(true); sfx.good(); vib(20); setTimeout(onFound, 2600); };
+  const [s, setS] = useState([0, 0, 0]); const fired = useRef(false);
+  const [msg, setMsg] = useState('かんばんの ①②③を タップして よんでみよう！');
+  const tap = (i) => {
+    sfx.spark(i * 2); vib(15); const n = s.map((v, j) => j === i ? 1 : v); setS(n);
+    setMsg(['①あかい 線《せん》が 糸魚川《いといがわ》—静岡《しずおか》 構造線《こうぞうせん》。 フォッサマグナの 西《にし》の ふち だよ。', '②この 線《せん》の 東《ひがし》がわに、むかし 海《うみ》だった フォッサマグナが ひろがって いるよ。', '③この 断層《だんそう》は 2021年《ねん》3月《がつ》に 国《くに》の 天然記念物《てんねんきねんぶつ》に なって、たいせつに まもられて いるよ。 糸魚川《いといがわ》ジオパークは 2009年《ねん》に 日本《にっぽん》で はじめて 世界《せかい》ジオパークに なったよ。'][i]);
+    if (n.every(Boolean) && !fired.current) { fired.current = true; sfx.good(); setTimeout(onFound, 3000); }
+  };
+  const x0 = (137.86 - 129) * 5, y0 = (46 - 37.04) * 6, x1 = (138.38 - 129) * 5, y1 = (46 - 34.97) * 6;
   return (
     <div className="panel"><div className="pbox">
       <button className="pclose" onClick={onClose} aria-label="とじる">✕</button>
-      <div style={{ fontWeight: 900, fontSize: '4.8cqw', paddingRight: '12cqw' }}>🔍 かんばん</div>
-      <svg viewBox="0 0 300 200" style={{ width: '100%', display: 'block', marginTop: '2cqw', borderRadius: '3cqw', touchAction: 'manipulation' }}>
-        <rect width="300" height="200" fill="#bfe6f5" /><rect y="160" width="300" height="40" fill="#6f5a80" /><rect y="156" width="300" height="10" fill="#5cb86a" />
-        <rect x="140" y="100" width="20" height="70" fill="#7a5230" />
-        <g className="hot" onPointerDown={tap}>
-          <rect x="40" y="22" width="220" height="95" rx="12" fill="#e9d6a8" stroke="#7a5230" strokeWidth="6" />
-          <text x="150" y="62" textAnchor="middle" fontSize="26" fontWeight="900" fill="#4d3010">だんそう</text>
-          <text x="150" y="98" textAnchor="middle" fontSize="26" fontWeight="900" fill="#4d3010">あんない</text>
+      <div style={{ fontWeight: 900, fontSize: '4.8cqw', paddingRight: '12cqw' }}>🔍 かんばん</div><Dots a={s.reduce((a, b) => a + b, 0)} b={3} />
+      <svg viewBox="0 0 300 250" style={{ width: '100%', display: 'block', marginTop: '2cqw', borderRadius: '3cqw', touchAction: 'manipulation' }}>
+        <rect width="300" height="250" fill="#bfe6f5" /><rect y="214" width="300" height="36" fill="#6f5a80" /><rect y="210" width="300" height="9" fill="#5cb86a" />
+        <rect x="140" y="170" width="20" height="50" fill="#7a5230" />
+        <rect x="14" y="10" width="272" height="170" rx="12" fill="#e9d6a8" stroke="#7a5230" strokeWidth="6" />
+        <text x="150" y="34" textAnchor="middle" fontSize="14" fontWeight="900" fill="#4d3010">いといがわ ー しずおか こうぞうせん</text>
+        {/* 1: 日本地図と赤い線 */}
+        <g className="hot" onPointerDown={() => tap(0)}>
+          <rect x="22" y="44" width="116" height="126" rx="8" fill="#7cc3ee" stroke="#7a5230" strokeWidth="2" />
+          <g transform="translate(22 46) scale(1.3)">
+            {[HONSHU, HOKKAIDO, KYUSHU, SHIKOKU].map((a, i) => <path key={i} d={jp(a)} fill="#5aa860" stroke="#2f7040" strokeWidth=".7" />)}
+            <line x1={x0} y1={y0} x2={x1} y2={y1} stroke="#e01a10" strokeWidth="3" />
+          </g>
         </g>
-        {!read && <Ring x={150} y={70} n="①" />}
+        {/* 2: 西と東 */}
+        <g className="hot" onPointerDown={() => tap(1)}>
+          <rect x="146" y="44" width="132" height="60" rx="8" fill="#fff7d8" stroke="#7a5230" strokeWidth="2" />
+          <rect x="152" y="58" width="52" height="30" rx="5" fill="#a89cc0" /><rect x="224" y="58" width="48" height="30" rx="5" fill="#58b8e0" />
+          <text x="178" y="52" textAnchor="middle" fontSize="12" fontWeight="900" fill="#4d3010">にし</text><text x="248" y="52" textAnchor="middle" fontSize="12" fontWeight="900" fill="#4d3010">ひがし</text>
+          <path d="M206 73h14l-4 -5m4 5l-4 5" stroke="#e01a10" strokeWidth="3" fill="none" /><text x="248" y="78" textAnchor="middle" fontSize="11" fontWeight="900" fill="#fff">うみ</text>
+          <text x="212" y="100" textAnchor="middle" fontSize="10" fontWeight="900" fill="#c8281a">▲ ここが にしの ふち</text>
+        </g>
+        {/* 3: 天然記念物 */}
+        <g className="hot" onPointerDown={() => tap(2)}>
+          <rect x="146" y="112" width="132" height="58" rx="8" fill="#fff7d8" stroke="#7a5230" strokeWidth="2" />
+          <circle cx="178" cy="141" r="20" fill="#e0452b" stroke="#8a1f10" strokeWidth="3" /><text x="178" y="146" textAnchor="middle" fontSize="14" fontWeight="900" fill="#fff">国</text>
+          <text x="228" y="136" textAnchor="middle" fontSize="12" fontWeight="900" fill="#4d3010">てんねん</text><text x="228" y="152" textAnchor="middle" fontSize="12" fontWeight="900" fill="#4d3010">きねんぶつ</text>
+        </g>
+        <Ring x={30} y={52} n="①" done={s[0]} /><Ring x={154} y={52} n="②" done={s[1]} /><Ring x={154} y={120} n="③" done={s[2]} />
       </svg>
-      <div className="ptxt"><K s={read ? 'この 断層《だんそう》は 2021年《ねん》3月《がつ》に 国《くに》の 天然記念物《てんねんきねんぶつ》に なったよ。 糸魚川《いといがわ》ジオパークは 2009年《ねん》に 日本《にっぽん》で はじめて 認定《にんてい》されたよ。' : 'かんばんを タップして よんで みよう！'} /></div><Foot />
+      <div className="ptxt"><K s={msg} /></div><Foot />
     </div></div>
   );
 }
