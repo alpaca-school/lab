@@ -216,3 +216,8 @@ header{position:absolute;z-index:6;top:0;left:0;right:0;display:flex;align-items
 .bubble>span{display:block;text-align:center}
 .bubble>span[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.stagepad .mark.on,.stagepad .swipe i{animation:none}}
+/* 写真 */
+.photo{position:absolute;z-index:2;margin:0;background:#14284b;display:flex;flex-direction:column;overflow:hidden}
+.photo img{flex:1 1 0;min-height:0;width:100%;object-fit:contain}
+.photo figcaption{color:#fff;text-align:center;font-weight:900;padding:2px 8px 6px;line-height:1.8}
+.photo figcaption small{display:block;font-weight:400;font-size:12px;line-height:1.5}

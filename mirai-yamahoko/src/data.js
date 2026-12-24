@@ -50,6 +50,8 @@ export const STORY = [
   { h: '{町|まち}の たから', t: '{山鉾|やまほこ}は {美|うつく}しい ぬので かざられ「{動|うご}く {美|び}じゅつ{館|かん}」と よばれます。{外国|がいこく}で {作|つく}られた おりものも あります。{町|まち}の {人|ひと}たちが {守|まも}り つづけて きました。' },
 ]
 export const SOURCES = [
+  ['首里城の写真：663highland（CC BY-SA 3.0）', 'https://commons.wikimedia.org/wiki/File:Naha_Shuri_Castle16s5s3200.jpg'],
+  ['CC BY-SA 3.0（写真の利用条件）', 'https://creativecommons.org/licenses/by-sa/3.0/deed.ja'],
   ['Natural Earth（地図）', 'https://www.naturalearthdata.com/about/terms-of-use/'],
   ['内閣官房（京都御所）', 'https://www.cas.go.jp/jp/seisaku/showa100nen/portal/pdf/report3_kyoto.pdf'],
   ['エアトリ（京都と空港）', 'https://www.airtrip.jp/travel-column/2780'],

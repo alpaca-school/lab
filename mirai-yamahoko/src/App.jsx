@@ -178,6 +178,7 @@ function Compare({ world, done }) {
   const [side, setSide] = useState(0), [seen, setSeen] = useState([true, false])
   const open = i => { setCi(i); setAns(null); setSide(0); setSeen([true, false]); world().set({ view: `c${i}q` }) }
   const look = k => { A.sfx('tap'); setSide(k); setSeen(v => v.map((x, i) => x || i === k)); world().set({ view: `c${ci}${k ? 'a' : 'q'}` }) }
+  const photo = ci >= 0 && PHOTOS[`c${ci}${side ? 'a' : 'q'}`]
   if (ci < 0) return <>
     <R as="h3" className="ask" s="くらべっこ クイズ" />
     <R as="p" className="say" s="{京都|きょうと}と {沖縄|おきなわ}を {見|み}くらべよう。にている ところ、ちがう ところは どこかな？ 3もん あるよ。" long />
@@ -186,6 +187,7 @@ function Compare({ world, done }) {
   const c = CARDS[ci], both = seen[0] && seen[1]
   const answer = v => { setAns(v); A.sfx(v === c.a ? 'good' : 'miss') }
   return <>
+    {photo && <Photo key={photo.src} {...photo} />}
     <R as="p" className="count" s={`くらべっこ ${ci + 1} / ${CARDS.length}　2つの {絵|え}を {見|み}よう`} />
     <div className="word-row two">
       {['{京都|きょうと}', '{沖縄|おきなわ}'].map((n, k) => <button type="button" key={k} aria-pressed={side === k} className={'wbtn ' + (k ? 'oki' : 'kyo') + (side === k ? ' on' : '')} onClick={() => look(k)}>
@@ -203,6 +205,31 @@ function Compare({ world, done }) {
       </>}
     </>}
   </>
+}
+
+/* ── 写真：3Dの 画面の 上に 重ねる。読めない ときは 3Dの まま ── */
+const PHOTOS = {
+  c0a: { src: './photo/shurijo.jpg', alt: '首里城の正殿', cap: '{首里|しゅり}{城|じょう}（2019{年|ねん}の {火事|かじ}の {前|まえ}）', credit: '写真：663highland（CC BY-SA 3.0）' },
+  c2a: { src: './photo/tsunahiki.jpg', alt: '大きな綱をみんなで引く人たち', cap: 'みんなで つなを {引|ひ}く', credit: '' },
+}
+function Photo({ src, alt, cap, credit }) {
+  const el = useRef(null)
+  const [bad, setBad] = useState(false)
+  useEffect(() => {
+    let raf
+    const step = () => {
+      raf = requestAnimationFrame(step)
+      const d = el.current, c = document.querySelector('canvas.stage'); if (!d || !c) return
+      const top = 72
+      Object.assign(d.style, { left: c.offsetLeft + 'px', top: c.offsetTop + top + 'px', width: c.clientWidth + 'px', height: c.clientHeight - top + 'px' })
+    }
+    step(); return () => cancelAnimationFrame(raf)
+  }, [])
+  const app = document.querySelector('.app'); if (!app || bad) return null
+  return createPortal(<figure ref={el} className="photo">
+    <img src={src} alt={alt} onError={() => setBad(true)} />
+    <figcaption><R s={cap} />{credit && <small>{credit}</small>}</figcaption>
+  </figure>, app)
 }
 
 /* ── くむ ── */
@@ -604,7 +631,7 @@ export default function App() {
 
     {screen === 'sources' && <Reading title="{出典|しゅってん}と {参考|さんこう} {資料|しりょう}" nav={<div className="grid4"><Btn s="◀ もどる" onClick={() => { setScreen('story'); setSp(STORY.length - 1) }} /><button type="button" className="gb" aria-label="タイトル画面にもどる" onClick={home}>🏠 ホーム</button><Btn className="primary" s="もう{一度|いちど}" onClick={() => enter(0)} />{listLink}</div>}>
       <ul className="src">{SOURCES.map(([n, u]) => <li key={u}><a href={u} target="_blank" rel="noopener noreferrer">{n}</a></li>)}</ul>
-      <R as="p" className="small" s="{音|おと}・{絵|え}・3Dの {形|かたち}は、この ゲームの ために {作|つく}った ものです。" long />
+      <R as="p" className="small" s="{音|おと}・{絵|え}・3Dの {形|かたち}は、この ゲームの ために {作|つく}った ものです。{写真|しゃしん}は べつです。" long />
     </Reading>}
 
     {screen === 'play' && sid === 'mirai' && mirai.includes('kotoba') && <Chatter world={world} />}
