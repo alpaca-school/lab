@@ -41,6 +41,14 @@ function WallSlide({ i }) {
     </svg>
   );
 }
+
+const Pillow = ({ x, y, rx, ry, rot = 0, hot }) => (
+  <g transform={`rotate(${rot} ${x} ${y})`}>
+    <ellipse cx={x} cy={y} rx={rx} ry={ry} fill={hot ? '#d9824f' : '#4f4a55'} stroke="#1d1a20" strokeWidth="4" style={{ transition: 'fill .3s' }} />
+    {[0, 1, 2, 3, 4, 5].map((k) => { const a = k * Math.PI / 3 + .3; return <line key={k} x1={x + Math.cos(a) * rx * .22} y1={y + Math.sin(a) * ry * .22} x2={x + Math.cos(a) * rx * .8} y2={y + Math.sin(a) * ry * .8} stroke={hot ? '#f6c9a2' : '#8a8494'} strokeWidth="1.6" opacity=".8" />; })}
+  </g>
+);
+const PILE = [[60, 176, 56, 26, -4], [150, 180, 60, 24, 3], [240, 176, 56, 26, 5], [100, 152, 54, 25, 6], [196, 152, 56, 24, -5], [148, 126, 54, 24, 2], [92, 128, 40, 20, -8], [204, 128, 40, 20, 9]];
 function RockSlide({ i }) {
   const pillow = (x, y, rx, ry, k) => <g key={k}><ellipse cx={x} cy={y} rx={rx} ry={ry} fill="#e07b4a" stroke="#2b1a10" strokeWidth="3" /><path d={`M${x - rx * .5} ${y - ry * .2}q${rx * .5} -${ry * .5} ${rx} 0`} stroke="#f4b48a" strokeWidth="3" fill="none" opacity=".8" /></g>;
   return (
@@ -51,9 +59,9 @@ function RockSlide({ i }) {
         {[0, 1, 2, 3, 4].map((k) => <circle key={k} cx={132 + k * 9} cy="110" r={4 + k % 3} fill="#ffd27a"><animate attributeName="cy" values="110;40" dur={1.4 + k * .2 + 's'} repeatCount="indefinite" /><animate attributeName="opacity" values="1;0" dur={1.4 + k * .2 + 's'} repeatCount="indefinite" /></circle>)}
         <text x="150" y="30" textAnchor="middle" fontSize="19" fontWeight="900" fill="#fff" stroke="#1b5f96" strokeWidth="4" paintOrder="stroke">うみの なかで ふんか！</text></g>}
       {i === 1 && <g><path d="M96 190L130 120H170L204 190Z" fill="#7a3b2a" stroke="#2b1a10" strokeWidth="4" />
-        <ellipse cx="150" cy="112" rx="14" ry="9" fill="#ff7a2a" stroke="#2b1a10" strokeWidth="3"><animate attributeName="rx" values="14;46" dur="1.6s" fill="freeze" /><animate attributeName="ry" values="9;28" dur="1.6s" fill="freeze" /><animate attributeName="cy" values="112;84" dur="1.6s" fill="freeze" /><animate attributeName="fill" values="#ff7a2a;#e07b4a" dur="1.6s" fill="freeze" /></ellipse>
+        <ellipse cx="150" cy="112" rx="14" ry="9" fill="#ff7a2a" stroke="#2b1a10" strokeWidth="3"><animate attributeName="rx" values="14;46" dur="1.6s" fill="freeze" /><animate attributeName="ry" values="9;28" dur="1.6s" fill="freeze" /><animate attributeName="cy" values="112;84" dur="1.6s" fill="freeze" /><animate attributeName="fill" values="#ff7a2a;#4f4a55" dur="1.8s" fill="freeze" /></ellipse>
         <text x="150" y="30" textAnchor="middle" fontSize="19" fontWeight="900" fill="#fff" stroke="#1b5f96" strokeWidth="4" paintOrder="stroke">みずで ひえて まるく！</text></g>}
-      {i >= 2 && <g>{[[70, 170, 46, 24], [150, 172, 52, 22], [230, 170, 46, 24], [105, 140, 44, 22], [190, 140, 46, 22], [148, 112, 44, 20]].map((p, k) => pillow(p[0], p[1], p[2], p[3], k))}
+      {i >= 2 && <g>{PILE.map((p, k) => <Pillow key={k} x={p[0]} y={p[1]} rx={p[2]} ry={p[3]} rot={p[4]} />)}
         <text x="150" y="30" textAnchor="middle" fontSize="19" fontWeight="900" fill="#fff" stroke="#1b5f96" strokeWidth="4" paintOrder="stroke">{i === 2 ? 'まくらみたいな まるい 岩！' : 'これが いま 見えるよ！'}</text>
         {i === 2 && <text x="40" y="70" fontSize="34">🛏️</text>}{i === 3 && <text x="248" y="76" fontSize="34">🔍</text>}</g>}
     </svg>
@@ -72,16 +80,16 @@ function StoryPanel({ title, slides, Slide, onEnd, onClose }) {
   );
 }
 const WALL_S = ['地面《じめん》の 中《なか》は、いろいろな そう（地層《ちそう》）が かさなって いるよ。', 'ぐーっと 大《おお》きな 力《ちから》が かかると、地面《じめん》が われる！', 'われた ところで 地面《じめん》が ずれた。この われめが 断層《だんそう》だよ！'];
-const ROCK_S = ['まず、海《うみ》の 中《なか》で 火山《かざん》が ふんか する。', 'とけた 岩《いわ》が 水《みず》に ふれて、まるい かたまりに なる。', 'まるい かたまりが つみ重《かさ》なる。まくら（🛏️）みたいだから 枕状溶岩《まくらじょうようがん》！', 'この 岩《いわ》が 見《み》つかると、そこは むかし 海《うみ》の そこ だったと わかるよ。'];
+const ROCK_S = ['まず、海《うみ》の 中《なか》で 火山《かざん》が ふんか する。', 'とけた 岩《いわ》が 水《みず》に ふれて、まるい かたまりに なる。', '冷《ひ》えて かたまった 黒《くろ》っぽい 岩《いわ》が、まくら（🛏️）みたいに ぎゅっと つみ重《かさ》なるよ。だから 枕状溶岩《まくらじょうようがん》！', 'この 岩《いわ》が 見《み》つかると、そこは むかし 海《うみ》の そこ だったと わかるよ。'];
 
 // ---- 調べる画面 ----
 function WallPanelI({ onFound, onClose }) {
   const [seen, setSeen] = useState({ l: 0, c: 0, r: 0 });
-  const [msg, setMsg] = useState('①②③を タップして、かべを しらべよう！');
+  const [msg, setMsg] = useState('①②③を タップ！ さっきの 絵《え》と おなじ、ずれた しましまを 見《み》つけよう');
   const fired = useRef(false);
   const tap = (k) => {
     sfx.spark(k === 'l' ? 0 : k === 'c' ? 2 : 4); vib(15);
-    setMsg({ l: '①ひだりの そう： いろが こくて ごつごつ して いるよ。', c: '②まんなかの われめが 断層《だんそう》。 ふるい そうと あたらしい そうが となりあって いるよ。', r: '③みぎの そう： うすい いろで しましま に なって いるよ。 これで ひだりと みぎが ぜんぜん ちがう そうだと わかったね。 ここが フォッサマグナの 西《にし》の ふち！' }[k]);
+    setMsg({ l: '①ひだり（西《にし》）の しましま。 これを 目《め》じるしに しよう。', c: '②まんなかの われめが 断層《だんそう》。 さっきの 絵《え》の ように、ここで 地面《じめん》が ずれたんだ！', r: '③みぎ（東《ひがし》）の しましまは、ひだりより 下《した》に ずれて いるね。 ずれた しるしが 断層《だんそう》。 糸魚川《いといがわ》の 断層《だんそう》は フォッサマグナの 西《にし》の ふち！' }[k]);
     const n = { ...seen, [k]: 1 }; setSeen(n);
     if (n.l && n.c && n.r && !fired.current) { fired.current = true; sfx.good(); setTimeout(onFound, 1800); }
   };
@@ -91,20 +99,17 @@ function WallPanelI({ onFound, onClose }) {
       <button className="pclose" onClick={onClose} aria-label="とじる">✕</button>
       <div style={{ fontWeight: 900, fontSize: '4.8cqw', paddingRight: '12cqw' }}>🔍 <K s="断層《だんそう》の かべ" /></div><Dots a={cnt} b={3} />
       <svg viewBox="0 0 300 230" style={{ width: '100%', display: 'block', marginTop: '2cqw', borderRadius: '3cqw', touchAction: 'manipulation' }}>
-        <defs><linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8fd0f5" /><stop offset="1" stopColor="#dff3fb" /></linearGradient></defs>
-        <rect width="300" height="230" fill="url(#wsky)" />
-        <rect x="0" y="30" width="138" height="200" fill="#6f5a80" />
-        {[55, 90, 125, 160, 195].map(y => <path key={y} d={`M0 ${y}l22 -8l22 10l22 -9l22 10l22 -8l30 7`} stroke="#4d3d5c" strokeWidth="4" fill="none" />)}
-        {[[20, 70], [60, 140], [100, 100], [40, 200], [110, 180]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="4" fill="#8a76a0" />)}
-        <rect x="162" y="30" width="138" height="200" fill="#d9c08a" />
-        {[40, 68, 96, 124, 152, 180, 208].map((y, i) => <rect key={y} x="162" y={y} width="138" height="14" fill={i % 2 ? '#e8d4a4' : '#c4a86a'} />)}
-        <path d="M138 30L152 70L132 120L158 170L140 230H162L166 170L142 120L162 70L150 30Z" fill="#2b2118" stroke="#ffe066" strokeWidth="2" opacity=".95" />
+        <rect width="300" height="230" fill="#cdeaf7" />
+        {Array.from({ length: 8 }, (_, k) => <rect key={'l' + k} x="0" y={30 + k * 28} width="140" height="28" fill={STR[k % 5]} stroke="#4d3d5c" strokeWidth="1.5" />)}
+        {Array.from({ length: 9 }, (_, k) => <rect key={'r' + k} x="160" y={4 + k * 28 + 24} width="140" height="28" fill={STR[(k + 4) % 5]} stroke="#4d3d5c" strokeWidth="1.5" />)}
+        <path d="M140 30L152 70L132 120L158 170L142 230H162L166 170L142 120L164 70L152 30Z" fill="#2b2118" stroke="#ff3b24" strokeWidth="2.5" />
         <rect x="0" y="0" width="300" height="30" fill="#5cb86a" /><rect x="0" y="22" width="300" height="10" fill="#3f9b5a" />
-        <rect x="0" y="30" width="138" height="200" fill={seen.l ? '#ffe066' : 'transparent'} opacity=".28" className="hot" onPointerDown={() => tap('l')} />
-        <rect x="132" y="30" width="36" height="200" fill={seen.c ? '#ffe066' : 'transparent'} opacity=".4" className="hot" onPointerDown={() => tap('c')} />
-        <rect x="162" y="30" width="138" height="200" fill={seen.r ? '#ffe066' : 'transparent'} opacity=".28" className="hot" onPointerDown={() => tap('r')} />
+        <rect x="0" y="30" width="140" height="200" fill={seen.l ? '#ffe066' : 'transparent'} opacity=".28" className="hot" onPointerDown={() => tap('l')} />
+        <rect x="134" y="30" width="34" height="200" fill={seen.c ? '#ffe066' : 'transparent'} opacity=".4" className="hot" onPointerDown={() => tap('c')} />
+        <rect x="160" y="30" width="140" height="200" fill={seen.r ? '#ffe066' : 'transparent'} opacity=".28" className="hot" onPointerDown={() => tap('r')} />
         <rect x="8" y="36" width="56" height="20" rx="6" fill="#fff" opacity=".9" /><text x="36" y="51" textAnchor="middle" fontSize="13" fontWeight="900" fill="#4d3010">にし がわ</text>
         <rect x="236" y="36" width="56" height="20" rx="6" fill="#fff" opacity=".9" /><text x="264" y="51" textAnchor="middle" fontSize="13" fontWeight="900" fill="#4d3010">ひがし がわ</text>
+        <text x="150" y="226" textAnchor="middle" fontSize="12" fontWeight="900" fill="#fff" stroke="#c8281a" strokeWidth="3" paintOrder="stroke">↑ だんそう（ずれた われめ）</text>
         <Ring x={68} y={130} n="①" done={seen.l} /><Ring x={150} y={130} n="②" done={seen.c} /><Ring x={232} y={130} n="③" done={seen.r} />
       </svg>
       <div className="ptxt"><K s={msg} /></div><Foot />
@@ -133,12 +138,7 @@ function RockPanelI({ onFound, onClose }) {
         <rect width="300" height="230" fill="url(#rsea)" /><rect y="185" width="300" height="45" fill="#5b4a3a" />
         {[40, 120, 200, 260].map((x, i) => <circle key={i} className="bubl" style={{ animationDelay: `${i * -.7}s` }} cx={x} cy="180" r="4" fill="#fff" opacity=".7" />)}
         <g className="fish" style={{ animationDuration: '7s' }}><ellipse cx="0" cy="40" rx="12" ry="6" fill="#ffb04d" /><path d="M-12 40l-9 -7v14z" fill="#ff8a2a" /></g>
-        {P.map(([x, y, rx, ry], i) => (
-          <g key={i} className="hot" onPointerDown={() => tap(i)}>
-            <ellipse cx={x} cy={y + 20} rx={rx} ry={ry} fill={t[i] ? '#e07b4a' : '#7a3b2a'} stroke="#2b1a10" strokeWidth="4" style={{ transition: 'fill .3s' }} />
-            <path d={`M${x - rx * .5} ${y + 12}q${rx * .5} -${ry * .6} ${rx} 0`} stroke="#f4b48a" strokeWidth="3" fill="none" opacity=".7" />
-          </g>
-        ))}
+        {P.map(([x, y, rx, ry], i) => <g key={i} className="hot" onPointerDown={() => tap(i)}><Pillow x={x} y={y + 20} rx={rx} ry={ry} hot={t[i]} /></g>)}
         {P.map(([x, y], i) => <Ring key={i} x={x} y={y + 20} n={['①', '②', '③'][i]} done={t[i]} />)}
         {step >= 1 && <g pointerEvents="none">
           <rect width="300" height="230" fill="#0b2a44" opacity=".72" />

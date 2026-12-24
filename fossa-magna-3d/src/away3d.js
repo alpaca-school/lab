@@ -84,6 +84,12 @@ export function createAway(container) {
   const root = new THREE.Group(); scene.add(root);
   const cont = new THREE.Group(); root.add(cont); cont.add(terrain(ASIA, [0, 0], 0.17, 0.9)); cont.add(terrain(SAKHALIN, [0, 0], 0.1, 0.9));
   const japan = new THREE.Group(); root.add(japan);
+  // 日本海ができる前：大陸と日本列島のあいだは、大陸のつづきの陸地（大陸棚のような浅い地面）。ひらくにつれて、しずんで海になる
+  const shelfPoly = [[128.6, 34.2], [131, 33.9], [136, 35.2], [139.5, 37.5], [141.5, 41], [142, 45.5], [140.5, 47.5], [137.5, 46.5], [134, 44], [131.5, 42], [129.8, 39.5], [128.6, 36.5]];
+  const shelfShape = new THREE.Shape(shelfPoly.map((p) => { const q = P(p[0], p[1]); return new THREE.Vector2(q[0], q[1]); }));
+  const shelfGeo = new THREE.ShapeGeometry(shelfShape); shelfGeo.rotateX(-Math.PI / 2);
+  const shelfMat = new THREE.MeshLambertMaterial({ color: '#8fae6a', transparent: true, opacity: 1 });
+  const shelf = new THREE.Mesh(shelfGeo, shelfMat); shelf.position.y = 0.03; shelf.renderOrder = 1; scene.add(shelf);
   const pe = P(...NE_PIV), pw = P(...SW_PIV);
   const east = new THREE.Group(), west = new THREE.Group(); east.position.set(pe[0], 0, -pe[1]); west.position.set(pw[0], 0, -pw[1]); japan.add(east, west);
   const pickEast = side([145, 40]) > 0; const eastPoly = clip(HONSHU, pickEast), westPoly = clip(HONSHU, !pickEast);
@@ -140,6 +146,7 @@ export function createAway(container) {
     st.p += (st.pT - st.p) * k;
     const rem = 1 - ease(st.p);
     st.sea += (st.seaT - st.sea) * k * .6; st.push += (st.pushT - st.push) * k * .7; st.zoom += (st.zoomT - st.zoom) * k * .5; st.tilt += (st.tiltT - st.tilt) * k * .35;
+    shelf.position.y = 0.03 - 1.2 * sstep(.08, .85, st.p); shelfMat.opacity = 1 - sstep(.45, .95, st.p);
     east.rotation.y = -ALPHA * rem + GAMMA * ease(st.p) - 0.12 * st.push; west.rotation.y = BETA * rem;
     // 割れ目の地面を、いまの2枚の扉のはしに合わせて作りなおす
     WA = pieceWorld(west, CA[0], CA[1], pw); WB = pieceWorld(west, CB[0], CB[1], pw); EA = pieceWorld(east, CA[0], CA[1], pe); EB = pieceWorld(east, CB[0], CB[1], pe);
