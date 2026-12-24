@@ -115,6 +115,15 @@ export function createAway(container) {
   const L3 = mkL('にほんかい', {}, 4, 60); L3.visible = false; const L4 = mkL('たいへいよう', {}, 4.2, 60); const L5 = mkL('われめ', { color: '#e0452b', stroke: '#fff' }, 3.2, 64); L5.visible = false;
   const PL = ['われめ', 'うみが はいる', 'どしゃが たまる', 'やまに なる', 'フォッサマグナ'].map((t, i) => { const l = label(t, { color: '#fff', stroke: i === 4 ? '#c8281a' : '#1d5f8f', w: 3.2, h: .8, size: 52 }); l.visible = false; scene.add(l); return l; });
   const ML = [['ひだ さんち', .3, .1, '#4b6b3a'], ['えちご さんち', .22, .9, '#4b6b3a'], ['ふじさん', .84, .5, '#c8281a']].map(([t, u, v, s]) => { const l = label(t, { color: '#fff', stroke: s, w: 2.6, h: .7, size: 56 }); l.visible = false; l.scale.multiplyScalar(.55); l.userData = { u, v }; scene.add(l); return l; });
+  // 南から来た島（伊豆・丹沢のもと）：フィリピン海プレートにのって北西へ進み、南部フォッサマグナにぶつかる（模式・仮設定）
+  const isl = new THREE.Group(); const islMat = new THREE.MeshLambertMaterial({ color: '#5f7a4a', flatShading: true }), islMat2 = new THREE.MeshLambertMaterial({ color: '#8d8a78', flatShading: true });
+  [[0, 0, .95, 1.1, 0], [.95, .55, .62, .8, 1], [-.85, .7, .55, .7, 0], [.2, 1.1, .45, .55, 1]].forEach(([x, z, r, h, m]) => { const c = new THREE.Mesh(new THREE.ConeGeometry(r, h, 9), m ? islMat2 : islMat); c.position.set(x, h / 2 - .05, z); isl.add(c); });
+  const islBase = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.1, .12, 20), new THREE.MeshLambertMaterial({ color: '#6fb0d8', transparent: true, opacity: .55 })); islBase.position.set(.1, -.08, .5); isl.add(islBase);
+  isl.visible = false; scene.add(isl);
+  const aS = arrowMesh('#f0a020'); aS.visible = false; scene.add(aS);
+  const islL1 = label('みなみから しま', { color: '#fff', stroke: '#8a4b12', w: 2.8, h: .7, size: 56 }), islL2 = label('いず・たんざわ', { color: '#fff', stroke: '#8a4b12', w: 2.8, h: .7, size: 56 });
+  islL1.visible = islL2.visible = false; islL1.scale.multiplyScalar(.36); islL2.scale.multiplyScalar(.34); scene.add(islL1, islL2);
+  const islEnd = new THREE.Vector3(), islStart = new THREE.Vector3();
   const foam = []; const fg = new THREE.SphereGeometry(.12, 6, 5);
   const st = { p: 0, pT: 0, t: 0, dive: -1, cut: 0, sea: 0, seaT: 0, push: 0, pushT: 0, zoom: 0, zoomT: 0, fills: 0, tilt: 0, tiltT: 0 };
   const w3 = (lon, lat, y = 0) => { const q = P(lon, lat); return new THREE.Vector3(q[0], y, -q[1]); };
@@ -173,6 +182,12 @@ export function createAway(container) {
     tGeo.attributes.position.needsUpdate = true; tGeo.attributes.color.needsUpdate = true; wGeo.attributes.position.needsUpdate = true; tGeo.computeVertexNormals(); wGeo.computeVertexNormals(); tGeo.computeBoundingSphere();
     if (st.seaT > 0 && st.sea > .02 && st.sea < .97 && Math.random() < .5) { api.burstAt(Math.min(1, front), Math.random(), '#ffffff', 1); api.burstAt(Math.max(0, 1 - front), Math.random(), '#ffffff', 1); }
     ML.forEach((l) => { const q = troughXZ(l.userData.u, l.userData.v, vTop); l.position.set(q.x + (l.userData.v < .3 ? -.8 : l.userData.v > .7 ? .8 : 0), 1.1 + (l.userData.u > .8 ? .7 : 0), q.z + (l.userData.v < .3 ? -.3 : .4)); l.visible = st.push > .85; });
+    { const pe2 = Math.min(1, st.push * 1.04), ei = ease(pe2); troughXZ(.93, .64, islEnd); islStart.set(islEnd.x + 1.8, 0, islEnd.z + 1.8);
+      isl.position.lerpVectors(islStart, islEnd, ei); const hit = sstep(.78, 1, st.push); isl.scale.set(.55 * (1 + .12 * hit), .55 * (1 - .25 * hit), .55 * (1 + .12 * hit)); isl.position.y = -.05 + .12 * hit;
+      isl.visible = st.push > .02; aS.visible = st.push > .02 && st.push < .8;
+      const dx = islEnd.x - islStart.x, dz = islEnd.z - islStart.z, ang = -Math.atan2(dz, dx); aS.rotation.y = ang; aS.scale.setScalar(.24);
+      const bobS = Math.sin(st.t * 4) * .15; aS.position.set(isl.position.x + Math.cos(ang) * (.9 + bobS * .5), .5, isl.position.z - Math.sin(ang) * (.9 + bobS * .5));
+      islL1.visible = st.push > .02 && st.push <= .85; islL2.visible = st.push > .85; islL1.position.set(isl.position.x + .1, 1.35, isl.position.z + .5); islL2.position.set(isl.position.x + .1, 1.15, isl.position.z + .5); }
     const mu = troughXZ(.5, .5, vTop); PL.forEach((l) => l.position.set(mu.x, 2.6, mu.z - 1.9));
     const zf = ease(st.zoom); [L1, L2, L3, L4].forEach((l) => { if (zf > .5) l.visible = false; }); L5.visible = L5.visible && zf < .5;
     const pa = seaG.attributes.position; for (let i = 0; i < pa.count; i++) { const x = base[i * 3], z = base[i * 3 + 2]; pa.array[i * 3 + 1] = Math.sin(x * .6 + st.t * 1.3) * .035 + Math.cos(z * .5 + st.t) * .03; } pa.needsUpdate = true;
