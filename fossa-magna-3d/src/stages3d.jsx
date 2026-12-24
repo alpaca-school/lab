@@ -29,20 +29,27 @@ function Stage3D({ stage, onWorld, onTap, onSkip, away }) {
 
 
 // 右上の小さな地図：いま どこの だんめん（よこから 見た絵）を 見ているか
-const mapPath = (ll) => ll.map((p, i) => (i ? 'L' : 'M') + ((p[0] - 127) * 4.2).toFixed(1) + ' ' + ((48 - p[1]) * 5.4).toFixed(1)).join(' ') + 'Z';
-function MiniMap({ onlyLine }) {
-  const x0 = (CUT_LON0 - 127) * 4.2, x1 = (CUT_LON1 - 127) * 4.2, y = (48 - CUT_LAT) * 5.4;
+const mapPath = (ll, ox, sx, oy, sy) => ll.map((p, i) => (i ? 'L' : 'M') + ((p[0] - ox) * sx).toFixed(1) + ' ' + ((oy - p[1]) * sy).toFixed(1)).join(' ') + 'Z';
+function MiniMap() {
+  const f = (a) => mapPath(a, 128, 5.4, 42, 7);
+  const x0 = (CUT_LON0 - 128) * 5.4, x1 = (CUT_LON1 - 128) * 5.4, y = (42 - CUT_LAT) * 7, xm = (x0 + x1) / 2, ey = y + 21;
   return (
-    <div style={{ position: 'absolute', right: '2.5cqw', bottom: '27cqw', width: '27cqw', background: 'rgba(255,255,255,.88)', borderRadius: '2.5cqw', padding: '1cqw', boxShadow: '0 1px 6px rgba(0,0,0,.25)', pointerEvents: 'none', zIndex: 5 }}>
-      <svg viewBox="0 0 76 86" style={{ width: '100%', display: 'block' }}>
-        <rect width="76" height="86" rx="3" fill="#7cc3ee" />
-        <path d={mapPath(ASIA.filter((p) => p[0] >= 127 && p[1] <= 48).concat([[127, 34], [127, 48]]))} fill="#9bc58a" />
-        {[HONSHU, HOKKAIDO, KYUSHU, SHIKOKU].map((a, i) => <path key={i} d={mapPath(a)} fill="#5aa860" stroke="#2f7040" strokeWidth=".5" />)}
-        <line x1={x0} x2={x1} y1={y} y2={y} stroke="#ff2a1a" strokeWidth="1.8" />
-        <text x={x0 - 1} y={y - 2.2} fontSize="5.2" fontWeight="900" fill="#c8281a" textAnchor="start">にし</text>
-        <text x={x1 + 1} y={y - 2.2} fontSize="5.2" fontWeight="900" fill="#c8281a" textAnchor="end">ひがし</text>
+    <div style={{ position: 'absolute', right: '2.5cqw', bottom: '33cqw', width: '36cqw', background: 'rgba(255,255,255,.94)', borderRadius: '2.5cqw', padding: '1.2cqw', boxShadow: '0 1px 8px rgba(0,0,0,.3)', pointerEvents: 'none', zIndex: 5 }}>
+      <svg viewBox="0 0 97 80" style={{ width: '100%', display: 'block' }}>
+        <rect width="97" height="80" rx="3" fill="#7cc3ee" />
+        <path d={f(ASIA.filter((p) => p[0] >= 126 && p[1] <= 43).concat([[126, 30], [126, 43]]))} fill="#9bc58a" />
+        {[HONSHU, HOKKAIDO, KYUSHU, SHIKOKU].map((a, i) => <path key={i} d={f(a)} fill="#5aa860" stroke="#2f7040" strokeWidth=".6" />)}
+        <line x1={x0} x2={x1} y1={y} y2={y} stroke="#e01a10" strokeWidth="2.6" />
+        <circle cx={x0} cy={y} r="2" fill="#e01a10" /><circle cx={x1} cy={y} r="2" fill="#e01a10" />
+        <path d={`M${xm} ${ey - 4} L${xm} ${y + 3}`} stroke="#fff" strokeWidth="2.4" />
+        <path d={`M${xm - 4} ${y + 7} L${xm} ${y + 1} L${xm + 4} ${y + 7}Z`} fill="#fff" />
+        <ellipse cx={xm} cy={ey + 2} rx="7" ry="4.4" fill="#fff" stroke="#c8281a" strokeWidth="1" />
+        <circle cx={xm} cy={ey + 2} r="2.6" fill="#222" />
+        <text x={x0 - 1} y={y - 3} fontSize="7" fontWeight="900" fill="#fff" stroke="#c8281a" strokeWidth="2" paintOrder="stroke" textAnchor="start">にし</text>
+        <text x={x1 + 1} y={y - 3} fontSize="7" fontWeight="900" fill="#fff" stroke="#c8281a" strokeWidth="2" paintOrder="stroke" textAnchor="end">ひがし</text>
+        <text x={xm + 9} y={ey + 4.5} fontSize="6.5" fontWeight="900" fill="#fff" stroke="#2a5a7a" strokeWidth="2" paintOrder="stroke">ここから</text>
       </svg>
-      <div style={{ fontSize: '2.9cqw', fontWeight: 900, textAlign: 'center', color: '#c8281a', lineHeight: 1.25 }}>赤い線を<br />よこから 見ているよ</div>
+      <div style={{ fontSize: '3.2cqw', fontWeight: 900, textAlign: 'center', color: '#c8281a', lineHeight: 1.3 }}>あかい せんを<br />みなみから みているよ</div>
     </div>
   );
 }
@@ -61,7 +68,7 @@ export function Pull3({ onDone }) {
       <div className="whiteout" />
       <StageTitle n="2" text="ひっぱれ！" />
       <MiniMap />
-      <Hint s={n >= 5 ? '大《おお》きく われた！ 日本列島《にほんれっとう》の まん中《なか》が さけたよ！' : '右上《みぎうえ》の ちずの 赤《あか》い 線《せん》で 地面《じめん》を 切《き》って、よこから 見《み》ているよ。ボタンを タップ！ ひっぱってみよう'} />
+      <Hint s={n >= 5 ? '大《おお》きく われた！ 日本列島《にほんれっとう》の まん中《なか》が さけたよ！' : '右下《みぎした》の ちずの 赤《あか》い 線《せん》で 地面《じめん》を 切《き》って、よこから 見《み》ているよ。ボタンを タップ！ ひっぱってみよう'} />
       <div className="prog"><i style={{ width: (n / 5 * 100) + '%' }} /></div>
       {n === 0 && <Finger x={180} y={575} />}
       <BigBtn onClick={tap}>ぐーっ！ ⬅➡</BigBtn>

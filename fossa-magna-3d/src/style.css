@@ -113,7 +113,7 @@ rt{font-size:.5em;font-weight:700}
 .figcap{position:absolute;left:3cqw;bottom:2cqw;font-size:3cqw;font-weight:800;color:#fff;background:rgba(0,0,0,.4);padding:.6cqw 2cqw;border-radius:2cqw;z-index:20}
 .hud{position:absolute;left:3cqw;right:3cqw;bottom:8cqw;z-index:20;display:flex;gap:3cqw;justify-content:center;align-items:stretch}
 .hud .gbtn{min-height:44px;min-width:44px}
-.prog{position:absolute;left:5cqw;right:5cqw;bottom:24cqw;height:4cqw;border-radius:2cqw;background:rgba(255,255,255,.4);z-index:20;overflow:hidden}
+.prog{position:absolute;left:8cqw;right:8cqw;bottom:28cqw;height:4cqw;border-radius:2cqw;background:rgba(255,255,255,.4);z-index:20;overflow:hidden}
 .prog>i{display:block;height:100%;background:linear-gradient(#ffe066,#f0b429);transition:width .25s}
 .tgl{flex:1;border:.8cqw solid transparent;opacity:.75}
 .tgl.on{border-color:#fff;opacity:1}
