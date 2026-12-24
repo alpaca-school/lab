@@ -29,6 +29,8 @@ function Stage3D({ stage, onWorld, onTap, onSkip, away }) {
 
 
 // 右上の小さな地図：いま どこの だんめん（よこから 見た絵）を 見ているか
+const BtnFinger = () => <div className="btnfinger"><span className="fring" /><span className="fhand">👆</span></div>;
+const Prog = ({ v, max, label }) => <div className="prog2"><span>{label}</span>{Array.from({ length: max }, (_, i) => <i key={i} className={i < v ? 'on' : ''} />)}</div>;
 const mapPath = (ll, ox, sx, oy, sy) => ll.map((p, i) => (i ? 'L' : 'M') + ((p[0] - ox) * sx).toFixed(1) + ' ' + ((oy - p[1]) * sy).toFixed(1)).join(' ') + 'Z';
 function MiniMap() {
   const f = (a) => mapPath(a, 128, 5.4, 42, 7);
@@ -69,8 +71,8 @@ export function Pull3({ onDone }) {
       <StageTitle n="2" text="ひっぱれ！" />
       <MiniMap />
       <Hint s={n >= 5 ? '大《おお》きく われた！ 日本列島《にほんれっとう》の まん中《なか》が さけたよ！' : '右下《みぎした》の ちずの 赤《あか》い 線《せん》で 地面《じめん》を 切《き》って、よこから 見《み》ているよ。ボタンを タップ！ ひっぱってみよう'} />
-      <div className="prog"><i style={{ width: (n / 5 * 100) + '%' }} /></div>
-      {n === 0 && <Finger x={180} y={575} />}
+      <Prog v={n} max={5} label="タップ" />
+      {n === 0 && <BtnFinger />}
       <BigBtn onClick={tap}>ぐーっ！ ⬅➡</BigBtn>
       <Cap />
     </div>
@@ -91,8 +93,8 @@ export function SeaIn3({ onDone }) {
       <StageTitle n="3" text="うみが ひろがる！" />
       <MiniMap />
       <Hint s={n >= 5 ? '日本海《にほんかい》が できた！ われめに 海《うみ》が 入《はい》ったよ' : 'ボタンを タップ！ われめに 海《うみ》が 入《はい》って 日本海《にほんかい》に なるよ'} />
-      <div className="prog"><i style={{ width: (n / 5 * 100) + '%' }} /></div>
-      {n === 0 && <Finger x={180} y={575} />}
+      <Prog v={n} max={5} label="タップ" />
+      {n === 0 && <BtnFinger />}
       <BigBtn onClick={tap}>ざばーっ！ 🌊</BigBtn>
       <Cap />
     </div>
@@ -134,7 +136,7 @@ export function Fill3({ onDone }) {
       <StageTitle n="4" text="うめろ！" />
       <MiniMap />
       <Hint s={done ? 'うみが どんどん あさく なっていく…！' : tool === 'sand' ? 'みぞを タップ！ 川《かわ》から 土砂《どしゃ》が はこばれて つもるよ' : 'みぞを タップ！ 火山《かざん》の ふんかで 火山灰《かざんばい》が つもるよ'} />
-      <div className="prog"><i style={{ width: (prog * 100) + '%' }} /></div>
+      <Prog v={Math.round(prog * 10)} max={10} label="できあがり" />
       <div className="hud">
         <button className={'gbtn tgl' + (tool === 'sand' ? ' on' : '')} onClick={() => { sfx.tap(); setTool('sand'); }}>🏖️ <K s="土砂《どしゃ》" /></button>
         <button className={'gbtn warn tgl' + (tool === 'ash' ? ' on' : '')} onClick={() => { sfx.tap(); setTool('ash'); }}>🌋 <K s="火山灰《かざんばい》" /></button>
@@ -160,8 +162,8 @@ export function Push3({ onDone }) {
       <StageTitle n="5" text="おしあげろ！" />
       <MiniMap />
       <Hint s={n >= 6 ? '山《やま》と 盆地《ぼんち》が できた！ まん中《なか》の 大《おお》きな 地帯《ちたい》が フォッサマグナ！' : n >= 3 ? 'いいね！ もっと ぐっと おしあげよう！' : 'ボタンを タップ！ 東西《とうざい》から ぐーっと おして、地層《ちそう》を もりあげよう'} />
-      <div className="prog"><i style={{ width: (n / 6 * 100) + '%' }} /></div>
-      {n === 0 && <Finger x={180} y={590} />}
+      <Prog v={n} max={6} label="タップ" />
+      {n === 0 && <BtnFinger />}
       <div className="hud"><button className="gbtn" style={{ minWidth: '64%', fontSize: '6.4cqw', padding: '3.4cqw 4cqw' }} onClick={go}>ぐっ！ ➡⬅</button></div>
       <Cap />
       {arrive && <Arrive title="ふちが 見《み》えた！" text="西《にし》の ふちは 糸魚川《いといがわ》—静岡《しずおか》 構造線《こうぞうせん》。 東《ひがし》の ふちは 柏崎《かしわざき》—千葉《ちば》 構造線《こうぞうせん》だよ。" note="（ゲームの 絵《え》は わかりやすく した えんしゅつだよ）" onDone={onDone} />}
@@ -182,8 +184,8 @@ export function Away3({ onDone }) {
       <Stage3D away stage="away" onWorld={x => { w.current = x; }} onSkip={onDone} />
       <StageTitle n="1" text="ひらけ！" />
       <Hint s={hint} />
-      <div className="prog"><i style={{ width: (n / 6 * 100) + '%' }} /></div>
-      {n === 0 && <Finger x={180} y={575} />}
+      <Prog v={n} max={6} label="タップ" />
+      {n === 0 && <BtnFinger />}
       <BigBtn onClick={tap}>ひらく！ ↻↺</BigBtn>
       <Cap />
       <div ref={veil} style={{ position: 'absolute', inset: 0, background: '#fff', opacity: 0, pointerEvents: 'none' }} />
