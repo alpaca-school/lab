@@ -1,0 +1,16 @@
+{
+  "game_id": "mirai-yamahoko",
+  "title": "ひけ！みらいの やまほこ",
+  "folder": "/mirai-yamahoko/",
+  "category": "文化・歴史",
+  "tags": [
+    "文化",
+    "京都",
+    "沖縄の未来"
+  ],
+  "icon": "icon.svg",
+  "status": "開発中",
+  "visible": true,
+  "sort_order": 390,
+  "pwa": false
+}
