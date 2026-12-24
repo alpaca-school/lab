@@ -195,7 +195,10 @@ export function Away3({ onDone }) {
 
 // ---- ひとつづきの舞台：ひらく → 海が入る → 土砂がたまる → 山になる（画面は切りかえない）----
 const yrs = (ph, v) => Math.round(ph === 'open' ? 2000 - 500 * v / 6 : ph === 'sea' ? 1500 - 200 * v / 4 : ph === 'fill' ? 1300 - 1000 * v / 10 : 300 - 300 * v / 6);
-const YearChip = ({ y }) => <div className="yearchip"><span>ねんだい（めやす）</span><b>{y > 0 ? 'やく ' + y + ' まんねん まえ' : 'いま（げんだい）'}</b></div>;
+const YearChip = ({ y }) => { const f = Math.max(0, Math.min(1, 1 - y / 2000)); return (
+  <div className="tl"><div className="tlbar"><i style={{ width: f * 100 + '%' }} />
+    <div className="tlmark" style={{ left: f * 100 + '%' }}><b style={{ transform: 'translateX(' + (f > .8 ? -(f - .8) * 150 : f < .12 ? (.12 - f) * 300 : 0) + '%)' }}>{y > 0 ? 'やく ' + y + ' まんねんまえ' : 'いま！'}</b><u>▼</u></div></div>
+    <div className="tlend"><span>2000まんねんまえ</span><span>いま ▼</span></div></div>); };
 
 export function Sim3({ onDone }) {
   const [ph, setPh] = useState('open'); const [n, setN] = useState(0); const [sk, shake] = useShake(); const w = useRef(null); const lock = useRef(false);
@@ -207,7 +210,7 @@ export function Sim3({ onDone }) {
   };
   const tapSea = () => {
     if (lock.current || !w.current) return; const v = n + 1; setN(v); sfx.splash(); sfx.rumble(); vib(30); shake(); w.current.setSea(v / 4);
-    if (v >= 4) { sfx.good(); setTimeout(() => sfx.cheer(), 400); next('fill', 2600, () => { w.current.setPhaseLabel(2); }); }
+    if (v >= 4) { sfx.good(); setTimeout(() => sfx.cheer(), 400); next('fill', 2600, () => { w.current.setPhaseLabel(2); w.current.setTilt(.85); }); }
   };
   const tapFill = (tool) => {
     if (lock.current || !w.current || n >= 10) return; const v = n + 1; setN(v); tool === 'ash' ? sfx.erupt() : sfx.spark(v); w.current.deposit(tool); bgm.intensity(0.2 + 0.07 * v); if (tool === 'ash') shake();
@@ -221,7 +224,7 @@ export function Sim3({ onDone }) {
   const title = { open: ['1', 'ひらけ！'], sea: ['2', 'うみが ひろがる！'], fill: ['3', 'うめろ！'], push: ['4', 'おしあげろ！'] }[ph];
   const hint = {
     open: n >= 6 ? 'ひらききった！ 2まいの 扉《とびら》の あいだの すきまが フォッサマグナの もとだよ。そのまま ちかづくよ' : n >= 3 ? '西日本《にしにほん》は 時計《とけい》まわり、東日本《ひがしにほん》は 反時計《はんとけい》まわりに まわって ひらくよ' : 'ボタンを タップ！ 日本《にほん》は 大陸《たいりく》に そって ならんでいたよ。観音開《かんのんびら》き みたいに ひらいていくよ',
-    sea: n >= 4 ? '日本海《にほんかい》から 海《うみ》が 入《はい》って、われめが 海《うみ》に なった！' : 'ボタンを タップ！ 日本海《にほんかい》がわ（上《うえ》）から われめに 海《うみ》が 入《はい》ってくるよ',
+    sea: n >= 4 ? '上《うえ》と 下《した》から 海《うみ》が 入《はい》って、つながった！ 日本海《にほんかい》と 太平洋《たいへいよう》を つなぐ 海《うみ》に なったよ' : 'ボタンを タップ！ 日本海《にほんかい》（上《うえ》）からも 太平洋《たいへいよう》（下《した》）からも、われめに 海《うみ》が 入《はい》ってくるよ',
     fill: n >= 10 ? 'われめが どんどん うまっていく…！' : 'ボタンを タップ！ 川《かわ》の 土砂《どしゃ》や 火山《かざん》の 火山灰《かざんばい》が われめに つもるよ',
     push: n >= 6 ? '山《やま》と 盆地《ぼんち》が できた！ まん中《なか》の 大《おお》きな 地帯《ちたい》が フォッサマグナ！' : n >= 3 ? 'いいね！ もっと ぐっと おしあげよう！' : 'ボタンを タップ！ 東西《とうざい》から ぐーっと おして、うまった 地面《じめん》を もりあげよう',
   }[ph];

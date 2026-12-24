@@ -142,25 +142,25 @@ export function createAway(container) {
     east.rotation.y = -ALPHA * rem + GAMMA * ease(st.p) - 0.12 * st.push; west.rotation.y = BETA * rem;
     // 割れ目の地面を、いまの2枚の扉のはしに合わせて作りなおす
     WA = pieceWorld(west, CA[0], CA[1], pw); WB = pieceWorld(west, CB[0], CB[1], pw); EA = pieceWorld(east, CA[0], CA[1], pe); EB = pieceWorld(east, CB[0], CB[1], pe);
-    const front = st.sea * 1.2, pf = st.push, pp = new THREE.Vector3();
+    const front = st.sea * .8, pf = st.push, pp = new THREE.Vector3();
     for (let j = 0; j < NU; j++) for (let i = 0; i < NV; i++) {
       const kk = j * NV + i, u = j / (NU - 1), v = -0.03 + 1.06 * i / (NV - 1), vv = Math.min(1, Math.max(0, v)), x = 2 * vv - 1, ctr = 1 - x * x;
       troughXZ(u, v, pp);
-      const sed = Math.min(1, sand[kk] + ash[kk]), sedH = .22 * sed * (.75 + .25 * ctr);
+      const sed = Math.min(1, sand[kk] + ash[kk]), sedH = .36 * sed * (.75 + .25 * ctr);
       const prof = Math.exp(-(((vv - .22) / .14) ** 2)) + Math.exp(-(((vv - .78) / .14) ** 2)) + .35 * Math.exp(-(((vv - .5) / .2) ** 2)) * (.5 + .5 * Math.sin(u * 9));
       const pushH = pf * (.18 + 1.15 * prof * (.55 + .9 * fbm(u * 7, vv * 7))) * (.4 + .6 * Math.sin(Math.PI * Math.min(1, u * .96 + .02)));
-      const h = .03 + sedH + pushH, cov = 1 - sstep(front - .14, front, u), wet = cov > .05 && h < .12;
+      const h = .03 + sedH + pushH, cov = Math.max(1 - sstep(front - .14, front, u), 1 - sstep(front - .14, front, 1 - u)), wet = cov > .05 && h < .12;
       tPos[kk * 3] = pp.x; tPos[kk * 3 + 1] = h; tPos[kk * 3 + 2] = pp.z;
       wPos[kk * 3] = pp.x; wPos[kk * 3 + 1] = -0.6 + (0.12 - -0.6) * cov + Math.sin(u * 30 + st.t * 2 + vv * 6) * .012 * cov; wPos[kk * 3 + 2] = pp.z;
       tc.copy(C_RIFT_A).lerp(C_RIFT_B, Math.pow(ctr, 1.4));
       const tot = sand[kk] + ash[kk], sf = sstep(0, .3, tot);
-      if (sf > 0) { tc2.copy(C_TAN).lerp(C_GRAY, ash[kk] / (tot + 1e-6)).multiplyScalar(.9 + .1 * Math.sin(u * 46 + vv * 5)); tc.lerp(tc2, sf); }
+      if (sf > 0) { tc2.copy(C_TAN).lerp(C_GRAY, ash[kk] / (tot + 1e-6)).multiplyScalar(.86 + .14 * Math.sin(tot * 40 + u * 46 + vv * 5)); tc.lerp(tc2, sf); }
       if (wet) tc.lerp(C_NAVY, .62 * (1 - sf * .55));
       if (pf > 0) { colorAt(h * .95 + (fbm(u * 9, vv * 9) - .5) * .1, tc2); tc.lerp(tc2, sstep(0, .22, pf)); }
       tCol[kk * 3] = tc.r; tCol[kk * 3 + 1] = tc.g; tCol[kk * 3 + 2] = tc.b;
     }
     tGeo.attributes.position.needsUpdate = true; tGeo.attributes.color.needsUpdate = true; wGeo.attributes.position.needsUpdate = true; tGeo.computeVertexNormals(); wGeo.computeVertexNormals(); tGeo.computeBoundingSphere();
-    if (st.seaT > 0 && st.sea > .02 && st.sea < .97 && Math.random() < .5) api.burstAt(Math.min(1, front), Math.random(), '#ffffff', 1);
+    if (st.seaT > 0 && st.sea > .02 && st.sea < .97 && Math.random() < .5) { api.burstAt(Math.min(1, front), Math.random(), '#ffffff', 1); api.burstAt(Math.max(0, 1 - front), Math.random(), '#ffffff', 1); }
     const mu = troughXZ(.5, .5, vTop); PL.forEach((l) => l.position.set(mu.x, 2.6, mu.z - 1.9));
     const zf = ease(st.zoom); [L1, L2, L3, L4].forEach((l) => { if (zf > .5) l.visible = false; }); L5.visible = L5.visible && zf < .5;
     const pa = seaG.attributes.position; for (let i = 0; i < pa.count; i++) { const x = base[i * 3], z = base[i * 3 + 2]; pa.array[i * 3 + 1] = Math.sin(x * .6 + st.t * 1.3) * .035 + Math.cos(z * .5 + st.t) * .03; } pa.needsUpdate = true;
@@ -184,7 +184,7 @@ export function createAway(container) {
     const top = new THREE.Vector3(-0.2 + Math.sin(st.t * .3) * .4, 46, 10), topL = new THREE.Vector3(-0.2, 0, -1.0);
     const c0 = w3((CUT_LON0 + CUT_LON1) / 2, CUT_LAT), tgt = new THREE.Vector3(c0.x, 0.3, c0.z), near = new THREE.Vector3(c0.x, 5.2, c0.z + 14.5);
     if (st.dive >= 0) { st.dive = Math.min(1, st.dive + Math.min(.25, raw) / 3.8); const e = ease(st.dive); cam.position.lerpVectors(top, near, e); cam.lookAt(topL.clone().lerp(tgt, e)); if (st.onProg) st.onProg(st.dive); if (st.dive >= 1 && st.cb) { const f = st.cb; st.cb = null; f(); } }
-    else { const zc = troughXZ(.5, .5, new THREE.Vector3()), e = ease(st.zoom); const tl = ease(st.tilt); cam.position.set(top.x + (zc.x - top.x) * e, 46 + (13.5 - 5 * tl - 46) * e, 10 + (zc.z + 3.6 + 6 * tl - 10) * e); cam.lookAt(topL.x + (zc.x - topL.x) * e, 0, topL.z + (zc.z - .2 - topL.z) * e); }
+    else { const zc = troughXZ(.5, .5, new THREE.Vector3()), e = ease(st.zoom); const tl = ease(st.tilt); cam.position.set(top.x + (zc.x - top.x) * e, 46 + (13.5 - 7.5 * tl - 46) * e, 10 + (zc.z + 3.6 + 10 * tl - 10) * e); cam.lookAt(topL.x + (zc.x - topL.x) * e, 0, topL.z + (zc.z - .2 - topL.z) * e); }
     renderer.render(scene, cam); raf = requestAnimationFrame(loop);
   };
   raf = requestAnimationFrame(loop);

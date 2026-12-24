@@ -24,8 +24,58 @@ const Ring = ({ x, y, n, done }) => (
 const Dots = ({ a, b }) => <div style={{ position: 'absolute', right: '14cqw', top: '3.5cqw', fontSize: '4cqw', fontWeight: 900, color: '#8a4b12' }}>{'●'.repeat(a)}{'○'.repeat(b - a)}</div>;
 const Foot = () => <div style={{ fontSize: '3.2cqw', color: '#6b5a40', fontWeight: 800 }}>ゲームの え だよ（ほんものとは ちがうよ）</div>;
 
+
+// ---- ミニ絵本：さわる前に、絵で「どういうこと？」を見せる ----
+const STR = ['#c9a36a', '#9a7ab0', '#d9c08a', '#7aa87a', '#c98a6a'];
+function WallSlide({ i }) {
+  const rows = (x0, x1) => STR.map((c, k) => <rect key={k} x={x0} y={60 + k * 28} width={x1 - x0} height="28" fill={c} stroke="#4d3d5c" strokeWidth="1.5" />);
+  return (
+    <svg viewBox="0 0 300 230" style={{ width: '100%', display: 'block', borderRadius: '3cqw' }}>
+      <rect width="300" height="230" fill="#cdeaf7" /><rect y="0" width="300" height="60" fill="#8fd0f5" />
+      <g>{rows(30, 150)}</g>
+      <g>{i === 2 && <animateTransform attributeName="transform" type="translate" values="0 0;0 26" dur="1.4s" fill="freeze" />}{rows(150, 270)}</g>
+      {i >= 1 && <path d="M150 52L143 90L156 130L145 170L150 206" stroke="#ff3b24" strokeWidth="4" fill="none"><animate attributeName="opacity" values="0;1" dur=".6s" fill="freeze" /></path>}
+      {i === 1 && <text x="150" y="40" textAnchor="middle" fontSize="20" fontWeight="900" fill="#d62a14" stroke="#fff" strokeWidth="4" paintOrder="stroke">ビシッ！ われた！</text>}
+      {i === 2 && <g><text x="86" y="54" textAnchor="middle" fontSize="26" fontWeight="900" fill="#2a8a3a">⬆</text><text x="214" y="54" textAnchor="middle" fontSize="26" fontWeight="900" fill="#d62a14">⬇</text><text x="150" y="26" textAnchor="middle" fontSize="17" fontWeight="900" fill="#d62a14" stroke="#fff" strokeWidth="4" paintOrder="stroke">われめの ところで ずれた！</text></g>}
+      {i === 0 && <text x="150" y="40" textAnchor="middle" fontSize="18" fontWeight="900" fill="#2a2418" stroke="#fff" strokeWidth="4" paintOrder="stroke">じめんの なかは しましま</text>}
+    </svg>
+  );
+}
+function RockSlide({ i }) {
+  const pillow = (x, y, rx, ry, k) => <g key={k}><ellipse cx={x} cy={y} rx={rx} ry={ry} fill="#e07b4a" stroke="#2b1a10" strokeWidth="3" /><path d={`M${x - rx * .5} ${y - ry * .2}q${rx * .5} -${ry * .5} ${rx} 0`} stroke="#f4b48a" strokeWidth="3" fill="none" opacity=".8" /></g>;
+  return (
+    <svg viewBox="0 0 300 230" style={{ width: '100%', display: 'block', borderRadius: '3cqw' }}>
+      <defs><linearGradient id="ssea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#58c0e8" /><stop offset="1" stopColor="#1b5f96" /></linearGradient></defs>
+      <rect width="300" height="230" fill="url(#ssea)" /><rect y="190" width="300" height="40" fill="#5b4a3a" />
+      {i === 0 && <g><path d="M96 190L130 120H170L204 190Z" fill="#7a3b2a" stroke="#2b1a10" strokeWidth="4" /><ellipse cx="150" cy="118" rx="36" ry="9" fill="#ff7a2a" />
+        {[0, 1, 2, 3, 4].map((k) => <circle key={k} cx={132 + k * 9} cy="110" r={4 + k % 3} fill="#ffd27a"><animate attributeName="cy" values="110;40" dur={1.4 + k * .2 + 's'} repeatCount="indefinite" /><animate attributeName="opacity" values="1;0" dur={1.4 + k * .2 + 's'} repeatCount="indefinite" /></circle>)}
+        <text x="150" y="30" textAnchor="middle" fontSize="19" fontWeight="900" fill="#fff" stroke="#1b5f96" strokeWidth="4" paintOrder="stroke">うみの なかで ふんか！</text></g>}
+      {i === 1 && <g><path d="M96 190L130 120H170L204 190Z" fill="#7a3b2a" stroke="#2b1a10" strokeWidth="4" />
+        <ellipse cx="150" cy="112" rx="14" ry="9" fill="#ff7a2a" stroke="#2b1a10" strokeWidth="3"><animate attributeName="rx" values="14;46" dur="1.6s" fill="freeze" /><animate attributeName="ry" values="9;28" dur="1.6s" fill="freeze" /><animate attributeName="cy" values="112;84" dur="1.6s" fill="freeze" /><animate attributeName="fill" values="#ff7a2a;#e07b4a" dur="1.6s" fill="freeze" /></ellipse>
+        <text x="150" y="30" textAnchor="middle" fontSize="19" fontWeight="900" fill="#fff" stroke="#1b5f96" strokeWidth="4" paintOrder="stroke">みずで ひえて まるく！</text></g>}
+      {i >= 2 && <g>{[[70, 170, 46, 24], [150, 172, 52, 22], [230, 170, 46, 24], [105, 140, 44, 22], [190, 140, 46, 22], [148, 112, 44, 20]].map((p, k) => pillow(p[0], p[1], p[2], p[3], k))}
+        <text x="150" y="30" textAnchor="middle" fontSize="19" fontWeight="900" fill="#fff" stroke="#1b5f96" strokeWidth="4" paintOrder="stroke">{i === 2 ? 'まくらみたいな まるい 岩！' : 'これが いま 見えるよ！'}</text>
+        {i === 2 && <text x="40" y="70" fontSize="34">🛏️</text>}{i === 3 && <text x="248" y="76" fontSize="34">🔍</text>}</g>}
+    </svg>
+  );
+}
+function StoryPanel({ title, slides, Slide, onEnd, onClose }) {
+  const [i, setI] = useState(0); const last = i === slides.length - 1;
+  return (
+    <div className="panel"><div className="pbox">
+      <button className="pclose" onClick={onClose} aria-label="とじる">✕</button>
+      <div style={{ fontWeight: 900, fontSize: '4.8cqw', paddingRight: '12cqw', marginBottom: '2cqw' }}>📖 <K s={title} /></div>
+      <Slide key={i} i={i} />
+      <div className="ptxt"><K s={slides[i]} /></div>
+      <div style={{ textAlign: 'center' }}><button className="gbtn snext" style={{ fontSize: '5cqw', padding: '2.4cqw 7cqw' }} onClick={() => { sfx.pop(); last ? onEnd() : setI(i + 1); }}>{last ? 'しらべよう ▶' : 'つぎへ ▶'}</button></div>
+    </div></div>
+  );
+}
+const WALL_S = ['地面《じめん》の 中《なか》は、いろいろな そう（地層《ちそう》）が かさなって いるよ。', 'ぐーっと 大《おお》きな 力《ちから》が かかると、地面《じめん》が われる！', 'われた ところで 地面《じめん》が ずれた。この われめが 断層《だんそう》だよ！'];
+const ROCK_S = ['まず、海《うみ》の 中《なか》で 火山《かざん》が ふんか する。', 'とけた 岩《いわ》が 水《みず》に ふれて、まるい かたまりに なる。', 'まるい かたまりが つみ重《かさ》なる。まくら（🛏️）みたいだから 枕状溶岩《まくらじょうようがん》！', 'この 岩《いわ》が 見《み》つかると、そこは むかし 海《うみ》の そこ だったと わかるよ。'];
+
 // ---- 調べる画面 ----
-function WallPanel({ onFound, onClose }) {
+function WallPanelI({ onFound, onClose }) {
   const [seen, setSeen] = useState({ l: 0, c: 0, r: 0 });
   const [msg, setMsg] = useState('①②③を タップして、かべを しらべよう！');
   const fired = useRef(false);
@@ -62,7 +112,7 @@ function WallPanel({ onFound, onClose }) {
   );
 }
 
-function RockPanel({ onFound, onClose }) {
+function RockPanelI({ onFound, onClose }) {
   const [t, setT] = useState([0, 0, 0]); const [step, setStep] = useState(0);
   const [msg, setMsg] = useState('①②③の まるい かたまりを タップ！');
   const fired = useRef(false);
@@ -70,8 +120,8 @@ function RockPanel({ onFound, onClose }) {
     sfx.pop(); vib(15);
     const n = t.map((v, j) => j === i ? 1 : v); setT(n);
     const c = n.reduce((a, b) => a + b, 0);
-    setMsg(c < 3 ? 'ぷくっ！ まくらみたいな かたち だね。 ほかも タップ！' : '枕状溶岩《まくらじょうようがん》！ 水《みず》の 中《なか》の ふんかで できる 岩《いわ》だよ。 ここは むかし 海《うみ》の そこだった しるし！');
-    if (c >= 3 && !fired.current) { fired.current = true; sfx.good(); setStep(1); setTimeout(() => setStep(2), 2400); setTimeout(() => setStep(3), 4800); setTimeout(onFound, 7600); }
+    setMsg(c < 3 ? 'ぷくっ！ まくらみたいな かたち だね。 ほかも タップ！' : 'ぜんぶ 見《み》つけた！ これが 枕状溶岩《まくらじょうようがん》。 ここは むかし 海《うみ》の そこ だった しるし！');
+    if (c >= 3 && !fired.current) { fired.current = true; sfx.good(); setTimeout(onFound, 2400); }
   };
   const P = [[85, 150, 62, 38], [195, 145, 66, 40], [140, 95, 58, 34]];
   return (
@@ -105,6 +155,8 @@ function RockPanel({ onFound, onClose }) {
   );
 }
 
+function WallPanel(p) { const [s, setS] = useState(true); return s ? <StoryPanel title="断層《だんそう》って なに？" slides={WALL_S} Slide={WallSlide} onEnd={() => setS(false)} onClose={p.onClose} /> : <WallPanelI {...p} />; }
+function RockPanel(p) { const [s, setS] = useState(true); return s ? <StoryPanel title="まくら岩《いわ》って なに？" slides={ROCK_S} Slide={RockSlide} onEnd={() => setS(false)} onClose={p.onClose} /> : <RockPanelI {...p} />; }
 const jp = (ll) => ll.map((p, i) => (i ? 'L' : 'M') + ((p[0] - 129) * 5).toFixed(1) + ' ' + ((46 - p[1]) * 6).toFixed(1)).join(' ') + 'Z';
 function SignPanel({ onFound, onClose }) {
   const [s, setS] = useState([0, 0, 0]); const fired = useRef(false);

@@ -197,3 +197,11 @@ rt{font-size:.5em;font-weight:700}
 .bstack .prog2{position:static;width:100%;padding:0 4cqw;box-sizing:border-box}
 .bstack .hud{position:relative;left:auto;right:auto;bottom:auto;width:100%}
 .bstack .btnfinger{left:64%;bottom:auto;top:50%}
+
+.bstack .tl{width:100%;padding:0 4cqw;box-sizing:border-box;pointer-events:none}
+.tlbar{position:relative;height:4.4cqw;border-radius:2.2cqw;background:rgba(0,0,0,.4);border:.5cqw solid rgba(255,255,255,.9);margin-top:9cqw}
+.tlbar i{position:absolute;left:0;top:0;bottom:0;border-radius:2cqw;background:linear-gradient(90deg,#5fb4ff,#ffe066);transition:width .6s}
+.tlmark{position:absolute;top:-8.6cqw;transform:translateX(-50%);max-width:none;transition:left .6s;text-align:center;white-space:nowrap}
+.tlmark b{display:block;background:#142846;color:#ffe066;font-size:4.2cqw;font-weight:900;padding:.6cqw 2.6cqw;border-radius:2.4cqw;box-shadow:0 .5cqw 0 rgba(0,0,0,.3)}
+.tlmark u{display:block;text-decoration:none;color:#ffe066;font-size:4.6cqw;line-height:.7;text-shadow:0 .4cqw .8cqw rgba(0,0,0,.7)}
+.tlend{display:flex;justify-content:space-between;font-size:3cqw;font-weight:900;color:#fff;text-shadow:0 .3cqw .8cqw rgba(0,0,0,.8);margin-top:.8cqw}
