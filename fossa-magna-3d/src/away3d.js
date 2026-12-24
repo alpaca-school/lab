@@ -108,6 +108,7 @@ export function createAway(container) {
   const L1 = mkL('アジア たいりく', { stroke: '#2f6b3a' }); const L2 = mkL('にほんれっとう', { stroke: '#2f6b3a' });
   const L3 = mkL('にほんかい', {}, 4, 60); L3.visible = false; const L4 = mkL('たいへいよう', {}, 4.2, 60); const L5 = mkL('われめ', { color: '#e0452b', stroke: '#fff' }, 3.2, 64); L5.visible = false;
   const PL = ['われめ', 'うみが はいる', 'どしゃが たまる', 'やまに なる', 'フォッサマグナ'].map((t, i) => { const l = label(t, { color: '#fff', stroke: i === 4 ? '#c8281a' : '#1d5f8f', w: 3.2, h: .8, size: 52 }); l.visible = false; scene.add(l); return l; });
+  const ML = [['ひだ さんち', .3, .1, '#4b6b3a'], ['えちご さんち', .22, .9, '#4b6b3a'], ['ふじさん', .84, .5, '#c8281a']].map(([t, u, v, s]) => { const l = label(t, { color: '#fff', stroke: s, w: 2.6, h: .7, size: 56 }); l.visible = false; l.scale.multiplyScalar(.55); l.userData = { u, v }; scene.add(l); return l; });
   const foam = []; const fg = new THREE.SphereGeometry(.12, 6, 5);
   const st = { p: 0, pT: 0, t: 0, dive: -1, cut: 0, sea: 0, seaT: 0, push: 0, pushT: 0, zoom: 0, zoomT: 0, fills: 0, tilt: 0, tiltT: 0 };
   const w3 = (lon, lat, y = 0) => { const q = P(lon, lat); return new THREE.Vector3(q[0], y, -q[1]); };
@@ -147,8 +148,11 @@ export function createAway(container) {
       const kk = j * NV + i, u = j / (NU - 1), v = -0.03 + 1.06 * i / (NV - 1), vv = Math.min(1, Math.max(0, v)), x = 2 * vv - 1, ctr = 1 - x * x;
       troughXZ(u, v, pp);
       const sed = Math.min(1, sand[kk] + ash[kk]), sedH = .36 * sed * (.75 + .25 * ctr);
-      const prof = Math.exp(-(((vv - .22) / .14) ** 2)) + Math.exp(-(((vv - .78) / .14) ** 2)) + .35 * Math.exp(-(((vv - .5) / .2) ** 2)) * (.5 + .5 * Math.sin(u * 9));
-      const pushH = pf * (.18 + 1.15 * prof * (.55 + .9 * fbm(u * 7, vv * 7))) * (.4 + .6 * Math.sin(Math.PI * Math.min(1, u * .96 + .02)));
+      // 山脈：西のふち（飛騨・赤石）と東のふち（越後・関東）に尾根、まん中は盆地、南に富士山のような円すい（形はめやす）
+      const nz = .6 + .4 * fbm(u * 6, vv * 6), alongW = .55 + .45 * Math.sin(Math.PI * Math.min(1, u * .95 + .03));
+      const ridgeW = Math.exp(-(((vv - .16) / .11) ** 2)) * nz * alongW * .34, ridgeE = Math.exp(-(((vv - .84) / .11) ** 2)) * nz * (.5 + .5 * Math.sin(Math.PI * Math.min(1, u * .95 + .03))) * .26;
+      const fuji = Math.exp(-((((u - .84) / .075) ** 2) + (((vv - .5) / .2) ** 2))) * .62, yatsu = Math.exp(-((((u - .56) / .06) ** 2) + (((vv - .4) / .16) ** 2))) * .3;
+      const pushH = pf * (.05 + ridgeW + ridgeE + fuji + yatsu) * (.35 + .65 * Math.sin(Math.PI * Math.min(1, u * .98 + .01)) ** .35);
       const h = .03 + sedH + pushH, cov = Math.max(1 - sstep(front - .14, front, u), 1 - sstep(front - .14, front, 1 - u)), wet = cov > .05 && h < .12;
       tPos[kk * 3] = pp.x; tPos[kk * 3 + 1] = h; tPos[kk * 3 + 2] = pp.z;
       wPos[kk * 3] = pp.x; wPos[kk * 3 + 1] = -0.6 + (0.12 - -0.6) * cov + Math.sin(u * 30 + st.t * 2 + vv * 6) * .012 * cov; wPos[kk * 3 + 2] = pp.z;
@@ -156,11 +160,12 @@ export function createAway(container) {
       const tot = sand[kk] + ash[kk], sf = sstep(0, .3, tot);
       if (sf > 0) { tc2.copy(C_TAN).lerp(C_GRAY, ash[kk] / (tot + 1e-6)).multiplyScalar(.86 + .14 * Math.sin(tot * 40 + u * 46 + vv * 5)); tc.lerp(tc2, sf); }
       if (wet) tc.lerp(C_NAVY, .62 * (1 - sf * .55));
-      if (pf > 0) { colorAt(h * .95 + (fbm(u * 9, vv * 9) - .5) * .1, tc2); tc.lerp(tc2, sstep(0, .22, pf)); }
+      if (pf > 0) { colorAt((h - .3) * 3 + (fbm(u * 9, vv * 9) - .5) * .12, tc2); tc.lerp(tc2, sstep(0, .22, pf)); }
       tCol[kk * 3] = tc.r; tCol[kk * 3 + 1] = tc.g; tCol[kk * 3 + 2] = tc.b;
     }
     tGeo.attributes.position.needsUpdate = true; tGeo.attributes.color.needsUpdate = true; wGeo.attributes.position.needsUpdate = true; tGeo.computeVertexNormals(); wGeo.computeVertexNormals(); tGeo.computeBoundingSphere();
     if (st.seaT > 0 && st.sea > .02 && st.sea < .97 && Math.random() < .5) { api.burstAt(Math.min(1, front), Math.random(), '#ffffff', 1); api.burstAt(Math.max(0, 1 - front), Math.random(), '#ffffff', 1); }
+    ML.forEach((l) => { const q = troughXZ(l.userData.u, l.userData.v, vTop); l.position.set(q.x + (l.userData.v < .3 ? -.8 : l.userData.v > .7 ? .8 : 0), 1.1 + (l.userData.u > .8 ? .7 : 0), q.z + (l.userData.v < .3 ? -.3 : .4)); l.visible = st.push > .85; });
     const mu = troughXZ(.5, .5, vTop); PL.forEach((l) => l.position.set(mu.x, 2.6, mu.z - 1.9));
     const zf = ease(st.zoom); [L1, L2, L3, L4].forEach((l) => { if (zf > .5) l.visible = false; }); L5.visible = L5.visible && zf < .5;
     const pa = seaG.attributes.position; for (let i = 0; i < pa.count; i++) { const x = base[i * 3], z = base[i * 3 + 2]; pa.array[i * 3 + 1] = Math.sin(x * .6 + st.t * 1.3) * .035 + Math.cos(z * .5 + st.t) * .03; } pa.needsUpdate = true;
@@ -184,7 +189,7 @@ export function createAway(container) {
     const top = new THREE.Vector3(-0.2 + Math.sin(st.t * .3) * .4, 46, 10), topL = new THREE.Vector3(-0.2, 0, -1.0);
     const c0 = w3((CUT_LON0 + CUT_LON1) / 2, CUT_LAT), tgt = new THREE.Vector3(c0.x, 0.3, c0.z), near = new THREE.Vector3(c0.x, 5.2, c0.z + 14.5);
     if (st.dive >= 0) { st.dive = Math.min(1, st.dive + Math.min(.25, raw) / 3.8); const e = ease(st.dive); cam.position.lerpVectors(top, near, e); cam.lookAt(topL.clone().lerp(tgt, e)); if (st.onProg) st.onProg(st.dive); if (st.dive >= 1 && st.cb) { const f = st.cb; st.cb = null; f(); } }
-    else { const zc = troughXZ(.5, .5, new THREE.Vector3()), e = ease(st.zoom); const tl = ease(st.tilt); cam.position.set(top.x + (zc.x - top.x) * e, 46 + (13.5 - 7.5 * tl - 46) * e, 10 + (zc.z + 3.6 + 10 * tl - 10) * e); cam.lookAt(topL.x + (zc.x - topL.x) * e, 0, topL.z + (zc.z - .2 - topL.z) * e); }
+    else { const zc = troughXZ(.5, .5, new THREE.Vector3()), e = ease(st.zoom); const tl = ease(st.tilt); cam.position.set(top.x + (zc.x - top.x) * e, 46 + (10.5 - 6.5 * tl - 46) * e, 10 + (zc.z + 3 + 6 * tl - 10) * e); cam.lookAt(topL.x + (zc.x - topL.x) * e, 0, topL.z + (zc.z - .2 - topL.z) * e); }
     renderer.render(scene, cam); raf = requestAnimationFrame(loop);
   };
   raf = requestAnimationFrame(loop);
