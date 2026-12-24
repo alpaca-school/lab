@@ -1,0 +1,11 @@
+{
+  "game_id": "mirai-yamahoko-opus",
+  "title": "ひけ！みらいの やまほこ（Opus版・見くらべ用）",
+  "folder": "/mirai-yamahoko-opus/",
+  "category": "文化・歴史",
+  "tags": ["文化", "京都", "沖縄の未来"],
+  "icon": "icon.svg",
+  "status": "見くらべ用",
+  "visible": false,
+  "pwa": false
+}
