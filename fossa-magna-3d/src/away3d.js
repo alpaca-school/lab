@@ -66,7 +66,7 @@ const arrowMesh = (color = '#e0452b') => {
 // 観音開き（ダブルドア）モデル：西南日本は時計回りに約45°（回転の中心 東経129°・北緯34°付近）、東北日本は反時計回りに約40〜50°。
 // 東北日本の回転の中心は北のはし（サハリン南部あたり）と仮に置いた（仮設定）。日本全体が平行にはなれるのではなく、2枚の扉がひらく。
 const NE_PIV = [143.0, 46.5], SW_PIV = [129.0, 34.0];
-const ALPHA = 0.79, BETA = 0.79, GAMMA = 0.1;   // 東：-45°→0（さいごに+6°ほど余分にひらいて すきまを見せる）／西：+45°→0
+const ALPHA = 0.79, BETA = 0.79, GAMMA = 0.16;   // 東：-45°→0（さいごに+6°ほど余分にひらいて すきまを見せる）／西：+45°→0
 
 export function createAway(container) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -89,12 +89,27 @@ export function createAway(container) {
   const pickEast = side([145, 40]) > 0; const eastPoly = clip(HONSHU, pickEast), westPoly = clip(HONSHU, !pickEast);
   east.add(terrain(eastPoly, pe, 0.075)); east.add(terrain(HOKKAIDO, pe, 0.075));
   west.add(terrain(westPoly, pw, 0.075)); west.add(terrain(KYUSHU, pw, 0.075)); west.add(terrain(SHIKOKU, pw, 0.075));
+  // ---- 割れ目（フォッサマグナ）：2枚の扉のあいだを、ひとつづきの地面として作る。海・土砂・隆起をここで見せる ----
+  const onCut = eastPoly.filter((p) => Math.abs(side(p)) < 1e-4).sort((a, b) => b[1] - a[1]); const CA = onCut[0], CB = onCut[onCut.length - 1];
+  const NU = 44, NV = 14, NN = NU * NV;
+  const tPos = new Float32Array(NN * 3), tCol = new Float32Array(NN * 3), wPos = new Float32Array(NN * 3), tIdx = [];
+  for (let j = 0; j < NU - 1; j++) for (let i = 0; i < NV - 1; i++) { const a = j * NV + i, b = a + 1, d = a + NV, e = d + 1; tIdx.push(a, d, b, b, d, e); }
+  const tGeo = new THREE.BufferGeometry(); tGeo.setAttribute('position', new THREE.BufferAttribute(tPos, 3)); tGeo.setAttribute('color', new THREE.BufferAttribute(tCol, 3)); tGeo.setIndex(tIdx);
+  const trough = new THREE.Mesh(tGeo, new THREE.MeshLambertMaterial({ vertexColors: true })); trough.frustumCulled = false; scene.add(trough);
+  const wGeo = new THREE.BufferGeometry(); wGeo.setAttribute('position', new THREE.BufferAttribute(wPos, 3)); wGeo.setIndex(tIdx);
+  const water = new THREE.Mesh(wGeo, new THREE.MeshLambertMaterial({ color: '#2b95d8', transparent: true, opacity: 0.62, depthWrite: false })); water.frustumCulled = false; water.renderOrder = 3; scene.add(water);
+  const sand = new Float32Array(NN), ash = new Float32Array(NN);
+  const C_RIFT_A = new THREE.Color('#8a7762'), C_RIFT_B = new THREE.Color('#3b2d25'), C_TAN = new THREE.Color('#d6b27a'), C_GRAY = new THREE.Color('#b4b4b8'), C_NAVY = new THREE.Color('#1d4d78'), tc = new THREE.Color(), tc2 = new THREE.Color();
+  const vTop = new THREE.Vector3();
+  const troughXZ = (u, v, out) => { out.x = (1 - v) * (WA.x + (WB.x - WA.x) * u) + v * (EA.x + (EB.x - EA.x) * u); out.z = (1 - v) * (WA.z + (WB.z - WA.z) * u) + v * (EA.z + (EB.z - EA.z) * u); return out; };
+  let WA = new THREE.Vector3(), WB = new THREE.Vector3(), EA = new THREE.Vector3(), EB = new THREE.Vector3();
   const aE = arrowMesh(), aW = arrowMesh(); scene.add(aE, aW);
   const mkL = (t, o, w = 4.8, s = 58) => { const l = label(t, Object.assign({ color: '#fff', stroke: '#1d5f8f', w, h: .95, size: s }, o)); scene.add(l); return l; };
   const L1 = mkL('アジア たいりく', { stroke: '#2f6b3a' }); const L2 = mkL('にほんれっとう', { stroke: '#2f6b3a' });
   const L3 = mkL('にほんかい', {}, 4, 60); L3.visible = false; const L4 = mkL('たいへいよう', {}, 4.2, 60); const L5 = mkL('われめ', { color: '#e0452b', stroke: '#fff' }, 3.2, 64); L5.visible = false;
+  const PL = ['われめ', 'うみが はいる', 'どしゃが たまる', 'やまに なる', 'フォッサマグナ'].map((t, i) => { const l = label(t, { color: '#fff', stroke: i === 4 ? '#c8281a' : '#1d5f8f', w: 3.2, h: .8, size: 52 }); l.visible = false; scene.add(l); return l; });
   const foam = []; const fg = new THREE.SphereGeometry(.12, 6, 5);
-  const st = { p: 0, pT: 0, t: 0, dive: -1, cut: 0 };
+  const st = { p: 0, pT: 0, t: 0, dive: -1, cut: 0, sea: 0, seaT: 0, push: 0, pushT: 0, zoom: 0, zoomT: 0, fills: 0, tilt: 0, tiltT: 0 };
   const w3 = (lon, lat, y = 0) => { const q = P(lon, lat); return new THREE.Vector3(q[0], y, -q[1]); };
   const pieceWorld = (grp, lon, lat, piv) => { const q = P(lon, lat); const v = new THREE.Vector3(q[0] - piv[0], 0, -(q[1] - piv[1])); grp.updateMatrixWorld(true); return grp.localToWorld(v); };
   const cutMat = new THREE.MeshBasicMaterial({ color: '#ff2a1a', transparent: true, opacity: 0.95, depthTest: false });
@@ -105,6 +120,15 @@ export function createAway(container) {
   const api = {
     showCut() { cutLine.visible = tagW.visible = tagE.visible = tagT.visible = true; st.cut = 1; [L1, L2, L3, L4, L5].forEach((l) => { l.visible = false; }); },
     setProgress(f) { st.pT = f; L3.visible = f > 0.3; if (!st.cut) L5.visible = f > 0.6; },
+    setSea(f) { st.seaT = f; },
+    setZoom(z) { st.zoomT = z; },
+    setPush(f) { st.pushT = f; },
+    setTilt(f) { st.tiltT = f; },
+    fills() { return st.fills; },
+    deposit(tool) { for (let j = 0; j < NU; j++) for (let i = 0; i < NV; i++) { const k = j * NV + i, u = j / (NU - 1), v = i / (NV - 1), x = 2 * v - 1, w = .75 + .25 * (1 - x * x), n = fbm(u * 6, v * 6), amt = 0.1 * w * (0.8 + 0.5 * n);
+      if (tool === 'ash') ash[k] += amt * (0.9 + 0.7 * Math.exp(-((u - .3) ** 2 + (v - .25) ** 2) / .08)); else sand[k] += amt * (1 + 0.6 * Math.exp(-((u - .7) ** 2 + (v - .8) ** 2) / .08)); } st.fills++; },
+    burstAt(u, v, color, n = 10) { const p = troughXZ(u, v, new THREE.Vector3()); for (let i = 0; i < n; i++) { const m = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color, transparent: true })); m.position.set(p.x + (Math.random() - .5) * .5, .3, p.z + (Math.random() - .5) * .5); scene.add(m); foam.push({ m, life: 1, vy: .9 + Math.random() * 1.2 }); } },
+    setPhaseLabel(i) { PL.forEach((l, k) => { l.visible = k === i; }); },
     dive(cb, onProg) { st.dive = 0; st.cb = cb; st.onProg = onProg; },
     dispose() { cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose(); el.remove(); },
   };
@@ -114,7 +138,31 @@ export function createAway(container) {
     const raw = (now - last) / 1000, dt = Math.min(.05, raw); last = now; st.t += dt; const k = 1 - Math.pow(.006, Math.min(.25, raw));
     st.p += (st.pT - st.p) * k;
     const rem = 1 - ease(st.p);
-    east.rotation.y = -ALPHA * rem + GAMMA * ease(st.p); west.rotation.y = BETA * rem;
+    st.sea += (st.seaT - st.sea) * k * .6; st.push += (st.pushT - st.push) * k * .7; st.zoom += (st.zoomT - st.zoom) * k * .5; st.tilt += (st.tiltT - st.tilt) * k * .35;
+    east.rotation.y = -ALPHA * rem + GAMMA * ease(st.p) - 0.12 * st.push; west.rotation.y = BETA * rem;
+    // 割れ目の地面を、いまの2枚の扉のはしに合わせて作りなおす
+    WA = pieceWorld(west, CA[0], CA[1], pw); WB = pieceWorld(west, CB[0], CB[1], pw); EA = pieceWorld(east, CA[0], CA[1], pe); EB = pieceWorld(east, CB[0], CB[1], pe);
+    const front = st.sea * 1.2, pf = st.push, pp = new THREE.Vector3();
+    for (let j = 0; j < NU; j++) for (let i = 0; i < NV; i++) {
+      const kk = j * NV + i, u = j / (NU - 1), v = -0.03 + 1.06 * i / (NV - 1), vv = Math.min(1, Math.max(0, v)), x = 2 * vv - 1, ctr = 1 - x * x;
+      troughXZ(u, v, pp);
+      const sed = Math.min(1, sand[kk] + ash[kk]), sedH = .22 * sed * (.75 + .25 * ctr);
+      const prof = Math.exp(-(((vv - .22) / .14) ** 2)) + Math.exp(-(((vv - .78) / .14) ** 2)) + .35 * Math.exp(-(((vv - .5) / .2) ** 2)) * (.5 + .5 * Math.sin(u * 9));
+      const pushH = pf * (.18 + 1.15 * prof * (.55 + .9 * fbm(u * 7, vv * 7))) * (.4 + .6 * Math.sin(Math.PI * Math.min(1, u * .96 + .02)));
+      const h = .03 + sedH + pushH, cov = 1 - sstep(front - .14, front, u), wet = cov > .05 && h < .12;
+      tPos[kk * 3] = pp.x; tPos[kk * 3 + 1] = h; tPos[kk * 3 + 2] = pp.z;
+      wPos[kk * 3] = pp.x; wPos[kk * 3 + 1] = -0.6 + (0.12 - -0.6) * cov + Math.sin(u * 30 + st.t * 2 + vv * 6) * .012 * cov; wPos[kk * 3 + 2] = pp.z;
+      tc.copy(C_RIFT_A).lerp(C_RIFT_B, Math.pow(ctr, 1.4));
+      const tot = sand[kk] + ash[kk], sf = sstep(0, .3, tot);
+      if (sf > 0) { tc2.copy(C_TAN).lerp(C_GRAY, ash[kk] / (tot + 1e-6)).multiplyScalar(.9 + .1 * Math.sin(u * 46 + vv * 5)); tc.lerp(tc2, sf); }
+      if (wet) tc.lerp(C_NAVY, .62 * (1 - sf * .55));
+      if (pf > 0) { colorAt(h * .95 + (fbm(u * 9, vv * 9) - .5) * .1, tc2); tc.lerp(tc2, sstep(0, .22, pf)); }
+      tCol[kk * 3] = tc.r; tCol[kk * 3 + 1] = tc.g; tCol[kk * 3 + 2] = tc.b;
+    }
+    tGeo.attributes.position.needsUpdate = true; tGeo.attributes.color.needsUpdate = true; wGeo.attributes.position.needsUpdate = true; tGeo.computeVertexNormals(); wGeo.computeVertexNormals(); tGeo.computeBoundingSphere();
+    if (st.seaT > 0 && st.sea > .02 && st.sea < .97 && Math.random() < .5) api.burstAt(Math.min(1, front), Math.random(), '#ffffff', 1);
+    const mu = troughXZ(.5, .5, vTop); PL.forEach((l) => l.position.set(mu.x, 2.6, mu.z - 1.9));
+    const zf = ease(st.zoom); [L1, L2, L3, L4].forEach((l) => { if (zf > .5) l.visible = false; }); L5.visible = L5.visible && zf < .5;
     const pa = seaG.attributes.position; for (let i = 0; i < pa.count; i++) { const x = base[i * 3], z = base[i * 3 + 2]; pa.array[i * 3 + 1] = Math.sin(x * .6 + st.t * 1.3) * .035 + Math.cos(z * .5 + st.t) * .03; } pa.needsUpdate = true;
     // 2枚の扉のはしが動く向きに、矢印をそえる
     const bob = Math.sin(st.t * 4) * .2;
@@ -131,12 +179,12 @@ export function createAway(container) {
     place(L1, w3(131.8, 47.9)); place(L2, pieceWorld(east, 140.6, 40.0, pe)); place(L3, w3(134.2, 40.8)); place(L4, w3(144.2, 33.8));
     const lp = pieceWorld(east, 138.9, 37.4, pe); L5.position.set(lp.x - 0.9, 2.6, lp.z);
     if (st.p > 0.35 && st.p < 0.97 && st.dive < 0 && Math.random() < .35) { const m = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: '#fff', transparent: true })); const c0 = pieceWorld(east, 138.3, 36.3 + Math.random() * 1.6, pe); m.position.set(c0.x - 0.3 - Math.random() * 0.4, .3, c0.z); scene.add(m); foam.push({ m, life: 1 }); }
-    for (let i = foam.length - 1; i >= 0; i--) { const f = foam[i]; f.life -= dt; f.m.position.y += dt * .8; f.m.material.opacity = Math.max(0, f.life); if (f.life <= 0) { scene.remove(f.m); f.m.material.dispose(); foam.splice(i, 1); } }
+    for (let i = foam.length - 1; i >= 0; i--) { const f = foam[i]; f.life -= dt; f.m.position.y += dt * (f.vy || .8); f.m.material.opacity = Math.max(0, f.life); if (f.life <= 0) { scene.remove(f.m); f.m.material.dispose(); foam.splice(i, 1); } }
     // カメラ：ふだんは上空から。さいごは「われめ」へ近づいて、つぎの断面の場面へつなぐ
     const top = new THREE.Vector3(-0.2 + Math.sin(st.t * .3) * .4, 46, 10), topL = new THREE.Vector3(-0.2, 0, -1.0);
     const c0 = w3((CUT_LON0 + CUT_LON1) / 2, CUT_LAT), tgt = new THREE.Vector3(c0.x, 0.3, c0.z), near = new THREE.Vector3(c0.x, 5.2, c0.z + 14.5);
     if (st.dive >= 0) { st.dive = Math.min(1, st.dive + Math.min(.25, raw) / 3.8); const e = ease(st.dive); cam.position.lerpVectors(top, near, e); cam.lookAt(topL.clone().lerp(tgt, e)); if (st.onProg) st.onProg(st.dive); if (st.dive >= 1 && st.cb) { const f = st.cb; st.cb = null; f(); } }
-    else { cam.position.copy(top); cam.lookAt(topL); }
+    else { const zc = troughXZ(.5, .5, new THREE.Vector3()), e = ease(st.zoom); const tl = ease(st.tilt); cam.position.set(top.x + (zc.x - top.x) * e, 46 + (13.5 - 5 * tl - 46) * e, 10 + (zc.z + 3.6 + 6 * tl - 10) * e); cam.lookAt(topL.x + (zc.x - topL.x) * e, 0, topL.z + (zc.z - .2 - topL.z) * e); }
     renderer.render(scene, cam); raf = requestAnimationFrame(loop);
   };
   raf = requestAnimationFrame(loop);

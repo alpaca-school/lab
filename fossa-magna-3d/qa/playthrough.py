@@ -25,33 +25,19 @@ def run(w,h,tag):
         for i in range(6):
             pg.click('.hud .gbtn'); time.sleep(.9)
             if i in (1,2,4): snap(f'03m_map{i}')
-        time.sleep(.8); snap('03n_map_done'); time.sleep(9.5)
-        snap('04pull2')
-        for i in range(5):
-            pg.click('.hud .gbtn'); time.sleep(.5)
-            if i==2: snap('04b_away_mid')
-        time.sleep(.5); snap('04c_away_done'); time.sleep(3.2)
-        snap('05doors_start')
-        for i in range(5):
-            pg.click('.hud .gbtn'); time.sleep(.5)
-            if i==1: snap('05b_doors_crack')
-            if i==3: snap('05c_doors_mid')
-        time.sleep(.5); snap('05d_doors_done'); time.sleep(3.4)
-        # fill: click on columns
-        fb=pg.locator('.frame').bounding_box()
-        def colx(c): return fb['x']+fb['width']*(0.5+(-2+(c+.5)*(4/6))/12.0)
-        yy=fb['y']+fb['height']*0.42
-        snap('06fill_start')
-        for i in range(40):
-            if pg.locator('.reveal').count(): break
-            if i==3: pg.click('.hud .tgl.warn')
-            if i==10: snap('06b_fill_mid')
-            pg.mouse.click(colx(i%6),yy); time.sleep(.3)
-        time.sleep(.7); snap('07reveal'); time.sleep(2.6)
+        time.sleep(.8); snap('03n_map_done'); time.sleep(4.5); snap('04sea_start')
+        for i in range(4):
+            pg.click('.hud .gbtn'); time.sleep(.6)
+            if i==1: snap('05sea_mid')
+        time.sleep(.5); snap('05d_sea_done'); time.sleep(3.4); snap('06fill_start')
+        for i in range(10):
+            pg.click('.hud .gbtn >> nth=%d'%(i%2)); time.sleep(.45)
+            if i==4: snap('06b_fill_mid')
+        time.sleep(1.8); snap('07reveal'); time.sleep(3.2)
         for i in range(6):
-            pg.click('.hud .gbtn'); time.sleep(.35)
+            pg.click('.hud .gbtn'); time.sleep(.45)
             if i==2: snap('08push_mid')
-        time.sleep(1.5); snap('09arrive'); pg.click('.arrive'); time.sleep(.6)
+        time.sleep(2.0); snap('09arrive'); pg.click('.arrive'); time.sleep(.6)
         for i in range(3): pg.locator('.dcard').nth(i).click(); time.sleep(.2)
 
         snap('10book'); pg.click('.row .gbtn'); time.sleep(.8); snap('11tanken0')

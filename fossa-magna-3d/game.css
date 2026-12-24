@@ -188,3 +188,6 @@ rt{font-size:.5em;font-weight:700}
 .prog2 span{font-size:3.4cqw;font-weight:900;color:#fff;text-shadow:0 .4cqw 1cqw rgba(0,0,0,.7);margin-right:1cqw;white-space:nowrap}
 .prog2 i{flex:1;height:4.2cqw;border-radius:2cqw;background:rgba(0,0,0,.35);border:.5cqw solid rgba(255,255,255,.85)}
 .prog2 i.on{background:linear-gradient(#ffe066,#f0b429)}
+.yearchip{position:absolute;left:50%;transform:translateX(-50%);bottom:35cqw;z-index:18;pointer-events:none;text-align:center;background:rgba(20,40,70,.78);color:#fff;border-radius:3.5cqw;padding:1cqw 4cqw 1.4cqw;box-shadow:0 .6cqw 0 rgba(0,0,0,.25);white-space:nowrap}
+.yearchip span{display:block;font-size:2.8cqw;font-weight:800;opacity:.85}
+.yearchip b{font-size:5.4cqw;font-weight:900;color:#ffe066;letter-spacing:.2cqw}

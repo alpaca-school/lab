@@ -192,3 +192,59 @@ export function Away3({ onDone }) {
     </div>
   );
 }
+
+// ---- ひとつづきの舞台：ひらく → 海が入る → 土砂がたまる → 山になる（画面は切りかえない）----
+const yrs = (ph, v) => Math.round(ph === 'open' ? 2000 - 500 * v / 6 : ph === 'sea' ? 1500 - 200 * v / 4 : ph === 'fill' ? 1300 - 1000 * v / 10 : 300 - 300 * v / 6);
+const YearChip = ({ y }) => <div className="yearchip"><span>ねんだい（めやす）</span><b>{y > 0 ? 'やく ' + y + ' まんねん まえ' : 'いま（げんだい）'}</b></div>;
+
+export function Sim3({ onDone }) {
+  const [ph, setPh] = useState('open'); const [n, setN] = useState(0); const [sk, shake] = useShake(); const w = useRef(null); const lock = useRef(false);
+  const [reveal, setReveal] = useState(false); const [arrive, setArrive] = useState(false); const [swap, setSwap] = useState(0);
+  const next = (p, delay, fn) => { lock.current = true; setTimeout(() => { setPh(p); setN(0); setSwap((s) => s + 1); lock.current = false; if (fn) fn(); }, delay); };
+  const tapOpen = () => {
+    if (lock.current || !w.current) return; const v = n + 1; setN(v); sfx.rumble(); vib(35); shake(); w.current.setProgress(v / 6);
+    if (v >= 6) { sfx.big(); setTimeout(() => sfx.cheer(), 500); next('sea', 2200, () => { w.current.setZoom(1); w.current.setPhaseLabel(1); }); }
+  };
+  const tapSea = () => {
+    if (lock.current || !w.current) return; const v = n + 1; setN(v); sfx.splash(); sfx.rumble(); vib(30); shake(); w.current.setSea(v / 4);
+    if (v >= 4) { sfx.good(); setTimeout(() => sfx.cheer(), 400); next('fill', 2600, () => { w.current.setPhaseLabel(2); }); }
+  };
+  const tapFill = (tool) => {
+    if (lock.current || !w.current || n >= 10) return; const v = n + 1; setN(v); tool === 'ash' ? sfx.erupt() : sfx.spark(v); w.current.deposit(tool); bgm.intensity(0.2 + 0.07 * v); if (tool === 'ash') shake();
+    w.current.burstAt(tool === 'ash' ? .3 : .7, tool === 'ash' ? .25 : .8, tool === 'ash' ? '#d0d0d0' : '#e6c98f', 12); setTimeout(() => sfx.land(), 250);
+    if (v >= 10) { lock.current = true; sfx.rumble(); setTimeout(() => { setReveal(true); shake(); vib([60, 40, 120]); }, 900); }
+  };
+  const tapPush = () => {
+    if (lock.current || !w.current) return; const v = n + 1; setN(v); sfx.boost(); sfx.rumble(); vib(35); shake(); w.current.setPush(v / 6); bgm.intensity(0.6 + v * 0.06); if (v === 3) sfx.good();
+    if (v >= 6) { lock.current = true; sfx.big(); w.current.setPhaseLabel(4); setTimeout(() => setArrive(true), 1600); }
+  };
+  const title = { open: ['1', 'ひらけ！'], sea: ['2', 'うみが ひろがる！'], fill: ['3', 'うめろ！'], push: ['4', 'おしあげろ！'] }[ph];
+  const hint = {
+    open: n >= 6 ? 'ひらききった！ 2まいの 扉《とびら》の あいだの すきまが フォッサマグナの もとだよ。そのまま ちかづくよ' : n >= 3 ? '西日本《にしにほん》は 時計《とけい》まわり、東日本《ひがしにほん》は 反時計《はんとけい》まわりに まわって ひらくよ' : 'ボタンを タップ！ 日本《にほん》は 大陸《たいりく》に そって ならんでいたよ。観音開《かんのんびら》き みたいに ひらいていくよ',
+    sea: n >= 4 ? '日本海《にほんかい》から 海《うみ》が 入《はい》って、われめが 海《うみ》に なった！' : 'ボタンを タップ！ 日本海《にほんかい》がわ（上《うえ》）から われめに 海《うみ》が 入《はい》ってくるよ',
+    fill: n >= 10 ? 'われめが どんどん うまっていく…！' : 'ボタンを タップ！ 川《かわ》の 土砂《どしゃ》や 火山《かざん》の 火山灰《かざんばい》が われめに つもるよ',
+    push: n >= 6 ? '山《やま》と 盆地《ぼんち》が できた！ まん中《なか》の 大《おお》きな 地帯《ちたい》が フォッサマグナ！' : n >= 3 ? 'いいね！ もっと ぐっと おしあげよう！' : 'ボタンを タップ！ 東西《とうざい》から ぐーっと おして、うまった 地面《じめん》を もりあげよう',
+  }[ph];
+  return (
+    <div className={'gscreen ' + sk}>
+      <Stage3D away stage="away" onWorld={x => { w.current = x; }} onSkip={onDone} />
+      <StageTitle key={ph} n={title[0]} text={title[1]} />
+      <Hint s={hint} />
+      <YearChip y={yrs(ph, n)} />
+      <Prog key={'p' + swap} v={ph === 'fill' ? n : n} max={ph === 'open' ? 6 : ph === 'sea' ? 4 : ph === 'fill' ? 10 : 6} label={ph === 'fill' ? 'できあがり' : 'タップ'} />
+      {n === 0 && ph !== 'fill' && <BtnFinger />}
+      {ph === 'open' && <BigBtn onClick={tapOpen}>ひらく！ ↻↺</BigBtn>}
+      {ph === 'sea' && <BigBtn onClick={tapSea}>ざばーっ！ 🌊</BigBtn>}
+      {ph === 'push' && <BigBtn onClick={tapPush}>ぐっ！ ➡⬅</BigBtn>}
+      {ph === 'fill' && (
+        <div className="hud">
+          <button className="gbtn tgl on" onClick={() => tapFill('sand')}>🏖️ <K s="土砂《どしゃ》" /></button>
+          <button className="gbtn warn tgl on" onClick={() => tapFill('ash')}>🌋 <K s="火山灰《かざんばい》" /></button>
+        </div>
+      )}
+      <Cap />
+      {reveal && <Reveal title="うまった！！" sub="ながい ながい じかん！" ms={2400} onDone={() => { setReveal(false); next('push', 100, () => { w.current.setPhaseLabel(3); w.current.setTilt(1); }); }} />}
+      {arrive && <Arrive title="ふちが 見《み》えた！" text="西《にし》の ふちは 糸魚川《いといがわ》—静岡《しずおか》 構造線《こうぞうせん》。 東《ひがし》の ふちは 柏崎《かしわざき》—千葉《ちば》 構造線《こうぞうせん》だよ。" note="（ゲームの 絵《え》は わかりやすく した えんしゅつだよ。年代《ねんだい》は めやすだよ）" onDone={onDone} />}
+    </div>
+  );
+}

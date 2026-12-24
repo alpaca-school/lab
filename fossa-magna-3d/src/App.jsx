@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { sfx, bgm } from './audio.js';
 import { K, Gem } from './ui.jsx';
 import { Tanken } from './Tanken.jsx';
-import { Away3, Pull3, SeaIn3, Fill3, Push3 } from './stages3d.jsx';
+import { Sim3 } from './stages3d.jsx';
 import { Reveal, Arrive, Ending, Shell, Hint, Cap, vib, Confetti, useBursts, useShake, Finger, StageTitle } from './common.jsx';
 
 const Tree = ({ x, y, s = 1 }) => (
@@ -316,7 +316,7 @@ function Book({ onDone }) {
 }
 
 export default function App() {
-  const init = { '#s0': 'map', '#s1': 'away', '#s2': 'doors', '#s3': 'fill', '#s4': 'push', '#s5': 'book', '#s6': 'tanken', '#end': 'end' }[location.hash] || 'map';
+  const init = { '#s0': 'map', '#s1': 'map', '#s2': 'map', '#s3': 'map', '#s4': 'map', '#s5': 'book', '#s6': 'tanken', '#end': 'end' }[location.hash] || 'map';
   const [scr, setScr] = useState(init);
   return (
     <Shell name="TsukuroGame" shellName="TsukuroShell">
@@ -324,11 +324,7 @@ export default function App() {
         const go = (s) => () => setScr(s);
         return (
           <>
-            {scr === 'map' && <Away3 key={run} onDone={go('away')} />}
-            {scr === 'away' && <Pull3 key={run} onDone={go('doors')} />}
-            {scr === 'doors' && <SeaIn3 key={run} onDone={go('fill')} />}
-            {scr === 'fill' && <Fill3 key={run} onDone={go('push')} />}
-            {scr === 'push' && <Push3 key={run} onDone={go('book')} />}
+            {scr === 'map' && <Sim3 key={run} onDone={go('book')} />}
             {scr === 'book' && <Book key={run} onDone={go('tanken')} />}
             {scr === 'tanken' && <Tanken key={run} onAll={go('end')} />}
             {scr === 'end' && <Ending title={"フォッサマグナ\nだいせいこう！"} lines={[['↔', '東西《とうざい》に ひっぱられて われ'], ['🌊', '海《うみ》が 入《はい》って 日本海《にほんかい》に'], ['🏖️', '土砂《どしゃ》と 火山灰《かざんばい》で うまり'], ['⛰️', 'おされて 山《やま》と 盆地《ぼんち》が できた'], ['🔍', '糸魚川《いといがわ》で あかしを みつけた！']]} onAgain={() => { setScr('map'); again(); }} onMore={more} />}
