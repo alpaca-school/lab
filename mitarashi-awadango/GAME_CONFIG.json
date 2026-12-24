@@ -1,0 +1,12 @@
+{
+  "game_id": "mitarashi-awadango",
+  "title": "ぽこん、ぽこぽこ！ みたらし あわだんご",
+  "folder": "/mitarashi-awadango/",
+  "category": "文化・くらし",
+  "tags": ["文化", "京都", "家庭科", "料理"],
+  "icon": "icon.svg",
+  "status": "開発中",
+  "visible": true,
+  "sort_order": 410,
+  "pwa": false
+}
