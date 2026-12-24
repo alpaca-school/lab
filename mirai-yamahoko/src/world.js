@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { makeCharacter, buildHuman, animateRig } from '../../shared/characters/3d/chars3d.js'
+import { makeViews } from './views.js'
 
 const mats = new Map()
 const M = c => { if (!mats.has(c)) mats.set(c, new THREE.MeshLambertMaterial({ color: c })); return mats.get(c) }
@@ -120,9 +121,9 @@ export function createWorld(canvas) {
   const G = id => { const g = new THREE.Group(); oki.add(g); items[id] = g; g.visible = false; return g }
   const fish = []
   { const g = G('umi'); for (let i = 0; i < 26; i++) { const f = new THREE.Group(); f.scale.setScalar(1.7); ball(f, .35, [0xffb13d, 0xff6f91, 0xffe45c][i % 3]).scale.set(1.5, .8, .5); const t = new THREE.Mesh(new THREE.ConeGeometry(.22, .35, 4), M(0xff8a3d)); t.rotation.z = -Math.PI / 2; t.position.x = -.6; f.add(t); f.position.set(-13 - rnd() * 8, .5, -12 + rnd() * 55); g.add(f); fish.push(f) } for (let i = 0; i < 24; i++) cyl(g, .08, .22, .5 + rnd(), 0xff7f6e, -12.5 - rnd() * 10, .3, -10 + rnd() * 50, 6) }
-  { const g = G('kotoba'); ['はいさい', 'にふぇーでーびる', 'めんそーれ', 'ちゅら'].forEach((w, i) => { const c = document.createElement('canvas'); c.width = 512; c.height = 160; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.beginPath(); x.roundRect ? x.roundRect(6, 6, 500, 148, 60) : x.rect(6, 6, 500, 148); x.fill(); x.fillStyle = '#3a2a00'; x.font = '900 56px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(w, 256, 82); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t })); s.scale.set(4, 1.25, 1); s.position.set(i % 2 ? 4.6 : -4.6, 4.2 + (i % 3), 2 + i * 5); g.add(s) }) }
   const dancers = []
   { const g = G('matsuri'); for (let i = 0; i < 5; i++) { const x = i % 2 ? -4 : 5.2, z = -2 + i * 5; cyl(g, .07, .07, 5, 0x3b2618, x, 3, z, 6); cyl(g, .55, .4, 1, 0xfff4dd, x, 5.9, z, 8); cyl(g, .62, .62, .14, 0xb83a2b, x, 6.45, z, 8); ball(g, .35, 0xffd84a, x, 6.9, z); box(g, .9, 1.9, .06, i % 2 ? 0x2c3e6b : 0xb83a2b, x, 4.2, z + .1); const h = buildHuman({ robe: 0x2c3e6b, belt: 0xffd84a, hair: 0x2a1a14, scale: .8 }); h.g.position.set(x, 0, z); g.add(h.g); dancers.push(h) } }
+  { const g = G('kotoba'); for (let i = 0; i < 3; i++) for (const k of [-1, 1]) { const h = buildHuman({ robe: [0xe76f51, 0x2a9d8f, 0xe9c46a][i], hair: k > 0 ? 0x2a1a14 : 0xe8e4de, scale: .8 }); h.g.position.set(-3.4 + k * .55, 0, 3 + i * 4.5); h.g.rotation.y = -k * Math.PI / 2; g.add(h.g); dancers.push(h); ball(g, .24, 0xffffff, -3.4 + k * .25, 2.1 + (k > 0 ? .25 : 0), 3 + i * 4.5) } }
   { const g = G('mori'); for (let i = 0; i < 34; i++) { const x = i % 2 ? -10.4 - rnd() : 5.6 + rnd(), z = -20 + i * 2.4; cyl(g, .15, .22, 1.4, 0x7a5236, x, .7, z, 6); ball(g, .9 + rnd() * .5, i % 3 ? 0x3f9a55 : 0x2f7d4a, x, 2.1, z) } box(g, 1.4, .06, 90, 0x6fd0e8, -5.8, .06, 15) }
   { const g = G('yui'); for (let i = 0; i < 10; i++) { const h = buildHuman({ robe: [0xe76f51, 0x2a9d8f, 0xe9c46a, 0x8a5aa8, 0x4a78c2][i % 5], hair: i % 3 ? 0x2a1a14 : 0xe8e4de, scale: .75 + (i % 3) * .08 }); h.g.position.set(3.4 + (i % 2) * .5, 0, -4 + i * 2.2); h.g.rotation.y = -1.2; g.add(h.g); dancers.push(h) } }
   const doves = []
@@ -147,8 +148,28 @@ export function createWorld(canvas) {
   const cp = [], col = new THREE.Color(), dummy = new THREE.Object3D()
   for (let i = 0; i < N; i++) { cp.push({ x: rnd() * 14 - 7, y: rnd() * 14, z: rnd() * 10 - 3, s: 1 + rnd() * 2, r: rnd() * 6 }); conf.setColorAt(i, col.set([0xffd84a, 0xff5b7f, 0x5ad0e8, 0xffffff, 0x7ad06a][i % 5])) }
 
+  const views = makeViews({ scene, M, box, cyl, ball, roofShape, house })
+
+  // ── くむ・かざる の背景：町や山や空の ない 作業場 ──
+  const shed = new THREE.Group(); scene.add(shed); shed.visible = false
+  box(shed, 70, .1, 70, 0xb98a58, 0, -.06, 0)
+  for (let i = -34; i <= 34; i += 2.4) box(shed, .08, .02, 70, 0x93683c, i, 0, 0)
+  for (const side of [0, 1]) {
+    const w = new THREE.Group(); shed.add(w)
+    if (side) { w.rotation.y = Math.PI / 2; w.position.x = -9 } else w.position.z = -9
+    box(w, 70, 40, .2, 0x6e4a34, 0, 20, -.2)
+    for (let i = -12; i <= 12; i++) box(w, .3, 40, .2, 0x4a2e1c, i * 2.8, 20, 0)
+    for (const y of [4.6, 11, 17]) box(w, 70, .35, .3, 0x4a2e1c, 0, y, .05)
+    // 紅白の 幕
+    for (let i = -20; i < 20; i++) box(w, 1.2, 3.4, .1, i % 2 ? 0xb83a2b : 0xf4eedc, i * 1.2 + .6, 2.4, .25)
+    for (let i = -9; i <= 9; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(.42, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffd58a })); l.scale.y = 1.3; l.position.set(i * 1.9, 10.1, .6); w.add(l) }
+  }
+  // 木ざいと なわ
+  for (let i = 0; i < 6; i++) { const c = cyl(shed, .16, .16, 4.4, 0xb98552, -5.4 + (i % 3) * .36, .18 + Math.floor(i / 3) * .32, -1, 8); c.rotation.x = Math.PI / 2 }
+  for (let i = 0; i < 4; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(.5, .13, 8, 18), M(0xe6d29a)); t.rotation.x = -Math.PI / 2; t.position.set(2 + (i % 2) * .25, .14 + i * .2, -4.6); shed.add(t) }
+
   const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const S = { mode: 'title', z: 0, tz: 0, yaw: 0, tyaw: 0, spot: null, jolt: 0, party: 0, t: 0, parts: { pillars: 4, ropes: 4, roof: 1, cloth: 1, top: 1 }, deco: {}, mirai: [] }
+  const S = { mode: 'title', z: 0, tz: 0, yaw: 0, tyaw: 0, spot: null, view: null, say: false, jolt: 0, party: 0, t: 0, parts: { pillars: 4, ropes: 4, roof: 1, cloth: 1, top: 1 }, deco: {}, mirai: [] }
   const texC = {}
   const camPos = new THREE.Vector3(14, 8, 18), camLook = new THREE.Vector3(0, 5, 2), wantP = new THREE.Vector3(), wantL = new THREE.Vector3()
   let aspect = 1
@@ -195,6 +216,13 @@ export function createWorld(canvas) {
     scene.fog = new THREE.Fog(scene.background, 55, 130)
     hoko.g.visible = team.visible || S.mode !== 'town'
     if (S.mode === 'town') { hoko.g.visible = S.spot === 'kado' }
+    const changed = views.show(S.mode === 'town' ? S.view : null, S.say)
+    const v = views.view()
+    if (v) { kyoto.visible = oki.visible = hoko.g.visible = team.visible = false; scene.background = v.sky; scene.fog = new THREE.Fog(v.sky, 55, 130) }
+    if (changed) S.cut = true
+    const indoor = S.mode === 'build' || S.mode === 'deco'
+    shed.visible = indoor
+    if (indoor) { kyoto.visible = false; scene.background = new THREE.Color(0x5a3a2a); scene.fog = new THREE.Fog(scene.background, 60, 140) }
   }
 
   function resize() {
@@ -230,7 +258,10 @@ export function createWorld(canvas) {
     river.material = M(0x4f9bc4); sea.position.y = .02 + Math.sin(t) * .02
     conf.visible = S.party > 0
     if (S.party > 0) { S.party -= dt; cp.forEach((c, i) => { c.y -= dt * c.s * (calm ? .3 : 1); if (c.y < 0) c.y += 14; dummy.position.set(c.x + Math.sin(t + c.r) * .3, c.y, S.z + c.z + 2); dummy.rotation.set(t * c.s + c.r, c.r, t); dummy.updateMatrix(); conf.setMatrixAt(i, dummy.matrix) }); conf.instanceMatrix.needsUpdate = true }
-    camFor(); camPos.lerp(wantP, k); camLook.lerp(wantL, k); camera.position.copy(camPos); camera.lookAt(camLook)
+    views.tick(t, calm)
+    const v = views.view(); if (v) frame(v.look, [v.dir[0] + (calm ? 0 : Math.sin(t * .5) * .12), v.dir[1], v.dir[2]], v.half, v.wide); else camFor()
+    if (S.cut) { S.cut = false; camPos.copy(wantP); camLook.copy(wantL); if (v && !calm) camPos.lerp(camLook, -.18) }
+    camPos.lerp(wantP, k); camLook.lerp(wantL, k); camera.position.copy(camPos); camera.lookAt(camLook)
     renderer.render(scene, camera)
   }
   apply(); raf = requestAnimationFrame(loop)

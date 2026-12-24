@@ -25,33 +25,42 @@ function speak(text) {
 
 /* ── 空の旅 ── */
 function Sora({ done }) {
+  // p: 0→1 ひこうきで 大阪の空港へ、1→2 電車で 京都へ（京都には空港がない）
   const [p, setP] = useState(0)
-  const box = useRef(null), drag = useRef(false), fired = useRef(false)
-  const A0 = [18, 76], B = [76, 22]
-  const pos = [A0[0] + (B[0] - A0[0]) * p, A0[1] + (B[1] - A0[1]) * p]
-  const go = v => { setP(old => { const n = Math.min(1, Math.max(old, v)); if (n >= .97 && !fired.current) { fired.current = true; A.sfx('clear') } return n >= .97 ? 1 : n }) }
+  const box = useRef(null), drag = useRef(false)
+  const A0 = [18, 76], O = [64, 34], B = [80, 17]
+  const train = p >= 1, arrived = p >= 2
+  const [from, to] = train ? [O, B] : [A0, O], t = train ? p - 1 : p
+  const pos = [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t]
+  const go = v => {
+    const end = train ? 2 : 1, n = Math.min(end, Math.max(p, v))
+    if (n >= end - .03 && p < end) { drag.current = false; A.sfx('clear'); setP(end) } else setP(n)
+  }
   const move = e => {
     if (!drag.current) return
     const r = box.current.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100
-    const v = ((x - A0[0]) * (B[0] - A0[0]) + (y - A0[1]) * (B[1] - A0[1])) / ((B[0] - A0[0]) ** 2 + (B[1] - A0[1]) ** 2)
-    go(v)
+    const v = ((x - from[0]) * (to[0] - from[0]) + (y - from[1]) * (to[1] - from[1])) / ((to[0] - from[0]) ** 2 + (to[1] - from[1]) ** 2)
+    go((train ? 1 : 0) + v)
   }
   return <div className="full sora">
-    <R as="h2" s="ひこうきで {京都|きょうと}へ！" />
+    <R as="h2" s="ひこうきと {電車|でんしゃ}で {京都|きょうと}へ！" />
     <div className="map" ref={box} onPointerMove={move} onPointerUp={() => { drag.current = false }} onPointerCancel={() => { drag.current = false }}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <path d="M38 40 Q50 30 58 24 Q68 10 86 8 Q96 14 88 24 Q92 36 80 34 Q66 40 56 40 Q46 48 38 40Z" fill="#8ac47a" />
         <path d="M12 82 Q10 76 17 72 Q19 66 25 68 Q21 74 22 77 Q18 84 12 82Z" fill="#8ac47a" />
-        <path d={`M${A0} L${B}`} stroke="#fff" strokeWidth=".8" strokeDasharray="2 2" fill="none" />
+        <path d={`M${A0} L${O}`} stroke="#fff" strokeWidth=".8" strokeDasharray="2 2" fill="none" />
+        <path d={`M${O} L${B}`} stroke="#3a2a00" strokeWidth=".8" strokeDasharray="1.5 1" fill="none" />
       </svg>
       <span className="note"><R s="かんたんな {絵|え}の {地図|ちず}" /></span>
       <span className="pin" style={{ left: A0[0] + '%', top: A0[1] + 7 + '%' }}><R s="{那覇|なは}（{沖縄|おきなわ}）" /></span>
-      <span className="pin" style={{ left: B[0] + '%', top: B[1] + 8 + '%' }}><R s="{京都|きょうと}" /></span>
-      <button type="button" className="plane" aria-label="ひこうきを ゆびで うごかす" style={{ left: pos[0] + '%', top: pos[1] + '%' }}
-        onPointerDown={e => { drag.current = true; box.current.setPointerCapture(e.pointerId) }}>✈️</button>
+      <span className="pin" style={{ left: O[0] + '%', top: O[1] + 9 + '%' }}><R s="{大阪|おおさか}の {空港|くうこう}" /></span>
+      <span className="pin" style={{ left: B[0] + '%', top: B[1] - 15 + '%' }}><R s="{京都|きょうと}" /></span>
+      <button type="button" className="plane" aria-label={train ? '電車を ゆびで うごかす' : 'ひこうきを ゆびで うごかす'} style={{ left: pos[0] + '%', top: pos[1] + '%' }}
+        onPointerDown={e => { drag.current = true; box.current.setPointerCapture(e.pointerId) }}>{train ? '🚃' : '✈️'}</button>
     </div>
-    <R as="p" className="say" s={p < 1 ? 'ひこうきを ゆびで {京都|きょうと}まで はこぼう' : 'とうちゃく！ {京都|きょうと}は {沖縄|おきなわ}より {北東|ほくとう}に あるよ'} />
-    {p < 1 ? <Btn s="ひこうきを すすめる" onClick={() => go(p + .34)} /> : <Btn className="primary" s="{町|まち}を あるく" onClick={done} />}
+    <R as="p" className="say" s={arrived ? 'とうちゃく！ {京都|きょうと}は {沖縄|おきなわ}より {北東|ほくとう}に あるよ' : train ? '{京都|きょうと}には {空港|くうこう}が ないよ。ここからは {電車|でんしゃ}！' : 'ひこうきを ゆびで {大阪|おおさか}まで はこぼう'} />
+    {arrived ? <Btn className="primary" s="{町|まち}を あるく" onClick={done} />
+      : <Btn key={train ? 't' : 'p'} s={train ? '{電車|でんしゃ}を すすめる' : 'ひこうきを すすめる'} onClick={() => go(p + .34)} />}
   </div>
 }
 
@@ -61,7 +70,7 @@ function Town({ world, done }) {
   const [seen, setSeen] = useState([])
   const [cur, setCur] = useState(null)
   const [at, setAt] = useState([50, 88])
-  const [word, setWord] = useState([])
+  const [word, setWord] = useState({}), [side, setSide] = useState(null)
   const [ci, setCi] = useState(0), [ans, setAns] = useState(null)
   const POS = { yasaka: [78, 72], kamo: [76, 24], machiya: [20, 72], kado: [30, 24] }
   const walk = s => {
@@ -77,28 +86,37 @@ function Town({ world, done }) {
     </div>
     <div className="row">
       <span className="count">{seen.length} / 4</span>
-      {seen.length === 4 && <Btn className="primary" s="ことばを しらべる" onClick={() => { setStep(1); world().set({ spot: null }) }} />}
+      {seen.length === 4 && <Btn className="primary" s="ことばを しらべる" onClick={() => { setStep(1); world().set({ spot: null, view: 'kyo-thanks', say: false }) }} />}
     </div>
   </>
+  const look = w => {
+    const got = word[w.id] || {}
+    const to = !got.kyo ? 'kyo' : !got.oki ? 'oki' : side && side.id === w.id && side.to === 'kyo' ? 'oki' : 'kyo'
+    A.sfx('good'); speak(w[to]); setSide({ id: w.id, to }); setWord(v => ({ ...v, [w.id]: { ...v[w.id], [to]: true } })); world().set({ view: `${to}-${w.id}`, say: true })
+  }
+  const allWords = WORDS.every(w => word[w.id]?.kyo && word[w.id]?.oki)
   if (step === 1) return <>
-    <R as="p" className="say" s="おなじ いみの ことばを くらべよう。タップしてね" />
-    {WORDS.map(w => <button type="button" key={w.id} className={'card word' + (word.includes(w.id) ? ' on' : '')} onClick={() => { A.sfx('good'); setWord(v => v.includes(w.id) ? v : [...v, w.id]); speak(word.includes(w.id) ? w.oki : w.kyo) }}>
+    <R as="p" className="say" s="タップして {京都|きょうと}と {沖縄|おきなわ}の ことばを {聞|き}こう" />
+    {WORDS.map(w => { const got = word[w.id] || {}; return <button type="button" key={w.id} className={'card word' + (got.oki ? ' on' : '')} onClick={() => look(w)}>
       <b><R s={w.mean} /></b>
-      {word.includes(w.id) ? <span><R s={`{京都|きょうと}「${w.kyo}」`} /><br /><R s={`{沖縄|おきなわ}「${w.oki}」`} /></span> : <span>？</span>}
-    </button>)}
+      {got.kyo ? <span><R s={`{京都|きょうと}「${w.kyo}」`} /><br /><R s={got.oki ? `{沖縄|おきなわ}「${w.oki}」` : 'もう いちど タップ ▶ {沖縄|おきなわ}'} /></span> : <span>？</span>}
+    </button> })}
     <R as="p" className="small" s="ちいきや {人|ひと}で いい{方|かた}は ちがうよ" />
-    {word.length === WORDS.length && <Btn className="primary" s="にてる？ちがう？" onClick={() => setStep(2)} />}
+    {allWords && <Btn className="primary" s="にてる？ちがう？" onClick={() => { setStep(2); world().set({ view: 'c0q', say: false }) }} />}
   </>
   const c = CARDS[ci]
+  const SHOW = [['{京都|きょうと}{御所|ごしょ}（{昔|むかし}の てんのうの すまい）', '{首里|しゅり}{城|じょう}'], ['{山|やま}に かこまれた {京都|きょうと}の {町|まち}', '{海|うみ}に かこまれた {沖縄|おきなわ}の {島|しま}'], ['{夜|よる}の {山鉾|やまほこ}（{祇園祭|ぎおんまつり}）', '{那覇|なは}の {大|おお}つな{引|ひ}きと {旗頭|はたがしら}']]
+  const answer = v => { setAns(v); A.sfx(v === c.a ? 'good' : 'miss'); world().set({ view: `c${ci}a` }) }
   return <>
     <R as="p" className="count" s={`にてる？ちがう？ ${ci + 1} / ${CARDS.length}`} />
+    <R as="p" className="small" s={`うえの {絵|え}：${SHOW[ci][ans === null ? 0 : 1]}`} />
     <R as="p" className="say big" s={c.q} long />
     {ans === null ? <div className="row">
-      <Btn s="⭕ そうだね" onClick={() => { setAns(true); A.sfx(c.a ? 'good' : 'miss') }} />
-      <Btn s="❌ ちがうね" onClick={() => { setAns(false); A.sfx(!c.a ? 'good' : 'miss') }} />
+      <Btn s="⭕ そうだね" onClick={() => answer(true)} />
+      <Btn s="❌ ちがうね" onClick={() => answer(false)} />
     </div> : <>
       <R as="p" className="say" s={(ans === c.a ? 'そのとおり！ ' : 'なるほど メモしよう。') + c.why} long />
-      <Btn className="primary" s={ci < CARDS.length - 1 ? 'つぎへ' : '{山鉾|やまほこ}を くみに {行|い}く'} onClick={() => { if (ci < CARDS.length - 1) { setCi(ci + 1); setAns(null) } else done() }} />
+      <Btn className="primary" s={ci < CARDS.length - 1 ? 'つぎへ' : '{山鉾|やまほこ}を くみに {行|い}く'} onClick={() => { if (ci < CARDS.length - 1) { setCi(ci + 1); setAns(null); world().set({ view: `c${ci + 1}q` }) } else done() }} />
     </>}
   </>
 }
@@ -173,7 +191,7 @@ function Deco({ world, pick, setPick, done }) {
 const NEED = 8
 function Pull({ world, done }) {
   const [n, setN] = useState(0), [msg, setMsg] = useState(''), [help, setHelp] = useState(false)
-  const ring = useRef(null), t0 = useRef(performance.now()), miss = useRef(0), used = useRef(-1), sy = useRef(null), nRef = useRef(0)
+  const ring = useRef(null), rope = useRef(null), t0 = useRef(performance.now()), miss = useRef(0), used = useRef(-1), sy = useRef(null), nRef = useRef(0)
   const period = help ? 2600 : 1900
   const phase = () => { const t = performance.now() - t0.current; return { i: Math.floor(t / period), f: (t % period) / period } }
   useEffect(() => {
@@ -186,17 +204,18 @@ function Pull({ world, done }) {
     }
     raf = requestAnimationFrame(step); return () => cancelAnimationFrame(raf)
   }, [period])
+  const tug = y => { if (rope.current) rope.current.style.transform = `translateY(${y}px)` }
   const pull = () => {
     if (nRef.current >= NEED) return
     const { i, f } = phase()
     if (used.current === i) return
     used.current = i
     if (help || f > .52) {
-      nRef.current++; setN(nRef.current); miss.current = 0; setMsg('それっ！ {動|うご}いた！'); A.sfx('pull')
+      nRef.current++; setN(nRef.current); miss.current = 0; setMsg('それっ！ {動|うご}いた！'); A.sfx('pull'); tug(34); setTimeout(() => tug(0), 220)
       world().set({ tz: nRef.current * 1.5 }); world().jolt()
       if (nRef.current >= NEED) { world().party(4); A.sfx('clear') }
     } else {
-      miss.current++; A.sfx('miss'); setMsg('すこし はやいよ。わっかが {重|かさ}なったら！')
+      miss.current++; A.sfx('miss'); setMsg('すこし はやいよ。「いま！」まで まってね')
       if (miss.current >= 3 && !help) { setHelp(true); used.current = -1; t0.current = performance.now(); setMsg('サラバンジが てつだうよ。いつ ひいても だいじょうぶ！') }
     }
   }
@@ -206,13 +225,17 @@ function Pull({ world, done }) {
     <Btn className="primary" s="{交差点|こうさてん}へ すすむ" onClick={done} />
   </>
   return <>
-    <R as="p" className="say" s="わっかが {重|かさ}なったら、つなを {下|した}へ ひこう" />
+    <R as="p" className="say" s="「いま！」が {出|で}たら、つなを ゆびで {下|した}へ ひこう" />
     <div className="meter" aria-label={`${n}/${NEED}`}><i style={{ width: n / NEED * 100 + '%' }} /></div>
-    <div className="pad" role="button" tabIndex={0} aria-label="つなを 下へ ひく"
+    <div className={'pad tug' + (help ? ' always' : '')} role="button" tabIndex={0} aria-label="つなを 下へ ひく"
       onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); sy.current = e.clientY }}
-      onPointerUp={e => { if (sy.current !== null && e.clientY - sy.current > 30) pull(); else if (sy.current !== null) setMsg('{指|ゆび}を {下|した}へ すべらせてね'); sy.current = null }}
+      onPointerMove={e => { if (sy.current !== null) tug(Math.max(0, Math.min(34, e.clientY - sy.current))) }}
+      onPointerUp={e => { tug(0); if (sy.current !== null && e.clientY - sy.current > 30) pull(); else if (sy.current !== null) setMsg('{指|ゆび}を {下|した}へ すべらせてね'); sy.current = null }}
+      onPointerCancel={() => { tug(0); sy.current = null }}
       onKeyDown={e => { if (e.key === 'Enter') pull() }}>
-      <span className="target" /><span className="ring" ref={ring} /><em>👇</em>
+      <span className="cord" ref={rope}><i>✊</i></span>
+      <span className="target" /><span className="ring" ref={ring} />
+      <b className="wait">まって…</b><b className="go">いま！<br />⬇ ひく</b>
     </div>
     <div className="row"><Btn s="ボタンで ひく" onClick={pull} /><R as="p" className="small grow" s={msg || 'まちがえても だいじょうぶ'} long /></div>
   </>
@@ -223,6 +246,7 @@ function Turn({ world, done }) {
   const [step, setStep] = useState(0) // 0 bamboo 1 water 2 pull
   const [b, setB] = useState(0), [w, setW] = useState(0), [turns, setTurns] = useState(0), [hold, setHold] = useState(0)
   const last = useRef(null), down = useRef(null), timer = useRef(null)
+  const [dy, setDy] = useState(0), [drop, setDrop] = useState(null)
   useEffect(() => { world().set({ bamboo: b, water: w, tyaw: -turns * Math.PI / 6 }) }, [b, w, turns])
   useEffect(() => () => clearInterval(timer.current), [])
   const addB = () => { if (b >= 3) return; A.sfx('wood'); setB(b + 1); if (b + 1 >= 3) setStep(1) }
@@ -234,18 +258,30 @@ function Turn({ world, done }) {
     <Btn className="primary" s="みらい{鉾|ほこ}へ" onClick={done} />
   </>
   if (step === 0) return <>
-    <R as="p" className="say" s="{大|おお}きな {車|くるま}は きゅうに まがれない。まず {竹|たけ}を しこう（下へ なぞる）" long />
-    <div className="pad bamboo" role="button" aria-label="竹を しく"
+    <R as="p" className="say" s={`{車|くるま}の {下|した}に {竹|たけ}を しくよ。{竹|たけ}を ゆびで {下|した}の「ここ」へ！（${b} / 3）`} long />
+    <div className="pad lay" role="button" tabIndex={0} aria-label="竹を 下へ はこぶ"
       onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); down.current = e.clientY }}
-      onPointerUp={e => { if (down.current !== null && e.clientY - down.current > 30) addB(); down.current = null }}><em>🎋 👇</em></div>
+      onPointerMove={e => { if (down.current !== null) setDy(Math.max(0, Math.min(70, e.clientY - down.current))) }}
+      onPointerUp={e => { if (down.current !== null && e.clientY - down.current > 30) addB(); down.current = null; setDy(0) }}
+      onPointerCancel={() => { down.current = null; setDy(0) }}
+      onKeyDown={e => { if (e.key === 'Enter') addB() }}>
+      <span className="stick" style={{ transform: `translateY(${dy}px)` }} />
+      {dy === 0 && <span className="demo down" aria-hidden="true">👆</span>}
+      <span className="goal"><R s={`ここ ▼ ${'🎋'.repeat(b)}`} /></span>
+    </div>
     <Btn s={`ボタンで しく（${b} / 3）`} onClick={addB} />
   </>
   if (step === 1) return <>
-    <R as="p" className="say" s="{竹|たけ}に {水|みず}を まこう。ゆびで こすってね" />
-    <div className="pad water" role="button" aria-label="水を まく"
+    <R as="p" className="say" s="{竹|たけ}に {水|みず}を まくと すべるよ。ゆびを {右|みぎ}と {左|ひだり}へ なんども {動|うご}かそう" long />
+    <div className="pad wet" role="button" tabIndex={0} aria-label="ゆびを 左右に こすって 水を まく"
       onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); last.current = [e.clientX, e.clientY] }}
-      onPointerMove={e => { if (!last.current) return; const d = Math.hypot(e.clientX - last.current[0], e.clientY - last.current[1]); if (d > 45) { last.current = [e.clientX, e.clientY]; addW(.1) } }}
-      onPointerUp={() => { last.current = null }} style={{ '--p': w }}><em>💧</em></div>
+      onPointerMove={e => { if (!last.current) return; const r = e.currentTarget.getBoundingClientRect(); setDrop([e.clientX - r.left, e.clientY - r.top]); const d = Math.hypot(e.clientX - last.current[0], e.clientY - last.current[1]); if (d > 45) { last.current = [e.clientX, e.clientY]; addW(.1) } }}
+      onPointerUp={() => { last.current = null; setDrop(null) }} onPointerCancel={() => { last.current = null; setDrop(null) }}
+      onKeyDown={e => { if (e.key === 'Enter') addW(.34) }}>
+      <span className="bars" style={{ '--p': w }} />
+      {drop ? <span className="splash" style={{ left: drop[0], top: drop[1] }} aria-hidden="true">💦</span> : <span className="demo side" aria-hidden="true">👆</span>}
+      <b><R s={`⬅ こする ➡　{水|みず} ${Math.round(w * 100)}%`} /></b>
+    </div>
     <Btn s="ボタンで まく" onClick={() => addW(.34)} />
   </>
   const start = e => {
@@ -258,8 +294,12 @@ function Turn({ world, done }) {
     down.current = null
   }
   return <>
-    <R as="p" className="say" s={hold >= 1 ? 'いまだ！ {横|よこ}へ ひいて！' : `ながおしして 力を ためて、{横|よこ}へ ひこう（${turns} / 3）`} long />
-    <div className={'pad turn' + (hold >= 1 ? ' now' : '')} role="button" aria-label="長おしして 横へ ひく" style={{ '--p': hold }} onPointerDown={start} onPointerUp={end} onPointerCancel={() => { clearInterval(timer.current); setHold(0) }}><em>👈 ✊ 👉</em></div>
+    <R as="p" className="say" s={`2つの うごきで {鉾|ほこ}を まわそう（${turns} / 3）`} />
+    <div className="turn-steps"><span className={hold < 1 ? 'on' : 'done'}><R s="① おしたまま まつ" /></span><span className={hold >= 1 ? 'on' : ''}><R s="② {右|みぎ}へ すべらせる" /></span></div>
+    <div className={'pad turn' + (hold >= 1 ? ' now' : '')} role="button" tabIndex={0} aria-label="長おしして 右へ すべらせる" style={{ '--p': hold }} onPointerDown={start} onPointerUp={end} onPointerCancel={() => { clearInterval(timer.current); setHold(0) }} onKeyDown={e => { if (e.key === 'Enter') turnNow() }}>
+      {hold >= 1 ? <><span className="slide" aria-hidden="true">👉</span><b><R s="いまだ！ {右|みぎ}へ ➡➡" /></b></>
+        : <><em aria-hidden="true">✊</em><b><R s={hold > 0 ? `{力|ちから}を ためて いるよ… ${Math.round(hold * 100)}%` : 'ここを おしたまま まって'} /></b></>}
+    </div>
     <Btn s="ボタンで まわす" onClick={turnNow} />
   </>
 }
@@ -333,7 +373,7 @@ export default function App() {
     A.unlock(); window.speechSynthesis?.cancel()
     const id = SCENES[i].id
     A.setMode(id === 'mirai' ? 'oki' : id === 'pull' || id === 'turn' ? 'festival' : 'calm')
-    const base = { party: 0, spot: null, bamboo: 0, water: 0, tyaw: 0, snap: true, deco: decoW, parts: full, mirai }
+    const base = { party: 0, spot: null, view: null, say: false, bamboo: 0, water: 0, tyaw: 0, snap: true, deco: decoW, parts: full, mirai }
     const o = { sora: { mode: 'town', tz: 0 }, town: { mode: 'town', tz: 0 }, build: { mode: 'build', tz: 0, parts: { pillars: 0, ropes: 0, roof: 0 } }, deco: { mode: 'deco', tz: 0 }, pull: { mode: 'pull', tz: 0 }, turn: { mode: 'turn', tz: 30 }, mirai: { mode: 'mirai', tz: 0, mirai: [] } }[id]
     world().set({ ...base, ...o })
     if (id === 'mirai') { setMirai([]); setAct([]) }
@@ -430,6 +470,9 @@ export default function App() {
       <R as="p" className="small" s="{音|おと}・{絵|え}・3Dの {形|かたち}は、この ゲームの ために {作|つく}った ものです。" long />
     </Reading>}
 
+    {screen === 'play' && sid === 'mirai' && mirai.includes('kotoba') && <div className="kotoba-chips" aria-label="しまくとぅば">
+      {['はいさい', 'にふぇーでーびる', 'めんそーれ', 'ちゅら'].map(w => <span key={w}>{w}</span>)}
+    </div>}
     {zukan && <div className="modal" role="dialog" aria-modal="true" aria-label="京都ずかん">
       <div>
         <R as="h2" s="{京都|きょうと}ずかん" />
