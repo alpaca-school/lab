@@ -3,10 +3,14 @@
   "title": "ひけ！みらいの やまほこ",
   "folder": "/mirai-yamahoko/",
   "category": "文化・歴史",
-  "tags": ["文化", "京都", "沖縄の未来"],
+  "tags": [
+    "文化",
+    "京都",
+    "沖縄の未来"
+  ],
   "icon": "icon.svg",
   "status": "開発中",
-  "visible": false,
-  "sort_order": null,
+  "visible": true,
+  "sort_order": 390,
   "pwa": false
 }
