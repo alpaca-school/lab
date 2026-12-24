@@ -123,7 +123,9 @@ export function createWorld(canvas) {
   { const g = G('umi'); for (let i = 0; i < 26; i++) { const f = new THREE.Group(); f.scale.setScalar(1.7); ball(f, .35, [0xffb13d, 0xff6f91, 0xffe45c][i % 3]).scale.set(1.5, .8, .5); const t = new THREE.Mesh(new THREE.ConeGeometry(.22, .35, 4), M(0xff8a3d)); t.rotation.z = -Math.PI / 2; t.position.x = -.6; f.add(t); f.position.set(-13 - rnd() * 8, .5, -12 + rnd() * 55); g.add(f); fish.push(f) } for (let i = 0; i < 24; i++) cyl(g, .08, .22, .5 + rnd(), 0xff7f6e, -12.5 - rnd() * 10, .3, -10 + rnd() * 50, 6) }
   const dancers = []
   { const g = G('matsuri'); for (let i = 0; i < 5; i++) { const x = i % 2 ? -4 : 5.2, z = -2 + i * 5; cyl(g, .07, .07, 5, 0x3b2618, x, 3, z, 6); cyl(g, .55, .4, 1, 0xfff4dd, x, 5.9, z, 8); cyl(g, .62, .62, .14, 0xb83a2b, x, 6.45, z, 8); ball(g, .35, 0xffd84a, x, 6.9, z); box(g, .9, 1.9, .06, i % 2 ? 0x2c3e6b : 0xb83a2b, x, 4.2, z + .1); const h = buildHuman({ robe: 0x2c3e6b, belt: 0xffd84a, hair: 0x2a1a14, scale: .8 }); h.g.position.set(x, 0, z); g.add(h.g); dancers.push(h) } }
-  { const g = G('kotoba'); for (let i = 0; i < 3; i++) for (const k of [-1, 1]) { const h = buildHuman({ robe: [0xe76f51, 0x2a9d8f, 0xe9c46a][i], hair: k > 0 ? 0x2a1a14 : 0xe8e4de, scale: .8 }); h.g.position.set(-3.4 + k * .55, 0, 3 + i * 4.5); h.g.rotation.y = -k * Math.PI / 2; g.add(h.g); dancers.push(h); ball(g, .24, 0xffffff, -3.4 + k * .25, 2.1 + (k > 0 ? .25 : 0), 3 + i * 4.5) } }
+  // しまくとぅばを 話す 人（吹き出しは App 側で この人の 頭の上に 出す）
+  const talkers = []
+  { const g = G('kotoba'); [[-2.7, -1.5], [3.5, 2.5], [-2.7, 5], [3.5, 9]].forEach(([x, z], i) => { for (const k of [-1, 1]) { const h = buildHuman({ robe: [0xe76f51, 0x2a9d8f, 0xe9c46a, 0x8a5aa8][i], hair: k > 0 ? 0x2a1a14 : 0xe8e4de, scale: .85 }); h.g.position.set(x, 0, z + k * .5); h.g.rotation.y = k > 0 ? Math.PI : 0; g.add(h.g); dancers.push(h); talkers.push([x, 2.1, z + k * .5]) } }) }
   { const g = G('mori'); for (let i = 0; i < 34; i++) { const x = i % 2 ? -10.4 - rnd() : 5.6 + rnd(), z = -20 + i * 2.4; cyl(g, .15, .22, 1.4, 0x7a5236, x, .7, z, 6); ball(g, .9 + rnd() * .5, i % 3 ? 0x3f9a55 : 0x2f7d4a, x, 2.1, z) } box(g, 1.4, .06, 90, 0x6fd0e8, -5.8, .06, 15) }
   { const g = G('yui'); for (let i = 0; i < 10; i++) { const h = buildHuman({ robe: [0xe76f51, 0x2a9d8f, 0xe9c46a, 0x8a5aa8, 0x4a78c2][i % 5], hair: i % 3 ? 0x2a1a14 : 0xe8e4de, scale: .75 + (i % 3) * .08 }); h.g.position.set(3.4 + (i % 2) * .5, 0, -4 + i * 2.2); h.g.rotation.y = -1.2; g.add(h.g); dancers.push(h) } }
   const doves = []
@@ -268,6 +270,8 @@ export function createWorld(canvas) {
 
   return {
     set(o) { const modeChange = o.mode && o.mode !== S.mode; Object.assign(S, o); if (o.tz !== undefined && (modeChange || o.snap)) S.z = o.tz; if (o.tyaw !== undefined && (modeChange || o.snap)) S.yaw = o.tyaw; apply() },
+    // 話す人の 頭が 画面の どこに あるか（canvas の 左上から px）
+    talkers() { const v = new THREE.Vector3(); return talkers.map(p => { v.set(...p).project(camera); return [(v.x + 1) / 2 * canvas.clientWidth, (1 - v.y) / 2 * canvas.clientHeight] }) },
     jolt() { S.jolt = 1 },
     party(sec = 5) { S.party = sec },
     dispose() { cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose() },

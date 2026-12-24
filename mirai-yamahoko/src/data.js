@@ -50,6 +50,7 @@ export const STORY = [
   { h: '{町|まち}の たから', t: '{山鉾|やまほこ}は {美|うつく}しい ぬので かざられ「{動|うご}く {美|び}じゅつ{館|かん}」と よばれます。{外国|がいこく}で {作|つく}られた おりものも あります。{町|まち}の {人|ひと}たちが {守|まも}り つづけて きました。' },
 ]
 export const SOURCES = [
+  ['Natural Earth（地図）', 'https://www.naturalearthdata.com/about/terms-of-use/'],
   ['内閣官房（京都御所）', 'https://www.cas.go.jp/jp/seisaku/showa100nen/portal/pdf/report3_kyoto.pdf'],
   ['エアトリ（京都と空港）', 'https://www.airtrip.jp/travel-column/2780'],
   ['京都観光Navi（祇園祭）', 'https://ja.kyoto.travel/event/major/gion/understand.php'],
