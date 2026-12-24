@@ -1,0 +1,12 @@
+{
+  "game_id": "hoshiakari-gasshodan",
+  "title": "ほしあかり合唱団",
+  "folder": "/hoshiakari-gasshodan/",
+  "category": "音楽・平和",
+  "tags": ["okinawa", "音楽", "平和", "クリスマス"],
+  "icon": "icon.svg",
+  "status": "開発中",
+  "visible": true,
+  "sort_order": 400,
+  "pwa": false
+}
