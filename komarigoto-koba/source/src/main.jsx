@@ -96,9 +96,18 @@ function Play({ done, home, sound }) {
   const [fails, setFails] = useState(0)
   const drag = useRef(null)
   const [ghost, setGhost] = useState(null)
+  const [flat, setFlat] = useState(false)
 
   useEffect(() => {
-    sc.current = createScene(cv.current)
+    try { sc.current = createScene(cv.current) }
+    catch (e) {
+      // 3D（WebGL）が つかえない端末でも、絵文字の 画面で 最後まで 遊べる
+      setFlat(true)
+      sc.current = { setAct() {}, setTool() {}, dispose() {}, watch(fn) {
+        const put = () => { const r = cv.current.parentNode.getBoundingClientRect(); fn({ waist: [r.width * .3, r.height * .62], hand: [r.width * .7, r.height * .7], talk: [r.width * .5, r.height * .42] }) }
+        requestAnimationFrame(put); addEventListener('resize', put)
+      } }
+    }
     sc.current.watch(pos => { for (const k in pos) { const el = spotRefs.current[k]; if (el) el.style.transform = `translate(${pos[k][0] - 28}px,${pos[k][1] - 28}px)` } })
     return () => sc.current.dispose()
   }, [])
@@ -161,6 +170,7 @@ function Play({ done, home, sound }) {
     </header>
     <div className="stage">
       <canvas ref={cv} />
+      {flat && <div className="flat" aria-hidden="true">👨‍🌾🌱🦙</div>}
       {phase === 'listen' && CARDS.map(c => <button key={c.id} ref={el => (spotRefs.current[c.spot] = el)} className={'spot ' + (got.includes(c.id) ? 'seen' : '')} onClick={() => listen(c)} aria-label={c.id === 'stand' ? 'こしを見る' : c.id === 'straight' ? '手もとを見る' : '話を聞く'}>{got.includes(c.id) ? '✓' : '✨'}</button>)}
       <div className="talk" aria-live="polite"><b><R t={talk.who} /></b><span><R t={talk.text} /></span></div>
     </div>
