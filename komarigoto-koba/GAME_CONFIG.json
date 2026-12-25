@@ -1,0 +1,12 @@
+{
+  "game_id": "komarigoto-koba",
+  "title": "こまりごと はつめい工場（仮題）",
+  "folder": "/komarigoto-koba/",
+  "category": "くらし",
+  "tags": ["くらし", "ものづくり"],
+  "status": "開発中",
+  "visible": false,
+  "icon": "icon.svg",
+  "sort_order": 420,
+  "pwa": false
+}
