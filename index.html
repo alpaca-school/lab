@@ -378,7 +378,7 @@ footer{text-align:center;color:#948a80;font-size:11px;margin-top:34px;line-heigh
 @media(max-width:560px){.journey-label{grid-template-columns:1fr}.future-label{text-align:left}}
 </style>
 </head>
-<body><nav class="compare-switch" aria-label="比較案を切り替え"><span>比較</span><a href="./index.html" aria-current="page">現行</a><a href="./index3.html">3</a><a href="./index4.html">4</a><a href="./index5.html">5</a></nav>
+<body><nav class="compare-switch" aria-label="比較案を切り替え"><span>比較</span><a href="./index.html" aria-current="page">現行</a><a href="./index4.html">4</a></nav>
 <header class="hero">
   <div>
     <div class="brand">LEARN × DISCOVER × CONNECT</div>
@@ -687,6 +687,7 @@ const screenSub=document.getElementById("labScreenSub");
 let destination="";
 let audioCtx=null;
 let soundTimers=[];
+let goTimer=0;
 function getAudioCtx(){
   if(audioCtx)return audioCtx;
   const Ctx=window.AudioContext||window.webkitAudioContext;
@@ -773,11 +774,13 @@ document.addEventListener("click",e=>{
  overlay.classList.remove("booting","show");
  screenMain.textContent="READY";screenSub.textContent="カセットをセットしています";
  void overlay.offsetWidth;
- overlay.classList.add("show","booting");playCassetteSounds();setTimeout(go,4450);
+ overlay.classList.add("show","booting");playCassetteSounds();clearTimeout(goTimer);goTimer=setTimeout(go,4450);
 });
+function stopCassette(){clearTimeout(goTimer);clearSoundTimers();overlay.classList.remove("show","booting");}
 skip.addEventListener("click",go);
-overlay.addEventListener("click",e=>{if(e.target===overlay){clearSoundTimers();overlay.classList.remove("show","booting");}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){clearSoundTimers();overlay.classList.remove("show","booting");}});
+overlay.addEventListener("click",e=>{if(e.target===overlay)stopCassette();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")stopCassette();});
+window.addEventListener("pageshow",e=>{if(e.persisted)stopCassette();});
 apply("all");
 })();
 </script>
