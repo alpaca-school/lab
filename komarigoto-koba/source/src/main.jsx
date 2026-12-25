@@ -47,7 +47,7 @@ function App() {
         <p className="note"><R t="ためし{版|ばん}・{畑|はたけ}の おじさん" /></p>
         <button className="main" onClick={() => { audio.start(); go('story') }}>はじめる</button>
         <button onClick={() => go('adult')}>👪 <R t="おとなの{方|かた}へ" /></button>
-        <a className="lab-back" href="../"><R t="ラボ{一覧|いちらん}に もどる" /></a>
+        <a className="lab-back" href="https://lab.alpaca-school.okinawa/">← 🔬 <R t="ラボ{一|いち}らんに もどる" /></a>
       </>}
       {page === 'story' && <>
         <h2><R t="このゲームの お{話|はなし}" /></h2>
@@ -69,14 +69,16 @@ function App() {
         <div className="box"><p><R t="よく {聞|き}いたから、{役|やく}に {立|た}つ {道具|どうぐ}に なったね。" /></p><p className="q"><R t="だれの、どんな こまったを {直|なお}してみたい？" /></p></div>
         <button className="main" onClick={() => go('play')}><R t="もう{一度|いちど}" /></button>
         <button onClick={() => go('title')}>タイトルへ</button>
+        <a className="lab-back" href="https://lab.alpaca-school.okinawa/">← 🔬 <R t="ラボ{一|いち}らんにもどる" /></a>
       </>}
       {page === 'adult' && <>
         <h2><R t="おとなの{方|かた}へ" /></h2>
         <div className="box text">
-          <p>このお話は作り話です。町の人、工場、道具は実際にあるものではありません。実在の会社や商品とは関係ありません。</p>
-          <p><b>学べること:</b> 使う人の「こまった」をよく聞くと役に立つ物が作れること。一度でうまくいかなくても直せばよいこと。</p>
-          <p><b>声かけの例:</b>「おじさんは何にこまっていたかな？」「家や教室で、ちょっとこまることはある？」話したくないときは「パス」で大丈夫です。</p>
-          <p>実際に道具を作るときは、はさみなどの使い方を大人が見守ってください。</p></div>
+          <p><R t="このお{話|はなし}は{作|つく}り{話|ばなし}です。{町|まち}の{人|ひと}、{工場|こうじょう}、{道具|どうぐ}は{実際|じっさい}にあるものではありません。{実在|じつざい}の{会社|かいしゃ}や{商品|しょうひん}とは{関係|かんけい}ありません。" /></p>
+          <p><R t="{作|つく}ったきっかけ: {使|つか}う{人|ひと}のこまりごとから{物|もの}を{作|つく}る、という{考|かんが}え{方|かた}を{遊|あそ}びにしました。{歴史|れきし}や{科学|かがく}の{事実|じじつ}は{使|つか}っていないので、{参考|さんこう}ぶんけんはありません。" /></p>
+          <p><R t="{学|まな}べること: {使|つか}う{人|ひと}の「こまった」をよく{聞|き}くと{役|やく}に{立|た}つ{物|もの}が{作|つく}れること。{一度|いちど}でうまくいかなくても{直|なお}せばよいこと。" /></p>
+          <p><R t="{声|こえ}かけの{例|れい}: 「おじさんは{何|なに}にこまっていたかな？」「{家|いえ}や{教室|きょうしつ}で、ちょっとこまることはある？」{話|はな}したくないときは「パス」でだいじょうぶです。" /></p>
+          <p><R t="{実際|じっさい}に{道具|どうぐ}を{作|つく}るときは、はさみなどの{使|つか}い{方|かた}を{大人|おとな}が{見守|みまも}ってください。" /></p></div>
         <button className="main" onClick={() => go('title')}>もどる</button>
       </>}
     </div>}
@@ -87,7 +89,7 @@ function Play({ done, home, sound }) {
   const cv = useRef(), sc = useRef(), spotRefs = useRef({})
   const [phase, setPhase] = useState('listen')
   const [got, setGot] = useState([])
-  const [talk, setTalk] = useState({ who: 'シズおばぁ', text: '光る ところを おして、よく {見|み}てごらん。' })
+  const [talk, setTalk] = useState({ who: 'シズおばぁ', text: '{光|ひか}る ところを おして、よく {見|み}てごらん。' })
   const [parts, setParts] = useState({})
   const [slot, setSlot] = useState(0)
   const [result, setResult] = useState(null)
@@ -150,7 +152,7 @@ function Play({ done, home, sound }) {
   const hint = fails >= 2 && phase === 'make'
   return <div className="play">
     <header>
-      <button className="small-btn" onClick={home} aria-label="タイトルへ">🏠</button>
+      <button className="small-btn" onClick={home} aria-label="タイトル画面にもどる">🏠</button>
       <ul className="cards">{CARDS.map(c => <li key={c.id} className={got.includes(c.id) ? 'on' : ''}>
         <span className="ic">{got.includes(c.id) ? c.icon : '？'}</span>
         <span>{got.includes(c.id) ? <R t={c.name} /> : 'こまり'}</span>

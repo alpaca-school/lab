@@ -6,5 +6,7 @@
   "tags": ["くらし", "ものづくり"],
   "status": "開発中",
   "visible": false,
+  "icon": "icon.svg",
+  "sort_order": 420,
   "pwa": false
 }

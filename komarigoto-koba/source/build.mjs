@@ -8,7 +8,7 @@ const r = await build({ entryPoints: [dir + 'src/main.jsx'], bundle: true, minif
 const js = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script')
 const css = readFileSync(dir + 'src/style.css', 'utf8')
 writeFileSync(dir + '../index.html', `<!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><title>こまりごと はつめい工場（試作）</title>
+<html lang="ja"><head><meta charset="utf-8"><title>こまりごと はつめい工場（仮題）</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex">
-<link rel="stylesheet" href="../lab-common/lab-common.css"><style>${css}</style></head>
+<link rel="stylesheet" href="../lab-common/lab-common.css?v=20261204"><link rel="icon" href="icon.svg"><style>${css}</style></head>
 <body><div id="root"></div><noscript>このゲームは JavaScript を オンにして あそんでね。</noscript><script>${js}</script></body></html>`)
