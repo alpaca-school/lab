@@ -1,0 +1,1203 @@
+{
+"file": "/home/user/tokijiku-opus/game/dist/index.html",
+"more_hint": ".more",
+"steps": [
+{
+"check": "title"
+},
+{
+"click": "text=おとな",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "adult"
+},
+{
+"click": ".nav .btn",
+"force": true,
+"timeout": 60000
+},
+{
+"click": ".wide2 .btn >> nth=0",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "map0"
+},
+{
+"click": ".nav .btn",
+"force": true,
+"timeout": 60000
+},
+{
+"click": ".title .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "intro"
+},
+{
+"click": ".nav .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1000
+},
+{
+"click": "[aria-label=あそびかた]",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "scene-help"
+},
+{
+"click": ".modal .btn",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s01village1"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s01village2"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s01village3"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s01village4"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s02winter1"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s02winter2"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s02winter3"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s03order1"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s03order2"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s03order3"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 900
+},
+{
+"check": "g1pack0"
+},
+{
+"click": ".items button >> nth=1",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 700
+},
+{
+"check": "g1pack-wrong"
+},
+{
+"click": ".items button >> nth=4",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 700
+},
+{
+"check": "g1pack-wrong2"
+},
+{
+"click": ".items button >> nth=0",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 900
+},
+{
+"click": ".items button >> nth=2",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 900
+},
+{
+"click": ".items button >> nth=3",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 900
+},
+{
+"check": "g1pack-3"
+},
+{
+"click": ".items button >> nth=5",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1200
+},
+{
+"check": "g1pack-done"
+},
+{
+"click": "[aria-label=あそびかた]",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "g1pack-help"
+},
+{
+"click": ".modal .btn",
+"force": true,
+"timeout": 60000
+},
+{
+"click": ".sheet .glow",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s04farewell1"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s04farewell2"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s04farewell3"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s04farewell4"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 900
+},
+{
+"check": "g2sea0"
+},
+{
+"click": "[aria-label=あそびかた]",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "g2sea-help"
+},
+{
+"click": ".modal .btn",
+"force": true,
+"timeout": 60000
+},
+{
+"click": "[aria-label=ひだりへ]",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 400
+},
+{
+"check": "g2sea-left"
+},
+{
+"click": "[aria-label=みぎへ]",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1
+},
+{
+"click": ".hud .count:has-text(\"10 / 10\")",
+"timeout": 240000,
+"force": true
+},
+{
+"wait": 3500
+},
+{
+"check": "g2sea-done"
+},
+{
+"click": ".sheet .btn.glow",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s05storm1"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s05storm2"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s05storm3"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s05storm4"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 900
+},
+{
+"check": "g3stars0"
+},
+{
+"click": ".sheet .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1200
+},
+{
+"check": "g3stars-1"
+},
+{
+"click": ".sheet .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1500
+},
+{
+"check": "g3stars-2"
+},
+{
+"click": "[data-star='0']",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "g3stars-wrong"
+},
+{
+"click": "[data-star='1']",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1200
+},
+{
+"check": "g3stars-right"
+},
+{
+"click": ".sheet .glow",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 3500
+},
+{
+"check": "g3stars-round2"
+},
+{
+"click": ".sheet .btn.primary",
+"force": true,
+"timeout": 60000,
+"repeat": 2
+},
+{
+"wait": 2500
+},
+{
+"check": "g3stars-round2b"
+},
+{
+"click": "[data-star='0']",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1000
+},
+{
+"check": "g3stars-done"
+},
+{
+"click": ".sheet .glow",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s06arrive1"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s06arrive2"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s06arrive3"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s06arrive4"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 900
+},
+{
+"check": "g4play0"
+},
+{
+"click": ".sheet > .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 600
+},
+{
+"check": "g4play-summer"
+},
+{
+"click": ".sheet > .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 600
+},
+{
+"check": "g4play-autumn"
+},
+{
+"click": ".sheet > .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 600
+},
+{
+"check": "g4play-all"
+},
+{
+"click": ".two button >> nth=0",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "g4play-wrong"
+},
+{
+"click": ".two button >> nth=1",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 600
+},
+{
+"check": "g4play-right"
+},
+{
+"click": ".sheet > .btn.primary",
+"force": true,
+"timeout": 60000,
+"repeat": 4
+},
+{
+"wait": 500
+},
+{
+"check": "g4play-full"
+},
+{
+"click": ".sheet .glow",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s07promise1"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s07promise2"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s07promise3"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s07promise4"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 300
+},
+{
+"check": "g5home-a0"
+},
+{
+"click": "[data-tool=water]",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "g5home-wrong"
+},
+{
+"click": "[data-tool=cloth]",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 600
+},
+{
+"check": "g5home-a1"
+},
+{
+"click": ".act",
+"force": true,
+"timeout": 60000,
+"repeat": 2
+},
+{
+"wait": 1000
+},
+{
+"check": "g5home-a3"
+},
+{
+"click": ".sheet .glow",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 900
+},
+{
+"check": "g5home-b0"
+},
+{
+"click": "[data-tool=water]",
+"force": true,
+"timeout": 60000
+},
+{
+"click": ".act",
+"force": true,
+"timeout": 60000,
+"repeat": 2
+},
+{
+"wait": 500
+},
+{
+"check": "g5home-b3"
+},
+{
+"click": ".sheet .glow",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1500
+},
+{
+"check": "g5home-c0"
+},
+{
+"click": "[data-tool=rope]",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 500
+},
+{
+"check": "g5home-c1"
+},
+{
+"click": ".act",
+"force": true,
+"timeout": 60000,
+"repeat": 2
+},
+{
+"wait": 1200
+},
+{
+"check": "g5home-c3"
+},
+{
+"click": ".sheet .glow",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s08return1"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s08return2"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s08return3"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s08return4"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s08return5"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s09hill1"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s09hill2"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s09hill3"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s09hill4"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s09hill5"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s10garden1"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s10garden2"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s10garden3"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s11back1"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s11back2"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s11back3"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 700
+},
+{
+"check": "g6grow0"
+},
+{
+"click": ".three button >> nth=0",
+"force": true,
+"timeout": 60000,
+"repeat": 12
+},
+{
+"wait": 1200
+},
+{
+"check": "g6grow1"
+},
+{
+"click": ".three button >> nth=1",
+"force": true,
+"timeout": 60000,
+"repeat": 12
+},
+{
+"wait": 1200
+},
+{
+"check": "g6grow2"
+},
+{
+"click": ".three button >> nth=2",
+"force": true,
+"timeout": 60000,
+"repeat": 12
+},
+{
+"wait": 1200
+},
+{
+"check": "g6grow3"
+},
+{
+"click": ".sheet > button.btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "g6grow4"
+},
+{
+"click": "[aria-label='タイトルに もどる']",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "title-continue"
+},
+{
+"click": ".wide2 .btn >> nth=0",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "map-all"
+},
+{
+"click": ".nav .btn",
+"force": true,
+"timeout": 60000
+},
+{
+"click": ".cont",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 700
+},
+{
+"click": ".three button >> nth=0",
+"force": true,
+"timeout": 60000,
+"repeat": 12
+},
+{
+"wait": 300
+},
+{
+"click": ".three button >> nth=1",
+"force": true,
+"timeout": 60000,
+"repeat": 12
+},
+{
+"wait": 300
+},
+{
+"click": ".three button >> nth=2",
+"force": true,
+"timeout": 60000,
+"repeat": 12
+},
+{
+"wait": 300
+},
+{
+"click": ".sheet > button.btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"click": ".sheet .btn.glow",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s12after1"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s12after2"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"wait": 1300
+},
+{
+"check": "s12after3"
+},
+{
+"click": ".sheet .row .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "give"
+},
+{
+"click": "[aria-label=あそびかた]",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "give-help"
+},
+{
+"click": ".modal .btn",
+"force": true,
+"timeout": 60000
+},
+{
+"click": ".choices button >> nth=0",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "give-0"
+},
+{
+"click": ".choices button >> nth=1",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "give-1"
+},
+{
+"click": ".choices button >> nth=2",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "give-2"
+},
+{
+"click": ".nav .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "truth1"
+},
+{
+"click": ".nav .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "truth2"
+},
+{
+"click": ".nav .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "truth3"
+},
+{
+"click": ".nav .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "truth4"
+},
+{
+"click": ".nav .btn.primary",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "prize"
+},
+{
+"click": ".card > .btn",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "zukan"
+},
+{
+"click": ".zcard >> nth=5",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "card"
+},
+{
+"click": ".modal .btn",
+"force": true,
+"timeout": 60000
+},
+{
+"click": ".nav .btn >> nth=0",
+"force": true,
+"timeout": 60000
+},
+{
+"click": ".nav .btn >> nth=1",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "source"
+},
+{
+"click": ".nav .btn >> nth=1",
+"force": true,
+"timeout": 60000
+},
+{
+"check": "source2"
+}
+]
+}
