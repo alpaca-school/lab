@@ -8,6 +8,8 @@ export const SEASONS = {
   spring: { alt: 60, half: 0.92, color: 0x5bbf5a },
   winter: { alt: 36, half: 0.72, color: 0x4a7fd6 }
 }
+// 秋は 春と ほぼ 同じ 道（じっけんの 画面だけで 使う）
+export const AUTUMN = { ...SEASONS.spring, color: 0xd9412f }
 export const YELLOW = [0, 1, 2, 3, 4]   // とれる 実。5・6 は まだ みどり
 const V = (x, y, z) => new THREE.Vector3(x, y, z)
 const lerp = THREE.MathUtils.lerp, clamp = THREE.MathUtils.clamp, rad = THREE.MathUtils.degToRad
@@ -391,14 +393,14 @@ export function createScene(el, onFail) {
     },
     // ④ お日さま
     async look(key) {
-      const to = SEASONS[key]
+      const to = SEASONS[key] || AUTUMN
       await tw(260, p => { S.show = 1 - p }); S.k = 0; S.alt = to.alt; S.half = to.half
-      drawPath(key, to, to.color, .28)
+      drawPath(key, to, to.color, key === 'autumn' ? .34 : .28, key === 'autumn')
       const tube = made[key], count = tube.geometry.index.count; tube.geometry.setDrawRange(0, 0)
       await tw(2300 * to.half / .92 + 200, p => { S.show = Math.min(1, p * 8); S.k = p; tube.geometry.setDrawRange(0, Math.floor(count * p / 18) * 18) })   // 同じ 速さ＝冬は はやく しずむ
       tube.geometry.setDrawRange(0, count)
       await tw(200, p => { S.show = 1 - p }); S.k = .5; await tw(300, p => { S.show = p })
-      if (!marks.userData[key]) { const len = 1.3 / Math.tan(rad(to.alt)), x = { summer: -.36, spring: -.64, winter: .38 }[key]; const m = marks.userData[key] = new THREE.Group(); marks.add(m); m.position.set(x, .035, -.3)
+      if (!marks.userData[key]) { const len = 1.3 / Math.tan(rad(to.alt)), x = { summer: -.36, spring: -.64, winter: .38, autumn: .66 }[key]; const m = marks.userData[key] = new THREE.Group(); marks.add(m); m.position.set(x, .035, -.3)
         add(m, new THREE.PlaneGeometry(.17, 1), B(to.color), [0, 0, len / 2], [-Math.PI / 2, 0, 0], [1, len, 1]); add(m, new THREE.CircleGeometry(.13, 18), B(to.color), [0, .002, len], [-Math.PI / 2, 0, 0]); await tw(350, p => { m.scale.z = Math.max(.01, p) }) }
     },
     async forward(n) {
@@ -445,16 +447,23 @@ export function createScene(el, onFail) {
     },
     fruitXY(i) { const r = renderer.domElement.getBoundingClientRect(), p = wp(fruits[i]).project(cam); return [r.left + (p.x + 1) / 2 * r.width, r.top + (1 - p.y) / 2 * r.height] },
     canvas: renderer.domElement,
+    // じっけんの 出入りで、道と かげだけ 消す（とちゅうの 動きも すてる）
+    sunClear() { tweens = []; clearSun() },
     reset() {
       tweens = []; rings.forEach(r => { r.visible = false }); Object.assign(G, { grow: 0, stir: 0, cooking: 0, cooked: false, soak: false, bathDone: false, food: [], wind: 0 }); treeG.userData.s = 1
-      paths.children.slice().forEach(m => { paths.remove(m); m.geometry.dispose(); m.material.dispose() }); for (const k in made) delete made[k]; marks.clear(); marks.userData = {}; Object.assign(S, { alt: 36, half: .72, k: .5, show: 1, warmth: 0 })
+      clearSun()
     },
     dispose() { cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose(); el.innerHTML = '' }
   }
-  function drawPath(key, { alt, half }, color, r) {
+  function clearSun() {
+    paths.children.slice().forEach(m => { paths.remove(m); m.geometry.dispose(); m.material.dispose() }); for (const k in made) delete made[k]; marks.clear(); marks.userData = {}; Object.assign(S, { alt: 36, half: .72, k: .5, show: 1, warmth: 0 })
+  }
+  function drawPath(key, { alt, half }, color, r, dashed) {
     if (made[key]) return
     const pts = Array.from({ length: 41 }, (_, i) => sunPos(alt, half, i / 40))
     made[key] = add(paths, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 70, r, 6), B(color))
+    // 秋は 点線：下の 春の 線が すき間から 見えて、同じ 道と 分かる
+    if (dashed) { const g = made[key].geometry; g.setIndex(Array.from(g.index.array).filter((_, i) => Math.floor(i / 36 / 3) % 2 === 0)) }
   }
 
   const size = () => { W = el.clientWidth; H = el.clientHeight; if (W && H) renderer.setSize(W, H) }

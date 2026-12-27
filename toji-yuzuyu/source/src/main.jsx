@@ -47,6 +47,7 @@ function App() {
   const [inBath, setInBath] = useState(false), [stir, setStir] = useState(0)
   const [food, setFood] = useState([]), [meal, setMeal] = useState('mix'), [offered, setOffered] = useState(false)   // mix→cook→done→eaten
   const [seen, setSeen] = useState([]), [now, setNow] = useState(null), [miss, setMiss] = useState(0), [right, setRight] = useState(false), [days, setDays] = useState(0)
+  const [tried, setTried] = useState([]), [tryNow, setTryNow] = useState(null), [tryFrom, setTryFrom] = useState('title')
   const [page, setPage] = useState(1), [help, setHelp] = useState(false), [fail, setFail] = useState(false)
   const muted = !!save.muted, muteRef = useRef(muted)
   const host = useRef(null), world = useRef(null), panel = useRef(null), bub = useRef(null), app = useRef(null), helpBtn = useRef(null), live = useRef({}), epoch = useRef(0)
@@ -75,7 +76,7 @@ function App() {
   }, [])
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(save)) } catch (e) {} }, [save])
 
-  const mode = { open: 'open', grow: 'grow', pick: 'pick', bath: 'bath', play: 'sun', pot: 'pot' }[screen] || (screen === 'story' ? 'pot' : 'title')
+  const mode = { open: 'open', grow: 'grow', pick: 'pick', bath: 'bath', play: 'sun', try: 'sun', pot: 'pot' }[screen] || (screen === 'story' ? 'pot' : 'title')
   useLayoutEffect(() => { w('enter', mode); app.current.scrollTop = 0 }, [mode])
   // 文の 板の 高さに 合わせて、絵を 見える ところの 真ん中へ
   useLayoutEffect(() => {
@@ -91,13 +92,18 @@ function App() {
 
   const reset = () => {
     epoch.current++; w('reset'); clearTimeout(live.current.bt); setBubble(''); setBusy(false); setLine(0); setYear(0); setCount(0); setCare(''); setPicked([]); setGreen(false); setInBath(false); setStir(0)
-    setFood([]); setMeal('mix'); setOffered(false); setSeen([]); setNow(null); setMiss(0); setRight(false); setDays(0); setPage(1); setToasts([])
+    setFood([]); setMeal('mix'); setOffered(false); setSeen([]); setNow(null); setMiss(0); setRight(false); setDays(0); setPage(1); setToasts([]); setTried([]); setTryNow(null)
   }
   const home = () => { reset(); setHelp(false); setWipe(0); setScreen('title') }
   const start = () => { unlock(); reset(); setScreen('open'); say(D.OPENING[0][2], 5000) }
   const openCards = from => { sfx.tap(); setBack(from); setScreen('cards') }
   const goto = s => { sfx.tap(); setBubble(''); setScreen(s) }
 
+  // お日さま じっけん：はじめと おわりの 両方から 開けて、何回でも ためせる
+  const clearTry = () => { epoch.current++; setBusy(false); setBubble(''); setTried([]); setTryNow(null); w('sunClear') }
+  const openTry = from => { unlock(); sfx.tap(); clearTry(); setTryFrom(from); setScreen('try') }
+  const closeTry = () => { sfx.tap(); clearTry(); setHelp(false); setScreen(tryFrom) }
+  const tryLook = async k => { sfx.turn(); setTryNow(k); if (await act('look', k)) { sfx.get(); setTried(s => s.includes(k) ? s : [...s, k]) } }
   // はじめの お話
   const next = async () => {
     if (busy) return; sfx.tap()
@@ -153,6 +159,8 @@ function App() {
       : food.length === 0 ? ['shizu', '{冬至|とうじ}の ごはんを たこう。まず お{米|こめ}。それから すきな ぐを えらんでね。'] : [food.at(-1) === 5 ? 'shizu' : 'hari', D.INTO[food.at(-1)]]
   const BTN = { summer: '☀️ {夏|なつ}', spring: '🌸 {春|はる}', winter: '⛄ {冬至|とうじ}' }
   const step = { open: 'はじまり', grow: '① そだてる', pick: '② {実|み}を とる', bath: '③ ゆず{湯|ゆ}', play: '④ お{日|ひ}さま', pot: '⑤ ジューシー' }[screen]
+  const same = tried.includes('spring') && tried.includes('autumn') && (tryNow === 'spring' || tryNow === 'autumn')
+  const tryTalk = busy ? 'お{日|ひ}さまが {東|ひがし}から {西|にし}へ。かげも {見|み}てごらん。' : !tryNow ? D.TRY_SAY.first : same ? D.TRY_SAY.same : D.TRY_SAY[tryNow]
   const off = help ? { inert: '' } : {}
   const Panel = kids => <section className="panel" ref={panel} {...off}>{kids}</section>
   return <main className={'app s-' + screen} ref={app}>
@@ -163,9 +171,10 @@ function App() {
     <div className="toasts" aria-live="polite">{step && toasts.slice(0, 2).map(x => <div key={x.id}><i aria-hidden="true">{x.icon}</i><R t={x.t} /></div>)}</div>
     <header {...off}>
       {screen !== 'title' ? <Home onClick={home} /> : <span />}
+      {screen === 'try' && <span className="tag try"><R t="お{日|ひ}さま じっけん" /></span>}
       {step && <span className="tag"><R t={step} /><span className="meter" role="img" aria-label={'ぽかぽか メーター ' + warm + '／4'}>{[0, 1, 2, 3].map(i => <i key={i} className={i < warm ? 'on' : ''}>{i < warm ? '🧡' : '🤍'}</i>)}</span></span>}
       <span className="tools">
-        {step && <button type="button" className="icon" ref={helpBtn} aria-label="せつめい" onClick={() => { sfx.tap(); setHelp(true) }}>❓</button>}
+        {(step || screen === 'try') && <button type="button" className="icon" ref={helpBtn} aria-label="せつめい" onClick={() => { sfx.tap(); setHelp(true) }}>❓</button>}
         <button type="button" className="icon" aria-pressed={muted} aria-label={muted ? '音を出す' : '音を消す'} onClick={() => { setMuted(!muted); setSave(s => ({ ...s, muted: !muted })); if (muted) unlock() }}>{muted ? '🔇' : '🔊'}</button>
       </span>
     </header>
@@ -174,6 +183,7 @@ function App() {
       <h1><R t="ゆずの ひかり{湯|ゆ}" /></h1>
       <p className="sub"><R t="いちばん {昼|ひる}が {短|みじか}い {日|ひ}に、ぽかぽかに なろう！" /></p>
       <Btn t="はじめる ▶" className="primary glow" onClick={() => { unlock(); sfx.get(); reset(); setBack('new'); setScreen('intro') }} />
+      <Btn t="🔆 お{日|ひ}さまを うごかす" className="trybtn" onClick={() => openTry('title')} />
       <div className="row three"><Btn t="📖 お{話|はなし}" onClick={() => { unlock(); setBack('title'); setScreen('intro') }} /><Btn t="🃏 ずかん" onClick={() => openCards('title')} /><Btn t="👪 おとな" aria-label="おとなの方へ" onClick={() => setScreen('adult')} /></div>
       <a className="lab-home-link" href="https://lab.alpaca-school.okinawa/">◀ ラボの ページへ</a>
     </>)}
@@ -221,6 +231,16 @@ function App() {
         : days < 3 || busy ? <Btn t={'1か{月|げつ} すすめる ▶（' + days + '/3）'} className="primary glow" disabled={busy} onClick={forward} /> : <Btn t="ジューシーを たく ▶" className="primary glow" onClick={() => goto('pot')} />}
     </>)}
 
+    {screen === 'try' && Panel(<>
+      <Talk who="shizu" t={tryTalk} />
+      <div className="bars two" role="img" aria-label="昼の長さを比べる図">
+        <small><R t="{昼|ひる}の {長|なが}さ" /></small>
+        {D.TRY.map(([k, , n]) => <div key={k} className="bar"><span><R t={n} /></span><i><b className={k} style={{ width: (tried.includes(k) || tryNow === k ? D.DAY[k] : 0) + '%', transitionDuration: '2s' }} /></i></div>)}
+      </div>
+      <div className="row four">{D.TRY.map(([k, e, n]) => <button type="button" key={k} className={'btn season ' + k + (tryNow === k ? ' on' : '')} aria-pressed={tryNow === k} disabled={busy} onClick={() => tryLook(k)}><i aria-hidden="true">{e}</i><R t={n} /></button>)}</div>
+      <div className="row two"><Btn t="◀ もどる" onClick={closeTry} /><Btn t="↻ もう{一回|いっかい}" className={'primary' + (tryNow && !busy ? ' glow' : '')} disabled={busy || !tryNow} onClick={() => tryLook(tryNow)} /></div>
+    </>)}
+
     {screen === 'pot' && Panel(<>
       <Talk who={potTalk[0]} t={potTalk[1]} />
       {meal === 'mix' && <div className="row three food">{D.FOOD.map(([e, f], i) => <Btn key={i} t={(food.includes(i) ? '✓ ' : e + ' ') + f} disabled={food.includes(i) || (i > 0 && !food.includes(0))} className={i === 0 && !food.includes(0) ? 'glow' : ''} onClick={() => drop(i)} />)}</div>}
@@ -252,6 +272,7 @@ function App() {
       <Btn key="s" t="📖 お{話|はなし}" onClick={() => { setPage(1); goto('story') }} />,
       <Btn key="r" t="📚 もとの{本|ほん}" aria-label="出典・参考" onClick={() => goto('src')} />]}>
       <div className="badges">{D.BADGES.map(([id, e, n]) => <div key={id} className={save.badges.includes(id) ? 'on' : ''}><i aria-hidden="true">{save.badges.includes(id) ? e : '❔'}</i><span><R t={n} /></span></div>)}</div>
+      <Btn t="🔆 お{日|ひ}さまを うごかす" className="trybtn" onClick={() => openTry('end')} />
       <p className="ask"><R t="おうちの まわりの かげは、{冬|ふゆ}と {夏|なつ}で どう ちがうかねぇ？" /></p>
       <P t="{晴|は}れた {日|ひ}の お{昼|ひる}に、かげを {見|み}てみよう。お{日|ひ}さまを じかに {見|み}ては いけないよ。" />
       <P t="おうちの {人|ひと}にも {聞|き}いてみよう。「うちの {冬至|とうじ}は、どうしてる？」" />
