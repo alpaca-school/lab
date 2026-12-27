@@ -1,0 +1,10 @@
+{
+  "game_id": "tokijiku-fune",
+  "title": "ときじくの ふね",
+  "folder": "/tokijiku-fune/",
+  "category": "昔話と理科",
+  "tags": ["昔話", "理科", "沖縄"],
+  "status": "開発中",
+  "visible": true,
+  "pwa": false
+}
