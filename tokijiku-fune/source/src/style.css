@@ -29,7 +29,6 @@ button:focus-visible,a:focus-visible{outline:4px solid var(--orange);outline-off
 .choices{display:grid;gap:8px}.said{background:#eaf7f2;border-radius:14px;padding:10px 12px}
 .src{font-size:13px}.src a{color:var(--teal);display:inline-block;min-height:32px}
 /* 第2版 §3.1 の時限例外（ラボ共通CSSと同じく、一覧ボタンは一時的に表示しない） */
-.lab-back{display:none}
 @media(max-height:650px){.msg{font-size:14px;line-height:1.8}.btn{min-height:46px}.seasons{font-size:13px}.sheet{gap:5px}.title h1{font-size:34px}.orb{font-size:48px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.btn.glow{box-shadow:0 0 0 5px var(--orange)}}
 .steer{min-height:64px;font-size:26px}.btn:disabled{opacity:.4;cursor:default}
