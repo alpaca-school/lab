@@ -1,0 +1,14 @@
+{
+  "game_id": "ponpon-orchestra",
+  "title": "ぽんぽんオーケストラ",
+  "folder": "/ponpon-orchestra/",
+  "category": "音楽",
+  "tags": [
+    "音楽",
+    "リズム",
+    "合奏"
+  ],
+  "status": "開発中",
+  "visible": true,
+  "pwa": false
+}

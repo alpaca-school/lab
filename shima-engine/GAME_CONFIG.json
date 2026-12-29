@@ -1,0 +1,15 @@
+{
+  "game_id": "shima-engine",
+  "title": "ぎゅっ！ポン！しまエンジン",
+  "folder": "/shima-engine/",
+  "category": "理科としくみ",
+  "tags": [
+    "理科",
+    "エンジン",
+    "しくみ",
+    "歴史"
+  ],
+  "status": "開発中",
+  "visible": true,
+  "pwa": false
+}
