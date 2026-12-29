@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<link rel="stylesheet" href="../lab-common/lab-common.css?v=20261204">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小屋ひとつ、灯りと水</title>
+<meta name="claude:search" content="電気と水を引く学習ゲームの試作。小屋の台所、畑の井戸ポンプ小屋、庭の作業場、離れの勉強部屋、洗面と洗濯場の5ステージで、回路分け、複線図、電線の接続、接地、配管、測定をする。第二種電気工事士の勉強向けで、実際の工事はできない。">
+<style>
+:root{--bg:#eef0ec;--card:#fff;--ink:#1d2a2c;--sub:#566467;--line:#c9d0cd;--accent:#0f6b78;--on:#fff;--ok:#2e7d46;--ng:#b3362b;--lamp:#ffd257;--water:#3d8fd1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131a1c;--card:#1c2629;--ink:#e8eeec;--sub:#a3b2b4;--line:#37474a;--accent:#53b7c4;--on:#08181b;--ok:#6fcf8a;--ng:#ff8c7f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#131a1c;--card:#1c2629;--ink:#e8eeec;--sub:#a3b2b4;--line:#37474a;--accent:#53b7c4;--on:#08181b;--ok:#6fcf8a;--ng:#ff8c7f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:440px;margin:0 auto;padding:12px 16px 48px}
+h1{font-size:18px;margin:4px 0}h2{font-size:17px;margin:14px 0 4px}
+p{margin:6px 0}.sub{color:var(--sub);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+button{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;min-height:44px;padding:6px 10px;cursor:pointer}
+button.on{border-color:var(--accent);background:var(--accent);color:var(--on)}
+button.main{width:100%;background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700;margin-top:10px}
+button.wide{width:100%;text-align:left;margin-top:8px;padding:10px 12px}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.row>button{flex:1}
+.msg{border-left:4px solid var(--ng);padding:6px 10px;margin-top:10px;font-size:14px}.msg.ok{border-color:var(--ok)}
+.hint{border:1.5px dashed var(--accent);border-radius:10px;padding:8px 12px;margin-top:10px;font-size:14px}.hint ol{margin:4px 0;padding-left:20px}button.hintbtn{width:100%;margin-top:10px;border-color:var(--accent)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:inherit;fill:var(--ink)}
+.steps{display:flex;gap:4px;margin:6px 0}.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}.steps i.d{background:var(--accent)}
+.hit{cursor:pointer}.pin{position:sticky;top:0;z-index:2;background:var(--bg);padding-bottom:6px;border-bottom:1px solid var(--line)}.pin .card{margin:6px 0 0;padding:8px}
+button.ng,button.on.ng{border:3px solid var(--ng);background:var(--card);color:var(--ng);font-weight:700}
+button.good,button.on.good{border:3px solid var(--ok);background:var(--card);color:var(--ok);font-weight:700}
+.card.ng{border:3px solid var(--ng)}.card.good{border:3px solid var(--ok)}
+.mark{font-weight:700}.mark.ng{color:var(--ng)}.mark.good{color:var(--ok)}
+.flow{stroke-dasharray:7 9;animation:flow .7s linear infinite}@keyframes flow{to{stroke-dashoffset:-32}}
+.combo{width:100%;border-collapse:collapse;font-size:12px;text-align:center}.combo td,.combo th{border:1px solid var(--line);padding:2px}.combo tr.now{background:var(--lamp);color:#111;font-weight:700}
+.win{border:3px solid var(--ok);animation:pop .35s ease-out}.win h3{margin:0;color:var(--ok);font-size:21px}.win ul{margin:6px 0;padding-left:20px}@keyframes pop{from{transform:scale(.92)}to{transform:scale(1)}}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}.top button{font-size:13px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.flow,.win{animation:none}}
+/* スマホ縦: 絵は上に固定、選ぶ所だけが動き、確かめるボタンは下に固定 */
+html,body{height:100%}body{overflow:hidden;font-size:15px;line-height:1.5}
+main{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:6px 12px 0}
+.top{flex:none;flex-wrap:nowrap}.top h1{flex:1;min-width:0;font-size:15px;line-height:1.3;margin:0}.top h1 small{display:block;font-size:11px;color:var(--sub);font-weight:400}.top button{min-height:36px;padding:2px 8px}
+.steps{flex:none;margin:4px 0}.steps i{height:4px}
+#view{flex:1;min-height:0;display:flex;flex-direction:column}
+.pic{flex:none}.pic svg{max-height:40vh;max-height:40dvh}.pic .sm svg{max-height:24vh;max-height:24dvh}.pic .card{margin:2px 0;padding:4px}
+.body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px 0 12px;background:linear-gradient(var(--bg) 40%,transparent) top/100% 24px no-repeat local,linear-gradient(transparent,var(--bg) 60%) bottom/100% 28px no-repeat local,linear-gradient(rgba(0,0,0,.18),transparent) top/100% 8px no-repeat scroll,linear-gradient(transparent,rgba(0,0,0,.18)) bottom/100% 10px no-repeat scroll}
+.body .card{margin:6px 0;padding:8px}.body p{margin:4px 0}
+.bar{flex:none;border-top:1px solid var(--line);padding:6px 0 8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.bar .row{flex-wrap:nowrap}.bar button.main,.bar button.hintbtn{margin:0;width:auto}.bar button.main{flex:1}.bar button.hintbtn,.bar button.small{flex:none;font-size:13px}
+.bar .msg{margin:0 0 6px;max-height:20vh;max-height:20dvh;font-size:13px;overflow:auto}.bar .hint{margin:0 0 6px;max-height:24vh;max-height:24dvh;overflow:auto;position:relative}.hint button{min-height:32px;font-size:13px;float:right;padding:0 8px}
+.tabs{display:flex;gap:4px;margin:2px 0}.tabs button{flex:1;min-width:0;min-height:38px;padding:2px;font-size:13px;line-height:1.25}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.grid2 svg{width:40px}.body .row button svg{width:30px!important}.body .row button small{display:block;line-height:1.2}
+.meas{display:grid;grid-template-columns:44px 1fr 1fr;gap:4px;align-items:center}.meas button{min-height:42px;padding:2px;font-size:13px}
+.done{font-size:13px;color:var(--sub);margin-top:8px}.done div{margin:2px 0}
+.win{animation:none}.pic h3{margin:2px 0;color:var(--ok);font-size:18px;animation:pop .35s ease-out}.pic .row button{font-size:13px;padding:2px 4px}
+.body ul{margin:4px 0;padding-left:20px}
+@media (max-height:620px){.pic svg{max-height:36dvh}.bar .msg{max-height:14dvh}}
+@media (max-height:520px){html,body{height:auto}body{overflow:auto}main{height:auto}.body{overflow:visible;background:none}.pic svg{max-height:none}}
+@media (prefers-reduced-motion:reduce){.flow,.win,.pic h3{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><button type="button" id="home" data-a="home">‹ 面</button><h1 id="ttl"></h1><button type="button" id="bgm" data-a="bgm"></button><button type="button" id="mute" data-a="mute"></button></div>
+<div class="steps" id="steps"></div>
+<div id="view"></div>
+</main>
+<script>
+"use strict";
+const COL={A:"#2f6fd0",B:"#d9731a",C:"#8a4fc9",D:"#0a8a6a"};
+const SLOT={top:[180,73],left:[62,78],low:[48,142],mid:[244,122],right:[306,140],center:[180,132]};
+const circ=(d)=>[{id:"A",v:100,a:20},{id:"B",v:100,a:20},{id:"C",v:100,a:20},{id:"D",v:200,a:d}];
+
+const STAGES={
+koya:{name:"小屋の台所",learn:"片切スイッチと接続の基本、給水と排水",
+ apps:[{id:"light",n:"照明",s:"照明",w:40,v:100,at:"top"},{id:"fan",n:"換気扇",s:"換気扇",w:30,v:100,at:"left"},{id:"fridge",n:"冷蔵庫",s:"冷蔵庫",w:150,v:100,at:"low"},{id:"range",n:"電子レンジ",s:"レンジ",w:1300,v:100,at:"mid"},{id:"kettle",n:"電気ケトル",s:"ケトル",w:1200,v:100,at:"right"},{id:"ih",n:"IHコンロ",s:"IH",w:5800,v:200,at:"center"}],
+ circ:circ(30),only:"ih",
+ amp:["200Vの機器は、200Vの回路にしか、つなげません。分電盤の「いま何A」も見てください。","電子レンジ13Aと電気ケトル12Aは、同じ20Aの回路に入れると25Aになります。30Aの回路は2.6mmです。","答えの一例: Aに照明・換気扇・冷蔵庫、Bにレンジ、Cにケトル、DにIH。A〜Cは1.6mm、Dは2.6mm。"],
+ wiring:{goal:"照明と換気扇を1つのスイッチ（イ）で入り切りし、コンセントはいつでも使えるようにします。",h:212,
+  pt:{L:[34,88,"黒",-13],N:[34,174,"白",22],S1:[140,32,"端子1",22],S2:[220,32,"端子2",22],P1:[222,88,"ほか側",-13],P2:[222,174,"接地側",22],F1:[318,88,"ほか側",-13],F2:[318,174,"接地側",22],C1:[112,88,"短い穴",-13],C2:[112,174,"長い穴",22]},
+  lead:"M112 96V119M112 143V166M222 96V119M222 143V166M318 96V119M318 143V166M149 32H172M188 32H211",
+  power:[34,120],
+  syms:[["sw",180,32,"イ"],["out",112,131],["lamp",222,131,"イ","P1"],["fan",318,131,"イ","F1"]],
+  nets:[[["L","S1","C1"],["N","P2","F2","C2"],["S2","P1","F1"]],[["L","S2","C1"],["N","P2","F2","C2"],["S1","P1","F1"]]],
+  toggles:[["i","スイッチ"]],loads:[["P1","P2"],["F1","F2"]],sw:t=>t.i?[["S1","S2"]]:[],
+  why:["白（接地側）は器具へ直接つないだ","黒はスイッチを通ってから照明と換気扇へ行く","コンセントはスイッチを通らないので、いつでも使える"],
+  hint:["白（接地側）は、使う器具へ直接つなぎます。黒はスイッチを通して切れるようにします。","黒はスイッチの片側とコンセントの短い穴へ。白は照明と換気扇の接地側、コンセントの長い穴へ。","答え: 黒とスイッチ1、黒と短い穴、白と照明接地側、白と換気扇の接地側、白と長い穴、スイッチ2と照明ほか側、スイッチ2と換気扇ほか側。"]},
+ joints:[["1.6×2","小○"],["1.6×4","小小"],["2.0 1.6×2","小小"],["1.6×5","中中"]],
+ out:[{n:"冷蔵庫",a:"E"},{n:"電子レンジ",a:"E"},{n:"IHコンロ",a:"H"}],outKinds:["N","E","H"],
+ outWhy:["冷蔵庫とレンジは接地極付き。漏電しても電気が地面へ逃げる","IHは200V・30A用の形"],
+ outHint:["プラグの形は、電圧と電流で違います。漏電したときの逃げ道も考えます。","IHは200Vです。100Vの冷蔵庫とレンジは、丸い穴（接地極）があるものにします。","答え: 冷蔵庫と電子レンジは100V接地極付き、IHは200V30A接地極付き。"],
+ work:{title:"配管をつなぐ",btn:"止水栓を開けて水を流す",water:true,draw:"sink",
+  q:[["給水 いちばん手前",[["stop","止水栓"],["direct","そのまま管"]],"stop","止水栓がないと、直すときに水を止められません。"],["給水 流しの上",[["tap","蛇口"],["cap","ふた"]],"tap","ふたをすると水が出ません。"],["排水 流しのすぐ下",[["trap","排水トラップ"],["straight","まっすぐな管"]],"trap","水のふたがないので、下水のにおいが上がります。"],["排水管の太さ",[["30","30mm"],["40","40mm"]],"40","台所の流しには細すぎて、つまりやすくなります。"],["排水管の傾き",[["up","先が上がる"],["flat","水平"],["down","50分の1で下る"]],"down","水が流れきらず、管にたまります。"]],
+  head:"正解！ 水が出ました",why:["止水栓があるので、修理のとき水を止められる","トラップにたまる水が、下水のにおいを止める","40mmで50分の1の下りなので、流れきる"],
+  hint:["修理のとき水を止める部品と、下水のにおいを止める部品が要ります。","排水は台所の汚れが流れる太さで、外に向かって下げます。","答え: 止水栓、蛇口、排水トラップ、40mm、50分の1で下る。"],
+  note:"太さ40mm以上と傾き50分の1は、愛知県一宮市の排水設備の基準を参考にしました。地域の基準は確かめていません。"},
+ meas:{ohm:{A:50,B:0.05,C:80,D:60},bad:"B",fix:"ステープルがケーブルに食い込んでいる",wrong:["スイッチの向き","電球のW数"],ex:["400Vの回路","0.4"],earth:{dev:"電子レンジのコンセント",m:"レンジ",rcd:true,v0:45,v1:45}},
+ end:"台所が使えるようになりました。灯りがつき、換気扇が回り、水が出て、IHも使えます。"},
+
+pump:{name:"畑の井戸ポンプ小屋",learn:"200Vポンプ、2つのスイッチ（イ・ロ）、接地抵抗の測定",
+ apps:[{id:"light",n:"小屋の照明",s:"照明",w:40,v:100,at:"top"},{id:"yard",n:"外灯",s:"外灯",w:60,v:100,at:"left"},{id:"pump",n:"井戸ポンプ",s:"ポンプ",w:750,v:200,at:"low"},{id:"tool",n:"電動工具",s:"工具",w:1200,v:100,at:"mid"},{id:"washer",n:"高圧洗浄機",s:"洗浄機",w:1300,v:100,at:"right"}],
+ circ:circ(20),only:"pump",
+ amp:["ポンプは200Vです。大きな100Vの機器が2つあります。","工具12Aと洗浄機13Aを同じ回路にすると25Aです。","答えの一例: Aに照明と外灯、Bに工具、Cに洗浄機、Dにポンプ。どれも1.6mm以上。"],
+ wiring:{goal:"スイッチ（イ）で小屋の照明、スイッチ（ロ）で外灯を別々に入り切りします。コンセントはいつでも使えます。",h:212,
+  pt:{L:[34,88,"黒",-13],N:[34,174,"白",22],S1:[112,32,"イ1",22],S2:[176,32,"イ2",22],T1:[250,32,"ロ1",22],T2:[314,32,"ロ2",22],P1:[222,88,"ほか側",-13],P2:[222,174,"接地側",22],Q1:[318,88,"ほか側",-13],Q2:[318,174,"接地側",22],C1:[112,88,"短い穴",-13],C2:[112,174,"長い穴",22]},
+  lead:"M112 96V119M112 143V166M222 96V119M222 143V166M318 96V119M318 143V166M121 32H136M152 32H167M259 32H274M290 32H305",
+  power:[34,120],
+  syms:[["sw",144,32,"イ"],["sw",282,32,"ロ"],["out",112,131],["lamp",222,131,"イ","P1"],["lamp",318,131,"ロ","Q1"]],
+  nets:(()=>{const r=[];for(const[a,b] of[["S1","S2"],["S2","S1"]])for(const[c,d] of[["T1","T2"],["T2","T1"]])r.push([["L",a,c,"C1"],["N","P2","Q2","C2"],[b,"P1"],[d,"Q1"]]);return r})(),
+  toggles:[["i","スイッチ イ"],["r","スイッチ ロ"]],loads:[["P1","P2"],["Q1","Q2"]],sw:t=>[...(t.i?[["S1","S2"]]:[]),...(t.r?[["T1","T2"]]:[])],
+  why:["黒は2つのスイッチとコンセントへ配った（渡り線）","イとロの出る線を分けたので、別々に入り切りできる","白は2つの灯りとコンセントへ直接つないだ"],
+  hint:["黒は、2つのスイッチの両方に要ります。","黒はスイッチイ、スイッチロ、コンセントへ。スイッチの反対側は、それぞれの灯りへ。","答え: 黒とイ1、黒とロ1、黒と短い穴、イ2と照明イ、ロ2と灯りロ、白と2つの接地側と長い穴。"]},
+ joints:[["1.6×2","小○"],["1.6×3","小小"],["2.0×2","小小"],["2.0 1.6×3","中中"]],
+ out:[{n:"井戸ポンプ",a:"T"},{n:"外の洗い場の高圧洗浄機",a:"W"}],outKinds:["N","E","W","T"],
+ outWhy:["ポンプは200V用の形で、接地極付き","外の洗い場は雨や水がかかるので、防雨形（WP）の接地極付き"],
+ outHint:["水がかかる場所と、200Vの機器です。","外には「雨を防ぐふた」と接地極があるものを選びます。","答え: ポンプは200V接地極付き、洗浄機は100V防雨形の接地極付き。"],
+ work:{title:"ポンプの配管",btn:"ポンプを動かして水をくむ",water:true,draw:"well",
+  q:[["井戸の中の管の先",[["foot","フート弁（逆流止め）"],["open","そのまま"]],"foot","管の水が井戸へ落ちて、ポンプが水を吸えなくなります。"],["ポンプの置き場所",[["roof","屋根の下"],["rain","雨ざらし"]],"roof","ポンプのモーターに雨が入ると、漏電の原因になります。"],["ポンプの出口",[["stop","止水栓"],["direct","そのまま管"]],"stop","止水栓がないと、直すときに水を止められません。"],["管の端",[["tap","蛇口"],["cap","ふた"]],"tap","ふたをすると水が出ません。"]],
+  head:"正解！ 井戸の水がくめました",why:["フート弁で、管の水が井戸へ戻らない","モーターは屋根の下で雨をよける","止水栓があるので、修理のとき水を止められる"],
+  hint:["ポンプは、管に水が残っていないと吸えません。","水を戻さない弁と、雨をよける場所です。","答え: フート弁、屋根の下、止水栓、蛇口。"],
+  note:"井戸水を飲み水にする条件と、井戸の手続きは調べていません。"},
+ meas:{ohm:{A:0.04,B:70,C:90,D:45},bad:"A",fix:"ステープルが外灯のケーブルに食い込んでいる",wrong:["電球のW数","ポンプの水の量"],ex:["三相3線式200Vの回路（対地電圧200V）","0.2"],earth:{dev:"井戸ポンプ",m:"ポンプ",rcd:true,v0:620,v1:80}},
+ end:"井戸ポンプが使えるようになりました。水がくめて、灯りが別々につきます。"},
+
+work:{name:"庭の作業場",learn:"3路スイッチ（2か所で入り切り）、防雨形、外の配線の守り方",
+ apps:[{id:"light",n:"作業場の照明",s:"照明",w:40,v:100,at:"top"},{id:"ac",n:"200Vエアコン",s:"エアコン",w:1600,v:200,at:"left"},{id:"comp",n:"コンプレッサー",s:"圧縮機",w:1400,v:100,at:"low"},{id:"saw",n:"丸ノコ",s:"丸ノコ",w:1100,v:100,at:"mid"},{id:"dust",n:"集じん機",s:"集じん",w:600,v:100,at:"right"}],
+ circ:circ(20),only:"ac",
+ amp:["エアコンは200Vです。丸ノコと一緒に使う機器を考えます。","コンプレッサー14Aは、丸ノコ11Aと同じ回路にできません。","答えの一例: Aに照明、Bにコンプレッサー、Cに丸ノコと集じん機、Dにエアコン。どれも1.6mm以上。"],
+ wiring:{goal:"入口と奥の2か所のどちらでも、照明を入り切りできるようにします（3路スイッチ）。コンセントはいつでも使えます。",h:228,
+  pt:{L:[30,122,"黒",-13],N:[30,190,"白",22],A0:[58,40,"0",22],A1:[150,18,"1",22],A3:[150,66,"3",22],B1:[222,18,"1",22],B3:[222,66,"3",22],B0:[314,40,"0",22],C1:[150,122,"短い穴",-13],C2:[150,190,"長い穴",22],P1:[280,122,"ほか側",-13],P2:[280,190,"接地側",22]},
+  lead:"M67 40H97M113 36L141 20M113 44L141 64M231 20L259 36M231 64L259 44M275 40H305M150 119V138M150 162V181M280 119V138M280 162V181",
+  power:[30,142],
+  syms:[["sw",105,40,"3 イ"],["sw",267,40,"3 イ"],["out",150,150],["lamp",280,150,"イ","P1"]],
+  nets:(()=>{const r=[];for(const[i,o] of[["A0","B0"],["B0","A0"]])for(const[x,y] of[["B1","B3"],["B3","B1"]])r.push([["L",i,"C1"],["N","P2","C2"],[o,"P1"],["A1",x],["A3",y]]);return r})(),
+  toggles:[["a","入口のスイッチ"],["b","奥のスイッチ"]],loads:[["P1","P2"]],sw:t=>[["A0",t.a?"A1":"A3"],["B0",t.b?"B1":"B3"]],
+  pos:t=>[`入口は${t.a?1:3}の側`,`奥は${t.b?1:3}の側`],
+  why:["黒は片方の3路スイッチの0番へ入れた","2つのスイッチの1番と3番を2本の線で結んだ","もう片方の0番から照明へ。どちらを押しても点いたり消えたりする"],
+  hint:["3路スイッチは、0番が共通の端子です。","黒は片方の0番、もう片方の0番は照明へ。1番と3番は相手のスイッチと結びます。","答え: 黒とAの0、黒と短い穴、Aの1とBの1、Aの3とBの3、Bの0と照明ほか側、白と接地側と長い穴。"]},
+ joints:[["2.0 1.6","小小"],["1.6×3","小小"],["2.0×3","中中"],["1.6×6","中中"]],
+ out:[{n:"エアコン",a:"T"},{n:"軒下の作業コンセント",a:"W"},{n:"室内の集じん機",a:"E"}],outKinds:["N","E","W","T"],
+ outWhy:["エアコンは200V用の形","軒下は雨が吹き込むので防雨形（WP）","室内の集じん機は接地極付き"],
+ outHint:["雨がかかる場所か、200Vかを見ます。","軒下は「ふた付き」を選びます。","答え: エアコンは200V接地極付き、軒下は防雨形、集じん機は100V接地極付き。"],
+ work:{title:"外の配線を守る",btn:"外の配線を確かめる",water:false,draw:"wall",
+  q:[["ケーブルを留める間隔",[["3","3m"],["2","2m以下"]],"2","間が長いと、ケーブルがたるんで傷みます。"],["壁を抜ける所",[["pipe","防護管を通す"],["bare","そのまま通す"]],"pipe","壁の角でこすれて、被覆が傷みます。"],["外から入る所の形",[["down","下にたるませて入れる"],["above","上からまっすぐ"]],"down","雨水がケーブルを伝って、中へ入ります。"]],
+  head:"正解！ 外の配線が守れました",why:["2m以下で留めるので、たるまない","防護管で、壁の角から守る","下にたるませると、雨水はそこで落ちる"],
+  hint:["ケーブルが傷むことと、雨が入ることを防ぎます。","雨水は下へ落ちます。","答え: 2m以下、防護管、下にたるませる。"],
+  note:"2mの間隔は原文未照合です（解釈第164条）。ほかの2つはこのゲームでのきまりです。"},
+ meas:{ohm:{A:60,B:80,C:0.02,D:55},bad:"C",fix:"軒下のコンセントの箱に雨水が入った",wrong:["スイッチが2つある","丸ノコの刃の大きさ"],ex:["三相3線式200Vの回路（対地電圧200V）","0.2"],earth:{dev:"集じん機のコンセント",m:"集じん機",rcd:false,v0:240,v1:70}},
+ end:"作業場が使えるようになりました。2か所のスイッチで照明がつき、道具も使えます。"},
+
+hanare:{name:"離れの勉強部屋",learn:"3か所で入り切り（3路と4路）、漏電遮断器がある時の接地の基準",
+ apps:[{id:"light",n:"部屋の照明",s:"照明",w:40,v:100,at:"top"},{id:"ac",n:"200Vエアコン",s:"エアコン",w:1600,v:200,at:"left"},{id:"stove",n:"電気ストーブ",s:"ストーブ",w:1200,v:100,at:"low"},{id:"vac",n:"掃除機",s:"掃除機",w:1000,v:100,at:"mid"},{id:"pc",n:"パソコン",s:"PC",w:200,v:100,at:"right"}],
+ circ:circ(20),only:"ac",
+ amp:["エアコンは200Vです。ストーブと掃除機は、どちらも大きい機器です。","ストーブ12Aと掃除機10Aを同じ回路にすると22Aです。","答えの一例: Aに照明とパソコン、Bにストーブ、Cに掃除機、Dにエアコン。どれも1.6mm以上。"],
+ wiring:{goal:"入口、窓ぎわ、奥の3か所のどこでも照明を入り切りできるようにします（両端が3路、まん中が4路）。コンセントはいつでも使えます。",h:240,
+  pt:{L:[24,130,"黒",-13],N:[24,200,"白",22],A0:[40,40,"0",22],A1:[112,18,"1",22],A3:[112,66,"3",22],D1:[152,18,"1",22],D3:[152,66,"3",22],D2:[208,18,"2",22],D4:[208,66,"4",22],B1:[248,18,"1",22],B3:[248,66,"3",22],B0:[320,40,"0",22],C1:[120,130,"短い穴",-13],C2:[120,200,"長い穴",22],P1:[270,130,"ほか側",-13],P2:[270,200,"接地側",22]},
+  lead:"M48 40H68M82 36L104 22M82 44L104 62M159 22L173 36M159 62L173 44M187 36L201 22M187 44L201 62M256 22L278 36M256 62L278 44M292 40H312M120 138V153M120 177V192M270 138V153M270 177V192",
+  power:[24,152],
+  syms:[["sw",75,40,"3"],["sw",180,40,"4"],["sw",285,40,"3"],["out",120,165],["lamp",270,165,"イ","P1"]],
+  nets:(()=>{const r=[];for(const[i,o] of[["A0","B0"],["B0","A0"]])for(const[x,y] of[["D1","D3"],["D3","D1"]])for(const[u,w] of[["B1","B3"],["B3","B1"]])r.push([["L",i,"C1"],["N","P2","C2"],[o,"P1"],["A1",x],["A3",y],["D2",u],["D4",w]]);return r})(),
+  toggles:[["a","入口の3路"],["c","窓の4路"],["b","奥の3路"]],loads:[["P1","P2"]],
+  sw:t=>[["A0",t.a?"A1":"A3"],["B0",t.b?"B1":"B3"],...(t.c?[["D1","D2"],["D3","D4"]]:[["D1","D4"],["D3","D2"]])],
+  pos:t=>[`入口は${t.a?1:3}の側`,`4路は${t.c?"まっすぐ":"交差"}`,`奥は${t.b?1:3}の側`],
+  why:["両端は3路、間に4路を入れた","4路は、2本の線を「まっすぐ」か「交差」に入れ替える","どの1か所を押しても、点いたり消えたりする"],
+  hint:["黒は片方の3路の0番、もう片方の0番は照明へ。4路は2つの3路の間です。","Aの1と3は4路の1と3へ、4路の2と4はBの1と3へつなぎます。","答え: 黒とAの0、黒と短い穴、A1と4路1、A3と4路3、4路2とB1、4路4とB3、Bの0と照明ほか側、白と接地側と長い穴。"]},
+ joints:[["1.6×2","小○"],["2.0 1.6","小小"],["2.0×4","中中"],["1.6×3","小小"]],
+ out:[{n:"エアコン",a:"T"},{n:"玄関の外（雨がかかる）",a:"W"},{n:"机のパソコン",a:"E"}],outKinds:["N","E","W","T"],
+ outWhy:["エアコンは200V用の形","雨がかかる所は防雨形（WP）","パソコンは接地極付き"],
+ outHint:["200Vの機器と、雨がかかる場所を見ます。","外は「ふた付き」です。","答え: エアコンは200V接地極付き、玄関の外は防雨形、机は100V接地極付き。"],
+ work:{title:"天井裏の配線",btn:"天井裏を確かめる",water:false,draw:"attic",
+  q:[["電線をつなぐ場所",[["box","ジョイントボックスの中"],["air","ボックスなし"]],"box","むき出しの接続は、傷んでも気づけません。"],["ボックスのふた",[["lid","付ける"],["open","開けたまま"]],"lid","ほこりや虫が入ります。"],["梁に沿うケーブルを留める間隔",[["3","3m"],["2","2m以下"]],"2","間が長いと、ケーブルがたるんで傷みます。"]],
+  head:"正解！ 天井裏がきれいに収まりました",why:["接続はボックスの中","ふたを付けて、ほこりから守る","2m以下で留めるので、たるまない"],
+  hint:["接続した所を、どう守るかです。","後で点検できるようにします。","答え: ジョイントボックスの中、ふたを付ける、2m以下。"],
+  note:"ここの3つは、条文の原文は未照合です。"},
+ meas:{ohm:{A:70,B:60,C:50,D:0.04},bad:"D",fix:"エアコンへのケーブルが壁の金具でこすれていた",wrong:["4路スイッチを使っている","パソコンの電源が入っている"],ex:["400Vの回路","0.4"],earth:{dev:"エアコンのコンセント",m:"エアコン",rcd:true,v0:380,v1:380}},
+ end:"勉強部屋が使えるようになりました。3か所のどこでも灯りを入り切りできます。"},
+
+wash:{name:"母屋の洗面と洗濯場",learn:"1つのスイッチで灯り2つ、30Aの温水器と2.6mm、水まわりの接地",
+ apps:[{id:"light",n:"照明",s:"照明",w:80,v:100,at:"top"},{id:"fan",n:"換気扇",s:"換気扇",w:30,v:100,at:"left"},{id:"wm",n:"洗濯機",s:"洗濯機",w:500,v:100,at:"low"},{id:"dryer",n:"ドライヤー",s:"ドライヤー",w:1200,v:100,at:"mid"},{id:"toilet",n:"温水洗浄便座",s:"便座",w:1000,v:100,at:"right"},{id:"heater",n:"電気温水器",s:"温水器",w:4400,v:200,at:"center"}],
+ circ:circ(30),only:"heater",
+ amp:["温水器は200Vで22Aです。専用回路にします。","ドライヤー12Aと便座10Aを同じ回路にすると22Aです。","答えの一例: Aに照明・換気扇・洗濯機、Bにドライヤー、Cに便座、Dに温水器。A〜Cは1.6mm、Dは2.6mm。"],
+ wiring:{goal:"スイッチ（イ）で洗面の灯りと洗濯場の灯りを一緒に、スイッチ（ロ）で換気扇を入り切りします。コンセントはいつでも使えます。",h:212,
+  pt:{L:[28,88,"黒",-13],N:[28,174,"白",22],S1:[132,32,"イ1",22],S2:[196,32,"イ2",22],T1:[264,32,"ロ1",22],T2:[328,32,"ロ2",22],C1:[98,88,"短い穴",-13],C2:[98,174,"長い穴",22],P1:[180,88,"ほか側",-13],P2:[180,174,"接地側",22],Q1:[252,88,"ほか側",-13],Q2:[252,174,"接地側",22],F1:[324,88,"ほか側",-13],F2:[324,174,"接地側",22]},
+  lead:"M98 96V119M98 143V166M180 96V119M180 143V166M252 96V119M252 143V166M324 96V119M324 143V166M141 32H156M172 32H187M273 32H288M304 32H319",
+  power:[30,120],
+  syms:[["sw",164,32,"イ"],["sw",296,32,"ロ"],["out",98,131],["lamp",180,131,"イ","P1"],["lamp",252,131,"イ","Q1"],["fan",324,131,"ロ","F1"]],
+  nets:(()=>{const r=[];for(const[a,b] of[["S1","S2"],["S2","S1"]])for(const[c,d] of[["T1","T2"],["T2","T1"]])r.push([["L",a,c,"C1"],["N","P2","Q2","F2","C2"],[b,"P1","Q1"],[d,"F1"]]);return r})(),
+  toggles:[["i","スイッチ イ"],["r","スイッチ ロ"]],loads:[["P1","P2"],["Q1","Q2"],["F1","F2"]],sw:t=>[...(t.i?[["S1","S2"]]:[]),...(t.r?[["T1","T2"]]:[])],
+  why:["イから出た黒は、2つの灯りの両方へ","ロは換気扇だけを入り切りする","白はすべての器具とコンセントへ直接つないだ"],
+  hint:["1つのスイッチの出る線を、2つの灯りへ分けます。","黒はイ、ロ、コンセントへ。イの反対側は2つの灯り、ロの反対側は換気扇へ。","答え: 黒とイ1、黒とロ1、黒と短い穴、イ2と2つの灯り、ロ2と換気扇、白と3つの接地側と長い穴。"]},
+ joints:[["2.0×2","小小"],["2.0 1.6×4","中中"],["2.6×2","中中"],["1.6×4","小小"]],
+ out:[{n:"洗濯機",a:"E"},{n:"温水洗浄便座",a:"E"}],outKinds:["N","E","W","T"],
+ outWhy:["洗濯機は水を使うので接地極付き","便座も水まわりなので接地極付き"],
+ outHint:["水を使う機器です。","漏電した電気の逃げ道があるものを選びます。","答え: どちらも100V接地極付き。"],
+ work:{title:"洗面台の配管",btn:"止水栓を開けて水を流す",water:true,draw:"sink",
+  q:[["給水 いちばん手前",[["stop","止水栓"],["direct","そのまま管"]],"stop","止水栓がないと、直すときに水を止められません。"],["給水 洗面台の上",[["tap","蛇口"],["cap","ふた"]],"tap","ふたをすると水が出ません。"],["排水 洗面台のすぐ下",[["trap","排水トラップ"],["straight","まっすぐな管"]],"trap","水のふたがないので、下水のにおいが上がります。"],["排水管の傾き",[["up","先が上がる"],["flat","水平"],["down","下る"]],"down","水が流れきらず、管にたまります。"]],
+  head:"正解！ 洗面台の水が流れました",why:["止水栓で、修理のとき水を止められる","トラップの水が、においを止める","下り勾配で流れきる"],
+  hint:["台所の配管と同じ考え方です。","止める部品、においを止める部品、流れる向きです。","答え: 止水栓、蛇口、排水トラップ、下る。"],
+  note:"洗面台の排水管の太さと傾きの数値は、調べていません。"},
+ meas:{ohm:{A:60,B:80,C:0.03,D:40},bad:"C",fix:"便座のコンセントに水がかかって汚れていた",wrong:["灯りが2つある","温水器のお湯の量"],ex:["三相3線式200Vの回路（対地電圧200V）","0.2"],earth:{dev:"洗濯機のコンセント",m:"洗濯機",rcd:true,v0:900,v1:120}},
+ end:"洗面と洗濯場が使えるようになりました。灯りと換気扇がつき、お湯も使えます。"}
+};
+
+const init=()=>({v:3,map:null,s:0,miss:0,used:0,hints:{},assign:{},wire:{},links:[],pick:null,j:0,outlet:{},pipe:{},fixed:false,fixedE:false,meas:{},mt:{},cur:0,tab6:"i",hintOpen:false,msg:null,bad:{},checked:false,sel:null,csel:null,passed:false,tg:{i:true,r:true,a:true,b:true,c:true},clear:{},mute:false});
+let S=init();
+const $=id=>document.getElementById(id);
+const M=()=>STAGES[S.map];
+const say=(t,ok)=>{S.msg={t,ok:!!ok};};
+const ng=t=>{S.miss++;say(t+" 困ったら「ヒント」を押してください。",false);};
+const toTop=()=>requestAnimationFrame(()=>scrollTo(0,0));
+const titles=()=>["回路を分ける","複線図を結ぶ","電線を接続する","コンセントと接地",M().work.title,"測って通電"];
+function start(id){const keep={clear:S.clear,mute:S.mute};S=Object.assign(init(),keep,{map:id,s:1,sel:STAGES[id].apps[0].id});toTop();}
+function next(){S.passed=true;S.tg={i:true,r:true,a:true,b:true,c:true};S.msg=null;S.pick=null;toTop();}
+function adv(){S.cur=0;S.hintOpen=false;S.passed=false;S.bad={};S.checked=false;S.msg=null;
+ if(S.s===3&&S.j<M().joints.length-1) S.j++; else S.s++;
+ if(S.s===7) S.clear[S.map]=true;
+ toTop();}
+
+/* 効果音: 音の部品は、最初のタップの中で作る（iPhoneの決まり） */
+let AC=null;
+function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=="running") AC.resume();}catch(e){AC=null;}return AC;}
+function tone(f,at,len,type="sine",vol=.2){const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+len);}
+function splash(at,len){const t=AC.currentTime+at,n=Math.floor(AC.sampleRate*len),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*(1-i/n);const src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();src.buffer=b;f.type="bandpass";f.frequency.value=900;g.gain.value=.25;src.connect(f);f.connect(g);g.connect(AC.destination);src.start(t);}
+function sound(k){
+ if(S.mute||!audio()) return;
+ try{
+  if(k==="tap") tone(520,0,.05,"triangle",.12);
+  else if(k==="ng"){tone(180,0,.18,"square",.12);tone(140,.2,.3,"square",.12);}
+  else if(k==="ok"){[523,659,784,1047].forEach((f,i)=>tone(f,i*.1,.3));if(S.s===5&&M().work.water) splash(.45,1.4);else tone(90,.45,.5,"sawtooth",.06);}
+  else if(k==="end"){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.13,.4));}
+ }catch(e){}
+}
+
+/* BGM（自作・琉球音階）。効果音とは別に切れる。最初の操作の後に鳴り始める */
+let ac = null, bgmOn = true, bgmTimer = null, bgmStep = 0
+const SCALE = [261.6, 329.6, 349.2, 392, 493.9, 523.3, 659.3]
+const TUNE = [5, -1, 3, 2, 3, -1, 1, -1, 2, 3, 4, 3, 2, 1, 0, -1]
+function bgmNote(f, len, vol) {
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime
+  o.type = 'sine'; o.frequency.value = f
+  g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.03); g.gain.exponentialRampToValueAtTime(0.001, t + len)
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len + 0.02)
+}
+function bgmStart() {
+  if (!bgmOn) return
+  try {
+    if (!audio()) return
+    ac = AC
+    if (!bgmTimer) bgmTimer = setInterval(() => {
+      if (document.hidden || ac.state !== 'running') return
+      const n = TUNE[bgmStep % TUNE.length]
+      if (n >= 0) bgmNote(SCALE[n], 0.68, 0.03)
+      if (bgmStep % 8 === 0) bgmNote(SCALE[0] / 2, 2.60, 0.03)
+      bgmStep++
+    }, 520)
+  } catch (e) { /* 音が出せなくても遊べる */ }
+}
+function bgmToggle() {
+  bgmOn = !bgmOn
+  if (bgmOn) bgmStart(); else { clearInterval(bgmTimer); bgmTimer = null }
+  return bgmOn
+}
+document.addEventListener('click', bgmStart, true)
+
+const btn=(act,label,on,cls)=>`<button type="button" data-a="${act}" class="${on?"on":""} ${cls||""}" aria-pressed="${!!on}">${label}</button>`;
+/* 確かめた後の色分け: まちがいは赤と✕、合っていれば緑と〇 */
+const stat=(key,chosen)=>!S.checked||!chosen?"":S.bad[key]!==undefined?"ng":"good";
+const sign=c=>c==="ng"?"✕ ":c==="good"?"〇 ":"";
+const mbtn=(act,label,on,key)=>{const c=on?stat(key,true):"";return btn(act,sign(c)+label,on,c);};
+const markword=st=>`<span class="mark ${st}">${{ng:"✕ まちがい",good:"〇"}[st]||""}</span>`;
+function judge(bad){
+ S.bad=bad;S.checked=true;
+ const l=[...new Set(Object.values(bad).filter(Boolean))];
+ if(!Object.keys(bad).length) return next();
+ ng("赤と✕のところを直します。<br>"+l.join("<br>"));
+}
+
+/* 試験に出る配線図の図記号（JIS C 0303） */
+function sym(k,x,y){
+ const c=`<circle cx="${x}" cy="${y}" r="12" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>`;
+ const t=(v,dy,fs)=>`<text x="${x}" y="${y+dy}" text-anchor="middle" font-size="${fs}" font-weight="700">${v}</text>`;
+ if(k==="sw") return `<circle cx="${x}" cy="${y}" r="8" fill="var(--ink)"/>`;
+ if(k==="lamp") return c+t("R",4.5,13);
+ if(k==="fan") return c+t("∞",6,19);
+ return c+`<path d="M${x-12} ${y}A12 12 0 0 1 ${x-4} ${y-11.3}V${y+11.3}A12 12 0 0 1 ${x-12} ${y}Z" fill="var(--ink)"/><path d="M${x+4} ${y-11.3}V${y+11.3}" stroke="var(--ink)" stroke-width="2"/>`;
+}
+const lab=(x,y,t,a="middle")=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="11" font-weight="700">${t}</text>`;
+
+/* 絵の部品（中心が0,0） */
+const ICON={
+ stove:`<rect x="-14" y="-16" width="28" height="32" rx="4" fill="var(--card)" stroke="var(--ink)"/><path d="M-8 -9h16M-8 -2h16M-8 5h16" stroke="#d9531a" stroke-width="3"/>`,
+ vac:`<rect x="-4" y="-22" width="8" height="30" fill="var(--card)" stroke="var(--ink)"/><path d="M-16 8h32v8h-32z" fill="var(--card)" stroke="var(--ink)"/>`,
+ pc:`<rect x="-18" y="-18" width="36" height="24" rx="2" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><path d="M-8 14h16M0 6v8" stroke="var(--ink)" stroke-width="2"/>`,
+ wm:`<rect x="-18" y="-24" width="36" height="46" rx="4" fill="var(--card)" stroke="var(--ink)"/><circle cy="4" r="11" fill="var(--water)" opacity=".6" stroke="var(--ink)"/>`,
+ dryer:`<path d="M-18 -12h26a10 10 0 0 1 0 20h-4l-3 12h-9l3-12h-13z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>`,
+ toilet:`<rect x="-14" y="-20" width="12" height="20" fill="var(--card)" stroke="var(--ink)"/><path d="M-14 0h30q-2 14-14 14h-6z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>`,
+ heater:`<rect x="-14" y="-22" width="28" height="42" rx="12" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><path d="M-6 6q6-6 0-12M6 6q6-6 0-12" fill="none" stroke="#d9531a" stroke-width="2"/>`,
+ light:`<line x1="0" y1="-23" x2="0" y2="-10" stroke="var(--ink)"/><circle r="10" fill="var(--lamp)" stroke="var(--ink)"/>`,
+ yard:`<path d="M0 16V0" stroke="var(--ink)" stroke-width="3"/><circle cy="-7" r="9" fill="var(--lamp)" stroke="var(--ink)"/><path d="M-11 -16h22" stroke="var(--ink)" stroke-width="2"/>`,
+ fan:`<circle r="14" fill="var(--card)" stroke="var(--ink)"/><path d="M0 -12v24M-12 0h24" stroke="var(--ink)"/>`,
+ fridge:`<rect x="-18" y="-28" width="36" height="56" rx="3" fill="var(--card)" stroke="var(--ink)"/><path d="M-18 -8h36M12 -24v12M12 -4v16" stroke="var(--ink)"/>`,
+ range:`<rect x="-20" y="-12" width="40" height="24" rx="3" fill="var(--card)" stroke="var(--ink)"/><rect x="-16" y="-8" width="24" height="16" fill="none" stroke="var(--ink)"/>`,
+ kettle:`<path d="M-10 10l3-20h14l3 20z M10 -6q10 4 0 12 M-7 -10l-7-5" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>`,
+ ih:`<rect x="-23" y="-4" width="46" height="7" rx="2" fill="var(--ink)"/>`,
+ pump:`<circle r="14" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><rect x="-22" y="12" width="44" height="6" fill="var(--sub)"/><path d="M0 -14V-24H18" fill="none" stroke="var(--ink)" stroke-width="3"/>`,
+ tool:`<path d="M-16 -8h24v10h-10l-3 12h-8l3-12h-6z M8 -5h12" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>`,
+ washer:`<rect x="-10" y="-10" width="20" height="24" rx="4" fill="var(--card)" stroke="var(--ink)"/><path d="M10 -6l12 -10" stroke="var(--ink)" stroke-width="3"/>`,
+ ac:`<rect x="-25" y="-11" width="50" height="20" rx="6" fill="var(--card)" stroke="var(--ink)"/><path d="M-19 3h38" stroke="var(--ink)"/>`,
+ comp:`<rect x="-20" y="-2" width="40" height="18" rx="9" fill="var(--card)" stroke="var(--ink)"/><circle cx="6" cy="-10" r="8" fill="var(--card)" stroke="var(--ink)"/>`,
+ saw:`<circle cy="4" r="12" fill="var(--card)" stroke="var(--ink)" stroke-dasharray="4 2" stroke-width="2"/><path d="M-12 -2q12-20 24 0" fill="none" stroke="var(--ink)" stroke-width="3"/>`,
+ dust:`<rect x="-9" y="-16" width="18" height="32" rx="6" fill="var(--card)" stroke="var(--ink)"/><path d="M-9 -6q-14 2 -8 18" fill="none" stroke="var(--ink)" stroke-width="3"/>`};
+
+/* 1 回路分け: 絵の機器と分電盤を直接押す */
+/* 電線の太さ: 数字は銅線1本の直径(mm)。画面の線も直径の差が分かる幅にする */
+const WW={"1.6":2.2,"2.0":4,"2.6":7};
+const cross=d=>`<svg viewBox="0 0 44 44" style="width:44px;margin:auto" aria-hidden="true"><circle cx="22" cy="22" r="${d*7.6}" fill="#c8743a" stroke="var(--ink)"/></svg>`;
+const amps=c=>M().apps.filter(a=>S.assign[a.id]===c.id).reduce((t,a)=>t+a.w/c.v,0);
+function house(live){
+ const m=M(),bx=i=>12+i*86;
+ const lines=m.apps.map(a=>{const i=m.circ.findIndex(c=>c.id===S.assign[a.id]);if(i<0) return "";const[x,y]=SLOT[a.at],hi=live||S.sel===a.id||S.csel===m.circ[i].id;return `<path class="${live?"flow":""}" d="M${bx(i)+39} 214V198H${x}V${y}" fill="none" stroke="${COL[m.circ[i].id]}" stroke-width="${WW[S.wire[m.circ[i].id]]||1.5}" ${!S.wire[m.circ[i].id]?'stroke-dasharray="3 3"':""} opacity="${hi?1:.6}"/>`}).join("");
+ const apps=m.apps.map(a=>{const[x,y]=SLOT[a.at],c=S.assign[a.id],st=live?"":stat("a:"+a.id,c);
+  const back=live?`<circle cx="${x}" cy="${y}" r="26" fill="var(--lamp)" opacity=".6"><animate attributeName="opacity" values=".2;.7;.2" dur="1.2s" repeatCount="indefinite"/></circle>`:S.sel===a.id&&!S.csel?`<rect x="${x-27}" y="${y-29}" width="54" height="58" rx="10" fill="var(--lamp)" fill-opacity=".35" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 3"/>`:"";
+  const frame=st?`<rect x="${x-25}" y="${y-27}" width="50" height="54" rx="8" fill="none" stroke="var(--${st==="ng"?"ng":"ok"})" stroke-width="3.5"/>`:"";
+  return `<g class="hit" data-a="app:${a.id}" tabindex="0" role="button" aria-label="${a.n}">${back}<g transform="translate(${x} ${y})">${ICON[a.id]}</g>${frame}<rect x="${x-26}" y="${y-27}" width="52" height="54" fill="transparent"/><text x="${x}" y="${a.at==="low"?y+40:y+32}" text-anchor="middle" font-size="10" font-weight="700">${sign(st)}${a.s}</text>${c?`<circle cx="${x+19}" cy="${y-19}" r="9" fill="${COL[c]}"/><text x="${x+19}" y="${y-15}" text-anchor="middle" font-size="11" font-weight="700" style="fill:#fff">${c}</text>`:""}</g>`}).join("");
+ const brk=m.circ.map((c,i)=>{const st=live||!S.checked?"":(S.bad["c:"+c.id]!==undefined||S.bad["w:"+c.id]!==undefined?"ng":"good");return `<g class="hit" data-a="cir:${c.id}" tabindex="0" role="button" aria-label="回路${c.id}"><rect x="${bx(i)}" y="214" width="78" height="48" rx="6" fill="var(--card)" stroke="${st?`var(--${st==="ng"?"ng":"ok"})`:COL[c.id]}" stroke-width="${st||S.csel===c.id?4:2}"/><text x="${bx(i)+39}" y="229" text-anchor="middle" font-size="11" font-weight="700">${sign(st)}${c.id} ${c.v}V ${c.a}A</text><text x="${bx(i)+39}" y="243" text-anchor="middle" font-size="10">いま${amps(c).toFixed(1)}A</text><text x="${bx(i)+39}" y="256" text-anchor="middle" font-size="10">${S.wire[c.id]?S.wire[c.id]+"mm":"太さ未定"}</text></g>`}).join("");
+ const bg={koya:`<rect x="80" y="135" width="252" height="7" fill="var(--sub)"/><path d="M110 135v-20h16v7" fill="none" stroke="var(--ink)" stroke-width="3"/><text x="118" y="160" text-anchor="middle" font-size="10">流し</text>`,
+  pump:`<ellipse cx="120" cy="172" rx="20" ry="7" fill="var(--water)" stroke="var(--ink)" stroke-width="3"/><text x="120" y="160" text-anchor="middle" font-size="10">井戸</text><rect x="214" y="137" width="118" height="7" fill="var(--sub)"/>`,
+  work:`<rect x="90" y="137" width="242" height="7" fill="var(--sub)"/><text x="130" y="160" text-anchor="middle" font-size="10">作業台</text>`,
+  hanare:`<rect x="190" y="137" width="142" height="7" fill="var(--sub)"/><text x="190" y="160" text-anchor="middle" font-size="10">勉強机</text>`,
+  wash:`<rect x="220" y="137" width="112" height="7" fill="var(--sub)"/><text x="100" y="160" text-anchor="middle" font-size="10">脱衣所</text>`}[S.map];
+ return `<svg viewBox="0 0 360 266" role="group" aria-label="${m.name}の絵と分電盤">
+ <path d="M10 46 L180 4 L350 46" fill="none" stroke="var(--ink)" stroke-width="3"/><rect x="14" y="44" width="332" height="146" fill="none" stroke="var(--ink)" stroke-width="2"/>
+ ${bg}${lines}${apps}<text x="12" y="209" font-size="10">分電盤（押すと電線の太さを選べます）</text>${brk}</svg>`;
+}
+function v1(){
+ const m=M(),a=m.apps.find(a=>a.id===S.sel),c=m.circ.find(c=>c.id===S.csel);
+ const panel=c?`<p><b>回路${c.id}</b>（${c.v}V・${c.a}A）の電線の太さ</p><div class="row">${["1.6","2.0","2.6"].map(d=>mbtn(`wi:${c.id}:${d}`,cross(+d)+`<small>直径${d}mm</small>`,S.wire[c.id]===d,"w:"+c.id)).join("")}</div><p class="sub">VVFケーブルの1.6・2.0・2.6は、銅線の直径(mm)です。mm²は、より線の断面積の表し方です。</p>`
+  :`<p><b>${a.n}</b>（${a.w}W・${a.v}V）はどの回路？</p><div class="row">${m.circ.map(c=>{const on=S.assign[a.id]===c.id,st=on?stat("a:"+a.id,true):"";return btn(`as:${a.id}:${c.id}`,`${sign(st)}<span style="color:${on&&!st?"inherit":COL[c.id]}">●</span>${c.id}<br><small>${c.v}V</small>`,on,st)}).join("")}</div>`;
+ return {pic:house(false),body:`<div class="card">${panel}</div>
+ <p class="sub">絵の機器を押して回路を選びます。分電盤の回路を押して電線の太さを選びます。全部同時に使ってもブレーカーが落ちないように分けます。電流(A)＝電力(W)÷電圧(V)の目安で、W数はゲーム用の値です。</p>`,main:btn("ck1","この分け方で確かめる",0,"main")};
+}
+function ck1(){
+ const m=M(),un=m.apps.find(a=>!S.assign[a.id]);if(un){S.sel=un.id;S.csel=null;return say(`${un.n}の回路がまだです。`);}
+ const nw=m.circ.find(c=>!S.wire[c.id]);if(nw){S.csel=nw.id;return say(`回路${nw.id}の電線の太さがまだです。`);}
+ const bad={},ded=m.apps.find(a=>a.id===m.only);
+ for(const a of m.apps){const c=m.circ.find(c=>c.id===S.assign[a.id]);
+  if(c.v!==a.v) bad["a:"+a.id]=`✕ ${a.n}は${a.v}Vです。回路${c.id}は${c.v}Vです。`;
+  else if(c.id==="D"&&a.id!==m.only) bad["a:"+a.id]=`✕ 回路Dは${ded.n}専用にします。`;}
+ for(const c of m.circ){if(amps(c)>c.a){bad["c:"+c.id]=`✕ 回路${c.id}は${amps(c).toFixed(1)}Aで、${c.a}Aを超えてブレーカーが落ちます。`;m.apps.filter(a=>S.assign[a.id]===c.id).forEach(a=>bad["a:"+a.id]=bad["a:"+a.id]||"");}
+  if(c.a===30&&S.wire[c.id]!=="2.6") bad["w:"+c.id]=`✕ 回路${c.id}は30Aの回路なので、直径2.6mm以上にします。`;}
+ judge(bad);
+}
+
+/* 2 複線図 */
+function judge2(){
+ const W=M().wiring,score=n=>S.links.filter(([a,b])=>n.some(g=>g.includes(a)&&g.includes(b))).length;
+ const net=W.nets.reduce((best,n)=>score(n)>score(best)?n:best,W.nets[0]);
+ const okl=([a,b])=>net.some(g=>g.includes(a)&&g.includes(b));
+ const p={};Object.keys(W.pt).forEach(k=>p[k]=k);const f=k=>p[k]===k?k:(p[k]=f(p[k]));
+ S.links.filter(okl).forEach(([a,b])=>p[f(a)]=f(b));
+ const miss=[];net.forEach(g=>{const n={};g.forEach(k=>n[f(k)]=(n[f(k)]||0)+1);const main=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];g.forEach(k=>{if(f(k)!==main||n[main]<2) miss.push(k)})});
+ return {net,okl,miss};
+}
+/* つないだ線とスイッチの接点をたどって、電気の通り道を調べる */
+function flowNow(W,links){
+ const sw=W.sw(S.tg),E=[...links.map((l,i)=>[l[0],l[1],i]),...sw.map((l,i)=>[l[0],l[1],"s"+i])];
+ const walk=from=>{const via={[from]:null},q=[from];while(q.length){const k=q.shift();for(const[a,b,id] of E){const n=a===k?b:b===k?a:null;if(n&&!(n in via)){via[n]=[k,id];q.push(n);}}}return via;};
+ const hot=walk("L"),cold=walk("N"),cur=new Set(),lit=[];
+ const back=(via,k)=>{while(via[k]){cur.add(via[k][1]);k=via[k][0];}};
+ W.loads.forEach(([a,b])=>{if(a in hot&&b in cold){lit.push(a);back(hot,a);back(cold,b);}});
+ const volt=new Set(E.filter(([a])=>a in hot).map(e=>e[2]));
+ return {sw,cur,volt,lit};
+}
+function diagram(live){
+ const W=M().wiring,PT=W.pt,J=S.checked||live?judge2():null;
+ const F=live?flowNow(W,S.links.filter(l=>J.okl(l))):null;
+ const good=live?S.links.filter(l=>J.okl(l)):null;
+ const wires=S.links.map(l=>{const[a,b]=l,A=PT[a],B=PT[b],white=a==="N"||b==="N",mx=(A[0]+B[0])/2,cy=Math.min((A[1]+B[1])/2+44,W.h+14),my=(A[1]+B[1])/4+cy/2;
+  const d=`M${A[0]} ${A[1]} Q ${mx} ${cy} ${B[0]} ${B[1]}`,ok=J&&J.okl(l),n=live&&ok?good.indexOf(l):-1;
+  return (J&&!live?`<path d="${d}" fill="none" stroke="var(--${ok?"ok":"ng"})" stroke-width="9" opacity="${ok?.55:1}"/>`:"")+`<path d="${d}" fill="none" stroke="${white?"#b4bfc2":"var(--ink)"}" stroke-width="3" ${J&&!ok?'stroke-dasharray="6 4"':""}/>`
+  +(n>=0&&F.cur.has(n)?`<path class="flow cur" d="${d}" fill="none" stroke="#f0a500" stroke-width="7"/>`:n>=0&&F.volt.has(n)?`<path class="volt" d="${d}" fill="none" stroke="#f0a500" stroke-width="2" stroke-dasharray="2 5"/>`:"")
+  +(J&&!ok?`<circle cx="${mx}" cy="${my}" r="10" fill="var(--ng)"/><text x="${mx}" y="${my+4}" text-anchor="middle" font-size="12" font-weight="700" style="fill:#fff">✕</text>`:"")}).join("");
+ /* スイッチの接点: いまどことどこがつながっているか */
+ const contacts=live?F.sw.map(([a,b],i)=>{const A=PT[a],B=PT[b],on=F.cur.has("s"+i);
+  const mids=W.syms.filter(y=>y[0]==="sw"),mx=(A[0]+B[0])/2,m=mids.reduce((p,y)=>Math.abs(y[1]-mx)<Math.abs(p[1]-mx)?y:p,mids[0]);
+  const dd=S.map==="hanare"&&/^D/.test(a)?`M${A[0]} ${A[1]}L${B[0]} ${B[1]}`:`M${A[0]} ${A[1]}L${m[1]} ${m[2]}L${B[0]} ${B[1]}`;
+  return `<path class="${on?"flow cur":"contact"}" d="${dd}" fill="none" stroke="${on?"#f0a500":"var(--accent)"}" stroke-width="${on?6:4}"/>`}).join(""):"";
+ const glow=live?W.syms.map(([k,x,y,,term])=>{if(!term||!F.lit.includes(term)) return "";return k==="lamp"?`<circle class="lit" cx="${x}" cy="${y}" r="23" fill="var(--lamp)"/>`:`<circle class="lit" cx="${x}" cy="${y}" r="17" fill="none" stroke="#f0a500" stroke-width="3" stroke-dasharray="9 7"><animateTransform attributeName="transform" type="rotate" from="0 ${x} ${y}" to="360 ${x} ${y}" dur=".8s" repeatCount="indefinite"/></circle>`}).join(""):"";
+ const syms=W.syms.map(([k,x,y,t])=>sym(k,x,y)+(t?lab(x+(k==="sw"?-4:15),k==="sw"?y+24:y+4,t,"start"):"")).join("");
+ const dots=Object.entries(PT).map(([k,[x,y,l,dy]])=>{const miss=J&&!live&&J.miss.includes(k);return `<g data-a="pt:${k}" tabindex="0" role="button" aria-label="${k} ${l}" class="hit"><circle cx="${x}" cy="${y}" r="20" fill="transparent"/>${miss?`<circle cx="${x}" cy="${y}" r="14" fill="none" stroke="var(--ng)" stroke-width="3" stroke-dasharray="4 3"/>`:""}<circle cx="${x}" cy="${y}" r="8" fill="${S.pick===k?"var(--accent)":"var(--card)"}" stroke="var(--ink)" stroke-width="2"/><text x="${x}" y="${y+dy}" text-anchor="middle" font-size="9">${miss?"✕不足 ":""}${l}</text></g>`}).join("");
+ const[px,py]=W.power;
+ return `<svg viewBox="0 0 360 ${W.h}"><path d="${W.lead}" stroke="var(--sub)" stroke-width="1.5" fill="none"/>${wires}${contacts}${lab(px,py,"電源")}${lab(px,py+13,"1φ2W")}${lab(px,py+26,"100V")}${glow}${syms}${dots}</svg>`;
+}
+/* 正解の画面: スイッチを押すと通り道と灯りが変わる */
+function lamps(){
+ const W=M().wiring,J=judge2(),F=flowNow(W,S.links.filter(l=>J.okl(l)));
+ const names=W.loads.map(([a])=>{const y=W.syms.find(y=>y[4]===a);return (y[0]==="fan"?"換気扇":"照明")+(W.loads.length>1?`(${y[1]<200?"左":y[1]<300?"中":"右"})`:"")+(F.lit.includes(a)?" 点灯":" 消灯")});
+ const btns=`<div class="row">${W.toggles.map(([k,l])=>btn("sw:"+k,l+"を押す",0)).join("")}</div>`;
+ let table="";
+ if(W.pos){const ks=W.toggles.map(t=>t[0]),keep=S.tg,rows=[];
+  for(let n=0;n<(1<<ks.length);n++){const t={...keep};ks.forEach((k,i)=>t[k]=!(n>>(ks.length-1-i)&1));S.tg=t;const lit=flowNow(W,S.links.filter(l=>J.okl(l))).lit.length>0,now=ks.every(k=>t[k]===keep[k]);
+   rows.push(`<tr class="${now?"now":""}"><td>${now?"▶":""}</td>${W.pos(t).map(v=>`<td>${v.replace(/^.*は/,"")}</td>`).join("")}<td>${lit?"点灯":"消灯"}</td></tr>`);}
+  S.tg=keep;
+  table=`<table class="combo"><tr><th></th>${W.toggles.map(t=>`<th>${t[1]}</th>`).join("")}<th>照明</th></tr>${rows.join("")}</table>`;}
+ return {btns,rest:`<p class="state">${W.pos?W.pos(S.tg).join("、")+" → ":""}<b>${names.join("、")}</b></p><p class="sub">太く流れる橙: 電流の通り道。点線の橙: 電圧はかかるが電流は流れていない線。</p>`+table};
+}
+function v2(){
+ const sw={work:"点滅器（3は3路）",hanare:"点滅器（3は3路、4は4路）"}[S.map]||"点滅器（スイッチ）";
+ return {pic:diagram(false),body:`<p>${M().wiring.goal}丸を2つ順に押すと線がつながります。</p>
+ <div class="card"><svg viewBox="0 0 360 74" role="img" aria-label="図記号の見方">${sym("sw",30,20)}${lab(46,24,sw,"start")}${sym("lamp",210,20)}${lab(228,24,"ランプレセプタクル","start")}${M().wiring.syms.some(y=>y[0]==="fan")?sym("fan",30,54)+lab(46,58,"換気扇","start"):""}${sym("out",210,54)}${lab(228,58,"コンセント（壁付）","start")}</svg></div>`,
+ extra:btn("undo","1本戻す",0,"small")+btn("clear","全消し",0,"small"),main:btn("ck2","確かめる",0,"main")};
+}
+function ck2(){
+ if(!S.links.length) return say("まず線をつないでください。");
+ const J=judge2(),bad={},wrong=S.links.filter(l=>!J.okl(l));
+ if(wrong.length) bad.wire=`✕ 赤い線が${wrong.length}本まちがいです。`+(wrong.some(l=>l.includes("L")&&l.includes("N"))?"黒と白が直接つながると短絡です。":"");
+ if(J.miss.length) bad.miss="✕ 赤い点線の丸は、線が足りない端子です。";
+ judge(bad);
+}
+
+/* 3 接続 */
+const SLEEVE={"小○":"小・刻印○","小小":"小・刻印小","中中":"中・刻印中","大大":"大・刻印大"};
+const wiresOf=t=>t.split(" ").flatMap(p=>{const[d,n]=p.split("×");return Array(+(n||1)).fill(+d)});
+const jname=t=>t.split(" ").map(p=>{const[d,n]=p.split("×");return `${d}mm × ${n||1}本`}).join(" と ");
+function jwhy(j){const[t,a]=j;return `${jname(t)}は${a[0]}スリーブに入り、刻印は${a.slice(1)}です。`;}
+function jhint(){const[t,a]=M().joints[S.j],w=wiresOf(t);return ["電線の太さと本数の組み合わせで、スリーブの大きさと刻印が決まります。",a==="中中"?"この本数は、小スリーブには入りません。":a==="小○"?"いちばん細い組み合わせには、専用の刻印があります。":"小スリーブに入りますが、刻印○ではありません。",`答え: ${SLEEVE[a]}。`];}
+function joint(done){
+ const[t,a]=M().joints[S.j],w=wiresOf(t),wd=w.length*30;
+ return `<svg viewBox="0 0 360 140">${w.map((d,i)=>{const x=180-wd/2+15+i*30;return `<rect x="${x-10}" y="72" width="20" height="46" rx="4" fill="#2b2f31" stroke="var(--line)"/><rect x="${x-d*d*1.6}" y="14" width="${d*d*3.2}" height="60" fill="#c8743a"/><text x="${x}" y="134" text-anchor="middle" font-size="10">${d.toFixed(1)}</text>`}).join("")}<text x="${180+wd/2+8}" y="134" font-size="10">mm（直径）</text><rect x="${180-wd/2-4}" y="28" width="${wd+8}" height="34" rx="8" fill="${done?"#c9cfd1":"none"}" stroke="var(--sub)" stroke-width="3"/>${done?`<text x="180" y="53" text-anchor="middle" font-size="22" font-weight="700" style="fill:#111">${a.slice(1)}</text>`:""}</svg>`;
+}
+function v3(){
+ const j=M().joints;
+ return {pic:joint(false),body:`<p style="text-align:center">接続 ${S.j+1}/${j.length}: <b>${jname(j[S.j][0])}</b></p>
+ <p>リングスリーブの大きさと圧着マークを選びます。</p>
+ <div class="grid2">${Object.entries(SLEEVE).map(([k,l])=>btn("jn:"+k,(S.bad["j:"+k]?"✕ ":"")+l,0,S.bad["j:"+k]?"ng":"")).join("")}</div>
+ <p class="sub">組み合わせはJIS C 2806の表を紹介した解説サイトによる値で、規格の原文は未照合です。</p>`};
+}
+function jn(k){
+ if(k!==M().joints[S.j][1]){S.bad["j:"+k]=1;return ng("✕ の付いた大きさと刻印は合いません。電線の太さと本数を見直します。");}
+ S.bad={};next();
+}
+
+/* 4 コンセント */
+const KIND={N:"100V 接地なし",E:"100V 接地極付き",H:"200V30A 接地極付き",W:"100V 防雨形 接地極付き",T:"200V20A 接地極付き"};
+function face(k){
+ const slot=(x,h)=>`<rect x="${x}" y="${24-h/2}" width="3" height="${h}" fill="var(--ink)"/>`,earth=y=>`<circle cx="24" cy="${y}" r="3.5" fill="var(--ink)"/>`;
+ const g={N:slot(15,18)+slot(30,14),E:slot(15,18)+slot(30,14)+earth(39),
+  W:slot(15,16)+slot(30,12)+earth(38)+'<path d="M4 4h40v9H4z" fill="var(--water)" opacity=".75"/>',
+  H:'<path d="M11 14l6 12M37 14l-6 12" stroke="var(--ink)" stroke-width="3"/>'+earth(36),
+  T:'<path d="M9 21h11M28 21h11" stroke="var(--ink)" stroke-width="3"/>'+earth(36)}[k];
+ return `<svg viewBox="0 0 48 48" style="width:52px;margin:auto"><rect x="2" y="2" width="44" height="44" rx="8" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>${g}</svg>`;
+}
+/* 1つずつ選ぶ画面の見出し */
+const tabs=(items)=>`<div class="tabs">${items.map(([label,state],i)=>btn("cur:"+i,sign(state)+label,S.cur===i,state)).join("")}</div>`;
+function v4(){
+ const m=M(),i=Math.min(S.cur,m.out.length-1),o=m.out[i];
+ return {pic:tabs(m.out.map((o,i)=>[o.n.replace(/（.*）/,"")+(S.outlet[i]&&!S.checked?" ✓":""),stat("o:"+i,S.outlet[i])])),
+ body:`<p><b>${o.n}</b>に合うコンセントは？ ${markword(stat("o:"+i,S.outlet[i]))}</p><div class="grid2">${m.outKinds.map(k=>mbtn(`ot:${i}:${k}`,face(k)+`<span style="font-size:12px">${KIND[k]}</span>`,S.outlet[i]===k,"o:"+i)).join("")}</div>
+ <p class="sub">水や雨がかかる場所、金属の外箱がある機器に気をつけます。100Vは長い穴が接地側です。形は簡略化しています。どれを選ぶかの条件は、このゲームでのきまりです。</p>`,main:btn("ck4","差し込んで確かめる",0,"main")};
+}
+function ck4(){
+ const m=M();for(const[i,o] of m.out.entries()) if(!S.outlet[i]) return say(`${o.n}のコンセントを選んでください。`);
+ const bad={};m.out.forEach((o,i)=>{const k=S.outlet[i];if(k===o.a) return;
+  const volt=x=>x==="H"||x==="T"?200:100;
+  bad["o:"+i]=volt(k)!==volt(o.a)?`✕ ${o.n}は${volt(o.a)}Vです。形が合いません。`:o.a==="W"?`✕ ${o.n}は雨や水がかかります。防雨形にします。`:`✕ ${o.n}に合う形と接地を選び直します。`;});
+ judge(bad);
+}
+
+/* 5 配管と外の配線 */
+function drawing(live){
+ const w=M().work,p=S.pipe,ink="var(--sub)",flow=(d,c,wd=4)=>`<path class="flow" d="${d}" fill="none" stroke="${c}" stroke-width="${wd}"/>`;
+ const valve=(x,y)=>`<circle cx="${x}" cy="${y}" r="11" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><path d="M${x-11} ${y}h22" stroke="var(--ink)" stroke-width="4"/>`;
+ let g="",at=[];
+ if(w.draw==="sink"){
+  const si=w.q.length-1,wi=w.q.length>4?3:-1,slope=p[si]==="up"?-10:p[si]==="down"?10:0,dw=wi<0||p[wi]==="40"?9:6;at=wi<0?[[110,105],[155,30],[188,108],[285,112]]:[[110,105],[155,30],[188,108],[222,112],[285,112]];
+  g=`<path d="M10 140H110V30H150" fill="none" stroke="var(--water)" stroke-width="7"/><text x="12" y="158" font-size="10">水道から</text>${p[0]==="stop"?valve(110,105)+'<text x="72" y="108" font-size="10">止水栓</text>':""}
+  ${p[1]==="tap"?'<path d="M150 30h20v16" fill="none" stroke="var(--ink)" stroke-width="7"/><text x="142" y="18" font-size="10">蛇口</text>':p[1]==="cap"?'<rect x="148" y="22" width="10" height="16" fill="var(--ink)"/>':""}
+  <path d="M140 60h70l-8 22h-54z" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+  ${p[2]==="trap"?`<path d="M175 82v30a13 13 0 0 0 26 0v-8a9 9 0 0 1 18 0v8" fill="none" stroke="${ink}" stroke-width="${dw}"/>`:p[2]?`<path d="M175 82v30h44" fill="none" stroke="${ink}" stroke-width="${dw}"/>`:""}
+  ${p[si]?`<path d="M219 112L340 ${112+slope}" stroke="${ink}" stroke-width="${dw}"/><text x="300" y="${140+slope}" font-size="10">外へ</text>`:""}
+  ${live?flow("M10 140H110V30H170V46","#fff",3)+flow("M170 46V60M175 82v30a13 13 0 0 0 26 0v-8a9 9 0 0 1 18 0v8L340 122","var(--water)",5):""}`;
+ }else if(w.draw==="well"){
+  at=[[70,150],[180,40],[250,80],[320,80]];
+  g=`<path d="M40 90V165H100V90" fill="none" stroke="var(--ink)" stroke-width="3"/><rect x="43" y="130" width="54" height="33" fill="var(--water)" opacity=".5"/><text x="38" y="82" font-size="10">井戸</text>
+  <path d="M70 150V80H180H300" fill="none" stroke="var(--water)" stroke-width="7"/>
+  ${p[0]==="foot"?'<path d="M60 144h20l-10 14z" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="104" y="156" font-size="10">フート弁</text>':""}
+  <circle cx="180" cy="80" r="18" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="180" y="112" text-anchor="middle" font-size="10">ポンプ</text>
+  ${p[1]==="roof"?'<path d="M148 56L180 40L212 56" fill="none" stroke="var(--ink)" stroke-width="3"/>':p[1]==="rain"?'<path d="M160 30l-4 12M180 26l-4 12M200 30l-4 12" stroke="var(--water)" stroke-width="3"/>':""}
+  ${p[2]==="stop"?valve(250,80):""}${p[3]==="tap"?'<path d="M300 80h20v18" fill="none" stroke="var(--ink)" stroke-width="7"/>':p[3]==="cap"?'<rect x="298" y="72" width="10" height="16" fill="var(--ink)"/>':""}
+  ${live?flow("M70 150V80H320V100L320 140","#fff",3)+flow("M320 100V150","var(--water)",5):""}`;
+ }else if(w.draw==="attic"){
+  at=[[180,75],[180,40],[90,52]];
+  g=`<path d="M10 52H350" stroke="var(--sub)" stroke-width="10"/><text x="14" y="34" font-size="10">梁</text><path d="M20 66H158M202 66H340M180 92V150" fill="none" stroke="#8b9296" stroke-width="7"/>
+  ${p[0]==="box"?'<rect x="156" y="52" width="48" height="40" rx="6" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>':p[0]==="air"?'<circle cx="180" cy="72" r="12" fill="#2b2f31"/>':""}
+  ${p[1]==="lid"?'<rect x="152" y="48" width="56" height="9" fill="var(--ink)"/>':""}
+  ${(p[2]==="2"?[30,75,120,240,285,330]:p[2]?[30,330]:[]).map(x=>`<rect x="${x-3}" y="58" width="6" height="16" fill="var(--ink)"/>`).join("")}
+  <text x="180" y="166" text-anchor="middle" font-size="10">天井の下へ</text>${live?flow("M20 66H180V150M340 66H180","#f0a500",4):""}`;
+ }else{
+  at=[[110,40],[210,80],[268,80]];
+  const run=p[0]==="3"?"M20 40Q70 80 120 40Q170 80 210 40":"M20 40Q52 52 84 40Q116 52 148 40Q180 52 210 40";
+  const enter=p[2]==="down"?"V80Q230 130 250 80H340":"V80H340";
+  g=`<rect x="240" y="20" width="14" height="130" fill="var(--sub)"/><text x="270" y="150" font-size="10">室内</text><text x="60" y="150" font-size="10">屋外</text>
+  <path d="${run}${enter}" fill="none" stroke="#8b9296" stroke-width="7"/>${[20,84,148,210].map(x=>`<rect x="${x-3}" y="34" width="6" height="12" fill="var(--ink)"/>`).join("")}
+  ${p[1]==="pipe"?'<rect x="232" y="72" width="30" height="16" rx="3" fill="none" stroke="var(--ink)" stroke-width="3"/>':""}
+  ${live?flow(run+enter,"#f0a500",4):""}`;
+ }
+ const marks=live?"":at.map(([x,y],i)=>S.checked&&S.bad["p:"+i]!==undefined?`<circle cx="${x}" cy="${y}" r="16" fill="none" stroke="var(--ng)" stroke-width="3.5"/><text x="${x+14}" y="${y-12}" font-size="14" font-weight="700" style="fill:var(--ng)">✕</text>`:"").join("");
+ return `<svg viewBox="0 0 360 170">${g}${marks}</svg>`;
+}
+function v5(){
+ const w=M().work;
+ const i=Math.min(S.cur,w.q.length-1),q=w.q[i],st=stat("p:"+i,S.pipe[i]);
+ return {pic:drawing(false)+tabs(w.q.map((q,i)=>["問"+(i+1)+(S.pipe[i]&&!S.checked?" ✓":""),stat("p:"+i,S.pipe[i])])),
+ body:`<p><b>${q[0]}</b> ${markword(st)}</p><div class="grid2">${q[1].map(([k,l])=>mbtn(`pp:${i}:${k}`,l,S.pipe[i]===k,"p:"+i)).join("")}</div>
+ <p class="sub">${w.water?"部品を選んで、水の通り道をつなぎます。":"外や天井裏の配線の守り方を選びます。"}${w.note}${w.water?" 実際の配管の新設は指定の工事店の仕事です。":""}</p>`,main:btn("ck5",w.btn,0,"main")};
+}
+function ck5(){
+ const q=M().work.q;for(const[i,x] of q.entries()) if(!S.pipe[i]) return say(`「${x[0]}」がまだです。`);
+ const bad={};q.forEach((x,i)=>{if(S.pipe[i]!==x[2]) bad["p:"+i]=`✕ ${x[0]}: ${x[3]}`;});
+ judge(bad);
+}
+
+/* 6 測定と通電 */
+const ohm=id=>{const d=M().meas;return id===d.bad&&S.fixed?40:d.ohm[id];};
+/* 絶縁抵抗計の当て方 */
+const megFig=kind=>`<svg viewBox="0 0 360 120" role="img" aria-label="絶縁抵抗計の当て方">
+ <rect x="14" y="30" width="86" height="60" rx="8" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="57" y="55" text-anchor="middle" font-size="16" font-weight="700">MΩ</text><text x="57" y="76" text-anchor="middle" font-size="10">絶縁抵抗計</text>
+ <path d="M100 42H240" fill="none" stroke="#c0392b" stroke-width="3"/><text x="112" y="36" font-size="11">L（線路側）</text>
+ <path d="M240 42H340" stroke="var(--ink)" stroke-width="4"/><text x="300" y="34" font-size="11">黒い線</text>
+ ${kind==="l"?'<path d="M100 78H240" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 3"/><path d="M240 78H340" stroke="#d5dbdc" stroke-width="5"/><text x="300" y="96" font-size="11">白い線</text><text x="150" y="112" font-size="11">線と線の間</text>'
+ :'<path d="M100 78H240V92" fill="none" stroke="#2e7d46" stroke-width="3"/><text x="112" y="72" font-size="11">E（接地側）</text><path d="M224 92h32M229 98h22M235 104h10" stroke="var(--ink)" stroke-width="3"/><text x="264" y="100" font-size="11">大地（接地）</text>'}
+</svg>`;
+/* 接地抵抗計: E（測る接地極）、P、C を一直線に。端子の色は緑・黄・赤 */
+const earthFig=(e,set)=>`<svg viewBox="0 0 360 170" role="img" aria-label="接地抵抗計と補助接地棒の置き方">
+ <rect x="130" y="8" width="100" height="44" rx="8" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="180" y="36" text-anchor="middle" font-size="15" font-weight="700">接地抵抗計</text>
+ <path d="M10 118H350" stroke="var(--sub)" stroke-width="3"/>
+ <rect x="14" y="66" width="52" height="30" rx="5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="40" y="85" text-anchor="middle" font-size="11" font-weight="700">${e.m}</text><path d="M40 95V132" stroke="var(--ink)" stroke-width="2"/><path d="M22 132h36M28 139h24M34 146h12" stroke="var(--ink)" stroke-width="3"/><text x="62" y="146" font-size="15" font-weight="700">E<tspan font-size="10" dy="3">D</tspan></text>
+ ${set?`<path d="M140 52V66H74V132H48" fill="none" stroke="#2e7d46" stroke-width="3"/><path d="M180 52V106" fill="none" stroke="#e0b100" stroke-width="3"/><path d="M220 52V66H310V106" fill="none" stroke="#c0392b" stroke-width="3"/>
+ <path d="M180 106v30M310 106v30" stroke="var(--ink)" stroke-width="5"/><text x="180" y="150" text-anchor="middle" font-size="11">P（黄）</text><text x="310" y="150" text-anchor="middle" font-size="11">C（赤）</text><text x="96" y="62" font-size="11">E（緑）</text>
+ <text x="112" y="164" text-anchor="middle" font-size="11">5〜10m</text><text x="245" y="164" text-anchor="middle" font-size="11">5〜10m</text>`:""}
+</svg>`;
+const STD=["0.1","0.2","0.4"];
+const limit=e=>e.rcd?500:100;
+const measured=c=>S.meas[c+":g"]&&S.meas[c+":l"];
+const eres=()=>{const e=M().meas.earth;return S.fixedE?e.v1:e.v0;};
+const insDone=()=>{const m=M();return S.mt.off&&S.mt.std&&S.mt.ex&&m.circ.every(c=>measured(c.id))&&S.fixed;};
+const earthDone=()=>S.mt.pos&&S.mt.gv&&S.meas.earth&&S.mt.lim&&eres()<=limit(M().meas.earth);
+function v6(){
+ const m=M(),d=m.meas,e=d.earth,t=S.mt;
+ const chips=(key,list)=>`<div class="row">${list.map(([k,l])=>btn(`mt:${key}:${k}`,(S.bad["m:"+key+":"+k]?"✕ ":"")+l,0,S.bad["m:"+key+":"+k]?"ng":"")).join("")}</div>`;
+ const val=(c,kind)=>{const v=kind==="l"?50:ohm(c);return `<b style="color:var(--${v<0.1?"ng":"ok"})">${v<0.1?"✕":"〇"} ${v}MΩ</b>`};
+ const done=[];let pic="",body="";
+ if(S.tab6==="i"){
+  if(t.off) done.push("ブレーカーを切り、電圧がないことを確かめた");
+  if(t.std) done.push("この建物の合格ライン: 0.1MΩ以上");
+  if(t.ex) done.push(`${d.ex[0]}: ${d.ex[1]}MΩ以上`);
+  pic=`<div class="sm">${house(false)}</div>`;
+  if(!t.off) body=`<p><b>① 測る前にすることは？</b></p>${chips("off",[["off","ブレーカーを切り、電圧がないことを確かめる"],["on","電気を通したまま測る"]])}`;
+  else if(!t.std) body=`<p><b>② この建物の回路（対地電圧150V以下）の合格ラインは？</b></p>${chips("std",STD.map(v=>[v,v+"MΩ以上"]))}`;
+  else if(!t.ex) body=`<p><b>③ では、${d.ex[0]}なら？</b></p>${chips("ex",STD.map(v=>[v,v+"MΩ以上"]))}`;
+  else{
+   pic=megFig(S.mlast||"g");
+   if(S.meas[d.bad+":g"]&&!S.fixed) body=`<p><b>回路${d.bad}は ${ohm(d.bad)}MΩ で不合格。原因はどれ？</b></p>${[["w0",d.wrong[0]],["fix",d.fix],["w1",d.wrong[1]]].map(([k,l])=>btn("fx:"+k,(S.bad["x:"+k]?"✕ ":"")+l,0,"wide "+(S.bad["x:"+k]?"ng":""))).join("")}`;
+   else body=`<p><b>④ 4回路を2通り測る</b></p><div class="meas">${m.circ.map(c=>`<b>回路${c.id}</b>${["g","l"].map(k=>btn(`ms:${c.id}:${k}`,(k==="g"?"大地と":"線と線")+(S.meas[c.id+":"+k]?" "+val(c.id,k):""),0)).join("")}`).join("")}</div>`;
+   if(insDone()) body+=`<p class="mark good">〇 絶縁抵抗は全回路合格</p>${btn("tab:e","次は接地抵抗",0,"wide")}`;
+  }
+  if(t.std&&t.ex) done.push(`<table class="combo"><tr><th>電路の使用電圧</th><th>絶縁抵抗</th></tr><tr><td>300V以下で対地電圧150V以下</td><td>0.1MΩ以上</td></tr><tr><td>300V以下でそれ以外</td><td>0.2MΩ以上</td></tr><tr><td>300Vを超える</td><td>0.4MΩ以上</td></tr></table>`);
+ }else{
+  pic=earthFig(e,t.pos);
+  if(t.pos) done.push("補助接地棒: E→P→Cを一直線に、5〜10mおき");
+  if(t.gv) done.push("地電圧は2V（10V以下）");
+  if(S.meas.earth) done.push(`接地抵抗: ${eres()}Ω`);
+  if(t.lim) done.push(`合格ライン: ${limit(e)}Ω以下`);
+  if(!t.pos) body=`<p><b>① 補助接地棒の置き方は？</b></p><p class="sub">${e.dev}のD種接地を測ります。</p>${chips("pos",[["ecp","E→C→P の順"],["epc","E→P→C を一直線に、5〜10mおき"],["near","3本を近くにまとめる"]])}`;
+  else if(!t.gv) body=`<p><b>② 地電圧（地面にもともとある電圧）は？</b></p>${chips("gv",[["ok","地電圧を測る（10V以下か）"],["skip","測らずに進む"]])}`;
+  else if(!S.meas.earth) body=`<p><b>③ 測定する</b></p>${btn("me","接地抵抗を測る",0,"wide")}`;
+  else if(!t.lim) body=`<p><b>④ ${eres()}Ω。合格ラインはどれ？</b></p><p class="sub">漏電遮断器: ${e.rcd?"あり（地絡時に0.5秒以内で切れる）":"なし"}。接地線は直径1.6mm以上の軟銅線です。</p>${chips("lim",[["100","100Ω以下"],["500","500Ω以下"],["1000","1000Ω以下"]])}`;
+  else if(eres()>limit(e)) body=`<p><b>⑤ ${eres()}Ωは合格ラインを超えています。どうする？</b></p><div class="row">${btn("ex:deep","接地棒を湿った土へ深く打つ")}${btn("ex:short",(S.bad["x:short"]?"✕ ":"")+"接地線を細くする",0,S.bad["x:short"]?"ng":"")}</div>`;
+  else body=`<p class="mark good">〇 ${eres()}Ωは${limit(e)}Ω以下で合格</p>${insDone()?"":btn("tab:i","絶縁抵抗に戻る",0,"wide")}`;
+ }
+ const tb=`<div class="tabs">${[["i","絶縁抵抗",insDone()],["e","接地抵抗",earthDone()]].map(([k,l,ok])=>btn("tab:"+k,(ok?"〇 ":"")+l,S.tab6===k)).join("")}</div>`;
+ return {pic:tb+pic,body:body+(done.length?`<div class="done">${done.map(x=>`<div>${x.startsWith("<")?x:"✓ "+x}</div>`).join("")}</div>`:""),main:btn("ck6","ブレーカーを入れて通電",0,"main")};
+}
+const MTNG={off:"電気を通したまま測ると、感電や測定器の故障の原因になります。",std:"この建物の回路は対地電圧150V以下です。",ex:"電圧が高いほど、合格ラインも高くなります。",pos:"E、P、Cの順に一直線で、5〜10mずつ離します。",gv:"地電圧が高いと、正しい値が出ません。",lim:"漏電遮断器が0.5秒以内で切れるかどうかで、合格ラインが変わります。"};
+function pickM(key,k){
+ const d=M().meas,ans={off:"off",std:"0.1",ex:d.ex[1],pos:"epc",gv:"ok",lim:String(limit(d.earth))}[key];
+ if(k===ans){S.mt[key]=k;Object.keys(S.bad).forEach(b=>{if(b.startsWith("m:"+key+":")) delete S.bad[b];});say("正解です。",true);}
+ else{S.bad["m:"+key+":"+k]=1;ng("✕ "+MTNG[key]);}
+}
+function ck6(){
+ const m=M(),e=m.meas.earth;
+ if(!m.circ.every(c=>measured(c.id))){S.tab6="i";return say("4回路ぜんぶ、2通り測ってから通電します。");}
+ S.tab6=S.fixed?"e":"i";
+ if(!S.fixed) return ng("絶縁が悪い回路があるまま通電できません。漏電や火事の原因になります。");
+ if(!S.meas.earth||!S.mt.lim) return say("接地抵抗も測って、合格ラインを選んでから通電します。");
+ if(eres()>limit(e)) return ng("接地抵抗が合格ラインを超えたままです。");
+ next();
+}
+
+function won(){
+ const m=M(),s=S.s;let demo="",why=[],head="正解！",more="";
+ if(s===1){demo=house(true);head="正解！ ブレーカーは落ちません";why=m.circ.map(c=>`${c.id}: ${amps(c).toFixed(1)}A で、${c.a}Aまでに収まる（直径${S.wire[c.id]}mm${c.a===20&&S.wire[c.id]!=="1.6"?"。1.6mmでも足ります":""}）`);why.push("目安: 20Aの遮断器の回路は1.6mm以上、30Aの回路は2.6mm以上");why.push(`${m.apps.find(a=>a.id===m.only).n}は200Vの専用回路にした`);}
+ if(s===2){const W=m.wiring,L=lamps();demo=diagram(true)+L.btns;more=L.rest;const lit=flowNow(W,S.links.filter(l=>judge2().okl(l))).lit.length;head=lit?"正解！ 灯りがつきました":"スイッチで消えました";why=W.why;}
+ if(s===3){const j=m.joints[S.j];demo=joint(true);head=`正解！ 圧着できました（${S.j+1}/${m.joints.length}）`;why=[jwhy(j)];}
+ if(s===4){demo=`<div class="row">${m.out.map(o=>`<div style="flex:1;text-align:center" class="mark good">${face(o.a)}〇 ${o.n}</div>`).join("")}</div>`;head="正解！ ぴったり差し込めます";why=m.outWhy;}
+ if(s===5){demo=drawing(true);head=m.work.head;why=m.work.why;}
+ if(s===6){demo=house(true);head="合格！ 電気が通りました";why=["4回路とも絶縁抵抗が0.1MΩ以上","傷んだ所を直したので、漏電の心配がない",`接地抵抗は${eres()}Ωで、${limit(m.meas.earth)}Ω以下`];}
+ const nx=s===3&&S.j<m.joints.length-1?"次の接続へ":s===6?"結果を見る":"次へ";
+ return {pic:`<h3 role="status">${head}</h3>${demo}`,body:`${more}<ul>${why.map(t=>`<li>${t}</li>`).join("")}</ul>`,main:btn("adv",nx,0,"main")};
+}
+
+function v0(){return {body:`<p>5つの建物に、電気と水を引きます。どの面からでも始められます。</p>${Object.entries(STAGES).map(([k,m],i)=>btn("start:"+k,`<b>${S.clear[k]?"〇 クリア　":""}${i+1}. ${m.name}</b><br><span class="sub">${m.learn}</span>`,0,"wide")).join("")}<p class="sub">学習用のゲームです。画面で合格しても、実際の電気工事はできません。電気工事には資格が要り、給水の工事は指定された工事事業者が行います。</p>`};}
+function v7(){const ids=Object.keys(STAGES),rest=ids.find(k=>!S.clear[k]);return {pic:`<h3>クリア！</h3>${house(true)}`,body:`<p>${M().end}</p><p>やり直しの回数: <b>${S.miss}回</b>　使ったヒント: <b>${S.used}回</b></p>${btn("home","面を選ぶ",0,"wide")}<p class="sub">学習用のゲームです。画面で合格しても、実際の電気工事はできません。電気工事には資格が要り、給水の工事は指定された工事事業者が行います。</p>`,main:rest?btn("start:"+rest,"次の面へ: "+STAGES[rest].name,0,"main"):""};}
+const VIEWS=[v0,v1,v2,v3,v4,v5,v6,v7];
+
+/* ヒント: 考え方、しぼり込み、答えの順 */
+const hlist=()=>{if(!S.map||S.s<1||S.s>6) return null;const m=M();return [m.amp,m.wiring.hint,jhint(),m.outHint,m.work.hint,["ブレーカーを切って電圧がないことを確かめ、4回路を「大地との間」「線と線の間」の2通り測ります。接地抵抗計はE→P→Cの順に一直線です。",`この建物の回路の絶縁抵抗は0.1MΩ以上。接地抵抗は、漏電遮断器が0.5秒以内で切れるなら500Ω以下、なければ100Ω以下です。`,`答え: 悪いのは回路${m.meas.bad}。原因は「${m.meas.fix}」。問題③は${m.meas.ex[1]}MΩ以上。この接地の合格ラインは${limit(m.meas.earth)}Ω以下です。`]][S.s-1];};
+const hkey=()=>S.s===3?"3-"+S.j:String(S.s);
+function hintParts(){
+ const l=hlist();if(!l) return ["",""];
+ const n=S.hints[hkey()]||0,open=S.hintOpen&&n;
+ const more=n<l.length?btn("hint",n===l.length-1?"答えを見る":"次のヒント",0):"";
+ const box=open?`<div class="hint" role="status">${btn("hintx","閉じる",0)}<b>ヒント</b><ol>${l.slice(0,n).map(t=>`<li>${t}</li>`).join("")}</ol>${more}</div>`:"";
+ return [box,open?"":btn("hint","ヒント",0,"hintbtn")];
+}
+let lastKey="";
+function render(){
+ const playing=S.s>0;
+ $("steps").innerHTML=playing?Array.from({length:6},(_,i)=>`<i class="${i<S.s-1?"d":""}"></i>`).join(""):"";
+ $("home").style.display=playing?"":"none";
+ $("bgm").textContent=bgmOn?"🎵":"🎵✕";$("bgm").ariaLabel=bgmOn?"曲あり":"曲なし";
+ $("mute").textContent=S.mute?"🔇":"🔊";$("mute").ariaLabel=S.mute?"効果音なし":"効果音あり";
+ $("ttl").innerHTML=!playing?"小屋ひとつ、灯りと水 <small>試作・面を選ぶ</small>":`<small>${M().name}</small>${S.s<7?`${S.s}/6 ${titles()[S.s-1]}`:"結果"}`;
+ const v=S.passed?won():VIEWS[S.s](),[box,hb]=S.passed?["",""]:hintParts();
+ const msg=!S.passed&&S.msg?`<div class="msg ${S.msg.ok?"ok":""}" role="status">${S.msg.t}</div>`:"";
+ const row=(v.extra||"")+hb+(v.main||"");
+ const key=[S.map,S.s,S.passed,S.j,S.cur,S.tab6,S.csel].join();
+ const old=$("view").querySelector?.(".body"),top=key===lastKey&&old?old.scrollTop:0;lastKey=key;
+ $("view").innerHTML=(v.pic?`<div class="pic">${v.pic}</div>`:"")+`<div class="body">${v.body||""}</div>`+(msg||box||row?`<div class="bar">${msg}${box}${row?`<div class="row">${row}</div>`:""}</div>`:"");
+ const nb=$("view").querySelector?.(".body");if(nb) nb.scrollTop=top;
+}
+/* まちがいや未回答がある問いを、すぐ見える所に出す */
+function firstBad(p){const k=Object.keys(S.bad).find(k=>k.startsWith(p));if(S.checked&&k) S.cur=+k.slice(p.length);else if(S.msg){const n=(p==="o:"?M().out:M().work.q).findIndex((q,i)=>!(p==="o:"?S.outlet:S.pipe)[i]);if(n>=0) S.cur=n;}}
+function act(a){
+ const[k,x,y]=a.split(":");
+ audio();
+ if(k==="bgm"){bgmToggle();sound("tap");return render();}
+ if(k==="mute"){S.mute=!S.mute;sound("tap");return render();}
+ if(S.passed&&!["adv","sw","home"].includes(k)) return;
+ if(k!=="hint"&&k!=="hintx") S.msg=null;
+ const was=S.passed,miss=S.miss;
+ if(k==="home"){const keep={clear:S.clear,mute:S.mute};S=Object.assign(init(),keep);toTop();}
+ else if(k==="start") start(x);
+ else if(k==="adv") adv();
+ else if(k==="sw") S.tg[x]=!S.tg[x];
+ else if(k==="hint"){const h=hkey(),n=S.hints[h]||0;S.msg=null;if(S.hintOpen||!n){if(n<hlist().length){S.hints[h]=n+1;S.used++;}}S.hintOpen=true;}
+ else if(k==="hintx") S.hintOpen=false;
+ else if(k==="cur") S.cur=+x;
+ else if(k==="tab") S.tab6=x;
+ else if(k==="app"&&S.s===1){S.sel=x;S.csel=null;}
+ else if(k==="cir"&&S.s===1) S.csel=x;
+ else if(k==="as"){S.assign[x]=y;S.checked=false;const n=M().apps.find(a=>!S.assign[a.id]);if(n) S.sel=n.id;}
+ else if(k==="wi"){S.wire[x]=y;S.checked=false;}
+ else if(k==="ck1") ck1();
+ else if(k==="pt"){if(!S.pick) S.pick=x;else{if(S.pick!==x){S.links.push([S.pick,x]);S.checked=false;}S.pick=null;}}
+ else if(k==="undo"){S.links.pop();S.checked=false;}
+ else if(k==="clear"){S.links=[];S.pick=null;S.checked=false;}
+ else if(k==="ck2") ck2();
+ else if(k==="jn") jn(x);
+ else if(k==="ot"){S.outlet[x]=y;S.checked=false;const n=M().out.findIndex((o,i)=>!S.outlet[i]);if(n>=0) S.cur=n;}
+ else if(k==="ck4"){ck4();firstBad("o:");}
+ else if(k==="pp"){S.pipe[x]=y;S.checked=false;const n=M().work.q.findIndex((q,i)=>!S.pipe[i]);if(n>=0) S.cur=n;}
+ else if(k==="ck5"){ck5();firstBad("p:");}
+ else if(k==="ms"){S.meas[x+":"+y]=true;S.mlast=y;}
+ else if(k==="mt") pickM(x,y);
+ else if(k==="me") S.meas.earth=true;
+ else if(k==="fx"){if(x==="fix"){S.fixed=true;say("直して、もう一度測れる状態にしました。",true);}else{S.bad["x:"+x]=1;ng("✕ それは絶縁抵抗の原因ではありません。");}}
+ else if(k==="ex"){if(x==="deep"){S.fixedE=true;say(`接地抵抗が${M().meas.earth.v1}Ωに下がりました。`,true);}else{S.bad["x:short"]=1;ng("✕ 線を細くしても抵抗は下がりません。接地線は1.6mm以上にします。");}}
+ else if(k==="ck6") ck6();
+ sound(!was&&S.passed?(S.s===6?"end":"ok"):S.miss>miss?"ng":"tap");
+ render();
+}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t) act(t.dataset.a);});
+document.addEventListener("keydown",e=>{const t=e.target.closest("g[data-a]");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();act(t.dataset.a);}});
+window.claude?.hot?.snapshot(()=>S);
+const boot=d=>{if(d&&d.v===3) S=Object.assign(init(),d);render();};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>

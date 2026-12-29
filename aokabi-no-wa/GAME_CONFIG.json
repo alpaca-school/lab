@@ -1,0 +1,15 @@
+{
+  "game_id": "aokabi-no-wa",
+  "title": "あおかびの わ",
+  "folder": "/aokabi-no-wa/",
+  "category": "理科と歴史",
+  "tags": [
+    "理科",
+    "薬",
+    "微生物",
+    "歴史"
+  ],
+  "status": "開発中",
+  "visible": true,
+  "pwa": false
+}

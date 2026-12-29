@@ -1,0 +1,15 @@
+{
+  "game_id": "gorogoro-michi",
+  "title": "ごろごろ 道づくり",
+  "folder": "/gorogoro-michi/",
+  "category": "土木と歴史",
+  "tags": [
+    "沖縄",
+    "土木",
+    "道路",
+    "歴史"
+  ],
+  "status": "開発中",
+  "visible": true,
+  "pwa": false
+}

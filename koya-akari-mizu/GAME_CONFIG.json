@@ -1,0 +1,15 @@
+{
+  "game_id": "koya-akari-mizu",
+  "title": "小屋ひとつ、灯りと水",
+  "folder": "/koya-akari-mizu/",
+  "category": "電気と水（大人向け）",
+  "tags": [
+    "理科",
+    "電気",
+    "水道",
+    "大人向け"
+  ],
+  "status": "開発中",
+  "visible": true,
+  "pwa": false
+}

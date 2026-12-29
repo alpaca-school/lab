@@ -1,0 +1,15 @@
+{
+  "game_id": "pikari-gama",
+  "title": "ちぢむ！ぴかり窯",
+  "folder": "/pikari-gama/",
+  "category": "やきものと理科",
+  "tags": [
+    "理科",
+    "磁器",
+    "やきもの",
+    "文化"
+  ],
+  "status": "開発中",
+  "visible": true,
+  "pwa": false
+}
