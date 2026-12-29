@@ -1,0 +1,10 @@
+{
+  "game_id": "kakke-genki-bune",
+  "title": "げんき船の ごはん係",
+  "folder": "/kakke-genki-bune/",
+  "category": "理科と食べもの",
+  "tags": ["理科", "栄養", "化学", "歴史"],
+  "status": "開発中",
+  "visible": true,
+  "pwa": false
+}
