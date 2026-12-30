@@ -25,25 +25,33 @@ function Reading({ title, children, nav }) {
     <div className={'nav n' + nav.length}>{nav}</div>
   </section>
 }
-// まひる（南中）の かげ くらべ。お日さまの 高さは 3Dの 道と 同じ 数（季節の ちがいが 分かる めやす）
+// まひる（南中）の かげ くらべ。お日さまを 自分で 動かす。高さは 3Dの 道と 同じ 数（ちがいが 分かる めやす）
+const NOON = { spring: SEASONS.spring.alt, summer: SEASONS.summer.alt, autumn: SEASONS.spring.alt, winter: SEASONS.winter.alt }
+const LOW = 30, HIGH = 85, lenOf = alt => 70 / Math.tan(alt * Math.PI / 180)
 function Noon({ onBack }) {
+  const [alt, setAlt] = useState(NOON.spring), svg = useRef(null)
+  const move = e => {
+    const { x, y } = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.current.getScreenCTM().inverse())
+    const a = Math.atan2(Math.max(0, 80 - y), Math.max(0, 100 - x)) * 180 / Math.PI
+    setAlt(Math.round(Math.max(LOW, Math.min(HIGH, a))))
+  }
+  const len = lenOf(alt), rad = alt * Math.PI / 180, sx = 100 - 68 * Math.cos(rad), sy = 80 - 68 * Math.sin(rad)
+  const word = alt >= 71 ? '☀️ {夏|なつ}：かげは みじかい' : alt >= 49 ? '🌸 {春|はる}・{秋|あき}：かげは {中|なか}くらい' : '⛄ {冬|ふゆ}：かげは {長|なが}い'
   return <Reading title="📏 まひるの かげ" nav={[<Btn key="b" t="◀ じっけんに もどる" className="primary" onClick={onBack} />]}>
-    <p className="noonlead"><R t="{同|おな}じ ぼうの、{南中|なんちゅう}の かげだよ。" /></p>
-    {D.TRY.map(([k, e, n]) => {
-      const alt = (k === 'autumn' ? SEASONS.spring : SEASONS[k]).alt, len = 56 / Math.tan(alt * Math.PI / 180), word = { summer: 'みじかい', winter: '{長|なが}い' }[k] || '{中|なか}くらい'
-      return <div key={k} className={'noon ' + k}>
-        <b><i aria-hidden="true">{e}</i><R t={n} /></b>
-        <svg viewBox="0 0 150 80" aria-hidden="true">
-          <path className="ground" d="M2 72H148" />
-          <path className="ray" d={`M${44 + len} 72L${44 - len * .1} ${72 - 56 * 1.1}`} />
-          <circle cx={44 - len * .1} cy={72 - 56 * 1.1} r="8" />
-          <path className="shadow" d={`M44 72h${len}`} />
-          <path className="stick" d="M44 72V16" />
-        </svg>
-        <span><R t={word} /></span>
-      </div>
-    })}
-    <p className="noonnote"><R t="{春|はる}と {秋|あき}は ほぼ {同|おな}じ。{図|ず}は めやすだよ。" /></p>
+    <p className="noonlead"><R t="お{日|ひ}さまを ゆびで うごかしてね。" /></p>
+    <svg ref={svg} className="noonfig" viewBox="0 0 300 196" role="img" aria-label="ぼうと お日さまと かげの 図"
+      onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); move(e) }} onPointerMove={e => { if (e.currentTarget.hasPointerCapture(e.pointerId)) move(e) }}>
+      <path className="arc" d={`M${100 - 68 * Math.cos(LOW * Math.PI / 180)} ${80 - 68 * Math.sin(LOW * Math.PI / 180)}A68 68 0 0 1 ${100 - 68 * Math.cos(HIGH * Math.PI / 180)} ${80 - 68 * Math.sin(HIGH * Math.PI / 180)}`} />
+      <path className="ground" d="M8 150H292" />
+      <path className="ray" d={`M${sx} ${sy}L${100 + len} 150`} />
+      <path className="shadow" d={`M100 150h${len}`} />
+      <path className="stick" d="M100 150V80" />
+      <circle className="sun" cx={sx} cy={sy} r="13" />
+      {[['summer', '☀️'], ['spring', '🌸🍁'], ['winter', '⛄']].map(([k, e], i) => <g key={k} className={'mem ' + k}><text x="96" y={166 + i * 13} textAnchor="end">{e}</text><path d={`M100 ${162 + i * 13}h${lenOf(NOON[k])}`} /></g>)}
+    </svg>
+    <p className="noonword" aria-live="polite"><R t={word} /></p>
+    <input className="noonrange" type="range" min={LOW} max={HIGH} value={alt} aria-label="お日さまの 高さ" onChange={e => setAlt(+e.target.value)} />
+    <div className="row four">{D.TRY.map(([k, e, n]) => <button type="button" key={k} className={'btn season ' + k + (alt === NOON[k] ? ' on' : '')} aria-pressed={alt === NOON[k]} onClick={() => { sfx.tap(); setAlt(NOON[k]) }}><i aria-hidden="true">{e}</i><R t={n} /></button>)}</div>
   </Reading>
 }
 function Talk({ who, t }) {
