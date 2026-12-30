@@ -27,7 +27,9 @@ function Reading({ title, children, nav }) {
 }
 // まひる（南中）の かげ くらべ。お日さまを 自分で 動かす。高さは 3Dの 道と 同じ 数（ちがいが 分かる めやす）
 const NOON = { spring: SEASONS.spring.alt, summer: SEASONS.summer.alt, autumn: SEASONS.spring.alt, winter: SEASONS.winter.alt }
-const LOW = 30, HIGH = 85, lenOf = alt => 70 / Math.tan(alt * Math.PI / 180)
+const LOW = 30, HIGH = 85
+const noonWord = alt => alt >= 71 ? '☀️ {夏|なつ}：かげは みじかい' : alt >= 49 ? '🌸 {春|はる}・{秋|あき}：かげは {中|なか}くらい' : '⛄ {冬|ふゆ}：かげは {長|なが}い'
+const lenOf = alt => 70 / Math.tan(alt * Math.PI / 180)
 function Noon({ onBack }) {
   const [alt, setAlt] = useState(NOON.spring), svg = useRef(null)
   const move = e => {
@@ -36,7 +38,7 @@ function Noon({ onBack }) {
     setAlt(Math.round(Math.max(LOW, Math.min(HIGH, a))))
   }
   const len = lenOf(alt), rad = alt * Math.PI / 180, sx = 100 - 68 * Math.cos(rad), sy = 80 - 68 * Math.sin(rad)
-  const word = alt >= 71 ? '☀️ {夏|なつ}：かげは みじかい' : alt >= 49 ? '🌸 {春|はる}・{秋|あき}：かげは {中|なか}くらい' : '⛄ {冬|ふゆ}：かげは {長|なが}い'
+  const word = noonWord(alt)
   return <Reading title="📏 まひるの かげ" nav={[<Btn key="b" t="◀ じっけんに もどる" className="primary" onClick={onBack} />]}>
     <p className="noonlead"><R t="お{日|ひ}さまを ゆびで うごかしてね。" /></p>
     <svg ref={svg} className="noonfig" viewBox="0 0 300 196" role="img" aria-label="ぼうと お日さまと かげの 図"
@@ -77,7 +79,7 @@ function App() {
   const [food, setFood] = useState([]), [meal, setMeal] = useState('mix'), [offered, setOffered] = useState(false)   // mix→cook→done→eaten
   const [seen, setSeen] = useState([]), [now, setNow] = useState(null), [miss, setMiss] = useState(0), [right, setRight] = useState(false), [days, setDays] = useState(0)
   const [tried, setTried] = useState([]), [tryNow, setTryNow] = useState(null), [tryFrom, setTryFrom] = useState('title')
-  const [page, setPage] = useState(1), [help, setHelp] = useState(false), [fail, setFail] = useState(false), [noon, setNoon] = useState(false)
+  const [page, setPage] = useState(1), [help, setHelp] = useState(false), [fail, setFail] = useState(false), [noon, setNoon] = useState(false), [noonAlt, setNoonAlt] = useState(NOON.spring), [noonMoved, setNoonMoved] = useState(false)
   const muted = !!save.muted, muteRef = useRef(muted)
   const host = useRef(null), world = useRef(null), panel = useRef(null), bub = useRef(null), app = useRef(null), helpBtn = useRef(null), live = useRef({}), epoch = useRef(0)
 
@@ -92,13 +94,14 @@ function App() {
     Object.assign(s.fx, { thud: sfx.thud, plop: sfx.plop, splash: sfx.splash, open: sfx.open, bell: sfx.bell, munch: sfx.munch, grow: sfx.win, year: setCount,
       bubble: (x, y, W) => { const b = bub.current; if (b) { const h = b.offsetWidth / 2 + 6; b.style.transform = `translate(${Math.max(h, Math.min(W - h, x))}px,${Math.max(104, y)}px) translate(-50%,-100%)` } } })
     // 3Dを さわる：実を とる・おけを ぐるぐる
-    let turn = null
+    let turn = null, sunny = false
     const down = e => { const L = live.current; if (L.help) return
+      if (L.screen === 'try' && L.noon) { sunny = true; setNoonMoved(true); setNoonAlt(s.dragSun(e, LOW, HIGH)) }
       if (L.screen === 'pick') { const i = s.fruitAt(e); if (i >= 0) L.touch(i) }
       if (L.screen === 'bath' && L.canStir()) turn = { a: s.angle(e), sum: 0 } }
-    const moveTo = e => { if (!turn) return; const a = s.angle(e); let d = a - turn.a; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; turn.a = a; turn.sum += d; s.nudge(d)
+    const moveTo = e => { if (sunny) { if (live.current.noon) setNoonAlt(s.dragSun(e, LOW, HIGH)); return } if (!turn) return; const a = s.angle(e); let d = a - turn.a; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; turn.a = a; turn.sum += d; s.nudge(d)
       if (Math.abs(turn.sum) > 5.2 && live.current.canStir()) { turn = null; live.current.mix() } }
-    const up = () => { turn = null }
+    const up = () => { turn = null; sunny = false }
     s.canvas.addEventListener('pointerdown', down); window.addEventListener('pointermove', moveTo); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up)
     if (new URLSearchParams(location.search).has('qa')) window.__world = s
     return () => { window.removeEventListener('pointermove', moveTo); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); s.dispose(); world.current = null }
@@ -170,7 +173,10 @@ function App() {
   const cook = async () => { setMeal('cook'); sfx.boil(); if (!await act('cook')) return; setMeal('done'); collect('jushi'); sfx.win(); say('うまそうっしょ！') }
   const offer = async () => { if (await act('offer')) setOffered(true) }
   const eat = async () => { if (!await act('eat')) return; setMeal('eaten'); badge('warm'); sfx.win(); say('ぽかぽか〜！', 3500) }
-  Object.assign(live.current, { screen, help })
+  Object.assign(live.current, { screen, help, noon })
+  const openNoon = () => { sfx.tap(); clearTry(); setNoonAlt(NOON.spring); setNoonMoved(false); w('noon', true); setNoon(true) }
+  const closeNoon = () => { sfx.tap(); clearTry() }
+  const noonTo = k => { sfx.tap(); setNoonMoved(true); setNoonAlt(NOON[k]); w('setSun', NOON[k]) }
   useEffect(() => { if (screen === 'pick') live.current.got = [] }, [screen])
   useEffect(() => { if (!help) return; const k = e => { if (e.key === 'Escape') setHelp(false) }; window.addEventListener('keydown', k); app.current.querySelector('.modal button')?.focus(); return () => { window.removeEventListener('keydown', k); helpBtn.current?.focus() } }, [help])
 
@@ -191,7 +197,7 @@ function App() {
   const same = tried.includes('spring') && tried.includes('autumn') && (tryNow === 'spring' || tryNow === 'autumn')
   const tryTalk = busy ? 'お{日|ひ}さまが {東|ひがし}から {西|にし}へ。かげも {見|み}てごらん。' : !tryNow ? D.TRY_SAY.first : same ? D.TRY_SAY.same : D.TRY_SAY[tryNow]
   const off = help ? { inert: '' } : {}
-  const Panel = kids => <section className="panel" ref={panel} {...off} {...(noon ? { inert: '' } : {})}>{kids}</section>
+  const Panel = kids => <section className="panel" ref={panel} {...off} {...(noon && fail ? { inert: '' } : {})}>{kids}</section>
   return <main className={'app s-' + screen} ref={app}>
     <div className="world" ref={host} role="img" aria-label="海の見える庭。赤い屋根の家と ゆずの木、ハーリーと シズおばぁが いる" />
     {step && bubble && !fail && <div className="bubble" ref={bub} aria-hidden="true">{bubble}</div>}
@@ -259,15 +265,19 @@ function App() {
         : days < 3 || busy ? <Btn t={'1か{月|げつ} すすめる ▶（' + days + '/3）'} className="primary glow" disabled={busy} onClick={forward} /> : <Btn t="ジューシーを たく ▶" className="primary glow" onClick={() => goto('pot')} />}
     </>)}
 
-    {screen === 'try' && noon && <Noon onBack={() => { sfx.tap(); setNoon(false) }} />}
-    {screen === 'try' && Panel(<>
+    {screen === 'try' && noon && fail && <Noon onBack={closeNoon} />}
+    {screen === 'try' && Panel(noon && !fail ? <>
+      <Talk who="shizu" t={noonMoved ? noonWord(noonAlt) : 'お{日|ひ}さまを ゆびで {上下|じょうげ}に うごかしてね。'} />
+      <div className="row four">{D.TRY.map(([k, e, n]) => <button type="button" key={k} className={'btn season ' + k + (noonAlt === NOON[k] ? ' on' : '')} aria-pressed={noonAlt === NOON[k]} onClick={() => noonTo(k)}><i aria-hidden="true">{e}</i><R t={n} /></button>)}</div>
+      <Btn t="◀ じっけんに もどる" onClick={closeNoon} />
+    </> : <>
       <Talk who="shizu" t={tryTalk} />
       <div className="bars two" role="img" aria-label="昼の長さを比べる図">
         <small><R t="{昼|ひる}の {長|なが}さ" /></small>
         {D.TRY.map(([k, , n]) => <div key={k} className="bar"><span><R t={n} /></span><i><b className={k} style={{ width: (tried.includes(k) || tryNow === k ? D.DAY[k] : 0) + '%', transitionDuration: '2s' }} /></i></div>)}
       </div>
       <div className="row four">{D.TRY.map(([k, e, n]) => <button type="button" key={k} className={'btn season ' + k + (tryNow === k ? ' on' : '')} aria-pressed={tryNow === k} disabled={busy} onClick={() => tryLook(k)}><i aria-hidden="true">{e}</i><R t={n} /></button>)}</div>
-      <div className="row three"><Btn t="◀ もどる" onClick={closeTry} /><Btn t="📏 かげ くらべ" className="noonbtn" aria-label="まひるの かげを くらべる" disabled={busy} onClick={() => { sfx.tap(); setNoon(true) }} /><Btn t="↻ もう{一回|いっかい}" className={'primary' + (tryNow && !busy ? ' glow' : '')} disabled={busy || !tryNow} onClick={() => tryLook(tryNow)} /></div>
+      <div className="row three"><Btn t="◀ もどる" onClick={closeTry} /><Btn t="📏 かげ くらべ" className="noonbtn" aria-label="まひるの かげを くらべる" disabled={busy} onClick={openNoon} /><Btn t="↻ もう{一回|いっかい}" className={'primary' + (tryNow && !busy ? ' glow' : '')} disabled={busy || !tryNow} onClick={() => tryLook(tryNow)} /></div>
     </>)}
 
     {screen === 'pot' && Panel(<>

@@ -41,7 +41,11 @@ function sunPos(alt, half, k) {
 }
 
 // 画面ごとの カメラ：at=見る点 dir=カメラの向き hw/hh=かならず 入れたい 半分の はば・高さ
+const TALL = 1.6
+// かげ くらべの まひるの お日さま（地面の かげと 同じ 画面に 入る 高さで かく）
+const noonPos = alt => V(0, 7 + (alt - 30) * .29, FAR_Z)
 const VIEWS = {
+  noon: { at: [0, 2.2, 0], dir: [0, .2, 1], hw: 2.4, hh: 4.2, fov: 54 },
   title: { at: [-.1, 1.45, -.6], dir: [0, .2, 1], hw: 2.95, hh: 1.9 },
   open: { at: [0, 1.2, .3], dir: [0, .2, 1], hw: 1.95, hh: 1.65 },
   grow: { at: [-1.9, 1.3, -.4], dir: [.04, .2, 1], hw: 1.85, hh: 1.5 },
@@ -246,7 +250,7 @@ export function createScene(el, onFail) {
 
   /* ---------- お日さまと かげ ---------- */
   const pole = new THREE.Group(); pole.position.set(0, 0, -.3); scene.add(pole)
-  add(pole, cyl(.06, .06, 1.3, 10), 0x7a5234, [0, .65, 0]); add(pole, sph(.15, 14, 12), B(0xe3242b), [0, 1.38, 0])
+  add(pole, cyl(.06, .06, 1.3, 10), 0x7a5234, [0, .65, 0]); const ball = add(pole, sph(.15, 14, 12), B(0xe3242b), [0, 1.38, 0])
   const dark = o => B(0x24402c, { transparent: true, opacity: o, depthWrite: false })
   const shade = add(scene, new THREE.PlaneGeometry(.26, 1), dark(.62), [0, .03, 0], [-Math.PI / 2, 0, 0])
   const tip = add(scene, new THREE.CircleGeometry(.19, 22), dark(.62), [0, .032, 0], [-Math.PI / 2, 0, 0])
@@ -313,7 +317,7 @@ export function createScene(el, onFail) {
   function enter(m) {
     G.mode = m
     bath.visible = m === 'bath'; pot.visible = m === 'pot'; basket.visible = m === 'pick'; can.visible = false; table.visible = false; table.scale.setScalar(1)
-    const s = m === 'sun'; for (const o of [paths, marks, shade, tip, pole, ...signs]) o.visible = s
+    G.noon = false; pole.scale.y = 1; ball.scale.y = 1; const s = m === 'sun'; for (const o of [paths, marks, shade, tip, pole, ...signs]) o.visible = s
     sun.visible = s || m === 'title' || m === 'open'
     for (const o of [...isles, ...tall]) o.visible = !s   // お日さまが 海から 出るのを かくさない
     treeG.visible = m !== 'bath' && m !== 'pot'
@@ -449,6 +453,23 @@ export function createScene(el, onFail) {
     canvas: renderer.domElement,
     // じっけんの 出入りで、道と かげだけ 消す（とちゅうの 動きも すてる）
     sunClear() { tweens = []; clearSun() },
+    // かげ くらべ：ぼうを 高くして、4つの 季節の かげの めやすを 地面に ならべ、お日さまは まひるに
+    noon(on) {
+      tweens = []; clearSun(); G.noon = on; pole.scale.y = on ? TALL : 1; ball.scale.y = on ? 1 / TALL : 1
+      if (!on) return
+      for (const [key, x] of [['summer', -.36], ['spring', -.64], ['winter', .38], ['autumn', .66]]) {
+        const to = SEASONS[key] || AUTUMN, len = 1.3 * TALL / Math.tan(rad(to.alt)), m = new THREE.Group(); marks.add(m); m.position.set(x, .035, -.3)
+        add(m, new THREE.PlaneGeometry(.17, 1), B(to.color), [0, 0, len / 2], [-Math.PI / 2, 0, 0], [1, len, 1]); add(m, new THREE.CircleGeometry(.13, 18), B(to.color), [0, .002, len], [-Math.PI / 2, 0, 0])
+      }
+      S.alt = SEASONS.spring.alt
+    },
+    setSun(alt) { S.alt = alt },
+    // 指の 高さを お日さまの 高さに する
+    dragSun(e, lo, hi) {
+      const r = renderer.domElement.getBoundingClientRect(), yOf = a => (1 - noonPos(a).project(cam).y) / 2 * r.height
+      const y0 = yOf(lo), y1 = yOf(hi), a = Math.round(clamp(lo + (e.clientY - r.top - y0) / (y1 - y0) * (hi - lo), lo, hi))
+      S.alt = a; return a
+    },
     reset() {
       tweens = []; rings.forEach(r => { r.visible = false }); Object.assign(G, { grow: 0, stir: 0, cooking: 0, cooked: false, soak: false, bathDone: false, food: [], wind: 0 }); treeG.userData.s = 1
       clearSun()
@@ -477,7 +498,7 @@ export function createScene(el, onFail) {
     const run = tweens; tweens = []
     const keep = run.filter(x => { if (now < x.t0) return true; const p = x.dur ? Math.min(1, (now - x.t0) / x.dur) : 1; x.fn(p); if (p < 1) return true; x.ok(); return false }); tweens = keep.concat(tweens)
     // カメラ
-    const v = VIEWS[G.mode], f = snap || still ? 1 : 1 - Math.exp(-dt * 4.2); snap = false
+    const v = G.noon ? VIEWS.noon : VIEWS[G.mode], f = snap || still ? 1 : 1 - Math.exp(-dt * 4.2); snap = false
     view.at.lerp(bub.set(...v.at), f); view.dir.lerp(bub.set(...v.dir), f); view.hw = lerp(view.hw, v.hw, f); view.hh = lerp(view.hh, v.hh, f); view.fov = lerp(view.fov, v.fov || 36, f); cam.fov = view.fov; view.top = lerp(view.top, inset.top, f); view.bottom = lerp(view.bottom, inset.bottom, f)
     if (W && H) {
       const rh = Math.max(120, H - view.top - view.bottom), tan = Math.tan(rad(cam.fov / 2)), d = Math.max(view.hw / (tan * W / rh), view.hh / tan)
@@ -490,7 +511,7 @@ export function createScene(el, onFail) {
     skyU.a.value.copy(skyNow.a); skyU.b.value.copy(skyNow.b); light.color.copy(skyNow.c); hemi.intensity = 1.75 * skyNow.l; fill.intensity = .75 * skyNow.l; stars.material.opacity = clamp((.95 - skyNow.l) * 2.2, 0, .8)
     paper.color.setHex(G.mode === 'pot' ? 0xffd98a : 0xfff3cf)
     // お日さまと かげ（かげの 長さ＝ぼうの 高さ ÷ tan(お日さまの 高さ)）
-    const pos = sunPos(S.alt, S.half, S.k); sun.position.copy(pos)
+    const pos = G.noon ? noonPos(S.alt) : sunPos(S.alt, S.half, S.k); sun.position.copy(pos)
     // お日さまの 道と 東西の ふだを、画面の 横はば いっぱいに あわせる
     if (G.mode === 'sun' && W && H) {
       const halfW = (cam.position.z - FAR_Z) * Math.tan(rad(cam.fov / 2)) * W / Math.max(120, H - view.top - view.bottom)
@@ -499,7 +520,7 @@ export function createScene(el, onFail) {
       signs.forEach((g, i) => { const sw = halfW * .28; g.position.set((i ? 1 : -1) * (halfW - sw * .55), -6, FAR_Z); g.scale.set(sw, sw * .375, 1) })
     } if (G.mode === 'title' || G.mode === 'open') sun.position.set(G.mode === 'open' ? .05 : .15, G.mode === 'open' ? 2.35 : 2.5, -3.2)
     sun.scale.setScalar(Math.max(.001, S.show * (1 + Math.sin(w * 2) * .03)) * (G.mode === 'sun' ? 7.5 : 1)); rays.rotation.z = w * .35; sun.lookAt(cam.position)
-    const hh = Math.cos((S.k - .5) * Math.PI), alt = Math.max(.24, rad(S.alt * hh)), len = Math.min(3.4, 1.3 / Math.tan(alt)), side = -(S.k - .5) * 2.4, dx = Math.sin(side), dz = Math.cos(side)   // 朝は 西へ、夕方は 東へ のびる
+    const hh = Math.cos((S.k - .5) * Math.PI), alt = Math.max(.24, rad(S.alt * hh)), len = G.noon ? 1.3 * TALL / Math.tan(alt) : Math.min(3.4, 1.3 / Math.tan(alt)), side = -(S.k - .5) * 2.4, dx = Math.sin(side), dz = Math.cos(side)   // 朝は 西へ、夕方は 東へ のびる
     shade.scale.y = len; shade.rotation.z = side; shade.position.set(dx * len / 2, .03, -.3 + dz * len / 2); tip.position.set(dx * len, .032, -.3 + dz * len)
     shade.material.opacity = tip.material.opacity = .62 * S.show * (1 - low * .4)
     const L = G.mode === 'sun' ? bub.set(-dx * Math.cos(alt), Math.sin(alt), -dz * Math.cos(alt)) : G.mode === 'title' || G.mode === 'open' ? bub.set(-.12, .58, -.82) : G.mode === 'pot' ? bub.set(-.55, .8, .25) : bub.set(-.5, .85, .35)
