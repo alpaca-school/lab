@@ -270,13 +270,13 @@ function App() {
       <Btn key="h" t="🏠 はじめへ" onClick={home} />,
       <Btn key="c" t="🃏 ずかん" onClick={() => openCards('end')} />,
       <Btn key="s" t="📖 お{話|はなし}" onClick={() => { setPage(1); goto('story') }} />,
-      <Btn key="r" t="📚 もとの{本|ほん}" aria-label="出典・参考" onClick={() => goto('src')} />]}>
+      <Btn key="r" t="📚 もとの{本|ほん}" aria-label="出典・参考" onClick={() => goto('src')} />,
+      <a key="f" className="btn feedback" href="https://ittoushouguu.ryukyu-tane.com/?campaign=alpaca-lab-feedback-2026&game=toji-yuzuyu" target="_blank" rel="noopener noreferrer"><R t="💬 {一灯照隅|いっとうしょうぐう}で {感想|かんそう}を {送|おく}る" /></a>]}>
       <div className="badges">{D.BADGES.map(([id, e, n]) => <div key={id} className={save.badges.includes(id) ? 'on' : ''}><i aria-hidden="true">{save.badges.includes(id) ? e : '❔'}</i><span><R t={n} /></span></div>)}</div>
       <Btn t="🔆 お{日|ひ}さまを うごかす" className="trybtn" onClick={() => openTry('end')} />
       <p className="ask"><R t="おうちの まわりの かげは、{冬|ふゆ}と {夏|なつ}で どう ちがうかねぇ？" /></p>
       <P t="{晴|は}れた {日|ひ}の お{昼|ひる}に、かげを {見|み}てみよう。お{日|ひ}さまを じかに {見|み}ては いけないよ。" />
       <P t="おうちの {人|ひと}にも {聞|き}いてみよう。「うちの {冬至|とうじ}は、どうしてる？」" />
-      <a className="lab-home-link" href="https://lab.alpaca-school.okinawa/">◀ ラボの ページへ</a>
     </Reading>}
 
     {screen === 'cards' && <Reading title={'🃏 ずかん ' + save.cards.length + '/6'} nav={[<Btn key="b" t="◀ もどる" className="primary" onClick={() => { sfx.tap(); back === 'end' ? setScreen('end') : home() }} />]}>
