@@ -25,6 +25,27 @@ function Reading({ title, children, nav }) {
     <div className={'nav n' + nav.length}>{nav}</div>
   </section>
 }
+// まひる（南中）の かげ くらべ。お日さまの 高さは 3Dの 道と 同じ 数（季節の ちがいが 分かる めやす）
+function Noon({ onBack }) {
+  return <Reading title="📏 まひるの かげ" nav={[<Btn key="b" t="◀ じっけんに もどる" className="primary" onClick={onBack} />]}>
+    <p className="noonlead"><R t="{同|おな}じ ぼうの、{南中|なんちゅう}の かげだよ。" /></p>
+    {D.TRY.map(([k, e, n]) => {
+      const alt = (k === 'autumn' ? SEASONS.spring : SEASONS[k]).alt, len = 56 / Math.tan(alt * Math.PI / 180), word = { summer: 'みじかい', winter: '{長|なが}い' }[k] || '{中|なか}くらい'
+      return <div key={k} className={'noon ' + k}>
+        <b><i aria-hidden="true">{e}</i><R t={n} /></b>
+        <svg viewBox="0 0 150 80" aria-hidden="true">
+          <path className="ground" d="M2 72H148" />
+          <path className="ray" d={`M${44 + len} 72L${44 - len * .1} ${72 - 56 * 1.1}`} />
+          <circle cx={44 - len * .1} cy={72 - 56 * 1.1} r="8" />
+          <path className="shadow" d={`M44 72h${len}`} />
+          <path className="stick" d="M44 72V16" />
+        </svg>
+        <span><R t={word} /></span>
+      </div>
+    })}
+    <p className="noonnote"><R t="{春|はる}と {秋|あき}は ほぼ {同|おな}じ。{図|ず}は めやすだよ。" /></p>
+  </Reading>
+}
 function Talk({ who, t }) {
   return <div className="talk" role="status">{who && <span className={'who ' + who}><i aria-hidden="true">{D.WHO[who][0]}</i>{D.WHO[who][1]}</span>}<p key={t}><R t={t} /></p></div>
 }
@@ -48,7 +69,7 @@ function App() {
   const [food, setFood] = useState([]), [meal, setMeal] = useState('mix'), [offered, setOffered] = useState(false)   // mix→cook→done→eaten
   const [seen, setSeen] = useState([]), [now, setNow] = useState(null), [miss, setMiss] = useState(0), [right, setRight] = useState(false), [days, setDays] = useState(0)
   const [tried, setTried] = useState([]), [tryNow, setTryNow] = useState(null), [tryFrom, setTryFrom] = useState('title')
-  const [page, setPage] = useState(1), [help, setHelp] = useState(false), [fail, setFail] = useState(false)
+  const [page, setPage] = useState(1), [help, setHelp] = useState(false), [fail, setFail] = useState(false), [noon, setNoon] = useState(false)
   const muted = !!save.muted, muteRef = useRef(muted)
   const host = useRef(null), world = useRef(null), panel = useRef(null), bub = useRef(null), app = useRef(null), helpBtn = useRef(null), live = useRef({}), epoch = useRef(0)
 
@@ -92,7 +113,7 @@ function App() {
 
   const reset = () => {
     epoch.current++; w('reset'); clearTimeout(live.current.bt); setBubble(''); setBusy(false); setLine(0); setYear(0); setCount(0); setCare(''); setPicked([]); setGreen(false); setInBath(false); setStir(0)
-    setFood([]); setMeal('mix'); setOffered(false); setSeen([]); setNow(null); setMiss(0); setRight(false); setDays(0); setPage(1); setToasts([]); setTried([]); setTryNow(null)
+    setFood([]); setMeal('mix'); setOffered(false); setSeen([]); setNow(null); setMiss(0); setRight(false); setDays(0); setPage(1); setToasts([]); setTried([]); setTryNow(null); setNoon(false)
   }
   const home = () => { reset(); setHelp(false); setWipe(0); setScreen('title') }
   const start = () => { unlock(); reset(); setScreen('open'); say(D.OPENING[0][2], 5000) }
@@ -100,7 +121,7 @@ function App() {
   const goto = s => { sfx.tap(); setBubble(''); setScreen(s) }
 
   // お日さま じっけん：はじめと おわりの 両方から 開けて、何回でも ためせる
-  const clearTry = () => { epoch.current++; setBusy(false); setBubble(''); setTried([]); setTryNow(null); w('sunClear') }
+  const clearTry = () => { epoch.current++; setNoon(false); setBusy(false); setBubble(''); setTried([]); setTryNow(null); w('sunClear') }
   const openTry = from => { unlock(); sfx.tap(); clearTry(); setTryFrom(from); setScreen('try') }
   const closeTry = () => { sfx.tap(); clearTry(); setHelp(false); setScreen(tryFrom) }
   const tryLook = async k => { sfx.turn(); setTryNow(k); if (await act('look', k)) { sfx.get(); setTried(s => s.includes(k) ? s : [...s, k]) } }
@@ -162,7 +183,7 @@ function App() {
   const same = tried.includes('spring') && tried.includes('autumn') && (tryNow === 'spring' || tryNow === 'autumn')
   const tryTalk = busy ? 'お{日|ひ}さまが {東|ひがし}から {西|にし}へ。かげも {見|み}てごらん。' : !tryNow ? D.TRY_SAY.first : same ? D.TRY_SAY.same : D.TRY_SAY[tryNow]
   const off = help ? { inert: '' } : {}
-  const Panel = kids => <section className="panel" ref={panel} {...off}>{kids}</section>
+  const Panel = kids => <section className="panel" ref={panel} {...off} {...(noon ? { inert: '' } : {})}>{kids}</section>
   return <main className={'app s-' + screen} ref={app}>
     <div className="world" ref={host} role="img" aria-label="海の見える庭。赤い屋根の家と ゆずの木、ハーリーと シズおばぁが いる" />
     {step && bubble && !fail && <div className="bubble" ref={bub} aria-hidden="true">{bubble}</div>}
@@ -230,6 +251,7 @@ function App() {
         : days < 3 || busy ? <Btn t={'1か{月|げつ} すすめる ▶（' + days + '/3）'} className="primary glow" disabled={busy} onClick={forward} /> : <Btn t="ジューシーを たく ▶" className="primary glow" onClick={() => goto('pot')} />}
     </>)}
 
+    {screen === 'try' && noon && <Noon onBack={() => { sfx.tap(); setNoon(false) }} />}
     {screen === 'try' && Panel(<>
       <Talk who="shizu" t={tryTalk} />
       <div className="bars two" role="img" aria-label="昼の長さを比べる図">
@@ -237,7 +259,7 @@ function App() {
         {D.TRY.map(([k, , n]) => <div key={k} className="bar"><span><R t={n} /></span><i><b className={k} style={{ width: (tried.includes(k) || tryNow === k ? D.DAY[k] : 0) + '%', transitionDuration: '2s' }} /></i></div>)}
       </div>
       <div className="row four">{D.TRY.map(([k, e, n]) => <button type="button" key={k} className={'btn season ' + k + (tryNow === k ? ' on' : '')} aria-pressed={tryNow === k} disabled={busy} onClick={() => tryLook(k)}><i aria-hidden="true">{e}</i><R t={n} /></button>)}</div>
-      <div className="row two"><Btn t="◀ もどる" onClick={closeTry} /><Btn t="↻ もう{一回|いっかい}" className={'primary' + (tryNow && !busy ? ' glow' : '')} disabled={busy || !tryNow} onClick={() => tryLook(tryNow)} /></div>
+      <div className="row three"><Btn t="◀ もどる" onClick={closeTry} /><Btn t="📏 かげ くらべ" className="noonbtn" aria-label="まひるの かげを くらべる" disabled={busy} onClick={() => { sfx.tap(); setNoon(true) }} /><Btn t="↻ もう{一回|いっかい}" className={'primary' + (tryNow && !busy ? ' glow' : '')} disabled={busy || !tryNow} onClick={() => tryLook(tryNow)} /></div>
     </>)}
 
     {screen === 'pot' && Panel(<>
