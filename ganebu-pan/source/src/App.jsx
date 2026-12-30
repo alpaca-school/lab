@@ -341,7 +341,7 @@ export default function App() {
         <Btn kind="primary wide" onClick={start}><T t="もう{一度|いちど} あそぶ" /></Btn>
         <Btn onClick={() => setScreen('title')}>タイトルへ</Btn>
         <Btn onClick={() => setScreen('sources')}>📚 <T t="{出典|しゅってん}" /></Btn>
-        <a className="btn wide lab-home-link" href="https://lab.alpaca-school.okinawa/"><span>← 🔬 <T t="ラボ{一|いち}らんに もどる" /></span></a>
+        <a className="btn wide" href="https://ittoushouguu.ryukyu-tane.com/?campaign=alpaca-lab-feedback-2026&game=ganebu-pan" target="_blank" rel="noopener noreferrer"><span>📝 アンケートに こたえる</span></a>
       </div>
     </Page>}
     {screen === 'sources' && <Page id="sources" title="📚 {出典|しゅってん}・{参考|さんこう}に した{資料|しりょう}" nav={<Btn kind="primary" onClick={() => setScreen('final')}>◀ もどる</Btn>}>

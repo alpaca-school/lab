@@ -145,6 +145,7 @@ export class World {
   s_yama() {
     this.sky(0xbfe6f5, 0x8fc36f); this.view = { y: 2.2, hw: 2.45, hh: 2.7, tilt: .08 }
     tree(-3.2, -2.5, 1.6, this.root); tree(3.3, -3, 1.8, this.root); tree(0, -4.5, 2, this.root)
+    this.char('kagi', 1.8, 1.3, .5, -.5)
     // つる棚
     ;[-2.2, 2.2].forEach(x => cyl(.12, .14, 4, 0x8a6a48, [x, 2, -.6], this.root))
     ;[3.95, 2.5].forEach(y => cyl(.08, .08, 4.6, 0x8a6a48, [0, y, -.6], this.root).rotation.z = Math.PI / 2)
@@ -171,6 +172,7 @@ export class World {
   }
   s_arau() {
     this.kitchen(); this.view = { y: 1.4, hw: 2.1, hh: 2.1, tilt: .75 }
+    this.char('sarabanji', -1.15, 1.35, .55, .5)
     cyl(1.7, 1.15, .7, AOMIDORI, [0, .35, 0], this.root, { side: THREE.DoubleSide }, true); cyl(1.15, 1.15, .06, AOMIDORI, [0, .05, 0], this.root)
     const gs = [[-.7, -.4], [.65, -.45], [-.55, .55], [.6, .5]].map(([x, z]) => { const c = cluster(true, 1.25); c.position.set(x, .6, z); c.rotation.x = -1.1; this.root.add(c); return c })
     cyl(1.6, 1.5, .06, 0x8fd6f0, [0, .55, 0], this.root, { transparent: true, opacity: .45 })
@@ -199,6 +201,7 @@ export class World {
   }
   s_bin() {
     this.kitchen(); this.view = { y: 1.9, hw: 2, hh: 2.5, tilt: .22 }
+    this.char('sarabanji', -1.45, .9, .7, .45)
     const J = this.jar()
     this.apply = p => {
       J.fruit.forEach(c => { c.visible = p.n >= 1 }); J.sugar.forEach(s => { s.visible = p.n === 2 })
@@ -208,6 +211,7 @@ export class World {
   }
   s_sodate() {
     this.kitchen(); this.view = { y: 2.1, hw: 2.15, hh: 2.6, tilt: .2 }
+    this.char('kagi', -1.5, .9, .7, .45)
     const J = this.jar(.1)
     J.sugar.forEach(s => { s.visible = false }); J.water.scale.y = 2.05; J.water.position.y = 1.12
     const bubbles = Array.from({ length: 70 }, (_, i) => ball(.04 + (i % 4) * .018, 0xffffff, [0, 0, 0], J.j))
@@ -240,6 +244,7 @@ export class World {
   }
   s_kiji() {
     this.kitchen(); this.view = { y: 1.4, hw: 2.1, hh: 2.1, tilt: .7 }
+    this.char('sarabanji', -1.15, 1.35, .55, .5)
     cyl(1.75, 1.2, .8, 0xc08a55, [0, .4, 0], this.root, { side: THREE.DoubleSide }, true); cyl(1.2, 1.2, .08, 0xc08a55, [0, .05, 0], this.root)
     const parts = [[0xc77bb0, -.5, 0], [0xfffaf0, .5, -.1], [0xffffff, 0, .5], [0xdfeaf5, -.2, -.5], [0xffd84a, .35, .45]].map(([c, x, z], i) => ball(i < 2 ? .6 : .32, c, [x, .3, z], this.root, [1, .5, 1]))
     const dough = ball(.75, 0xf3dcae, [0, .55, 0], this.root)
@@ -262,6 +267,7 @@ export class World {
     tree(-3.5, -3, 1.5, this.root); house(2.8, -4, this.root)
     const ov = oven(this.root, [.45, 0, -.6])
     const obaa = this.char('shizu', -1.55, .7, .9, .45)
+    this.char('kagi', 1.65, 1.2, .7, -.4)
     const woods = Array.from({ length: 3 }, (_, i) => { const w = cyl(.1, .1, .9, 0x8a5a38, [.45 + (i - 1) * .22, .9 + (i === 1 ? .12 : 0), .42], this.root); w.rotation.set(Math.PI / 2, 0, (i - 1) * .3); return w })
     const flames = Array.from({ length: 5 }, (_, i) => mesh(new THREE.ConeGeometry(.15, .55, 8), i % 2 ? 0xffd84a : 0xff7a3d, [.45 + (i - 2) * .19, 1.1, .36], this.root, { emissive: i % 2 ? 0x886600 : 0x882200 }))
     const embers = Array.from({ length: 9 }, (_, i) => ball(.07, 0xff5a2a, [.45 + (i - 4) * .11, .86 + (i % 2) * .04, .36], this.root, null, { emissive: 0x991a00 }))
