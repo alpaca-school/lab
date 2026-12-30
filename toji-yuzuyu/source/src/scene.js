@@ -477,6 +477,7 @@ export function createScene(el, onFail) {
     dispose() { cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose(); el.innerHTML = '' }
   }
   function clearSun() {
+    G.noon = false; pole.scale.y = 1; ball.scale.y = 1   // かげ くらべの 見え方を のこさない
     paths.children.slice().forEach(m => { paths.remove(m); m.geometry.dispose(); m.material.dispose() }); for (const k in made) delete made[k]; marks.clear(); marks.userData = {}; Object.assign(S, { alt: 36, half: .72, k: .5, show: 1, warmth: 0 })
   }
   function drawPath(key, { alt, half }, color, r, dashed) {
