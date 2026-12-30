@@ -185,7 +185,6 @@ function App() {
       <Btn t="はじめる ▶" className="primary glow" onClick={() => { unlock(); sfx.get(); reset(); setBack('new'); setScreen('intro') }} />
       <Btn t="🔆 お{日|ひ}さまを うごかす" className="trybtn" onClick={() => openTry('title')} />
       <div className="row three"><Btn t="📖 お{話|はなし}" onClick={() => { unlock(); setBack('title'); setScreen('intro') }} /><Btn t="🃏 ずかん" onClick={() => openCards('title')} /><Btn t="👪 おとな" aria-label="おとなの方へ" onClick={() => setScreen('adult')} /></div>
-      <a className="lab-home-link" href="https://lab.alpaca-school.okinawa/">◀ ラボの ページへ</a>
     </>)}
 
     {screen === 'intro' && <Reading title="📖 この ゲームの お{話|はなし}" nav={[
