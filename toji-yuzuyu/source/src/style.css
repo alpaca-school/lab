@@ -52,5 +52,13 @@ b.autumn{background:#d9412f}b.summer{background:#ff8a3d}b.spring{background:#5bb
 .row.four{grid-template-columns:repeat(4,1fr);gap:8px}.row.four .btn{padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.5}.row.four i{font-style:normal}
 .btn.autumn{border-color:#d9412f}.btn.season.on{background:#fff0c2}
 .n6{grid-template-columns:repeat(6,1fr)}.n6 .btn{grid-column:span 2;padding:2px;font-size:15px}.n6 .btn:nth-child(-n+2){grid-column:span 3;font-size:17px}.n6 .btn.feedback{grid-column:span 6;display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center;line-height:1.9;font-size:16px}
+.noonbtn{font-size:15px}.s-try .reading{z-index:2}.s-try .reading h2{font-size:19px}.s-try .reading .body .row.four .btn{min-height:44px}
+.noonlead{margin:0 0 2px!important;line-height:1.9;font-size:15px}
+.noonfig{width:100%;max-width:360px;max-height:max(130px,calc(100dvh - 392px));margin:0 auto;display:block;background:#eef7ff;border-radius:12px;touch-action:none;cursor:pointer}
+.noonfig path{fill:none;stroke-linecap:round}.noonfig .ground{stroke:#9a7b52;stroke-width:2}.noonfig .stick{stroke:#7a4a22;stroke-width:7}.noonfig .shadow{stroke:#33405c;stroke-width:9}
+.noonfig .ray{stroke:#f2a01c;stroke-width:2.5;stroke-dasharray:5 4}.noonfig .arc{stroke:#f2c25a;stroke-width:5;opacity:.45}.noonfig .sun{fill:#ffc531;stroke:#f2a01c;stroke-width:3}
+.noonfig text{font-size:11px}.noonfig .mem path{stroke-width:6}.noonfig .summer path{stroke:#ff8a3d}.noonfig .spring path{stroke:#5bbf5a}.noonfig .winter path{stroke:#4a7fd6}
+.noonword{margin:4px 0 0!important;line-height:2;font-size:15px;font-weight:700;text-align:center;min-height:2em}
+.noonrange{width:100%;height:44px;margin:0;accent-color:#f2a01c}
 @media(max-height:660px){.row.four .btn{flex-direction:row;gap:2px}.trybtn{min-height:44px!important;font-size:15px!important}.btn{min-height:46px;font-size:16px}.row.three .btn{font-size:15px}.talk p{font-size:15px;line-height:1.75;min-height:3.5em}.panel{gap:7px;padding-top:12px;padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}.body{font-size:16px;line-height:1.9}.sub{font-size:14px}.bars{padding:1px 10px;gap:0}.bars small{display:none}.bar>span{line-height:1.6}.who{font-size:13px;padding:6px 12px 6px 8px;top:-15px}.reading{top:calc(env(safe-area-inset-top) + 60px)}.years b{font-size:46px}.badges i{font-size:26px}.toasts div{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
