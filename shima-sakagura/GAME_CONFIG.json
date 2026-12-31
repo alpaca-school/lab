@@ -1,0 +1,10 @@
+{
+  "game_id": "shima-sakagura",
+  "title": "しまのさけぐら",
+  "folder": "/shima-sakagura/",
+  "category": "理科とくらし",
+  "tags": ["理科", "発酵", "沖縄", "文化"],
+  "status": "開発中",
+  "visible": true,
+  "pwa": false
+}
