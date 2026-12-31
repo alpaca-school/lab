@@ -310,7 +310,7 @@ function App() {
       <Btn key="c" t="🃏 ずかん" onClick={() => openCards('end')} />,
       <Btn key="s" t="📖 お{話|はなし}" onClick={() => { setPage(1); goto('story') }} />,
       <Btn key="r" t="📚 もとの{本|ほん}" aria-label="出典・参考" onClick={() => goto('src')} />,
-      <a key="f" className="btn feedback" href="https://ittoushouguu.ryukyu-tane.com/?campaign=alpaca-lab-feedback-2026&game=toji-yuzuyu" target="_blank" rel="noopener noreferrer"><R t="💬 {一灯照隅|いっとうしょうぐう}で {感想|かんそう}を {送|おく}る" /></a>]}>
+      <a key="f" className="btn feedback" href="https://ittoushouguu.ryukyu-tane.com/?campaign=alpaca-lab-feedback-2026&game=%E3%82%86%E3%81%9A%E3%81%AE%20%E3%81%B2%E3%81%8B%E3%82%8A%E6%B9%AF" target="_blank" rel="noopener noreferrer"><R t="💬 {一灯照隅|いっとうしょうぐう}で {感想|かんそう}を {送|おく}る" /></a>]}>
       <div className="badges">{D.BADGES.map(([id, e, n]) => <div key={id} className={save.badges.includes(id) ? 'on' : ''}><i aria-hidden="true">{save.badges.includes(id) ? e : '❔'}</i><span><R t={n} /></span></div>)}</div>
       <Btn t="🔆 お{日|ひ}さまを うごかす" className="trybtn" onClick={() => openTry('end')} />
       <p className="ask"><R t="おうちの まわりの かげは、{冬|ふゆ}と {夏|なつ}で どう ちがうかねぇ？" /></p>

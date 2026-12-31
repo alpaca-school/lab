@@ -20,7 +20,7 @@ const games=[{"id":"okinawa-hoshiatsume","title":"沖縄で星集め","status":"
 const state={filter:"all",query:""};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
-function feedback(g){return g.idea||("https://ittoushouguu.ryukyu-tane.com/?campaign=alpaca-lab-feedback-2026&game="+encodeURIComponent(g.title));}
+function feedback(g){const url=new URL(g.idea||"https://ittoushouguu.ryukyu-tane.com/");if(!url.searchParams.get("campaign"))url.searchParams.set("campaign","alpaca-lab-feedback-2026");if(url.searchParams.get("campaign")==="alpaca-lab-feedback-2026")url.searchParams.set("game",g.title);return url.href;}
 function visibleGames(){return games.filter(g=>g.visible!==false&&g.status!=="hidden").filter(g=>{
  const q=state.query.toLowerCase();
  const hay=[g.title,g.meta,g.desc,...g.tagTexts].join(" ").toLowerCase();
