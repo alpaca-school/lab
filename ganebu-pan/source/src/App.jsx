@@ -275,7 +275,7 @@ export default function App() {
   const card = id => add('cards', id)
 
   useEffect(() => {
-    try { world.current = new World(canvas.current); world.current.show('title'); setReady(true) } catch { setNo3d(true) }
+    try { world.current = new World(canvas.current); world.current.show('title'); A.hooks.onSe = k => { if (['pochan', 'ok', 'puku', 'fukkura', 'pachi'].includes(k)) world.current && world.current.cheer() }; setReady(true) } catch { setNo3d(true) }
     const vv = window.visualViewport
     const sync = () => { if (vv && Math.abs(vv.scale - 1) > .01) return; document.documentElement.style.setProperty('--app-height', Math.round(vv ? vv.height : innerHeight) + 'px') }
     sync(); addEventListener('resize', sync); vv?.addEventListener('resize', sync)
