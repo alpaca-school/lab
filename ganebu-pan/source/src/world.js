@@ -101,7 +101,7 @@ export class World {
     this.frame(); this.set({})
   }
   set(params) { Object.assign(this.p, params); this.apply?.(this.p) }
-  cheer() { this.rigs.forEach((r, i) => { if (this.age('hop' + i) > .8) this.bump('hop' + i) }) }
+  cheer() { this.rigs.forEach((r, i) => { if (this.age('hop' + i) > (this.reduced ? .35 : .8)) this.bump('hop' + i) }) }
   bump(key) { this.p['_' + key] = this.t }
   age(key) { return this.p['_' + key] == null ? 99 : this.t - this.p['_' + key] }
   sky(c, ground, r = 14) {
@@ -118,7 +118,8 @@ export class World {
     if (!this.root) return
     this.rigs.forEach((r, i) => {
       animateRig(r, this.t, false, i)
-      r.g.position.y = this.age('hop' + i) < .8 && !this.reduced ? Math.abs(Math.sin(this.age('hop' + i) * 12)) * .3 : 0
+      const ha = this.age('hop' + i), hd = this.reduced ? .35 : .8
+      r.g.position.y = ha < hd ? Math.abs(Math.sin(ha * (this.reduced ? 9 : 12))) * (this.reduced ? .45 : .9) : 0
     })
     this.anim.forEach(f => f(this.t, dt))
     this.renderer.render(this.scene, this.camera)
