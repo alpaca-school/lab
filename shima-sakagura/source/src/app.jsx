@@ -1,0 +1,370 @@
+import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
+import { createRoot } from 'react-dom/client';
+import { createWorld, portrait } from './scene.js';
+import { sound, startBgm, stopBgm, sfx } from './audio.js';
+import { STATIONS, MATERIALS, DRINKS, resultOf, SKILLS, AROMA, CARDS, ENDS, QUIZ, INTRO, ASK, ADULT, SOURCES } from './data.js';
+import harlyFace from './lab/harly.svg';
+
+const FEEDBACK = 'https://ittoushouguu.ryukyu-tane.com/?campaign=alpaca-lab-feedback-2026&game=' + encodeURIComponent('しまのさけぐら');
+const KEY = 'shima-sakagura-v1';
+const fresh = () => ({ made: [], meters: { f: 2, w: 2, j: 2, c: 2 }, picks: [], end: null });
+const load = () => { try { return { ...fresh(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return fresh(); } };
+const METERS = [['f', '🌾', '{畑|はたけ}'], ['w', '💧', '{水|みず}'], ['j', '🔨', '{仕事|しごと}'], ['c', '🎶', '{文化|ぶんか}']];
+
+function R({ t }) {
+  return String(t).split(/(\{[^|}]+\|[^}]+\})/).map((s, i) => {
+    const m = s.match(/^\{([^|]+)\|([^}]+)\}$/);
+    return m ? <ruby key={i}>{m[1]}<rt>{m[2]}</rt></ruby> : <span key={i}>{s}</span>;
+  });
+}
+const NAMES = { harly: 'ハーリー', ojii: 'ながみねおじぃ' };
+let ojiiUrl = null;
+const Face = ({ who = 'harly' }) => <img className="face" alt={NAMES[who]} src={who === 'ojii' ? (ojiiUrl ||= portrait()) : harlyFace} />;
+const Say = ({ who = 'harly', t }) => <div className="bubble"><Face who={who} /><p><b className="name">{NAMES[who]}</b><R t={t} /></p></div>;
+const Btn = ({ children, kind = 'main', ...p }) => <button type="button" className={'btn ' + kind} {...p}><span>{children}</span></button>;
+
+function Sheet({ title, children, nav }) {
+  const ref = useRef(null); const [more, setMore] = useState(false);
+  const check = () => { const e = ref.current; if (e) setMore(e.scrollHeight - e.scrollTop - e.clientHeight > 1); };
+  useEffect(() => { ref.current.scrollTop = 0; check(); const ro = new ResizeObserver(check); ro.observe(ref.current); return () => ro.disconnect(); }, [title]);
+  return (<div className="sheet" role="dialog" aria-label={title.replace(/\{([^|]+)\|[^}]+\}/g, '$1')}>
+    <h2><R t={title} /></h2>
+    <div className="scroll" ref={ref} onScroll={check}>{children}</div>
+    {more && <div className="more">▼ {'つづきが あるよ'}</div>}
+    <nav className="sheet-nav">{nav}</nav>
+  </div>);
+}
+
+/* ---------- 工程ミニゲーム ---------- */
+function Stage({ mat, step, choices, world, onNext }) {
+  const drink = { color: step.color || mat.color };
+  const [p, setP] = useState(0);
+  const [msg, setMsg] = useState('');
+  const [fire, setFire] = useState(25);
+  const [picked, setPicked] = useState([]);
+    const ptr = useRef(null); const prog = useRef(0); const held = useRef(0); const timer = useRef(null);
+  const done = p >= 1;
+  const t = step.t;
+
+  useEffect(() => {
+    const fx = world.fx; fx.picked = []; fx.fire = 25; fx.hold = false;
+    if (t === 'gather') world.set('gather', { item: step.item, need: step.need });
+    else if (t === 'koji') world.set('koji', { kind: step.kind });
+    else if (t === 'sprout') world.set('koji', { sprout: true });
+    else if (t === 'steam') world.set('steam');
+    else if (t === 'stir') world.set('stir');
+    else if (t === 'distill') world.set('distill', { color: drink.color });
+    else if (t === 'press') world.set('press', { color: drink.color, mode: step.mode, item: step.item || '' });
+    else if (t === 'age') world.set('age', { vessel: step.vessel });
+    else if (t === 'fork') { if (step.st === 3) world.set('stir'); else if (step.st === 4) world.set('distill', { color: mat.color }); else if (mat.id === 'agave') world.set('gather', { item: 'agave', need: 3 }); else world.set('steam'); if (step.st === 4) { world.fx.p = 1; setTimeout(() => { world.fx.p = 1; }, 0); } }
+    else if (t === 'aroma') world.set('aroma');
+    else world.set('gather', { item: mat.id, need: 3 });
+    return () => clearInterval(timer.current);
+  }, []);
+  useEffect(() => { world.fx.p = p; }, [p]);
+
+  const add = (d, snd) => {
+    if (prog.current >= 1) return;
+    const before = prog.current; const next = Math.min(1, before + d); prog.current = next; setP(next); world.fx.act = .6;
+    if (snd && Math.floor(before * 6) !== Math.floor(next * 6)) sfx(snd);
+    if (next >= 1) sfx('good');
+  };
+  const spin = d => { world.fx.spin += d; };
+
+  // 蒸す：おしつづけて、みどり（55〜85%）ではなす
+  const holdStart = () => {
+    if (done || timer.current) return; setMsg(''); held.current = 0; world.fx.hold = true; sfx('tap');
+    timer.current = setInterval(() => { held.current = Math.min(1, held.current + .012); setP(held.current * .999); if (held.current >= 1) holdEnd(); }, 50);
+  };
+  const holdEnd = () => {
+    if (!timer.current) return; clearInterval(timer.current); timer.current = null; world.fx.hold = false;
+    const v = held.current;
+    if (v >= .5 && v <= .9) { prog.current = 1; setP(1); setMsg('ふっくら できた！'); sfx('good'); }
+    else { setP(0); sfx('no'); setMsg(v < .5 ? 'まだ かたいよ。もう すこし {長|なが}く おそう。' : 'やわらかく しすぎたよ。{早|はや}めに はなそう。'); }
+  };
+  // 蒸留：火かげんが ちょうどいい間だけ しずくがたまる
+  useEffect(() => {
+    if (t !== 'distill') return;
+    world.fx.fire = fire;
+    if (done) return;
+    const ok = fire >= 45 && fire <= 70;
+    setMsg(ok ? 'ちょうど いい！ しずくが {出|で}ているよ。' : fire < 45 ? '{火|ひ}が {弱|よわ}いよ。' : '{急|いそ}ぐと こげるよ。{火|ひ}を すこし {弱|よわ}く しよう。');
+    if (!ok) return;
+    const id = setInterval(() => add(.035, 'drop'), 160);
+    return () => clearInterval(id);
+  }, [fire, done]);
+
+  const down = e => {
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    ptr.current = { x: e.clientX, y: e.clientY, a: null };
+    if (t === 'steam') holdStart();
+  };
+  const move = e => {
+    const s = ptr.current; if (!s) return;
+    const dx = e.clientX - s.x, dy = e.clientY - s.y, dist = Math.hypot(dx, dy);
+    if (t === 'koji' || t === 'sprout') add(dist / 1100, 'tap');
+    else if (t === 'press' && step.mode !== 'mill') { if (dy > 0) add(dy / 600, 'drop'); }
+    else if (t === 'stir' || t === 'age' || t === 'press') {
+      const r = e.currentTarget.getBoundingClientRect();
+      const a = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2));
+      if (s.a !== null) { let d = a - s.a; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; if (Math.abs(d) < 1.5) { spin(d); add(Math.abs(d) / (Math.PI * (t === 'press' ? 5 : 7)), t === 'stir' ? 'bubble' : t === 'press' ? 'drop' : 'tap'); } }
+      s.a = a;
+    } else if (t === 'gather' && dist > 0) { s.sum = (s.sum || 0) + dist; if (s.sum > 90) { s.sum = 0; add(1 / step.need + .001, 'get'); } }
+    s.x = e.clientX; s.y = e.clientY;
+  };
+  const up = () => { ptr.current = null; if (t === 'steam') holdEnd(); };
+
+  const choose = id => {
+    if (done) return; sfx('get');
+    const n = picked.includes(id) ? picked.filter(x => x !== id) : [...picked, id].slice(-2);
+    setPicked(n); world.fx.picked = n;
+    if (n.length === 2) {
+      if (n.includes('juniper')) { prog.current = 1; setP(1); setMsg('いい {香|かお}り！ {自分|じぶん}だけの くみあわせだね。'); sfx('good'); }
+      else { setMsg('ジンには ジュニパーベリーが いるよ。'); sfx('no'); }
+    } else setMsg('');
+  };
+
+  const gestureType = { gather: 'drag', koji: 'swipe', sprout: 'swipe', stir: 'circle', age: 'circle', press: step.mode === 'mill' ? 'circle' : 'down', steam: 'hold' }[t];
+  const actions = {
+    gather: ['🧺 かごに いれる', () => add(1 / step.need + .001, 'get')],
+    koji: ['✋ ひろげる', () => add(.17, 'get')],
+    sprout: ['💧 {水|みず}を まく', () => add(.17, 'drop')],
+    stir: ['🥄 まぜる', () => { spin(1.6); add(.13, 'bubble'); }],
+    age: ['🕰️ {時間|じかん}を すすめる', () => { spin(1.6); add(.13, 'tap'); }],
+    press: step.mode === 'mill' ? ['🦙 ひいて {歩|ある}く', () => { spin(1.6); add(.17, 'drop'); }] : [step.mode === 'bottle' ? '🍾 びんに つめる' : step.mode === 'sap' ? '🥄 しるを くむ' : '⬇️ ぎゅっと しぼる', () => add(.17, 'drop')],
+  }[t];
+  const flow = t === 'distill' && !done && fire >= 45 && fire <= 70;
+  const bad = !done && (t === 'distill' ? fire !== 25 && (fire < 45 || fire > 70) : !!msg);
+  const line = t === 'skip' || t === 'fork' ? step.say : done ? step.done || msg || step.say : t === 'distill' && msg && fire !== 25 ? msg : bad ? msg : step.say;
+
+  return (<>
+    <div className={'gesture ' + (gestureType ? '' : 'off')} data-mode={step.mode} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      {gestureType && !done && p === 0 && <div className={'hand ' + gestureType} aria-hidden="true">👆</div>}
+    </div>
+    <div className="panel">
+      <Say who={bad ? 'ojii' : 'harly'} t={line} />
+      {t !== 'skip' && t !== 'fork' && t !== 'aroma' && t !== 'distill' && (
+        <div className={'gauge ' + (t === 'steam' ? 'steam' : '')} role="progressbar" aria-valuenow={Math.round(p * 100)} aria-valuemin="0" aria-valuemax="100"><i style={{ width: p * 100 + '%' }} /></div>)}
+
+      {t === 'skip' && (<>
+        <p className="q"><R t={step.q} /></p>
+        {[step.ok, step.ng].map((o, i) => <Btn key={i} kind={'choice' + (done && i === 0 ? ' ok' : '')} style={{ order: (mat.id.length + i) % 2 }} disabled={done}
+          onClick={() => { if (i === 0) { prog.current = 1; setP(1); setMsg(''); sfx('good'); } else { setMsg('もう いちど {考|かんが}えてみよう。'); sfx('no'); } }}><R t={o} /></Btn>)}
+        {done && <p className="msg"><R t={step.why} /></p>}
+      </>)}
+      {t === 'aroma' && !done && <div className="grid2">{AROMA.map(([id, n]) => <Btn key={id} kind={'choice' + (picked.includes(id) ? ' ok' : '')} aria-pressed={picked.includes(id)} onClick={() => choose(id)}><R t={n} /></Btn>)}</div>}
+      {t === 'fork' && <div className="forks">{step.options.map((o, i) => <button type="button" key={i} className="fork" onClick={() => { sfx('get'); onNext(o); }}><b><R t={o.label} /></b><small><R t={o.sub} /></small></button>)}</div>}
+      {t === 'distill' && !done && <ol className="flow">{['あたためる', '{湯気|ゆげ}', 'ひやす', 'しずく'].map((x, i) => <li key={i} className={flow ? 'on' : i === 0 && fire >= 45 ? 'on' : ''} style={{ animationDelay: i * .3 + 's' }}>{i + 1} <R t={x} /></li>)}</ol>}
+      {t === 'distill' && !done && (<div className="fire">
+        <Btn kind="sub small" aria-label="火を弱くする" onClick={() => { setFire(f => Math.max(0, f - 10)); sfx('tap'); }}>－</Btn>
+        <label><input aria-label="火かげん" type="range" min="0" max="100" value={fire} onChange={e => setFire(+e.target.value)} /></label>
+        <Btn kind="sub small" aria-label="火を強くする" onClick={() => { setFire(f => Math.min(100, f + 10)); sfx('tap'); }}>＋</Btn>
+      </div>)}
+      {t === 'distill' && !done && <div className="gauge"><i style={{ width: p * 100 + '%' }} /></div>}
+
+      {done ? <Btn key="next" onClick={() => onNext()}>つぎへ ▶</Btn>
+        : t === 'steam' ? <Btn key="hold" onPointerDown={e => { e.preventDefault(); e.currentTarget.setPointerCapture?.(e.pointerId); holdStart(); }} onPointerUp={holdEnd} onPointerCancel={holdEnd}
+            onKeyDown={e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) holdStart(); }} onKeyUp={holdEnd} onContextMenu={e => e.preventDefault()}>{p >= .5 && p <= .9 ? '✨ いま！ はなして' : '♨️ おしつづける'}</Btn>
+        : actions ? <Btn key="act" onClick={actions[1]}><R t={actions[0]} /></Btn> : null}
+    </div>
+  </>);
+}
+
+function Story({ back, go }) {
+  const [i, setI] = useState(0); const n = INTRO.pages.length;
+  if (i < n) { const [who, head, text] = INTRO.pages[i];
+    return <Sheet title={`📖 お{話|はなし} ${i + 1}/${n}`} nav={<><Btn kind="sub" onClick={() => i ? setI(i - 1) : back()}>◀ もどる</Btn><Btn kind="sub" onClick={() => setI(n)}>とばす</Btn><Btn onClick={() => { sfx('tap'); setI(i + 1); }}>つぎ ▶</Btn></>}>
+      <div className="theatre" key={i}><Face who={who} /><b className="name">{NAMES[who]}</b><p className="head"><R t={head} /></p><p><R t={text} /></p></div>
+    </Sheet>; }
+  return <Sheet title="🧺 あそびかた" nav={<><Btn kind="sub" onClick={() => setI(n - 1)}>◀ もどる</Btn><Btn onClick={go}>はじめる ▶</Btn></>}>
+    <ol>{INTRO.steps.map((s, k) => <li key={k}><R t={s} /></li>)}</ol>
+    <p><R t={INTRO.safe} /></p>
+    <div className="rule"><strong>✋ やくそく</strong>{INTRO.rules.map((s, k) => <p key={k}><R t={s} /></p>)}</div>
+    <p className="note"><R t={INTRO.fiction} /></p>
+  </Sheet>;
+}
+
+function Quiz({ back }) {
+  const [i, setI] = useState(0); const [ans, setAns] = useState(null); const [score, setScore] = useState(0); const [missed, setMissed] = useState(false);
+  if (i >= QUIZ.length) return <Sheet title="クイズ おわり！" nav={<><Btn kind="sub" onClick={() => { setI(0); setScore(0); }}>もういちど</Btn><Btn onClick={back}>しまへ ▶</Btn></>}><p className="big">⭐ {score} / {QUIZ.length}</p><p><R t="1{回目|かいめ}で できた かずだよ。" /></p></Sheet>;
+  const [q, opts, why] = QUIZ[i];
+  const order = [(i + 1) % 3, (i + 2) % 3, i % 3];
+  return <Sheet title={`くらべる クイズ ${i + 1}/${QUIZ.length}`} nav={<><Btn kind="sub" onClick={back}>しまへ</Btn><Btn disabled={ans !== 0} onClick={() => { setI(i + 1); setAns(null); setMissed(false); }}>つぎへ ▶</Btn></>}>
+    <p className="q"><R t={q} /></p>
+    {order.map(k => <Btn key={k} kind={'choice' + (ans === k ? (k === 0 ? ' ok' : ' ng') : '')} onClick={() => { if (ans === 0) return; setAns(k); if (k === 0) { sfx('good'); if (!missed) setScore(score + 1); } else { sfx('no'); setMissed(true); } }}><R t={opts[k]} /></Btn>)}
+    {ans !== null && <p className="msg" role="status"><R t={ans === 0 ? '⭕ ' + why : 'おしい！ もう いちど えらんでね。'} /></p>}
+  </Sheet>;
+}
+
+/* ---------- 本体 ---------- */
+function App() {
+  const [screen, setScreen] = useState(() => { const d = window.claude?.hot?.data?.screen; return ['home', 'zukan', 'jar', 'sources', 'adult'].includes(d) ? d : 'title'; });
+  useEffect(() => { window.claude?.hot?.snapshot?.(() => ({ screen: screen === 'play' ? 'home' : screen })); }, [screen]);
+  const [save, setSave] = useState(load);
+  const [matId, setMat] = useState(null);
+  const [steps, setSteps] = useState([]);
+  const [choices, setChoices] = useState({});
+  const [result, setResult] = useState(null);
+  const [isNew, setNew] = useState(false);
+  const [n, setN] = useState(0);
+  const [run, setRun] = useState(0);
+  const [snd, setSnd] = useState({ ...sound });
+  const [world, setWorld] = useState(null);
+  const [err, setErr] = useState(false);
+  const [again, setAgain] = useState(false);
+  const canvas = useRef(null), app = useRef(null);
+  const mat = MATERIALS.find(m => m.id === matId);
+  const drink = DRINKS.find(d => d.id === result);
+
+  useEffect(() => { try { setWorld(createWorld(canvas.current)); } catch (e) { setErr(true); } }, []);
+  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} }, [save]);
+  useEffect(() => {
+    if (!world) return;
+    world.fx.meters = save.meters; world.fx.lights = !!save.end; world.fx.deco = Math.min(18, save.made.length + save.picks.length);
+    if (screen === 'done') world.set('bottle', { color: drink.color });
+    else if (screen !== 'play') world.set('island', { v: JSON.stringify(save.meters) + world.fx.deco + !!save.end });
+  }, [world, screen, save]);
+  // 絵を、上の表示と下のパネルの間に置く
+  useLayoutEffect(() => {
+    if (!world) return;
+    const measure = () => {
+      const r = app.current.getBoundingClientRect();
+      const top = app.current.querySelector('.hud, .title-head'), bot = app.current.querySelector('.panel, .title-foot');
+      world.setArea(top ? Math.round(top.getBoundingClientRect().bottom - r.top) : 40, bot ? Math.round(r.bottom - bot.getBoundingClientRect().top) : 40);
+    };
+    measure(); const ro = new ResizeObserver(measure); app.current.querySelectorAll('.hud, .panel, .title-head, .title-foot').forEach(e => ro.observe(e)); ro.observe(app.current);
+    return () => ro.disconnect();
+  });
+
+  const go = s => { sfx('tap'); setAgain(false); setScreen(s); };
+  const toggle = k => { sound[k] = !sound[k]; setSnd({ ...sound }); if (k === 'bgm') sound.bgm ? startBgm() : stopBgm(); else sfx('tap'); };
+  const begin = id => { setMat(id); setSteps(MATERIALS.find(m => m.id === id).steps()); setChoices({}); setResult(null); setN(0); setRun(r => r + 1); go('play'); };
+  const next = o => {
+    const c = o ? { ...choices, ...o.set } : choices;
+    const list = o ? [...steps.slice(0, n + 1), ...o.then()] : steps;
+    if (o) { setChoices(c); setSteps(list); }
+    if (n + 1 < list.length) { sfx('tap'); setN(n + 1); return; }
+    const id = resultOf(matId, c);
+    setResult(id); setNew(!save.made.includes(id));
+    setSave(s => ({ ...s, made: s.made.includes(id) ? s.made : [...s.made, id] })); sfx('good'); setScreen('done');
+  };
+  const choose = c => {
+    setSave(s => { const m = { ...s.meters }; Object.entries(c.eff).forEach(([k, v]) => m[k] = Math.min(9, m[k] + v)); return { ...s, meters: m, picks: [...s.picks, c.id] }; });
+    sfx('good'); setScreen('changed');
+  };
+  const cards = [0, 1, 2].map(i => CARDS[(save.picks.length * 2 + i) % CARDS.length]);
+  const found = DRINKS.filter(d => save.made.includes(d.id));
+  const skills = new Set(found.flatMap(d => d.skill));
+  const nextDrink = DRINKS.find(d => !save.made.includes(d.id));
+  // つぎの 問い：いまの 材料で まだの ものを 先に
+  const askId = (DRINKS.find(d => !save.made.includes(d.id) && d.mat === matId) || nextDrink)?.id;
+  const ask = askId ? ASK[askId] : 'ぜんぶ {見|み}つけたね。どの {道|みち}を だれに {話|はな}したい？';
+  const skipped = i => !!mat && ((i === 1 && (['cane', 'grape', 'pine'].includes(mat.id) || choices.agave === 'sap')) || (i === 3 && choices.distill === 'no'));
+  const hint = d => { const m = MATERIALS.find(x => x.id === d.mat); return m ? `ヒント：${m.name}から` : 'ヒント：{香|かお}りを つける'; };
+
+  const Sound = () => (<div className="snd">
+    <button type="button" aria-pressed={snd.bgm} aria-label="BGM" className={snd.bgm ? '' : 'mute'} onClick={() => toggle('bgm')}>🎵<small>{snd.bgm ? 'ON' : 'OFF'}</small></button>
+    <button type="button" aria-pressed={snd.sfx} aria-label="効果音" className={snd.sfx ? '' : 'mute'} onClick={() => toggle('sfx')}>🔔<small>{snd.sfx ? 'ON' : 'OFF'}</small></button>
+  </div>);
+  const Home = () => <button type="button" className="home" aria-label="タイトル画面にもどる" onClick={() => go('title')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 11v10h6v-6h6v6h6V11z" /></svg></button>;
+  const Meters = () => <div className="meters">{METERS.map(([k, i, l]) => <span key={k}>{i}<R t={l} /><b>{save.meters[k]}</b></span>)}</div>;
+
+  return (<div className="app" ref={app} onPointerDownCapture={startBgm}>
+    <canvas ref={canvas} aria-hidden="true" />
+    {err && <p className="err">3Dの えが だせません。ボタンで あそべます。</p>}
+
+    {screen === 'title' && <>
+      <div className="title-head"><div className="corner"><Sound /></div>
+        <h1><small><R t="ミライの 100ねん クース" /></small>しまの<br />さけぐら</h1>
+      </div>
+      <div className="title-foot">
+        <Btn onClick={() => go('intro')} disabled={!world && !err}>はじめる ▶</Btn>
+        <div className="row"><Btn kind="sub" onClick={() => go('adult')}>👪 おとなの<R t="{方|かた}" />へ</Btn></div>
+      </div>
+    </>}
+
+    {screen === 'intro' && <Story back={() => go('title')} go={() => go('home')} />}
+
+    {screen === 'adult' && <Sheet title="👪 おとなの{方|かた}へ" nav={<Btn onClick={() => go('title')}>◀ もどる</Btn>}>
+      {ADULT.map(([h, b]) => <section key={h}><h3><R t={h} /></h3><p><R t={b} /></p></section>)}
+      <Btn kind="sub" onClick={() => go('sources')}>📚 しゅってん</Btn>
+    </Sheet>}
+
+    {screen === 'sources' && <Sheet title="📚 しゅってん" nav={<><Btn kind="sub" onClick={() => go('title')}>タイトル</Btn><Btn onClick={() => go('home')}>しまへ ▶</Btn></>}>
+      {SOURCES.map(([name, url]) => <p key={url}><a href={url} target="_blank" rel="noopener noreferrer">{name}</a></p>)}
+    </Sheet>}
+
+    {screen === 'home' && <>
+      <div className="hud"><div className="bar"><Home /><b className="where"><R t="みんなの {島|しま}" /></b><Sound /></div><Meters /></div>
+      <div className="panel">
+        <Say who="ojii" t={ask} />
+        <Btn onClick={() => go('select')}>🧺 <R t="{材料|ざいりょう}から {作|つく}る" />（{found.length}/{DRINKS.length}）</Btn>
+        <div className="row three">
+          <Btn kind="sub" onClick={() => go('zukan')}>📕 ずかん</Btn>
+          <Btn kind="sub" onClick={() => go('quiz')}>❓ クイズ</Btn>
+          <Btn kind="sub" disabled={found.length < 3} onClick={() => go('jar')}>🏺 100ねん</Btn>
+        </div>
+        {found.length < 3 && <p className="hint">🏺は お<ruby>酒<rt>さけ</rt></ruby>を 3つ <ruby>作<rt>つく</rt></ruby>ると ひらくよ</p>}
+      </div>
+    </>}
+
+    {screen === 'select' && <Sheet title="どの {材料|ざいりょう}で {作|つく}る？" nav={<Btn kind="sub" onClick={() => go('home')}>◀ しまへ</Btn>}>
+      <p><R t="{分|わ}かれ{道|みち}で えらぶと、できる ものが かわるよ。" /></p>
+      <div className="grid2">{MATERIALS.map(m => <button type="button" key={m.id} className="card" style={{ borderColor: m.color }} onClick={() => begin(m.id)}>
+        <span className="ic">{m.icon}</span><b><R t={m.name} /></b><small>はっけん {found.filter(d => d.mat === m.id).length}/{DRINKS.filter(d => d.mat === m.id).length}{m.note ? `・${m.note}` : ''}</small></button>)}</div>
+    </Sheet>}
+
+    {screen === 'play' && mat && world && steps[n] && <>
+      <div className="hud">
+        <div className="bar"><button type="button" className="home" aria-label="しまにもどる" onClick={() => go('home')}>◀</button><b className="where"><R t={`${mat.name}から {作|つく}る`} /></b><Sound /></div>
+        <ol className="map">{STATIONS.map((s, i) => <li key={i} className={(steps[n].st === i ? 'now ' : steps[n].st > i ? 'past ' : '') + (skipped(i) ? 'skip' : '')}><span><R t={s} /></span></li>)}</ol>
+      </div>
+      <Stage key={run + '-' + n} mat={mat} step={steps[n]} choices={choices} world={world} onNext={next} />
+    </>}
+
+    {screen === 'done' && drink && <>
+      <div className="hud"><div className="bar"><Home /><b className="where">{isNew ? '✨ はっけん！' : 'できた！'}</b><Sound /></div></div>
+      <div className="panel">
+        <p className="big"><R t={drink.name} /></p>
+        <Say who="ojii" t={drink.point} />
+        <Say who="harly" t={['kusu', 'whisky'].includes(result) ? '{待|ま}つと かわるのか…。すげえな！' : isNew ? 'やったぜ！ {新|あたら}しい はっけんだ！' : 'もう {一回|いっかい} できたぜ！'} />
+        <Btn onClick={() => go('future')}><R t="{島|しま}の {未来|みらい}を えらぶ ▶" /></Btn>
+        <Btn kind="sub" onClick={() => begin(matId)}>🔀 ちがう {""}<R t="{道|みち}を ためす" /></Btn>
+      </div>
+    </>}
+
+    {screen === 'future' && <Sheet title="この わざで、{何|なに}を する？" nav={<Btn kind="sub" onClick={() => go('home')}>あとで</Btn>}>
+      <p><R t="{正|ただ}しい こたえは 1つでは ないよ。" /></p>
+      {cards.map(c => <button type="button" key={c.id} className="future" onClick={() => choose(c)}>
+        <span className="ic">{c.icon}</span><span><b><R t={c.name} /></b><small>😊 <R t={c.good} /></small><small>💦 <R t={c.hard} /></small></span></button>)}
+    </Sheet>}
+
+    {screen === 'changed' && <>
+      <div className="hud"><div className="bar"><Home /><b className="where"><R t="{島|しま}が かわった！" /></b><Sound /></div><Meters /></div>
+      <div className="panel">
+        <Say who="ojii" t={ask} />
+        <Btn onClick={() => go('home')}>しまへ もどる ▶</Btn>
+      </div>
+    </>}
+
+    {screen === 'zukan' && <Sheet title="📕 ずかん" nav={<Btn onClick={() => go('home')}>◀ しまへ</Btn>}>
+      <h3><R t="お{酒|さけ}" /></h3>
+      {DRINKS.map(d => <div key={d.id} className="entry">{save.made.includes(d.id) ? <><b><R t={d.name} /></b><p><R t={d.point} /></p></> : <><b>？？？</b><p><R t={hint(d)} /></p></>}</div>)}
+      <h3>わざ</h3>
+      {Object.entries(SKILLS).map(([k, [name, text]]) => <div key={k} className="entry">{skills.has(k) ? <><b><R t={name} /></b><p><R t={text} /></p></> : <b>？？？</b>}</div>)}
+      <div className="rule">{INTRO.rules.map((s, i) => <p key={i}><R t={s} /></p>)}</div>
+    </Sheet>}
+
+    {screen === 'quiz' && <Quiz back={() => go('home')} />}
+
+    {screen === 'jar' && <Sheet key={save.end || 'open'} title="🏺 100ねんの かめ" nav={<><Btn kind="sub" onClick={() => go('home')}>◀ しまへ</Btn>{save.end && <Btn onClick={() => go('sources')}>しゅってん ▶</Btn>}</>}>
+      {save.end && <><Say who="harly" t="すぐ {開|あ}けないぜ。おれは {待|ま}つ！" /><Say who="ojii" t="いい {顔|かお}に なったね。{島|しま}の あかりが ふえたよ。" /><p className="msg" role="status"><R t="ふたを したよ。{何|なん}{回|かい}でも えらびなおせるよ。" /></p></>}
+      <p><R t="のこしたい {島|しま}を 1つ えらんで、ふたを しよう。" /></p>
+      {ENDS.map(e => <button type="button" key={e.k} className={'future' + (save.end === e.k ? ' sel' : '')} onClick={() => { sfx('good'); setSave(s => ({ ...s, end: e.k })); }}>
+        <span><b><R t={e.name} /></b><small><R t={e.text} /></small></span></button>)}
+      {save.end && <Btn kind="sub" onClick={() => { if (!again) { setAgain(true); sfx('tap'); return; } setAgain(false); setSave(fresh()); go('title'); }}>{again ? '🔁 きろくを けして はじめる？ もう いちど おす' : '🔁 もういちど あそぶ'}</Btn>}
+      {save.end && <a className="btn sub fb" href={FEEDBACK} target="_blank" rel="noopener noreferrer">💬 <R t="{感想|かんそう}を {送|おく}る" /></a>}
+    </Sheet>}
+  </div>);
+}
+createRoot(document.getElementById('root')).render(<App />);
