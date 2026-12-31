@@ -1,0 +1,22 @@
+{"file":"index.html","start_wait":800,"steps":[
+{"check":"title"},
+{"click":"nav button:nth-of-type(6)"},{"check":"adult"},
+{"click":"nav button:nth-of-type(1)"},{"check":"source"},
+{"click":"nav .wide"},{"check":"adult-back"},{"click":"nav .main"},
+{"click":"[data-qa=story]"},{"check":"story1"},{"click":"[data-qa=next]"},{"check":"story2"},{"click":"[data-qa=next]"},{"check":"story3"},{"click":"[data-qa=next]"},{"check":"intro"},
+{"click":"nav .main"},{"wait":300},{"check":"play"},
+{"swipe":".stage","ms":150},{"wait":100},{"check":"play-slow-miss"},{"wait":900},
+{"swipe":".stage","ms":1,"n":2},{"wait":1400},{"check":"play-lit1"},{"wait":2500},
+{"swipe":".stage","ms":1,"n":2},{"wait":3800},
+{"swipe":".stage","ms":1,"n":2},{"wait":3800},
+{"check":"result"},
+{"click":".choice:nth-of-type(2)"},{"check":"result-miss"},
+{"click":".choice:nth-of-type(1)"},{"check":"result-good"},
+{"click":"nav .main"},{"check":"final"},
+{"click":"nav .main"},{"check":"intro2"},{"click":"nav .main"},{"wait":300},{"check":"play2"},{"click":".engine[data-now='1']","timeout":20000},{"wait":1200},{"check":"play2-hit"},{"tapUntilGone":".engine"},{"wait":2500},{"check":"result2"},
+{"click":".choice:nth-of-type(1)"},{"check":"result2-good"},{"click":"nav .main"},{"check":"final2"},
+{"click":"nav .main"},{"check":"intro3"},{"click":"nav .main"},{"wait":300},{"check":"play3-heat"},{"hold":".engine","until":".engine[data-phase='crank']"},{"wait":300},{"check":"play3-crank"},{"swipe":".engine","ms":8},{"wait":500},{"swipe":".engine","ms":8},{"wait":500},{"swipe":".engine","ms":8},{"wait":500},{"check":"play3-run"},{"tapUntilGone":".engine"},{"wait":1000},{"check":"result3"},
+{"click":".choice:nth-of-type(1)"},{"check":"result3-good"},{"click":"nav .main"},{"check":"final3"},
+{"click":"nav .main"},{"check":"intro4"},{"click":"nav .main"},{"wait":300},{"check":"play4-suu"},{"drag":[".engine",0.25,0.85]},{"wait":300},{"check":"play4-gyu"},{"drag":[".engine",0.85,0.2]},{"wait":300},{"check":"play4-don"},{"click":".engine"},{"wait":1500},{"check":"play4-haku"},{"drag":[".engine",0.85,0.2]},{"wait":300},{"drag":[".engine",0.25,0.85]},{"wait":300},{"drag":[".engine",0.85,0.2]},{"wait":300},{"click":".engine"},{"wait":1500},{"drag":[".engine",0.85,0.2]},{"wait":300},{"check":"play4-auto"},{"tapUntilGone":".engine"},{"wait":1000},{"check":"result4"},
+{"click":".choice:nth-of-type(1)"},{"check":"result4-good"},{"click":"nav .main"},{"check":"final4"}
+]}
