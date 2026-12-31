@@ -17,12 +17,16 @@ function cluster(ripe = true, size = 1) {
   ball(.17, LEAF, [.17, .28, -.05], g, [1.2, .5, 1])
   g.scale.setScalar(size); return g
 }
+// メジロ：黄緑の体、白い目の輪（葉にまぎれないよう、明るめの色と大きめの形）
 function bird() {
   const g = new THREE.Group()
-  ball(.22, 0x9bb93c, [0, 0, 0], g, [1.2, 1, 1]); ball(.15, 0x9bb93c, [.24, .14, 0], g)
-  ;[-.1, .1].forEach(z => { ball(.055, 0xffffff, [.31, .17, z], g); ball(.028, 0x1e1410, [.35, .17, z * 1.08], g) })
-  ball(.05, 0x6b5a3a, [.4, .11, 0], g, [1.6, .7, .7])
-  const wing = ball(.14, 0x7f9a2f, [-.04, .03, .2], g, [1.4, .4, .8]); g.userData.wing = wing
+  ball(.23, 0xc6d62f, [0, 0, 0], g, [1.2, 1, 1]); ball(.17, 0xc6d62f, [.23, .17, 0], g)
+  ball(.17, 0xf7f1d8, [.04, -.07, 0], g, [1.15, .8, .92])
+  ;[-1, 1].forEach(k => { ball(.075, 0xffffff, [.3, .2, k * .125], g); ball(.038, 0x1e1410, [.33, .2, k * .175], g) })
+  ball(.05, 0x3f332a, [.42, .14, 0], g, [1.9, .7, .7])
+  ball(.11, 0x8a9a24, [-.32, .04, 0], g, [1.8, .45, .7])
+  ;[-.09, .09].forEach(z => cyl(.018, .018, .16, 0x6b4a32, [.02, -.27, z], g))
+  g.userData.wing = [-1, 1].map(k => ball(.14, 0x7f9220, [-.05, .03, k * .22], g, [1.4, .4, .8]))
   return g
 }
 // ぷくちゃん：酵母の泡の小物
@@ -156,13 +160,29 @@ export class World {
     const gs = spots.map(([x, y, ripe], i) => {
       const c = cluster(!!ripe, 1.05); c.position.set(x, y, -.2); this.root.add(c); this.anchor('g' + i, x, y - .08, 0); return c
     })
-    const b = bird(); this.root.add(b)
+    const b = bird(); b.scale.setScalar(1.6); b.visible = false; this.root.add(b)
+    cyl(.05, .07, 1.5, 0x8a6a48, [1.35, 2.32, .1], this.root).rotation.z = Math.PI / 2 - .08
+    const from = new THREE.Vector3(3.8, 4.8, .5), perch = new THREE.Vector3(.85, 2.79, .35), food = new THREE.Vector3()
     this.apply = p => gs.forEach((c, i) => { c.visible = !p.taken?.includes(i) })
     this.anim.push(t => {
       if (!this.reduced) gs.forEach((c, i) => { c.rotation.z = Math.sin(t * 1.8 + i) * .07 + (this.age('g' + i) < .7 ? Math.sin(t * 30) * .25 : 0) })
-      const here = (this.p.taken?.length || 0) >= 4
-      b.position.set(here ? 1.15 : 4.5, here ? 2.75 + Math.sin(t * 4) * .05 : 4.6, .2); b.rotation.y = Math.PI
-      b.userData.wing.rotation.x = Math.sin(t * 14) * .4
+      // 1つ目で飛んできて枝にとまり、4つ取ったら残りの実へ移ってついばむ
+      const n = this.p.taken?.length || 0
+      if (n >= 1 && this.p._fly == null) this.bump('fly')
+      if (n >= 4 && this.p._eat == null) this.bump('eat')
+      b.visible = n >= 1; if (!b.visible) return
+      const fly = this.reduced ? 1 : Math.min(1, this.age('fly') / .9), eat = n >= 4 ? (this.reduced ? 1 : Math.min(1, this.age('eat') / .7)) : 0
+      b.position.lerpVectors(from, perch, fly * fly * (3 - 2 * fly))
+      let side = 1
+      if (eat) {
+        const i = spots.findIndex((s, k) => s[2] && !this.p.taken.includes(k)), [x, y] = spots[i]
+        side = x > 0 ? -1 : 1; food.set(x + side * .42, y + .3, .55); b.position.lerp(food, eat)
+      }
+      const age = this.age('eat'), hop = eat === 1 && (this.reduced ? age < .35 : (t % 1.6) < .4)
+      if (hop) b.position.y += Math.abs(Math.sin((this.reduced ? age : t % 1.6) * Math.PI / (this.reduced ? .35 : .4))) * (this.reduced ? .12 : .28)
+      b.rotation.set(0, side > 0 ? Math.PI + .55 : -.55, eat === 1 && !hop && !this.reduced ? -Math.max(0, Math.sin(t * 9)) * .5 : 0)
+      const flap = fly < 1 || (eat > 0 && eat < 1) || hop
+      b.userData.wing.forEach((m, k) => { m.rotation.x = flap && !this.reduced ? Math.sin(t * 24) * .8 * (k ? -1 : 1) : 0 })
     })
   }
   kitchen() {
