@@ -6,6 +6,8 @@ on:
   pull_request:
     paths:
       - "**/*.html"
+      - "**/*.js"
+      - "**/*.jsx"
       - "lab-common/**"
       - "tools/lab_static_check.mjs"
       - "qa/lab-nav-pause.spec.mjs"
@@ -17,6 +19,8 @@ on:
     branches: [main]
     paths:
       - "**/*.html"
+      - "**/*.js"
+      - "**/*.jsx"
       - "lab-common/**"
       - "tools/lab_static_check.mjs"
       - "qa/lab-nav-pause.spec.mjs"

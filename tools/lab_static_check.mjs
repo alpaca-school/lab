@@ -57,6 +57,33 @@ if (rubyOld.length) warns.push({ title: 'ルビ《》の直前がかなの箇所
 if (deep.length) problems.push({ title: 'ゲームHTMLがフォルダ1階層目にありません（../ がラボ一覧を指す前提）', fix: '1階層目へ移す', files: deep });
 if (pages.length < 40) problems.push({ title: `ゲームページが少なすぎます（${pages.length}件）`, fix: '実行場所（リポジトリ直下）を確認', files: [] });
 
+// 感想受付（一灯照隅）へ渡す game= は、日本語のゲーム名にする（受付の画面にそのまま表示される）。
+// 公開中のHTML/JSとソースの両方を見る。変数で組み立てる値（encodeURIComponent(g.title) など）は対象外。
+const JAPANESE = /[ぁ-んァ-ヶ一-龥々]/;
+const GAME_PARAM = /ittoushouguu\.ryukyu-tane\.com[^"'`\s<>]*?[?&]game=([^"'`&#\s<>\\]*)(?:["'`]\s*\+\s*(?:encodeURIComponent\(\s*)?["'`]([^"'`]*)["'`])?/g;
+const GAME_SET = /searchParams\.(?:set|append)\(\s*["'`]game["'`]\s*,\s*["'`]([^"'`]*)["'`]/g;
+// ビルド後のJSは日本語が \uXXXX になることがあるので戻してから判定する
+const decode = v => {
+  const s = v.replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+  try { return decodeURIComponent(s.replace(/\+/g, ' ')); } catch { return s; }
+};
+const notJapanese = [];
+const tracked = execSync('git ls-files -z', { encoding: 'utf8', maxBuffer: 1 << 26 }).split('\0')
+  .filter(f => /\.(html|js|mjs|jsx|ts|tsx|json)$/.test(f) && !/^(tools|qa)\//.test(f) && fs.existsSync(path.join(ROOT, f)));
+for (const f of tracked) {
+  const t = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/&amp;/g, '&');
+  if (!t.includes('ittoushouguu')) continue;
+  const values = [];
+  for (const m of t.matchAll(GAME_PARAM)) {
+    const v = m[1] || m[2];
+    if (v !== undefined && !v.includes('${')) values.push(v);
+  }
+  for (const m of t.matchAll(GAME_SET)) values.push(m[1]);
+  const bad = [...new Set(values.map(decode).filter(v => v && !JAPANESE.test(v)))];
+  if (bad.length) notJapanese.push({ file: f, bad });
+}
+for (const { file, bad } of notJapanese) problems.push({ title: `感想の行き先の game= が日本語ではありません（${bad.join(', ')}）`, fix: "game= に日本語のゲーム名を入れる（例 encodeURIComponent('ゲーム名')）。ソースとビルド済みファイルの両方を直す", files: [file] });
+
 console.log(`検査対象 ${pages.length} ページ` + (changed.size ? `（うち今回の変更 ${pages.filter(p => changed.has(p)).length}）` : ''));
 for (const w of warns) console.log(`\n注意（失敗にはしません）${w.title}：\n` + w.files.map(f => `- ${f}`).join('\n') + `\n直し方: ${w.fix}`);
 if (!problems.length) { console.log('OK: 静的構造に問題はありません'); process.exit(0); }
