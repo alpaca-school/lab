@@ -47,7 +47,9 @@ export function stopBgm() { clearTimeout(timer); timer = null }
 export function setSong(name) { if (song !== name) { song = name; step = 0 } }
 export function setBgm(on) { flags.bgm = on; on ? (unlock(), startBgm()) : stopBgm() }
 export function setSe(on) { flags.se = on }
+export const hooks = { onSe: null }
 export function se(kind) {
+  if (hooks.onSe) hooks.onSe(kind)
   if (!flags.se || !ctx) return
   const t = ctx.currentTime, p = (f, d, dur, type, v, to) => tone(seGain, f, t + d, dur, type, v, to)
   if (kind === 'tap') p(520, 0, .08, 'sine', .12)

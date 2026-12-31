@@ -101,6 +101,7 @@ export class World {
     this.frame(); this.set({})
   }
   set(params) { Object.assign(this.p, params); this.apply?.(this.p) }
+  cheer() { this.rigs.forEach((r, i) => { if (this.age('hop' + i) > .8) this.bump('hop' + i) }) }
   bump(key) { this.p['_' + key] = this.t }
   age(key) { return this.p['_' + key] == null ? 99 : this.t - this.p['_' + key] }
   sky(c, ground, r = 14) {
