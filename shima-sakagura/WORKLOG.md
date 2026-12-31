@@ -45,3 +45,8 @@
 - 確認：320x568〜1280x800の5サイズで始まり〜かめのゴール（JSエラー・指摘なし）。lab_mobile_qa 390x760は全画面を通過、NG 7件（かめ・出典画面の、スクロール枠の下に隠れた項目を重なりと数えたもの。実機は未確認）
 - 未確認・未実施：iPhone実機、音、子どもの試遊、独立レビュー、--wide、専用アイコン。starter-kit不使用
 - ビルド：source/ で npm ci のあと node build.mjs（出力 source/dist/index.html）
+
+## 2026-12-31 公開の記録
+- PR #86（head 32e12b1）を main にマージ（ab7ca35）。PRの2つのチェック成功、pages build and deployment 成功
+- 公開URL https://lab.alpaca-school.okinawa/shima-sakagura/ をWeb取得で確認
+- ラボ表示設定シート lab タブ 59行目に追加（開発中・表示・順番530）。一覧ページでの見え方は未確認
