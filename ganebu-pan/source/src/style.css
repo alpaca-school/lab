@@ -64,3 +64,10 @@ rt{font-size:.52em}
 @media (prefers-reduced-motion:reduce){.glow,.finger{animation:none}.glow{outline:4px solid #ff9f1c;outline-offset:2px}}
 .msg,.note{word-break:keep-all;overflow-wrap:anywhere}
 .choices .choice{flex:none}
+
+/* 案内役（シズおばぁ）の顔とせりふ */
+.guide{display:flex;align-items:center;gap:6px;flex:none}
+.guide figure{margin:0;width:36px;flex:none;text-align:center;font-size:9px;line-height:1.1}
+.guide img{display:block;margin:0 auto;width:36px;height:36px}
+.guide .msg{flex:1;margin:0;min-height:0;font-size:14px;line-height:1.6;background:#fff;border:2px solid #2bb3a3;border-radius:12px;padding:0 4px}
+.guide figcaption{display:none}
