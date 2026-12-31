@@ -57,7 +57,6 @@ export default function Boat({ onClear, onDiscover }) {
       if (host.current) { host.current.dataset.now = s.phase === 'run' && !s.done && !s.fuel && near(s.angle) ? '1' : '0'; host.current.dataset.phase = s.phase }
       view?.draw(now)
       setTag(now - s.ponAt < 900 ? 'pon' : s.fuel ? 'fuel' : s.phase)
-      if (view && tagEl.current) tagEl.current.style.top = Math.max(tagEl.current.offsetHeight + 4, view.ballTop() / 100 * host.current.clientHeight) + 'px'
       id = requestAnimationFrame(loop)
     }
     id = requestAnimationFrame(loop)
@@ -96,16 +95,15 @@ export default function Boat({ onClear, onDiscover }) {
   return (
     <>
       <p className="bubble" role="status"><T>{ui.msg}</T></p>
-      <div ref={host} className="stage stage3d engine" role="button" tabIndex="0" aria-label="焼玉エンジン" data-now="0" data-phase="heat"
+      <div ref={host} className="stage stage3d engine boat3" role="button" tabIndex="0" aria-label="焼玉エンジン" data-now="0" data-phase="heat"
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={keyDown} onKeyUp={up} onContextMenu={e => e.preventDefault()}>
         <span ref={tagEl} className={'tag ' + tag} aria-hidden="true"><T>{TAG[tag]}</T></span>
         {ui.phase === 'run' && <span className="now" aria-hidden="true">プシュ！</span>}
-        <span className="way" aria-hidden="true"><span><i style={{ left: ui.count / NEED * 100 + '%' }}>⛵</i></span><b><T>港《みなと》</T></b></span>
         <span className="meter" aria-hidden="true"><i style={{ height: ui.heat + '%', background: '#ff5a22' }} /><b style={{ bottom: '30%', background: '#9fd4ff' }} /></span>
         <span className="meterName" aria-hidden="true"><T>玉《たま》の 熱《ねつ》</T></span>
         {flat && <p className="note flat"><T>このスマホでは 3Dが 動《うご》きません。言葉《ことば》の 案内《あんない》に 合《あ》わせてね。</T></p>}
       </div>
-      <p className="count boats" aria-label={`ポン ${ui.count}かい / ${NEED}かい`}>{Array.from({ length: NEED }, (_, i) => <span key={i}>{i < ui.count ? '💨' : '⚪️'}</span>)}</p>
+      <p className="count boats trip" aria-label={`ポン ${ui.count}かい / ${NEED}かい`}><span aria-hidden="true"><i style={{ left: ui.count / NEED * 100 + "%" }}>⛵</i></span><b aria-hidden="true"><T>港《みなと》</T></b></p>
     </>
   )
 }

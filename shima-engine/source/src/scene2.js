@@ -1,8 +1,8 @@
 import * as THREE from 'three'
 import { buildGanjuu, animateRig } from '../../../shared/characters/3d/chars3d.js'
-import { flowSea, wake, clouds } from './motion.js'
+import { createSea, renderBack } from './sea.js'
 
-// ②の舞台：ピストン → クランク → 車輪 → ふね
+// ②の舞台：上は 海、下は 船の 中の ピストン → クランク → 車輪
 export const CRANK = { y: 2.35, r: .8, l: 2.0 }
 const L = c => new THREE.MeshLambertMaterial({ color: c })
 const B = (c, o) => new THREE.MeshBasicMaterial({ color: c, ...(o != null ? { transparent: true, opacity: o, depthWrite: false } : {}) })
@@ -11,7 +11,7 @@ export function createScene2(host, state) {
   const renderer = new THREE.WebGLRenderer({ antialias: true })
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
   const cv = renderer.domElement; cv.setAttribute('aria-hidden', 'true'); host.prepend(cv)
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x16294a)
+  const scene = new THREE.Scene(); scene.background = null
   const camera = new THREE.PerspectiveCamera(32, 1, .5, 120)
   const add = (geo, mat, pos, parent = scene) => { const m = new THREE.Mesh(geo, mat); if (pos) m.position.set(...pos); parent.add(m); return m }
   const Cyl = (a, b, h, s = 24, open = false) => new THREE.CylinderGeometry(a, b, h, s, 1, open)
@@ -19,13 +19,12 @@ export function createScene2(host, state) {
   const Box = (x, y, z) => new THREE.BoxGeometry(x, y, z)
   scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x41602f, 2.1))
   const sun = new THREE.DirectionalLight(0xfff0d8, 1.3); sun.position.set(3, 8, 6); scene.add(sun)
-  const stars = []
-  for (let i = 0; i < 90; i++) stars.push(Math.sin(i * 91.7) * 30, 4 + Math.abs(Math.sin(i * 37.3)) * 20, -30)
-  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(stars, 3))
-  scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: .2 })))
-  add(new THREE.PlaneGeometry(160, 80), L(0x1f5f8b), [0, -.45, -30]).rotation.x = -Math.PI / 2
-  add(Box(7.4, 1, 3), L(0xd9bd84), [0, .1, -1])     // エンジンをのせる さんばし
-  add(Box(7.4, .2, 3), L(0x3f8a5a), [0, .7, -1])
+  // 甲板（へさきは 奥）と 左右の てすり
+  const DY = .8
+  add(Box(5.8, .9, 5), L(0xc8502e), [0, DY - .6, -1.3]); add(Box(5.9, .14, 5.1), L(0xf0d9a8), [0, DY - .07, -1.3])
+  add(Box(5.85, .16, 5.05), L(0xf4f4f4), [0, DY - .6, -1.3])
+  const bow = add(new THREE.ConeGeometry(2.9, 3, 4), L(0xc8502e), [0, DY - .55, -5.3]); bow.rotation.set(-Math.PI / 2, Math.PI / 4, 0); bow.scale.z = .2
+  for (const x of [-2.75, 2.75]) { add(Box(.1, .1, 4.6), L(0x7a5536), [x, DY + .7, -1.4]); for (let i = 0; i < 4; i++) add(Box(.12, .7, .12), L(0x7a5536), [x, DY + .35, .7 - i * 1.4]) }
 
   // シリンダー
   const glass = add(Cyl(.82, .82, 3.3, 32, true), new THREE.MeshPhongMaterial({ color: 0xdff1ff, transparent: true, opacity: .2, shininess: 90, side: THREE.DoubleSide, depthWrite: false }), [0, 4.8, 0]); glass.renderOrder = 3
@@ -45,17 +44,9 @@ export function createScene2(host, state) {
   for (const x of [-1.75, 1.75]) add(Box(.25, 2.0, .25), L(0x7a5536), [x, 1.7, -.7])
   add(Box(3.7, .18, .2), L(0x7a5536), [0, CRANK.y, -.75])
 
-  // ふね（共有キャラの ガンジューが のる）と ゴールの灯台
-  const boat = new THREE.Group(); scene.add(boat)
-  const hull = add(new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), L(0xc8502e), [0, .42, 0], boat); hull.scale.set(1, .55, .5)
-  add(Cyl(1, 1, .08, 28), L(0xf0d9a8), [0, .43, 0], boat).scale.set(1, 1, .5)
-  const prop = new THREE.Group(); prop.position.set(-1.05, .2, 0); boat.add(prop)
-  for (let i = 0; i < 3; i++) add(Box(.06, .5, .14), L(0xf4f4f4), null, prop).rotation.x = i * Math.PI / 3 * 2
-  const gan = buildGanjuu(); gan.g.position.set(.1, .4, 0); gan.g.rotation.y = .9; gan.g.scale.setScalar(.45); boat.add(gan.g)
-  add(Cyl(.18, .3, 1.3, 12), L(0xf4f4f4), [3.15, .5, 1.4]); add(new THREE.ConeGeometry(.3, .35, 12), L(0xc8502e), [3.15, 1.6, 1.4])
-  const lamp = add(Sph(.2), B(0x6d6a55), [3.15, 1.28, 1.4])
-  const sea = flowSea(scene, { y: -.42, z0: -22, z1: 7, color: 0x8fc4e8 }), trail = wake(scene)
-  const sky = clouds(scene, { y: 9, z: -26, color: 0x6d86b8, opacity: .55, span: 44, size: 1.4 })
+  const sea = createSea({ time: 'night', ship: 'small', reach: .55, deck: true })
+  renderer.autoClear = false
+  const gan = buildGanjuu(); gan.g.position.set(2.5, .8, .4); gan.g.rotation.y = -.6; gan.g.scale.setScalar(.6); scene.add(gan.g)
   let speed = 0, off = 0, before = 0
 
   const fire = new THREE.Group(); scene.add(fire)
@@ -63,12 +54,14 @@ export function createScene2(host, state) {
   const fireLight = new THREE.PointLight(0xffa030, 0, 12, 1); fireLight.position.set(0, 5.8, 1.5); scene.add(fireLight)
   const smoke = [0, 1, 2].map(i => add(Sph(.26 - i * .04, 10), B(0xd5dce3, 0)))
 
-  let w = 1, h = 1, dist = 24
+  let w = 1, h = 1, dist = 24, mid = 4
   const resize = () => {
     w = host.clientWidth || 1; h = host.clientHeight || 1
     renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix()
+    sea.camera.aspect = w / h; sea.camera.updateProjectionMatrix()
     const t = Math.tan(THREE.MathUtils.degToRad(16))
-    dist = Math.max(4.55 / t, 3.7 / (t * camera.aspect))
+    dist = Math.max(5.1 / t, 3.1 / (t * camera.aspect))
+    mid = 7.2 - dist * t * .34   // 上の 3分の1を 空と 島に あける
   }
   const ro = new ResizeObserver(resize); ro.observe(host); resize()
   const color = new THREE.Color(), cool = new THREE.Color(0x78c3f5), hot = new THREE.Color(0xff5a22)
@@ -90,27 +83,18 @@ export function createScene2(host, state) {
       fire.visible = burn; fire.position.set(0, top - gh / 2, 0); fire.scale.set(1.2, Math.min(1.4, gh * 1.1), 1.2)
       fireLight.intensity = burn ? 8 * (1 - age) : 0
       smoke.forEach((m, i) => { m.material.opacity = miss ? Math.max(0, .8 - age - i * .1) : 0; m.position.set(1.1 + i * .25, 6.3 + age * 1.6 + i * .2, .4) })
-      // ふね
-      s.shown += (s.boat - s.shown) * .06
       const dt = before ? Math.min(.05, (now - before) / 1000) : 0; before = now
       const kick = !still && s.kind === 'good' && age < .6 ? Math.sin(age / .6 * Math.PI) : 0
-      speed += ((s.count && !s.done ? 1.6 + s.count * .5 : 0) - speed) * Math.min(1, dt * 1.6)
-      off += dt * (speed + kick * 4) * (still ? .3 : 1)
-      const go = Math.min(1, speed / 2.5)
-      sea(off * 1.2 + (still ? 0 : t * .4), go); sky(still ? 0 : t + off * .3)
-      const x = -2.2 + s.shown * 4.3 + kick * .35
-      boat.position.set(x, -.28 + (still ? 0 : Math.sin(t * 2.4) * .05), 1.9)
-      boat.rotation.z = (burn && !still ? Math.sin(age * 12) * .05 : 0) + kick * .09
-      prop.rotation.x = s.spin
-      trail(off, go, { back: x - 1.1, front: x + 1.15, y: -.38, z: 1.9 })
-      animateRig(gan, still ? 0 : t, false)
-      lamp.material.color.set(s.boat >= 1 ? 0xffe066 : 0x6d6a55)
-      camera.position.set(0, 3.1 + dist * .17, dist); camera.lookAt(0, 3.1, 0)
-      renderer.render(scene, camera)
+      speed += ((s.count && !s.done ? 2.6 + s.count * .7 : 0) - speed) * Math.min(1, dt * 1.6)
+      off += dt * (speed + kick * 5) * (still ? .3 : 1)
+      animateRig(gan, still ? 0 : t, false); gan.g.position.y = .8 + (burn && !still ? .18 : 0)
+      camera.position.set(0, mid + dist * .17, dist); camera.lookAt(0, mid, 0)
+      sea.update(now, { p: s.boat, done: s.boat >= 1, hit: s.kind === 'good' ? s.at : 0 }, { off, go: Math.min(1, speed / 3), age: s.kind === 'good' ? age : 9, still })
+      renderBack(renderer, sea, scene, camera)
     },
     dispose: () => {
       ro.disconnect()
-      scene.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.() })
+      ;[scene, sea.scene].forEach(x => x.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.() }))
       renderer.dispose(); renderer.forceContextLoss(); cv.remove()
     },
   }
