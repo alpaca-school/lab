@@ -1,5 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { World } from './world.js'
+import faceShizu from './vendor/shizu.svg'
+import faceSarabanji from './vendor/sarabanji.svg'
+import faceKagi from './vendor/kagi.svg'
 import * as A from './audio.js'
 
 import { T, Long, plain } from './text.jsx'
@@ -169,7 +172,7 @@ function Kiji({ w, say, done }) {
 function Kama({ w, say, done, bread }) {
   const [phase, setPhase] = useState('fire'), [wood, setWood] = useState(0), [kind, setKind] = useState(null)
   const bake = useRef(0), bar = useRef(null)
-  useEffect(() => { w.current.show('kama', { phase: 'fire', wood: 0, bake: 0 }); say('シズおばぁと いっしょに。まきを 3{本|ぼん} くべよう') }, [])
+  useEffect(() => { w.current.show('kama', { phase: 'fire', wood: 0, bake: 0 }); say('おばぁと いっしょにね。まきを 3{本|ぼん} くべよう') }, [])
   useEffect(() => {
     if (phase !== 'bake') return
     let last = performance.now()
@@ -227,11 +230,21 @@ function Play({ scene, world, ...p }) {
   // 場面ごとに同じ形（stage と panel）を返すフック
   return <Inner key={scene} Scene={Scene} world={world} msg={msg} say={setMsg} {...p} />
 }
+// 案内役の顔：ふだんはシズおばぁ。「名前「…」」の せりふは その キャラの顔
+const FACES = { 'シズおばぁ': faceShizu, 'サラバンジ': faceSarabanji, 'カーギー': faceKagi }
+function Guide({ msg }) {
+  const m = msg.match(/^(シズおばぁ|サラバンジ|カーギー)「(.*)」$/)
+  const who = m ? m[1] : 'シズおばぁ'
+  return <div className="guide">
+    <figure><img src={FACES[who]} alt="" width="44" height="44" /><figcaption>{who === 'シズおばぁ' ? 'おばぁ' : who}</figcaption></figure>
+    <p className="msg" role="status"><T t={m ? m[2] : msg} /></p>
+  </div>
+}
 function Inner({ Scene, world, msg, say, off, ...p }) {
   const { stage, panel } = Scene({ w: world, say, ...p })
   return <>
     <div className="overlay" inert={off ? '' : undefined}>{stage}</div>
-    <div className="panel" inert={off ? '' : undefined}><p className="msg" role="status"><T t={msg} /></p>{panel}</div>
+    <div className="panel" inert={off ? '' : undefined}><Guide msg={msg} />{panel}</div>
   </>
 }
 
@@ -341,7 +354,7 @@ export default function App() {
         <Btn kind="primary wide" onClick={start}><T t="もう{一度|いちど} あそぶ" /></Btn>
         <Btn onClick={() => setScreen('title')}>タイトルへ</Btn>
         <Btn onClick={() => setScreen('sources')}>📚 <T t="{出典|しゅってん}" /></Btn>
-        <a className="btn wide" href="https://ittoushouguu.ryukyu-tane.com/?campaign=alpaca-lab-feedback-2026&game=%E3%82%AC%E3%83%8D%E3%83%96%E3%81%AE%20%E3%81%B7%E3%81%8F%E3%81%B7%E3%81%8F%E3%83%91%E3%83%B3%E3%81%93%E3%81%86%E3%81%BC%E3%81%86" target="_blank" rel="noopener noreferrer"><span>📝 アンケートに こたえる</span></a>
+        <a className="btn wide" href="https://ittoushouguu.ryukyu-tane.com/?campaign=alpaca-lab-feedback-2026&game=ganebu-pan" target="_blank" rel="noopener noreferrer"><span>📝 アンケートに こたえる</span></a>
       </div>
     </Page>}
     {screen === 'sources' && <Page id="sources" title="📚 {出典|しゅってん}・{参考|さんこう}に した{資料|しりょう}" nav={<Btn kind="primary" onClick={() => setScreen('final')}>◀ もどる</Btn>}>
