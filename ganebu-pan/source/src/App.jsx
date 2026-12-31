@@ -44,7 +44,7 @@ function Yama({ w, say, done }) {
     if (green.includes(i)) { w.current.bump('g' + i); A.se('no'); return say('まだ {青|あお}いね。むらさきを さがそう') }
     if (taken.length >= 4) { A.se('tori'); return say('{残|のこ}りは メジロの {分|ぶん}。{全部|ぜんぶ}は とらないよ') }
     const n = [...taken, i]; setTaken(n); w.current.set({ taken: n }); A.se('pochan')
-    if (n.length === 4) { A.se('tori'); say('4つ とれた！ {残|のこ}りは {鳥|とり}の {分|ぶん}だね') } else say(`かごに ${n.length}つ。あと ${4 - n.length}つ`)
+    if (n.length === 4) { A.se('tori'); say('4つ とれた！ {残|のこ}りは メジロの {分|ぶん}だね') } else if (n.length === 1) { A.se('tori'); say('メジロが {来|き}たよ。あと 3つ') } else say(`かごに ${n.length}つ。あと ${4 - n.length}つ`)
   }
   return {
     stage: [...Array(8).keys()].filter(i => !taken.includes(i)).map(i => <Spot key={i} world={w} id={'g' + i} label={green.includes(i) ? '青い実' : 'むらさきの実'} glow={!green.includes(i) && taken.length < 4} onClick={() => pick(i)} />),
