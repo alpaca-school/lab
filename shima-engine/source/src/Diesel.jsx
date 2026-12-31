@@ -72,7 +72,7 @@ export default function Diesel({ onClear, onDiscover }) {
     if (s.auto) {
       if (s.tried) return
       if (inWindow(s.angle)) { s.tried = true; s.fuel = true; s.sprayAt = performance.now(); se('push'); s.msg = 'プシュ！' }
-      else { se('puff'); s.msg = '今《いま》は「' + STEPS[s.stroke] + '」。「ぎゅー」の おわりに！'; onDiscover('wait') }
+      else { se('puff'); s.msg = 'まだ だよ。「ぎゅー」の おわりに！'; onDiscover('wait') }
       return sync()
     }
     if (s.stroke === 2 && s.anim == null) { s.sprayAt = performance.now(); s.burn = true; s.spent = true; s.anim = 0; se('pon'); onDiscover('don'); s.msg = 'ドン！ ピストンが おされた！'; sync() }
@@ -104,14 +104,13 @@ export default function Diesel({ onClear, onDiscover }) {
     <>
       <p className="bubble" role="status"><T>{ui.msg}</T></p>
       <ol className="strokes">{STEPS.map((n, i) => <li key={n} aria-current={ui.stroke === i ? 'step' : undefined}>{n}</li>)}</ol>
-      <div ref={host} className="stage stage3d engine" role="button" tabIndex="0" aria-label="ディーゼルエンジン" data-now="0" data-mode="hand0"
+      <div ref={host} className="stage stage3d engine boat4" role="button" tabIndex="0" aria-label="ディーゼルエンジン" data-now="0" data-mode="hand0"
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key}>
-        <span className="way long" aria-hidden="true"><span><i style={{ left: ui.count / NEED * 100 + '%' }}>🚢</i></span><b><T>島《しま》</T></b></span>
         {ui.auto && <span className="now" aria-hidden="true">プシュ！</span>}
         {!ui.auto && <span className="arrow" aria-hidden="true">{['👇', '👆', '💥', '👆'][ui.stroke]}</span>}
         {flat && <p className="note flat"><T>このスマホでは 3Dが 動《うご》きません。言葉《ことば》の 案内《あんない》に 合《あ》わせてね。</T></p>}
       </div>
-      <p className="count boats" aria-label={`ドン ${ui.count}かい / ${NEED}かい`}>{Array.from({ length: NEED }, (_, i) => <span key={i}>{i < ui.count ? '💥' : '⚪️'}</span>)}</p>
+      <p className="count boats trip" aria-label={`ドン ${ui.count}かい / ${NEED}かい`}><span aria-hidden="true"><i style={{ left: ui.count / NEED * 100 + "%" }}>🚢</i></span><b aria-hidden="true"><T>島《しま》</T></b></p>
     </>
   )
 }

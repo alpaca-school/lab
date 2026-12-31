@@ -81,6 +81,12 @@ rt{font-size:.55em}
 }
 @media (max-height:580px){.title .face{display:none}}
 .way.long{left:12px}
+.trip{display:flex;align-items:flex-end;gap:14px;background:#1d4a66;color:#fff;border-radius:12px;padding:0 12px 0 22px;font-size:14px;line-height:1.7;letter-spacing:0}
+.trip>span{flex:1;position:relative;border-top:4px dashed rgba(255,255,255,.7);margin-bottom:11px}
+.trip i{position:absolute;bottom:-10px;transform:translateX(-50%) scaleX(-1);font-style:normal;font-size:24px;transition:left .6s}
+.boat2 .now,.boat3 .now,.boat4 .now{top:58%}
+.boat3 .meter,.boat3 .meterName{filter:drop-shadow(0 0 3px rgba(0,0,0,.6))}
+.boat4 .arrow{top:62%}
 /* お話の絵も 少し 動かす */
 @media (prefers-reduced-motion:no-preference){
 .pic .bob{animation:bob 2.2s ease-in-out infinite}
@@ -94,3 +100,4 @@ rt{font-size:.55em}
 @keyframes flow{to{stroke-dashoffset:36}}
 @keyframes puff{0%{opacity:0;transform:translate(0,8px)}30%{opacity:1}100%{opacity:0;transform:translate(14px,-16px)}}
 @keyframes flick{to{transform:scale(1.1,1.22)}}
+.boat3 .tag{top:6px;transform:translateX(-50%)}

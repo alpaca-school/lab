@@ -1,8 +1,8 @@
 import * as THREE from 'three'
 import { buildGanjuu, animateRig } from '../../../shared/characters/3d/chars3d.js'
-import { flowSea, wake, clouds, wrap } from './motion.js'
+import { createSea, renderBack } from './sea.js'
 
-// ④の舞台：朝の港・ディーゼルエンジン（弁2つ・ふんしゃの くち・クランク）と 大きな船
+// ④の舞台：上は 朝の 海と 大きな船、下は 船の 中の ディーゼルエンジン（弁2つ・ふんしゃの くち・クランク）
 const CR = { y: 1.9, r: .75, l: 1.9 }
 const HEAD = CR.y + CR.r + CR.l + .75
 const L = c => new THREE.MeshLambertMaterial({ color: c })
@@ -12,7 +12,7 @@ export function createScene4(host, state) {
   const renderer = new THREE.WebGLRenderer({ antialias: true })
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
   const cv = renderer.domElement; cv.setAttribute('aria-hidden', 'true'); host.prepend(cv)
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9ad3ee)
+  const scene = new THREE.Scene(); scene.background = null
   const camera = new THREE.PerspectiveCamera(32, 1, .5, 140)
   const add = (geo, mat, pos, parent = scene) => { const m = new THREE.Mesh(geo, mat); if (pos) m.position.set(...pos); parent.add(m); return m }
   const Cyl = (a, b, h, s = 24, open = false) => new THREE.CylinderGeometry(a, b, h, s, 1, open)
@@ -20,18 +20,15 @@ export function createScene4(host, state) {
   const Box = (x, y, z) => new THREE.BoxGeometry(x, y, z)
   scene.add(new THREE.HemisphereLight(0xffffff, 0x55705a, 2))
   const sun = new THREE.DirectionalLight(0xfff0d8, 1.3); sun.position.set(3, 8, 6); scene.add(sun)
-  add(new THREE.PlaneGeometry(180, 90), L(0x2f86ad), [0, -.3, -30]).rotation.x = -Math.PI / 2
-  add(Box(8, .8, 3.2), L(0xb9b2a4), [0, -.1, -.8])
+  // 甲板（へさきは 奥）と 左右の てすり
+  const DY = .3
+  add(Box(5.8, .9, 5), L(0xc8502e), [0, DY - .6, -1.3]); add(Box(5.9, .14, 5.1), L(0xb9b2a4), [0, DY - .07, -1.3])
+  add(Box(5.85, .16, 5.05), L(0xf4f4f4), [0, DY - .6, -1.3])
+  const bow = add(new THREE.ConeGeometry(2.9, 3, 4), L(0xc8502e), [0, DY - .55, -5.3]); bow.rotation.set(-Math.PI / 2, Math.PI / 4, 0); bow.scale.z = .2
+  for (const x of [-2.75, 2.75]) { add(Box(.1, .1, 4.6), L(0x2f4f6a), [x, DY + .7, -1.4]); for (let i = 0; i < 4; i++) add(Box(.12, .7, .12), L(0x2f4f6a), [x, DY + .35, .7 - i * 1.4]) }
 
-  // 大きな船（ドンが ふえると 出港する）
-  const ship = new THREE.Group(); scene.add(ship)
-  add(Box(7, 1.3, 1.6), L(0xc8502e), [0, .5, 0], ship); add(Box(7.1, .5, 1.65), L(0x2f4f6a), [0, 1.3, 0], ship)
-  add(Box(2, 1.3, 1.4), L(0xf4f4f4), [-1.6, 2.2, 0], ship); add(Cyl(.35, .4, 1.1, 14), L(0xe8953f), [-1.9, 3.4, 0], ship)
-  const puffs = [0, 1, 2].map(() => add(Sph(.3, 10), B(0xffffff, 0), null, ship))
-
-  const sea = flowSea(scene, { y: -.27, z0: -28, z1: 6, span: 42 }), trail = wake(scene)
-  const sky = clouds(scene, { y: 10, z: -28, span: 46, size: 1.5 })
-  const gulls = [0, 1, 2].map(() => { const g = new THREE.Group(); scene.add(g); const wings = [-1, 1].map(d => { const w = new THREE.Group(); g.add(w); add(Box(.6, .07, .2), B(0xffffff), [d * .3, 0, 0], w); return w }); return { g, wings } })
+  const sea = createSea({ time: 'morning', ship: 'big', reach: .5, deck: true })
+  renderer.autoClear = false
   let speed = 0, off = 0, before = 0, seen = 0, hit = -1e9
 
   // シリンダー・ヘッド・弁・ふんしゃの くち
@@ -63,14 +60,16 @@ export function createScene4(host, state) {
   for (let i = 0; i < 3; i++) add(Box(2.6, .14, .1), L(0x59636f), null, wheel).rotation.z = i * Math.PI / 3
   add(Box(.3, CR.r + .25, .18), L(0x8a93a0), [0, CR.r / 2, .42], wheel)
   add(Cyl(.14, .14, .7, 14), L(0x3f4a57), [0, CR.r, .65], wheel).rotation.x = Math.PI / 2
-  const gan = buildGanjuu(); gan.g.position.set(2.45, .3, .5); gan.g.rotation.y = -.65; gan.g.scale.setScalar(.65); scene.add(gan.g)
+  const gan = buildGanjuu(); gan.g.position.set(2.25, .3, .5); gan.g.rotation.y = -.65; gan.g.scale.setScalar(.65); scene.add(gan.g)
 
-  let w = 1, h = 1, dist = 24
+  let w = 1, h = 1, dist = 24, mid = 4
   const resize = () => {
     w = host.clientWidth || 1; h = host.clientHeight || 1
     renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix()
+    sea.camera.aspect = w / h; sea.camera.updateProjectionMatrix()
     const t = Math.tan(THREE.MathUtils.degToRad(16))
-    dist = Math.max(4.35 / t, 3.55 / (t * camera.aspect))
+    dist = Math.max(4.7 / t, 2.95 / (t * camera.aspect))
+    mid = 6.4 - dist * t * .34   // 上の 3分の1を 空と 島に あける
   }
   const ro = new ResizeObserver(resize); ro.observe(host); resize()
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -104,31 +103,20 @@ export function createScene4(host, state) {
       spray.forEach((m, i) => { m.visible = age < .3; const q = Math.min(1, age / .3); m.position.set(Math.sin(i * 2.1) * q * .7, HEAD - .1 - q * (.2 + (i % 4) * .12), .3 + Math.cos(i * 1.7) * q * .3) })
       flame.visible = burn; flame.position.set(0, top + gh / 2, 0); flame.scale.set(1.3, Math.min(1.4, gh * .9), 1.2)
       fireLight.intensity = burn ? 8 : 0
-      s.shown += (s.count / s.need - s.shown) * .04
       const dt = before ? Math.min(.05, (now - before) / 1000) : 0; before = now
       if (s.count !== seen) { seen = s.count; hit = now }
       const since = (now - hit) / 1000, kick = !still && since < .7 ? Math.sin(since / .7 * Math.PI) : 0
       speed += ((s.count && !s.done ? 2 + s.count * .8 : s.done ? 3 : 0) - speed) * Math.min(1, dt * 1.6)
       off += dt * (speed + kick * 4) * (still ? .3 : 1)
-      const go = Math.min(1, speed / 3), sx = -4.6 + s.shown * 8 + kick * .6
-      ship.position.set(sx, -.2 + (still ? 0 : Math.sin(t * 1.4) * (.04 + go * .05)), -13)
-      ship.rotation.z = kick * .05
-      sea(off * 1.2 + (still ? 0 : t * .4), go); sky(still ? 0 : t + off * .4)
-      trail(off, go, { back: sx - 3.4, front: sx + 3.7, y: -.2, z: -12, size: 2 })
-      gulls.forEach((b, i) => {
-        const tt = still ? 0 : t
-        b.g.position.set(wrap(i * 6 + 2 - tt * .8 - off * .5, 20), 7.6 + i * .7 + Math.sin(tt * 1.3 + i) * .3, -9)
-        b.wings.forEach((w, k) => { w.rotation.z = (k ? 1 : -1) * (.25 + Math.sin(tt * 7 + i) * .35) })
-      })
-      puffs.forEach((m, i) => { const q = (t * .6 + i / 3) % 1; m.material.opacity = s.count ? (1 - q) * .8 : 0; m.position.set(-1.9 - q * 1.6, 4.1 + q * 1.6, 0); m.scale.setScalar(.6 + q) })
       animateRig(gan, still ? 0 : t, false); gan.g.position.y = .3 + (burn && !still ? .25 : 0)
       const shake = burn && !still ? Math.sin(t * 90) * .04 : 0
-      camera.position.set(shake, 3.55 + dist * .17, dist); camera.lookAt(shake, 3.55, 0)
-      renderer.render(scene, camera)
+      camera.position.set(shake, mid + dist * .17, dist); camera.lookAt(shake, mid, 0)
+      sea.update(now, { p: s.count / s.need, done: s.done, hit }, { off, go: Math.min(1, speed / 3), age: since, still })
+      renderBack(renderer, sea, scene, camera)
     },
     dispose: () => {
       ro.disconnect()
-      scene.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.() })
+      ;[scene, sea.scene].forEach(x => x.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.() }))
       renderer.dispose(); renderer.forceContextLoss(); cv.remove()
     },
   }

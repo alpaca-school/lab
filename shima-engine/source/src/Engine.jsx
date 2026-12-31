@@ -54,13 +54,12 @@ export default function Engine({ onClear, onDiscover }) {
   return (
     <>
       <p className="bubble" role="status"><T>{msg}</T></p>
-      <div ref={host} className="stage stage3d engine" role="button" tabIndex="0" aria-label="エンジン。ピストンが下がりはじめたら タップ" data-now="0"
+      <div ref={host} className="stage stage3d engine boat2" role="button" tabIndex="0" aria-label="エンジン。ピストンが下がりはじめたら タップ" data-now="0"
         onPointerDown={tap} onKeyDown={e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); tap() } }}>
-        <span className="way long" aria-hidden="true"><span><i style={{ left: count / NEED * 100 + '%' }}>⛵</i></span><b><T>島《しま》</T></b></span>
         <span className="now" aria-hidden="true"><T>今《いま》！</T></span>
         {flat && <p className="note flat"><T>このスマホでは 3Dが 動《うご》きません。「今《いま》！」が 出《で》たら タップしてね。</T></p>}
       </div>
-      <p className="count boats" aria-label={`すすんだ ${count}かい / ${NEED}かい`}>{Array.from({ length: NEED }, (_, i) => <span key={i}>{i < count ? '🔥' : '⚪️'}</span>)}</p>
+      <p className="count boats trip" aria-label={`すすんだ ${count}かい / ${NEED}かい`}><span aria-hidden="true"><i style={{ left: count / NEED * 100 + "%" }}>⛵</i></span><b aria-hidden="true"><T>島《しま》</T></b></p>
     </>
   )
 }
