@@ -1,0 +1,27 @@
+{
+ "file": "index.html",
+ "start_wait": 900,
+ "more_hint": ".more.show",
+ "steps": [
+  {"check": "title"},
+  {"click": "#adult-btn"}, {"check": "adult"},
+  {"click": "#screen-adult [data-go='screen-title']"},
+  {"click": "#start-btn"}, {"check": "intro1"},
+  {"click": "#intro-next"}, {"check": "intro2"},
+  {"click": "#intro-next"}, {"check": "intro3"},
+  {"click": "#intro-next"}, {"check": "scent"},
+  {"click": "#rub-btn"}, {"wait": 600}, {"click": "#rub-btn"}, {"wait": 600}, {"click": "#rub-btn"}, {"wait": 600}, {"click": "#rub-btn"}, {"wait": 600}, {"click": "#rub-btn"}, {"wait": 1300},
+  {"check": "scent-done"},
+  {"click": "#scent-next"}, {"check": "sound"},
+  {"click": ".card.back"}, {"click": ".card.back"}, {"click": ".card.back"}, {"check": "sound-done"},
+  {"click": "#sound-next"}, {"check": "link"},
+  {"click": "#col-left [data-id='a']"}, {"click": "#col-right [data-id='c']"}, {"check": "link-miss"},
+  {"click": "#col-right [data-id='a']"},
+  {"click": "#col-left [data-id='b']"}, {"click": "#col-right [data-id='b']"},
+  {"click": "#col-left [data-id='c']"}, {"click": "#col-right [data-id='c']"}, {"check": "link-done"},
+  {"click": "#link-next"}, {"check": "story"},
+  {"click": "#screen-story [data-go='screen-final']"}, {"check": "final"},
+  {"click": "#again-btn"}, {"check": "again"},
+  {"click": "#home-btn"}, {"check": "home"}
+ ]
+}

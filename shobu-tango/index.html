@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f6f55">
+<title>しょうぶの力（ちから）｜アルパカすく〜るラボ</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../lab-common/lab-common.css?v=20261204">
+<link rel="stylesheet" href="./lab-core.css">
+<link rel="stylesheet" href="./game.css">
+<script defer src="https://unpkg.com/budoux@0.8.4/bundle/budoux-ja.min.js" integrity="sha384-PbI6LZazoDOX+26JJ+J/YaDtslX5Fmr20xmCtkoOKfTtj5W44QecFnTNPFrTSIUR" crossorigin="anonymous"></script>
+<script defer src="./lab-core.js"></script>
+<script defer src="./game.js"></script>
+</head>
+<body>
+<main id="app" class="app-shell">
+
+<div class="topbar">
+  <button class="tool" id="home-btn" type="button" aria-label="タイトル画面にもどる" title="タイトルにもどる" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 3 10.5v10.3h6v-6h6v6h6V10.5z"/></svg>
+  </button>
+  <span class="spacer"></span>
+  <button class="tool" id="bgm-btn" type="button" aria-pressed="false" aria-label="音楽を止める"><span aria-hidden="true">🎵</span></button>
+  <button class="tool" id="sound-btn" type="button" aria-pressed="false" aria-label="音をオフにする"><span aria-hidden="true">🔊</span></button>
+</div>
+
+<section id="screen-title" class="screen active" data-screen>
+  <div class="title-wrap">
+    <p class="eyebrow">アルパカすく〜るラボ</p>
+    <h1 tabindex="-1" data-r>しょうぶの|力《ちから》</h1>
+    <p class="lead" data-r>5|月《がつ》の おふろの|葉《は》っぱ、|なぜ しょうぶ？</p>
+    <div class="art" data-art="title"></div>
+    <div class="title-btns">
+      <button class="btn btn-primary btn-wide" id="start-btn" type="button">はじめる</button>
+      <button class="btn btn-secondary btn-wide" id="adult-btn" type="button"><span data-r>👪 おとなの|方《かた》へ</span></button>
+    </div>
+  </div>
+</section>
+
+<section id="screen-intro" class="screen" data-screen>
+  <div class="reading-scroll" data-reading-scroll>
+    <article class="reading-card">
+      <p class="eyebrow" id="intro-count"></p>
+      <h2 tabindex="-1" data-r>このゲームの お|話《はなし》</h2>
+      <div class="art art-small" id="intro-art"></div>
+      <div id="intro-body" class="story-text"></div>
+    </article>
+  </div>
+  <nav class="nav nav-sticky nav3 safe-bottom">
+    <button class="btn btn-secondary" id="intro-back" type="button">もどる</button>
+    <button class="btn btn-secondary" id="intro-skip" type="button">とばす</button>
+    <button class="btn btn-primary" id="intro-next" type="button">つぎへ</button>
+  </nav>
+</section>
+
+<section id="screen-scent" class="screen play" data-screen>
+  <header class="task">
+    <p class="eyebrow">1 かおり</p>
+    <h2 tabindex="-1" data-r>|葉《は》っぱを こすって かおりを ひろげよう</h2>
+  </header>
+  <div class="stage" id="scent-stage"></div>
+  <p class="say" id="scent-say" role="status"></p>
+  <div class="controls one">
+    <button class="btn btn-primary" id="rub-btn" type="button">かおりを ひろげる</button>
+    <button class="btn btn-primary" id="scent-next" type="button" hidden>つぎへ</button>
+  </div>
+</section>
+
+<section id="screen-sound" class="screen play" data-screen>
+  <header class="task">
+    <p class="eyebrow" data-r>2 |音《おと》</p>
+    <h2 tabindex="-1" data-r>「しょうぶ」の ふだを めくろう</h2>
+  </header>
+  <div class="stage cards" id="cards"></div>
+  <p class="say" id="sound-say" role="status"></p>
+  <div class="controls one">
+    <button class="btn btn-primary" id="sound-next" type="button" disabled>つぎへ</button>
+  </div>
+</section>
+
+<section id="screen-link" class="screen play" data-screen>
+  <header class="task">
+    <p class="eyebrow">3 ひみつを つなげる</p>
+    <h2 tabindex="-1" data-r>|左《ひだり》と |右《みぎ》を じゅんに おして つなげよう</h2>
+  </header>
+  <div class="stage link-stage" id="link-stage">
+    <svg class="lines" id="lines" aria-hidden="true"></svg>
+    <div class="col" id="col-left"></div>
+    <div class="col" id="col-right"></div>
+  </div>
+  <p class="say" id="link-say" role="status"></p>
+  <div class="controls one">
+    <button class="btn btn-primary" id="link-next" type="button" disabled><span data-r>まとめを |見《み》る</span></button>
+  </div>
+</section>
+
+<section id="screen-story" class="screen" data-screen>
+  <div class="reading-scroll" data-reading-scroll>
+    <article class="reading-card">
+      <p class="eyebrow">まとめ</p>
+      <h2 tabindex="-1" data-r>なぜ しょうぶ なの？</h2>
+      <div id="story-body" class="story-text"></div>
+    </article>
+  </div>
+  <nav class="nav nav-sticky safe-bottom">
+    <button class="btn btn-secondary" type="button" data-go="screen-link">もどる</button>
+    <button class="btn btn-primary" type="button" data-go="screen-final">つぎへ</button>
+  </nav>
+</section>
+
+<section id="screen-final" class="screen" data-screen>
+  <div class="reading-scroll" data-reading-scroll>
+    <article class="reading-card">
+      <h2 tabindex="-1" data-r>「そうだったんだ！」</h2>
+      <div class="art art-small" data-art="goal"></div>
+      <p class="story-text" data-r>お|家《いえ》の|人《ひと》に わけを |話《はな》せたね。</p>
+      <aside class="note-card">
+        <p data-r>|身《み》の|回《まわ》りに、|同《おな》じ |音《おと》で えんぎを かつぐ |物《もの》は あるかな？</p>
+      </aside>
+      <nav class="nav nav-final">
+        <button class="btn btn-primary" id="again-btn" type="button">もういちど あそぶ</button>
+        <a class="btn btn-secondary" id="feedback-link" target="_blank" rel="noopener noreferrer"><span data-r>💬 |感想《かんそう》を |送《おく》る</span></a>
+        <button class="btn btn-secondary" type="button" data-go="screen-story">もどる</button>
+        <button class="btn btn-secondary" type="button" data-go="screen-title">タイトル</button>
+      </nav>
+      <section class="source-card">
+        <button class="source-toggle" id="source-toggle" type="button" aria-expanded="false" aria-controls="sources"><span data-r>📚 |出典《しゅってん》・|参考《さんこう》ぶんけん</span></button>
+        <ul id="sources" hidden></ul>
+      </section>
+    </article>
+  </div>
+</section>
+
+<section id="screen-adult" class="screen" data-screen>
+  <div class="reading-scroll" data-reading-scroll>
+    <article class="reading-card">
+      <p class="eyebrow" data-r>ほごしゃ・|先生《せんせい》・まわりの おとなへ</p>
+      <h2 tabindex="-1" data-r>👪 おとなの|方《かた》へ</h2>
+      <div id="adult-body" class="story-text"></div>
+    </article>
+  </div>
+  <nav class="nav nav-sticky one-col safe-bottom">
+    <button class="btn btn-primary" type="button" data-go="screen-title">もどる</button>
+  </nav>
+</section>
+
+</main>
+</body>
+</html>
