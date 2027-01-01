@@ -69,11 +69,20 @@ function Sheet({ title, children, nav, talk, extra }) {
 }
 
 /* ---------- 工程ミニゲーム ---------- */
+const FIRE = [10, 32, 52, 66, 88]; // まきの 本数ごとの 火の 強さ。45〜70 が ちょうど いい
+// 道具の ボタンを 置く 3Dの 場所
+const SPOTS = { lid: [-.75, 2.0, .35], wood: [-.75, .22, .7], water: [.86, 1.75, .3] };
+
 function Stage({ mat, step, choices, world, onNext }) {
   const drink = { color: step.color || mat.color };
   const [p, setP] = useState(0);
   const [msg, setMsg] = useState('');
-  const [fire, setFire] = useState(25);
+  const [wood, setWood] = useState(1);
+  const [lid, setLid] = useState(false);
+  const [warm, setWarm] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const warmed = useRef(false); const spots = useRef(null);
+  const fire = FIRE[wood];
   const [picked, setPicked] = useState([]);
   const [asked, setAsked] = useState(false); // 問いが 出てから 選択肢を 出す
     const ptr = useRef(null); const prog = useRef(0); const held = useRef(0); const timer = useRef(null);
@@ -81,7 +90,7 @@ function Stage({ mat, step, choices, world, onNext }) {
   const t = step.t;
 
   useEffect(() => {
-    const fx = world.fx; fx.picked = []; fx.fire = 25; fx.hold = false;
+    const fx = world.fx; fx.picked = []; fx.fire = FIRE[1]; fx.hold = false;
     if (t === 'gather') world.set('gather', { item: step.item, need: step.need });
     else if (t === 'koji') world.set('koji', { kind: step.kind });
     else if (t === 'sprout') world.set('koji', { sprout: true });
@@ -116,17 +125,36 @@ function Stage({ mat, step, choices, world, onNext }) {
     if (v >= .5 && v <= .9) { prog.current = 1; setP(1); setMsg('ふっくら できた！'); sfx('good'); }
     else { setP(0); sfx('no'); setMsg(v < .5 ? 'まだ かたいよ。もう すこし {長|なが}く おそう。' : 'やわらかく しすぎたよ。{早|はや}めに はなそう。'); }
   };
-  // 蒸留：火かげんが ちょうどいい間だけ しずくがたまる
+  // 蒸留：ふた・まき・冷やす水が そろっている 間だけ しずくが たまる
+  const flow = t === 'distill' && !done && lid && !warm && fire >= 45 && fire <= 70;
+  useEffect(() => { if (t !== 'distill') return; Object.assign(world.fx, { fire, wood, lid: lid || done, warm: warm && !done }); }, [wood, lid, warm, done]);
   useEffect(() => {
-    if (t !== 'distill') return;
-    world.fx.fire = fire;
-    if (done) return;
-    const ok = fire >= 45 && fire <= 70;
-    setMsg(ok ? 'ちょうど いい！ しずくが {出|で}ているよ。' : fire < 45 ? '{火|ひ}が {弱|よわ}いよ。' : '{急|いそ}ぐと こげるよ。{火|ひ}を すこし {弱|よわ}く しよう。');
-    if (!ok) return;
-    const id = setInterval(() => add(.035, 'drop'), 160);
+    if (!flow) return;
+    const id = setInterval(() => { add(.035, 'drop'); if (!warmed.current && prog.current >= .5 && prog.current < 1) { warmed.current = true; setWarm(true); sfx('no'); } }, 160);
     return () => clearInterval(id);
-  }, [fire, done]);
+  }, [flow]);
+  // あわの 音：火が 強いほど はやく 鳴る
+  useEffect(() => {
+    if (t !== 'distill' || done || !touched || fire < 25) return;
+    const id = setInterval(() => sfx('bubble'), fire > 70 ? 260 : fire >= 45 ? 650 : 1500);
+    return () => clearInterval(id);
+  }, [fire, touched, done]);
+  // 道具の ボタンを 3Dの 道具の 上に 合わせる
+  useEffect(() => {
+    if (t !== 'distill' || done) return;
+    let raf; const place = () => {
+      raf = requestAnimationFrame(place); const box = spots.current; if (!box || !world.project) return;
+      const panel = box.parentElement.querySelector('.panel'), limit = (panel ? panel.offsetTop : box.clientHeight) - 28;
+      for (const el of box.children) { const q = world.project(SPOTS[el.dataset.spot]), half = el.offsetWidth / 2 + 4;
+        el.style.left = Math.max(half, Math.min(box.clientWidth - half, q.x)) + 'px'; el.style.top = Math.min(limit, q.y) + 'px'; }
+    }; place(); return () => cancelAnimationFrame(raf);
+  }, [done]);
+  const tool = fn => () => { setTouched(true); sfx('tap'); fn(); };
+  const still = !lid ? 'ふたが {開|あ}いていると、{湯気|ゆげ}が にげるぜ。ふたを タップしよう。'
+    : fire < 45 ? 'あわが {少|すく}ないぜ。まきを くべよう。'
+    : fire > 70 ? 'こげくさいぞ！ まきを {引|ひ}いて、{火|ひ}を {弱|よわ}めよう。'
+    : warm ? '{冷|ひ}やす {水|みず}が ぬるくなった！ {水|みず}を {足|た}そう。'
+    : 'ぽこぽこ いい {音|おと}！ しずくが {出|で}ているよ。';
 
   const down = e => {
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -167,15 +195,22 @@ function Stage({ mat, step, choices, world, onNext }) {
     age: ['👆 おして {時間|じかん}を すすめる', () => { spin(1.6); add(.13, 'tap'); }],
     press: step.mode === 'mill' ? ['🦙 ひいて {歩|ある}く', () => { spin(1.6); add(.17, 'drop'); }] : [step.mode === 'bottle' ? '🍾 びんに つめる' : step.mode === 'sap' ? '🥄 しるを くむ' : '⬇️ ぎゅっと しぼる', () => add(.17, 'drop')],
   }[t];
-  const flow = t === 'distill' && !done && fire >= 45 && fire <= 70;
-  const bad = !done && (t === 'distill' ? fire !== 25 && (fire < 45 || fire > 70) : !!msg);
-  const line = t === 'skip' || t === 'fork' ? step.say : done ? step.done || msg || step.say : t === 'distill' && msg && fire !== 25 ? msg : bad ? msg : step.say;
+  const bad = !done && (t === 'distill' ? touched && lid && fire > 70 : !!msg);
+  const line = t === 'skip' || t === 'fork' ? step.say : done ? step.done || msg || step.say : t === 'distill' && touched ? still : bad ? msg : step.say;
 
   return (<>
     <div className={'gesture ' + (gestureType ? '' : 'off')} data-mode={step.mode} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
       {gestureType && !done && p === 0 && <div className={'hand ' + gestureType} aria-hidden="true">👆</div>}
     </div>
-    <div className="panel">
+    {t === 'distill' && !done && <div className="spots" ref={spots}>
+      <button type="button" data-spot="lid" className={lid ? '' : 'call'} aria-pressed={lid} onClick={tool(() => setLid(v => !v))}>{lid ? <R t="ふたを {開|あ}ける" /> : 'ふたを する'}</button>
+      <div data-spot="wood" className="pairspot">
+        <button type="button" className={lid && fire < 45 ? 'call' : ''} disabled={wood >= 4} aria-label="まきを くべる（火を強くする）" onClick={tool(() => setWood(v => Math.min(4, v + 1)))}>🪵 くべる</button>
+        <button type="button" className={fire > 70 ? 'call' : ''} disabled={wood <= 0} aria-label="まきを引く（火を弱くする）" onClick={tool(() => setWood(v => Math.max(0, v - 1)))}><R t="{引|ひ}く" /></button>
+      </div>
+      <button type="button" data-spot="water" className={warm ? 'call' : ''} disabled={!warm} onClick={tool(() => setWarm(false))}>💧 <R t="{水|みず}を {足|た}す" /></button>
+    </div>}
+    <div className={'panel ' + (t === 'distill' ? 'still' : '')}>
       <Talk stand={step.mode !== 'mill'} lines={t === 'skip' && done ? [['harly', step.why]] : [[bad ? 'ojii' : 'harly', line], ...(t === 'skip' ? [['harly', step.q]] : [])]} onEnd={() => setAsked(true)} />
       {(t === 'skip' ? asked || done : !done) && <div className="ctrl">
       {t !== 'skip' && t !== 'fork' && t !== 'aroma' && t !== 'distill' && t !== 'age' && (
@@ -193,12 +228,8 @@ function Stage({ mat, step, choices, world, onNext }) {
       {t === 'aroma' && !done && <div className="grid2">{AROMA.map(([id, n]) => <Btn key={id} kind={'choice' + (picked.includes(id) ? ' ok' : '')} aria-pressed={picked.includes(id)} onClick={() => choose(id)}><R t={n} /></Btn>)}</div>}
       {t === 'fork' && <div className="forks">{step.options.map((o, i) => <button type="button" key={i} className="fork" onClick={() => { sfx('get'); onNext(o); }}><b><R t={o.label} /></b><small><R t={o.sub} /></small></button>)}</div>}
       {t === 'distill' && !done && <ol className="flow">{['あたためる', '{湯気|ゆげ}', 'ひやす', 'しずく'].map((x, i) => <li key={i} className={flow ? 'on' : i === 0 && fire >= 45 ? 'on' : ''} style={{ animationDelay: i * .3 + 's' }}>{i + 1} <R t={x} /></li>)}</ol>}
-      {t === 'distill' && !done && (<div className="fire">
-        <Btn kind="sub small" aria-label="火を弱くする" onClick={() => { setFire(f => Math.max(0, f - 10)); sfx('tap'); }}>－</Btn>
-        <label><input aria-label="火かげん" type="range" min="0" max="100" value={fire} onChange={e => setFire(+e.target.value)} /></label>
-        <Btn kind="sub small" aria-label="火を強くする" onClick={() => { setFire(f => Math.min(100, f + 10)); sfx('tap'); }}>＋</Btn>
-      </div>)}
-      {t === 'distill' && !done && <div className="gauge"><i style={{ width: p * 100 + '%' }} /></div>}
+      {t === 'distill' && !done && <div className="gauge" role="progressbar" aria-label="たまった しずく" aria-valuenow={Math.round(p * 100)} aria-valuemin="0" aria-valuemax="100"><i style={{ width: p * 100 + '%' }} /></div>}
+      {t === 'distill' && !done && <p className="play"><R t="ふた・まき・{水|みず}の そうさは、{遊|あそ}び{用|よう}に かんたんに しているよ。" /></p>}
       </div>}
 
       {done ? <Btn key="next" onClick={() => onNext()}>つぎへ ▶</Btn>

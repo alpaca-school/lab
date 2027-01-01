@@ -76,10 +76,15 @@ function still(g, o, fx, camDir) {
   const glow = new THREE.PointLight('#ff8a3d', 2, 3); glow.position.set(x0, .35, 1); g.add(glow);
   // 銅の かま（手前を あけて 中が 見える）
   const pot = group(lathe([[0, 0], [.46, .01], [.6, .13], [.63, .34], [.56, .56]], '#c9743b', COPPER, .75, Math.PI * 2 - 1.5),
-    lathe([[.56, .56], [.4, .74], [.22, .84], [.19, .9], [.3, 1.04], [.31, 1.16], [.2, 1.28], [.1, 1.36]], '#c9743b', COPPER), ring(.57, .028, '#e0a060', .56, COPPER), ring(.2, .026, '#e0a060', .87, COPPER));
+    ring(.57, .028, '#e0a060', .56, COPPER));
+  const lid = group(lathe([[.56, .56], [.4, .74], [.22, .84], [.19, .9], [.3, 1.04], [.31, 1.16], [.2, 1.28], [.1, 1.36]], '#c9743b', COPPER), ring(.2, .026, '#e0a060', .87, COPPER)); pot.add(lid);
   for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; pot.add(ball(.018, '#f0c090', Math.sin(a) * .595, .56, Math.cos(a) * .595)); }
   const liquid = lathe([[0, .03], [.44, .03], [.57, .14], [.59, .34], [0, .34]], '#e7b84e', { transparent: true, opacity: .82, roughness: .2 }); pot.add(liquid);
   pot.position.set(x0, .7, 0); g.add(pot);
+  // たき口の まき（くべた 本数だけ 見える）
+  const logs = [0, 1, 2, 3].map(i => { const l = cyl(.055, .055, .62, '#8a5a2b', x0 - .17 + (i % 3) * .17 + (i > 2 ? .09 : 0), .11 + (i > 2 ? .11 : 0), .68, 10); l.rotation.x = Math.PI / 2; g.add(l); return l; });
+  const leak = [...Array(8)].map(() => { const p = puff(.34); g.add(p); return p; });
+  const warmPuff = [...Array(5)].map(() => { const p = puff(.24); g.add(p); return p; });
   const boil = [...Array(16)].map((_, i) => { const b = ball(.028 + rnd(i) * .02, '#fff6d0', 0, 0, 0); g.add(b); return b; });
   // 首の くだ
   const neck = new THREE.CatmullRomCurve3([[x0, 2.04, 0], [x0 + .07, 2.24, 0], [x0 + .38, 2.3, 0], [x0 + .9, 2.06, 0], [.62, 1.78, 0], [.78, 1.55, 0]].map(p => new THREE.Vector3(...p)));
@@ -103,7 +108,12 @@ function still(g, o, fx, camDir) {
   const steamTop = [...Array(6)].map(() => { const p = puff(.3); g.add(p); return p; });
   [[1, x0 - .62, .62], [2, x0 + .42, 2.52], [3, 1.34, 1.5], [4, 1.62, .66]].forEach(([n, x, y]) => { const b = badge(n); b.position.set(x, y, .4); g.add(b); });
   return t => {
-    const heat = fx.fire / 100, hot = fx.fire >= 45 || fx.p >= 1;
+    const heat = fx.fire / 100, closed = fx.lid !== false, hot = (fx.fire >= 45 && closed) || fx.p >= 1;
+    lid.position.y += ((closed ? 0 : .34) - lid.position.y) * .18; lid.position.x = lid.position.y * -.5; lid.rotation.z = lid.position.y * .9;
+    logs.forEach((l, i) => l.visible = i < (fx.wood ?? 2));
+    leak.forEach((p, i) => { const u = (t * .6 + i / 8) % 1; p.position.set(x0 + Math.sin(i * 7) * .25 * (1 + u), 1.35 + u * 1.1, .3 + Math.cos(i * 5) * .2); p.material.opacity = !closed && fx.fire >= 25 ? .8 * Math.sin(u * Math.PI) : 0; });
+    water.material.color.set(fx.warm ? '#ff9a5c' : '#4fb4e8'); water.material.opacity = fx.warm ? .42 : .26;
+    warmPuff.forEach((p, i) => { const u = (t * .5 + i / 5) % 1; p.position.set(.78 + Math.sin(i * 9) * .22, 1.5 + u * .6, .2); p.material.opacity = fx.warm ? .7 * Math.sin(u * Math.PI) : 0; });
     flames.forEach((f, i) => { const u = (t * (1.3 + rnd(i)) + rnd(i, 4)) % 1; f.position.set(x0 + (rnd(i, 2) - .5) * .4, .1 + u * .3 * (.5 + heat), .62); f.scale.setScalar((.12 + heat * .3) * (1 - u * .7)); });
     glow.intensity = heat * 3.5 + Math.sin(t * 17) * .3 * heat;
     boil.forEach((b, i) => { const u = (t * (.3 + heat * 1.4) + rnd(i)) % 1; b.position.set(x0 + (rnd(i, 2) - .5) * .7, .74 + u * .3, .25 + rnd(i, 3) * .25); b.visible = fx.fire > 25 && i < heat * 22; });
@@ -111,7 +121,7 @@ function still(g, o, fx, camDir) {
     inner.forEach((p, i) => { const u = (t * .32 + i / 14) % 1; const q = neck.getPointAt(u); p.position.set(q.x, q.y, q.z + .11); p.material.opacity = hot ? .9 * Math.sin(u * Math.PI) : 0; });
     beads.forEach((b, i) => { const u = (t * .2 + i / 9) % 1; b.position.copy(coil.getPointAt(u)); b.visible = hot; });
     fill.scale.y = .05 + fx.p * .95; fill.position.y = .02 + fill.scale.y * .17;
-    const u = (t * 2.2) % 1; drop.visible = hot && fx.fire <= 70; drop.position.set(1.32, .5 - u * u * .4, .32);
+    const u = (t * 2.2) % 1; drop.visible = hot && fx.fire <= 70 && !fx.warm; drop.position.set(1.32, .5 - u * u * .4, .32);
   };
 }
 // しぼる・つめる場面
@@ -341,7 +351,7 @@ export function createWorld(canvas) {
   function set(name, o = {}) {
     const key = name + JSON.stringify(o); if (key === cur) return; cur = key;
     root.traverse(n => { if (n.geometry) n.geometry.dispose(); if (n.material) n.material.dispose(); });
-    scene.remove(root); root = group(); rigs = []; radius = 1.9; lookY = .7; camDir.set(0, .55, 1).normalize(); fx.p = 0; fx.act = 0; fx.spin = 0;
+    scene.remove(root); root = group(); rigs = []; radius = 1.9; lookY = .7; camDir.set(0, .55, 1).normalize(); fx.lid = true; fx.warm = false; fx.wood = 2; fx.p = 0; fx.act = 0; fx.spin = 0;
     anim = builders[name](root, o);
     root.traverse(m => { if (m.isMesh && !m.material.transparent) { m.castShadow = true; m.receiveShadow = true; } });
     scene.add(root); fit();
@@ -349,5 +359,7 @@ export function createWorld(canvas) {
   const clock = new THREE.Clock();
   let raf; const loop = () => { raf = requestAnimationFrame(loop); const t = clock.getElapsedTime(); fx.act = Math.max(0, fx.act - .016); anim(calm ? t * .25 : t); if (!calm) rigs.forEach((r, i) => animateRig(r, t, !!r.walk, i)); renderer.render(scene, camera); }; loop();
   const ro = new ResizeObserver(fit); ro.observe(canvas);
-  return { set, fx, setArea(top, bottom) { if (top !== area.top || bottom !== area.bottom) { area.top = top; area.bottom = bottom; fit(); } }, refresh() { cur = ''; } };
+  // 3Dの 場所が 画面の どこに 見えるか（道具の ボタンを 重ねる）
+  const project = p => { const v = new THREE.Vector3(...p).project(camera); return { x: (v.x + 1) / 2 * canvas.clientWidth, y: (1 - v.y) / 2 * canvas.clientHeight }; };
+  return { set, fx, project, setArea(top, bottom) { if (top !== area.top || bottom !== area.bottom) { area.top = top; area.bottom = bottom; fit(); } }, refresh() { cur = ''; } };
 }

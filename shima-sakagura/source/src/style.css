@@ -80,9 +80,6 @@ p,li,small,b,h2,h3{line-break:strict;word-break:keep-all;overflow-wrap:anywhere}
 .gauge i{display:block;height:100%;background:#2bb3a3}
 .gauge.steam{background:linear-gradient(90deg,#eadfc8 50%,#8fd67a 50% 90%,#eadfc8 90%)}
 .gauge.steam i{background:rgba(196,72,60,.7)}
-.fire{display:flex;gap:8px;align-items:center}
-.fire label{flex:1;text-align:center;font-weight:800;font-size:13px;line-height:1.9}
-.fire input{width:100%;height:44px;accent-color:#ff7a6b;background:linear-gradient(90deg,transparent 45%,#8fd67a 45% 70%,transparent 70%) center/100% 8px no-repeat}
 .sheet{position:absolute;inset:0;background:#fffaf0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 10px)}
 .sheet h2{margin:0 0 6px;font-size:20px;color:#2f4f8a;text-align:center;line-height:1.9}
 .scroll{flex:1;min-height:0;overflow-y:auto;font-size:16px;line-height:2.1;display:flex;flex-direction:column;gap:10px;padding-bottom:8px;user-select:text;-webkit-user-select:text}
@@ -180,3 +177,17 @@ p,li,small,b,h2,h3{line-break:strict;word-break:keep-all;overflow-wrap:anywhere}
 .pair .btn{height:100%;padding:6px 8px}
 .forks .fork,.pair .btn{word-break:keep-all;overflow-wrap:anywhere}
 .fork{padding:6px}.fork small{line-height:1.8}
+
+/* 蒸留：道具の 上に 置く ボタン */
+.spots{position:absolute;inset:0;pointer-events:none;z-index:1}
+.spots>*{position:absolute;transform:translate(-50%,-50%);left:-999px}
+.spots button{pointer-events:auto;min-width:48px;min-height:46px;padding:2px 9px;border:3px solid #c9b899;border-radius:14px;background:rgba(255,255,255,.95);font-weight:800;font-size:13px;line-height:1.7;white-space:nowrap;cursor:pointer;touch-action:manipulation;box-shadow:0 3px 8px rgba(60,40,20,.25)}
+.spots button:disabled{opacity:.55;cursor:default}
+.spots button.call{background:#ffd84a;border-color:#e8890c;animation:beat2 1.2s infinite}
+.spots>button.call{animation-name:beat3}
+.pairspot{display:flex;gap:6px}
+@keyframes beat2{50%{transform:scale(1.08)}}
+@keyframes beat3{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,-50%) scale(1.08)}}
+.panel.still .say{min-height:84px}
+.play{margin:0;text-align:center;font-size:10.5px;line-height:1.9;color:#7a634f}
+@media (prefers-reduced-motion:reduce){.spots button.call{animation:none!important}}

@@ -5,7 +5,7 @@ const skip = (st, say, q, ok, ng, why) => ({ t: 'skip', st, say, q, ok, ng, why 
 const steam = say => ({ t: 'steam', st: 1, say });
 const press = (st, say, done, color, mode, item) => ({ t: 'press', st, say, done, color, mode, item });
 const stir = (say, done) => ({ t: 'stir', st: 2, say, done });
-const distill = (say = '{火|ひ}かげんを「ちょうど いい」に しよう。', done = '{湯気|ゆげ}を ひやして、しずくを あつめた！') => ({ t: 'distill', st: 3, say, done });
+const distill = (say = 'ふたを して、まきを くべて、しずくを あつめよう。', done = '{湯気|ゆげ}を ひやして、しずくを あつめた！') => ({ t: 'distill', st: 3, say, done });
 const fork = (st, say, options) => ({ t: 'fork', st, say, options });
 const bottle = (color, say = '{下|した}へ なぞって、びんに つめよう。') => press(4, say, 'びんに つまった！', color, 'bottle');
 const age = (vessel, say) => ({ t: 'age', st: 4, vessel, say, done: '{時間|じかん}を かけて、{味|あじ}と {香|かお}りが そだったよ。' });
@@ -64,7 +64,7 @@ export const MATERIALS = [
         steam('むしやき！ おしつづけて、みどりで はなそう。'),
         press(1, '{下|した}へ なぞって、あまい しるを しぼろう。', 'あまい しるが とれた！', '#e9d27a', 'basket', 'agave'),
         stir('かきまぜて はっこうさせよう。', 'お{酒|さけ}の もとが できた！'),
-        distill('じょうりゅうは 2{回|かい}{以上|いじょう}。まず {火|ひ}かげん！', '2{回|かい} じょうりゅうして しあげたよ。'),
+        distill('じょうりゅうは 2{回|かい}{以上|いじょう}。まず ふたと {火|ひ}かげん！', '2{回|かい} じょうりゅうして しあげたよ。'),
         finish('barrel', '#c8e66b', false)]),
     ]),
  ] },
@@ -176,6 +176,7 @@ export const ADULT = [
  ['{今|いま}の {泡盛|あわもり}', '2025{年|ねん}の {出荷|しゅっか}は {前|まえ}の {年|とし}より 5.7％へりました（{県|けん}{酒造|しゅぞう}{組合|くみあい}）。お{酒|さけ}の {税|ぜい}を かるくする しくみは 2032{年|ねん}5{月|がつ}で おわります。'],
 ];
 export const SOURCES = [
+  ['泡盛ナビ｜直火蒸留（火の調整と こげへの 注意）', 'https://awamorinavi.info/jikabijyouryu/'],
   ['Discover Japan｜サーター車（砂糖車）と牛の風景', 'https://discoverjapan-web.com/article/91748'],
  ['沖縄県酒造組合｜伝統的酒造り', 'https://okinawa-awamori.or.jp/pickup/7529/'],
  ['国土交通省｜泡盛の製造工程（解説文）', 'https://www.mlit.go.jp/tagengo-db/R1-01305.html'],
