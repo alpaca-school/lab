@@ -12,6 +12,15 @@ const fresh = () => ({ made: [], meters: { f: 2, w: 2, j: 2, c: 2 }, picks: [], 
 const load = () => { try { return { ...fresh(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return fresh(); } };
 const METERS = [['f', '🌾', '{畑|はたけ}'], ['w', '💧', '{水|みず}'], ['j', '🔨', '{仕事|しごと}'], ['c', '🎶', '{文化|ぶんか}']];
 
+// 未来カードで ふえた あと、島の どこが かわるか。見た目が 上限の ときは「ふえた」と いわない（scene.js の island に 合わせる）
+const GROW = {
+  f: before => before < 5 ? '{畑|はたけ}の {作物|さくもつ}が ふえたよ' : '{畑|はたけ}は もう いっぱいに みのっているよ',
+  w: before => before < 5 ? '{池|いけ}と {森|もり}が ひろがったよ' : '{池|いけ}が {大|おお}きくなったよ',
+  j: before => before < 5 ? '{小|ちい}さな {家|いえ}が ふえたよ' : '{家|いえ}は もう いっぱいだよ',
+  c: before => before < 5 ? 'お{酒|さけ}の かめが ふえたよ' : 'かめは もう ならびきっているよ',
+};
+const MEAN = { f: '{米|こめ}や サトウキビを そだてる {力|ちから}', w: 'きれいな {水|みず}と {森|もり}', j: '{島|しま}で はたらく ばしょ', c: 'むかしから うけつぐ もの' };
+
 function R({ t }) {
   return String(t).split(/(\{[^|}]+\|[^}]+\})/).map((s, i) => {
     const m = s.match(/^\{([^|]+)\|([^}]+)\}$/);
@@ -213,6 +222,8 @@ function App() {
   const [world, setWorld] = useState(null);
   const [err, setErr] = useState(false);
   const [again, setAgain] = useState(false);
+  const [about, setAbout] = useState(false);
+  const [gain, setGain] = useState([]);
   const [ztab, setZtab] = useState('list');
   const canvas = useRef(null), app = useRef(null);
   const mat = MATERIALS.find(m => m.id === matId);
@@ -238,7 +249,7 @@ function App() {
     return () => ro.disconnect();
   });
 
-  const go = s => { sfx('tap'); setAgain(false); setScreen(s); };
+  const go = s => { sfx('tap'); setAbout(false); setAgain(false); setScreen(s); };
   const toggle = k => { sound[k] = !sound[k]; setSnd({ ...sound }); if (k === 'bgm') sound.bgm ? startBgm() : stopBgm(); else sfx('tap'); };
   const begin = id => { setMat(id); setSteps(MATERIALS.find(m => m.id === id).steps()); setChoices({}); setResult(null); setN(0); setRun(r => r + 1); go('play'); };
   const next = o => {
@@ -251,6 +262,7 @@ function App() {
     setSave(s => ({ ...s, made: s.made.includes(id) ? s.made : [...s.made, id] })); sfx('good'); setScreen('done');
   };
   const choose = c => {
+    setAbout(false); setGain(Object.entries(c.eff).map(([k, v]) => ({ k, before: save.meters[k], add: Math.min(9, save.meters[k] + v) - save.meters[k] })).filter(g => g.add > 0));
     setSave(s => { const m = { ...s.meters }; Object.entries(c.eff).forEach(([k, v]) => m[k] = Math.min(9, m[k] + v)); return { ...s, meters: m, picks: [...s.picks, c.id] }; });
     sfx('good'); setScreen('changed');
   };
@@ -269,7 +281,17 @@ function App() {
     <button type="button" aria-pressed={snd.sfx} aria-label="効果音" className={snd.sfx ? '' : 'mute'} onClick={() => toggle('sfx')}>🔔<small>{snd.sfx ? 'ON' : 'OFF'}</small></button>
   </div>);
   const Home = () => <button type="button" className="home" aria-label="タイトル画面にもどる" onClick={() => go('title')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 11v10h6v-6h6v6h6V11z" /></svg></button>;
-  const Meters = () => <div className="meters">{METERS.map(([k, i, l]) => <span key={k}>{i}<R t={l} /><b>{save.meters[k]}</b></span>)}</div>;
+  const meters = (<div className="growth">
+    <button type="button" className="meters-btn" aria-expanded={about} onClick={() => { sfx('tap'); setAbout(!about); }}>
+      <span className="meters-head"><R t="{島|しま}の そだち" /> <i aria-hidden="true">？</i></span>
+      <span className="meters">{METERS.map(([k, i, l]) => <span key={k}>{i}<R t={l} /><b>{save.meters[k]}</b></span>)}</span>
+    </button>
+    {about && <div className="about" role="region" aria-label="そだちの せつめい">
+      {METERS.map(([k, i, l]) => <p key={k}>{i} <b><R t={l} /></b>：<R t={MEAN[k]} /></p>)}
+      <p><R t="{島|しま}の {未来|みらい}を えらぶと ふえるよ。{点数|てんすう}では ないよ。" /></p>
+      <button type="button" className="btn sub" onClick={() => { sfx('tap'); setAbout(false); }}><span>とじる</span></button>
+    </div>}
+  </div>);
 
   return (<div className="app" ref={app} onPointerDownCapture={startBgm}>
     <canvas ref={canvas} aria-hidden="true" />
@@ -297,7 +319,7 @@ function App() {
     </Sheet>}
 
     {screen === 'home' && <>
-      <div className="hud"><div className="bar"><Home /><b className="where"><R t="みんなの {島|しま}" /></b><Sound /></div><Meters /></div>
+      <div className="hud"><div className="bar"><Home /><b className="where"><R t="みんなの {島|しま}" /></b><Sound /></div>{meters}</div>
       <div className="panel">
         <Say who="ojii" t={ask} />
         <Btn onClick={() => go('select')}>🧺 <R t="{材料|ざいりょう}から {作|つく}る" />（{found.length}/{DRINKS.length}）</Btn>
@@ -342,8 +364,9 @@ function App() {
     </Sheet>}
 
     {screen === 'changed' && <>
-      <div className="hud"><div className="bar"><Home /><b className="where"><R t="{島|しま}が かわった！" /></b><Sound /></div><Meters /></div>
+      <div className="hud"><div className="bar"><Home /><b className="where"><R t="{島|しま}が かわった！" /></b><Sound /></div>{meters}</div>
       <div className="panel">
+        {gain.length > 0 && <ul className="gain" role="status">{gain.map(g => { const [, i, l] = METERS.find(m => m[0] === g.k); return <li key={g.k}>{i} <b><R t={l} /> +{g.add}</b>：<R t={GROW[g.k](g.before)} /></li>; })}</ul>}
         <Say who="ojii" t={ask} />
         <Btn onClick={() => go('home')}>しまへ もどる ▶</Btn>
       </div>
