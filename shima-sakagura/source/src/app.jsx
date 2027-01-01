@@ -71,7 +71,7 @@ function Sheet({ title, children, nav, talk, extra }) {
 /* ---------- 工程ミニゲーム ---------- */
 const FIRE = [10, 32, 52, 66, 88]; // まきの 本数ごとの 火の 強さ。45〜70 が ちょうど いい
 // 道具の ボタンを 置く 3Dの 場所
-const SPOTS = { lid: [-.75, 2.0, .35], wood: [-.75, .22, .7], water: [.86, 1.75, .3] };
+const SPOTS = { lid: [-.75, 1.75, .3], wood: [-.75, .25, .7], water: [.78, 1.05, .4] }; // 3Dの 道具を 直接 さわる（見た目は 出さない）
 
 function Stage({ mat, step, choices, world, onNext }) {
   const drink = { color: step.color || mat.color };
@@ -139,14 +139,12 @@ function Stage({ mat, step, choices, world, onNext }) {
     const id = setInterval(() => sfx('bubble'), fire > 70 ? 260 : fire >= 45 ? 650 : 1500);
     return () => clearInterval(id);
   }, [fire, touched, done]);
-  // 道具の ボタンを 3Dの 道具の 上に 合わせる
+  // さわれる 場所を 3Dの 道具の 上に 合わせる
   useEffect(() => {
     if (t !== 'distill' || done) return;
     let raf; const place = () => {
       raf = requestAnimationFrame(place); const box = spots.current; if (!box || !world.project) return;
-      const panel = box.parentElement.querySelector('.panel'), limit = (panel ? panel.offsetTop : box.clientHeight) - 28;
-      for (const el of box.children) { const q = world.project(SPOTS[el.dataset.spot]), half = el.offsetWidth / 2 + 4;
-        el.style.left = Math.max(half, Math.min(box.clientWidth - half, q.x)) + 'px'; el.style.top = Math.min(limit, q.y) + 'px'; }
+      for (const el of box.children) { const q = world.project(SPOTS[el.dataset.spot]); el.style.left = q.x + 'px'; el.style.top = q.y + 'px'; }
     }; place(); return () => cancelAnimationFrame(raf);
   }, [done]);
   const tool = fn => () => { setTouched(true); sfx('tap'); fn(); };
@@ -202,13 +200,10 @@ function Stage({ mat, step, choices, world, onNext }) {
     <div className={'gesture ' + (gestureType ? '' : 'off')} data-mode={step.mode} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
       {gestureType && !done && p === 0 && <div className={'hand ' + gestureType} aria-hidden="true">👆</div>}
     </div>
-    {t === 'distill' && !done && <div className="spots" ref={spots}>
-      <button type="button" data-spot="lid" className={lid ? '' : 'call'} aria-pressed={lid} onClick={tool(() => setLid(v => !v))}>{lid ? <R t="ふたを {開|あ}ける" /> : 'ふたを する'}</button>
-      <div data-spot="wood" className="pairspot">
-        <button type="button" className={lid && fire < 45 ? 'call' : ''} disabled={wood >= 4} aria-label="まきを くべる（火を強くする）" onClick={tool(() => setWood(v => Math.min(4, v + 1)))}>🪵 くべる</button>
-        <button type="button" className={fire > 70 ? 'call' : ''} disabled={wood <= 0} aria-label="まきを引く（火を弱くする）" onClick={tool(() => setWood(v => Math.max(0, v - 1)))}><R t="{引|ひ}く" /></button>
-      </div>
-      <button type="button" data-spot="water" className={warm ? 'call' : ''} disabled={!warm} onClick={tool(() => setWarm(false))}>💧 <R t="{水|みず}を {足|た}す" /></button>
+    {t === 'distill' && !done && <div className="spots" ref={spots} aria-hidden="true">
+      <button type="button" tabIndex="-1" data-spot="lid" onClick={tool(() => setLid(v => !v))} />
+      <button type="button" tabIndex="-1" data-spot="wood" onClick={tool(() => setWood(v => Math.min(4, v + 1)))} />
+      <button type="button" tabIndex="-1" data-spot="water" onClick={tool(() => setWarm(false))} />
     </div>}
     <div className={'panel ' + (t === 'distill' ? 'still' : '')}>
       <Talk stand={step.mode !== 'mill'} lines={t === 'skip' && done ? [['harly', step.why]] : [[bad ? 'ojii' : 'harly', line], ...(t === 'skip' ? [['harly', step.q]] : [])]} onEnd={() => setAsked(true)} />
@@ -227,9 +222,15 @@ function Stage({ mat, step, choices, world, onNext }) {
       </>)}
       {t === 'aroma' && !done && <div className="grid2">{AROMA.map(([id, n]) => <Btn key={id} kind={'choice' + (picked.includes(id) ? ' ok' : '')} aria-pressed={picked.includes(id)} onClick={() => choose(id)}><R t={n} /></Btn>)}</div>}
       {t === 'fork' && <div className="forks">{step.options.map((o, i) => <button type="button" key={i} className="fork" onClick={() => { sfx('get'); onNext(o); }}><b><R t={o.label} /></b><small><R t={o.sub} /></small></button>)}</div>}
-      {t === 'distill' && !done && <ol className="flow">{['あたためる', '{湯気|ゆげ}', 'ひやす', 'しずく'].map((x, i) => <li key={i} className={flow ? 'on' : i === 0 && fire >= 45 ? 'on' : ''} style={{ animationDelay: i * .3 + 's' }}>{i + 1} <R t={x} /></li>)}</ol>}
+      {t === 'distill' && !done && <ol className={'flow mini' + (flow ? ' on' : '')}>{['あたためる', 'ゆげ', 'ひやす', 'しずく'].map((x, i) => <li key={i}>{'①②③④'[i]}{x}</li>)}</ol>}
       {t === 'distill' && !done && <div className="gauge" role="progressbar" aria-label="たまった しずく" aria-valuenow={Math.round(p * 100)} aria-valuemin="0" aria-valuemax="100"><i style={{ width: p * 100 + '%' }} /></div>}
-      {t === 'distill' && !done && <p className="play"><R t="ふた・まき・{水|みず}の そうさは、{遊|あそ}び{用|よう}に かんたんに しているよ。" /></p>}
+      {t === 'distill' && !done && <div className="tools">
+        <button type="button" className={lid ? '' : 'call'} aria-pressed={lid} onClick={tool(() => setLid(v => !v))}><i aria-hidden="true">🫕</i>{lid ? <R t="ふた{開|あ}け" /> : 'ふたする'}</button>
+        <button type="button" className={lid && fire < 45 ? 'call' : ''} disabled={wood >= 4} aria-label="まきを くべる（火を強くする）" onClick={tool(() => setWood(v => Math.min(4, v + 1)))}><i aria-hidden="true">🪵</i>くべる</button>
+        <button type="button" className={fire > 70 ? 'call' : ''} disabled={wood <= 0} aria-label="まきを引く（火を弱くする）" onClick={tool(() => setWood(v => Math.max(0, v - 1)))}><i aria-hidden="true">🔥</i><R t="{引|ひ}く" /></button>
+        <button type="button" className={warm ? 'call' : ''} disabled={!warm} onClick={tool(() => setWarm(false))}><i aria-hidden="true">💧</i><R t="{水|みず}{足|た}す" /></button>
+      </div>}
+      {t === 'distill' && !done && <p className="play"><R t="{道具|どうぐ}の そうさは {遊|あそ}び{用|よう}だよ" /></p>}
       </div>}
 
       {done ? <Btn key="next" onClick={() => onNext()}>つぎへ ▶</Btn>
@@ -398,7 +399,7 @@ function App() {
 
     {screen === 'play' && mat && world && steps[n] && <>
       <div className="hud">
-        <div className="bar"><button type="button" className="home" aria-label="しまにもどる" onClick={() => go('home')}>◀</button><b className="where"><R t={`${mat.name}から {作|つく}る`} /></b><Sound /></div>
+        <div className="bar play-bar"><button type="button" className="home" aria-label="しまにもどる" onClick={() => go('home')}>◀</button><b className="where"><R t={`${mat.name}から {作|つく}る`} /></b><Sound /></div>
         <ol className="map">{STATIONS.map((s, i) => <li key={i} className={(steps[n].st === i ? 'now ' : steps[n].st > i ? 'past ' : '') + (skipped(i) ? 'skip' : '')}><span><R t={s} /></span></li>)}</ol>
       </div>
       <Stage key={run + '-' + n} mat={mat} step={steps[n]} choices={choices} world={world} onNext={next} />
