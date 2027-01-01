@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { createWorld, portrait } from './scene.js';
 import { sound, startBgm, stopBgm, sfx } from './audio.js';
 import { STATIONS, MATERIALS, DRINKS, resultOf, SKILLS, AROMA, CARDS, ENDS, QUIZ, INTRO, ASK, ADULT, SOURCES } from './data.js';
+import TreeView from './TreeView.jsx';
 import harlyFace from './lab/harly.svg';
 
 const FEEDBACK = 'https://ittoushouguu.ryukyu-tane.com/?campaign=alpaca-lab-feedback-2026&game=' + encodeURIComponent('しまのさけぐら');
@@ -212,6 +213,7 @@ function App() {
   const [world, setWorld] = useState(null);
   const [err, setErr] = useState(false);
   const [again, setAgain] = useState(false);
+  const [ztab, setZtab] = useState('list');
   const canvas = useRef(null), app = useRef(null);
   const mat = MATERIALS.find(m => m.id === matId);
   const drink = DRINKS.find(d => d.id === result);
@@ -347,11 +349,14 @@ function App() {
       </div>
     </>}
 
-    {screen === 'zukan' && <Sheet title="📕 ずかん" nav={<Btn onClick={() => go('home')}>◀ しまへ</Btn>}>
+    {screen === 'zukan' && <Sheet key={ztab} title={ztab === 'tree' ? '🌳 {酒造|さけづく}りの {分|わ}かれ{道|みち}' : '📕 ずかん'} nav={<Btn onClick={() => go('home')}>◀ しまへ</Btn>}>
+      <div className="tabs">{[['list', '📕 お{酒|さけ}の ずかん'], ['tree', '🌳 {分|わ}かれ{道|みち}']].map(([k, l]) => <button type="button" key={k} aria-pressed={ztab === k} onClick={() => { sfx('tap'); setZtab(k); }}><R t={l} /></button>)}</div>
+      {ztab === 'tree' ? <TreeView made={save.made} R={R} tap={() => sfx('tap')} onMake={id => world && begin(id)} /> : <>
       <h3><R t="お{酒|さけ}" /></h3>
       {DRINKS.map(d => <div key={d.id} className="entry">{save.made.includes(d.id) ? <><b><R t={d.name} /></b><p><R t={d.point} /></p></> : <><b>？？？</b><p><R t={hint(d)} /></p></>}</div>)}
       <h3>わざ</h3>
       {Object.entries(SKILLS).map(([k, [name, text]]) => <div key={k} className="entry">{skills.has(k) ? <><b><R t={name} /></b><p><R t={text} /></p></> : <b>？？？</b>}</div>)}
+      </>}
       <div className="rule">{INTRO.rules.map((s, i) => <p key={i}><R t={s} /></p>)}</div>
     </Sheet>}
 

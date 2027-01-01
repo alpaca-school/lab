@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { buildShip, buildWake } from './ship.js';
 import { makeCharacter, animateRig } from './lab/chars3d.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .72, metalness: 0, envMapIntensity: .35, ...o });
@@ -226,6 +227,7 @@ export function createWorld(canvas) {
   const area = { top: 80, bottom: 220 };
   const fx = { p: 0, spin: 0, fire: 40, act: 0, hold: false, color: '#c98d55', meters: { f: 2, w: 2, j: 2, c: 2 }, deco: 0 };
   scene.add(root);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function fit() {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
     renderer.setSize(w, h, false); camera.aspect = w / h;
@@ -237,7 +239,7 @@ export function createWorld(canvas) {
   const floor = (c, r = 1.9) => { const f = cyl(r, r * .92, .25, c, 0, -.13, 0, 56); f.material.map = speck(); return f; };
   const builders = {
     island(g) {
-      const m = fx.meters; radius = 2.7; lookY = .35; camDir.set(0, .85, 1).normalize();
+      const m = fx.meters; radius = 3.22; lookY = .35; camDir.set(0, .85, 1).normalize();
       const sea = cyl(7, 7, .1, ['#4aa9c9', '#3fb4cc', '#2fc1cf', '#22c9cc', '#17d0c6', '#10d6c0'][Math.min(5, m.w)], 0, -.45, 0, 48);
       g.add(sea, cyl(2.5, 2.75, .3, '#f4e3c3', 0, -.3, 0, 40), cyl(2.2, 2.4, .3, '#bfe3a6', 0, -.1, 0, 40));
       g.add(box(1.2, .7, .9, '#f7efe0', -.2, .4, -.7)); const roof = mesh(new THREE.ConeGeometry(.98, .55, 4), '#c8553d', -.2, 1.02, -.7); roof.rotation.y = Math.PI / 4; g.add(roof, box(.3, .42, .05, '#7a4b2a', -.2, .27, -.23));
@@ -247,11 +249,18 @@ export function createWorld(canvas) {
       for (let i = 0; i < Math.min(4, m.j - 1); i++) { const x = .75 + (i % 2) * .5, z = -.45 + Math.floor(i / 2) * .5 - .2; g.add(box(.34, .28, .3, '#fff7ec', x, .18, z)); const r = mesh(new THREE.ConeGeometry(.3, .2, 4), '#d96a4b', x, .42, z); r.rotation.y = Math.PI / 4; g.add(r); }
       for (let i = 0; i < Math.min(5, m.c); i++) g.add(vessel('jar', '#8a5a44').translateX(-.9 + i * .34).translateY(.05).translateZ(1.45).rotateY(i)), g.children[g.children.length - 1].scale.setScalar(.25);
       for (let i = 0; i < fx.deco; i++) { const a = i * 2.4; g.add(ball(.07, ['#ff7a6b', '#ffd84a', '#f7a9d0'][i % 3], Math.cos(a) * 2, .1, Math.sin(a) * 2)); }
-      const boat = group(box(.7, .18, .3, '#8a5a35', 0, 0, 0), cyl(.02, .02, .6, '#5a4636', 0, .35, 0), box(.35, .35, .02, '#ffffff', .18, .42, 0)); g.add(boat);
+      const { ship, sails, pennant } = buildShip(), wake = buildWake(); ship.rotation.order = 'YXZ'; ship.scale.setScalar(.9); g.add(ship, ...wake.foam);
       const kid = harly(.95); kid.position.set(.45, .04, .85); const k = ojii(.95); k.position.set(-.45, .04, .8); g.add(kid, k);
       if (fx.lights) for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, l = puff(.28, '#ffd24a', true); l.position.set(Math.cos(a) * 1.85, .35 + rnd(i) * .2, Math.sin(a) * 1.85); g.add(l, ball(.04, '#fff1a8', Math.cos(a) * 1.85, l.position.y, Math.sin(a) * 1.85)); }
       const clouds = [0, 1, 2].map(i => { const c = group(ball(.22, '#ffffff', 0, 0, 0), ball(.17, '#ffffff', .24, -.03, 0), ball(.15, '#ffffff', -.22, -.04, 0)); c.position.set(-2.4 + i * 2.2, 2.1 + (i % 2) * .3, -1.6); g.add(c); return c; });
-      return t => { boat.position.set(Math.cos(t * .25) * 3.2, -.3 + Math.sin(t * 2) * .03, Math.sin(t * .25) * 3.2); boat.rotation.y = -t * .25 - 1.57; clouds.forEach((c, i) => c.position.x = ((t * .2 + i * 2.2 + 3) % 6.6) - 3.3); kid.position.y = .04 + Math.max(0, Math.sin(t * 3)) * .1; k.rotation.y = Math.sin(t) * .2; };
+      return t => {
+        // 動きを へらす 設定では、船は とまった まま
+        const th = calm ? 1.05 : t * .25 + 1.05, wave = calm ? 0 : t;
+        ship.position.set(Math.cos(th) * 3.02, -.39 + Math.sin(wave * 2) * .03, Math.sin(th) * 3.02);
+        ship.rotation.set(Math.sin(wave * 1.6) * .07, -th - Math.PI / 2, Math.sin(wave * 1.2) * .045);
+        sails.forEach((y, i) => y.scale.x = 1 + Math.sin(wave * 2.2 + i) * .08); pennant.rotation.y = Math.sin(wave * 5) * .3;
+        wake.place(th, 3.02, 3.02, -.385, wave);
+        clouds.forEach((c, i) => c.position.x = ((t * .2 + i * 2.2 + 3) % 6.6) - 3.3); kid.position.y = .04 + Math.max(0, Math.sin(t * 3)) * .1; k.rotation.y = Math.sin(t) * .2; };
     },
     gather(g, o) {
       const agave = o.item === 'agave'; g.add(floor(agave ? '#d9a870' : '#e9d6b0'));
@@ -325,7 +334,7 @@ export function createWorld(canvas) {
     root.traverse(m => { if (m.isMesh && !m.material.transparent) { m.castShadow = true; m.receiveShadow = true; } });
     scene.add(root); fit();
   }
-  const clock = new THREE.Clock(); const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clock = new THREE.Clock();
   let raf; const loop = () => { raf = requestAnimationFrame(loop); const t = clock.getElapsedTime(); fx.act = Math.max(0, fx.act - .016); anim(calm ? t * .25 : t); if (!calm) rigs.forEach((r, i) => animateRig(r, t, !!r.walk, i)); renderer.render(scene, camera); }; loop();
   const ro = new ResizeObserver(fit); ro.observe(canvas);
   return { set, fx, setArea(top, bottom) { if (top !== area.top || bottom !== area.bottom) { area.top = top; area.bottom = bottom; fit(); } }, refresh() { cur = ''; } };
