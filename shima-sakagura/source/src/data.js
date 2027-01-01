@@ -14,7 +14,7 @@ const opt = (label, sub, set, then) => ({ label, sub, set, then });
 // 蒸留した後の仕上げ
 const finish = (vessel, color, aroma = true) => fork(4, 'しずくを どう しあげる？', [
   opt('そのまま びんに つめる', 'すきとおった しずく', { end: 'now' }, () => [bottle('#eaf7ff')]),
-  opt(vessel === 'jar' ? 'かめで {長|なが}く ねかせる' : '{木|き}の たるで ねかせる', '{時間|じかん}を かける', { end: 'age' }, () => [age(vessel, `とけいを まわして、${vessel === 'jar' ? 'かめ' : 'たる'}で ねかせよう。`)]),
+  opt(vessel === 'jar' ? 'かめで {長|なが}く ねかせる' : '{木|き}の たるで ねかせる', '{時間|じかん}を かける', { end: 'age' }, () => [age(vessel, `${vessel === 'jar' ? 'かめ' : 'たる'}で ねかせるぜ。ボタンを {何|なん}{回|かい}も おして、{時間|じかん}を すすめよう。`)]),
   ...(aroma ? [opt('{香|かお}りの {実|み}を {入|い}れる', 'もう いちど じょうりゅう', { end: 'aroma' }, () => [{ t: 'aroma', st: 4, say: '{香|かお}りの もとを 2つ えらぼう。' }, bottle('#d8f7ea')])] : []),
 ]);
 const boilOr = (noLabel, noSub, noSteps, vessel, color) => fork(3, 'ここが {分|わ}かれ{道|みち}！ じょうりゅうする？', [

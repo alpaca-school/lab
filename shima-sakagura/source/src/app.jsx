@@ -42,11 +42,13 @@ function Talk({ lines, children, stand = true, onEnd }) { // 吹き出しは 一
   const show = who === 'ojii' || stand; let src = null; if (show) { try { src = figure(who); } catch { src = who === 'harly' ? harlyFace : null; } }
   return (<div className={'talk ' + who}>
     {src && <img className="fig" alt={NAMES[who]} src={src} />}
-    <div className={'say' + (src ? ' tail' : '') + (many ? ' tap' : '')} role={many ? 'button' : 'status'} tabIndex={many ? 0 : undefined}
+    <div className={'say' + (src ? ' tail' : '') + (many ? ' tap' : '') + (many && i < lines.length - 1 ? ' wait' : '')} role={many ? 'button' : 'status'} tabIndex={many ? 0 : undefined}
       onClick={many ? next : undefined} onKeyDown={many ? e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } } : undefined}>
       <div className="line" aria-live="polite"><p><b className="name">{NAMES[who]}</b><R t={t} /></p></div>
       {i === 0 && children}
-      {many && <span className="nextsay">{i + 1}/{lines.length}　タップで つづき ▶</span>}
+      {many && (i < lines.length - 1
+        ? <span className="nextsay go">👆 タップで つづき ▶</span>
+        : <span className="nextsay">↺ はじめから</span>)}
     </div>
   </div>);
 }
@@ -162,7 +164,7 @@ function Stage({ mat, step, choices, world, onNext }) {
     koji: ['✋ ひろげる', () => add(.17, 'get')],
     sprout: ['💧 {水|みず}を まく', () => add(.17, 'drop')],
     stir: ['🥄 まぜる', () => { spin(1.6); add(.13, 'bubble'); }],
-    age: ['🕰️ {時間|じかん}を すすめる', () => { spin(1.6); add(.13, 'tap'); }],
+    age: ['👆 おして {時間|じかん}を すすめる', () => { spin(1.6); add(.13, 'tap'); }],
     press: step.mode === 'mill' ? ['🦙 ひいて {歩|ある}く', () => { spin(1.6); add(.17, 'drop'); }] : [step.mode === 'bottle' ? '🍾 びんに つめる' : step.mode === 'sap' ? '🥄 しるを くむ' : '⬇️ ぎゅっと しぼる', () => add(.17, 'drop')],
   }[t];
   const flow = t === 'distill' && !done && fire >= 45 && fire <= 70;
@@ -176,8 +178,13 @@ function Stage({ mat, step, choices, world, onNext }) {
     <div className="panel">
       <Talk stand={step.mode !== 'mill'} lines={t === 'skip' && done ? [['harly', step.why]] : [[bad ? 'ojii' : 'harly', line], ...(t === 'skip' ? [['harly', step.q]] : [])]} onEnd={() => setAsked(true)} />
       {(t === 'skip' ? asked || done : !done) && <div className="ctrl">
-      {t !== 'skip' && t !== 'fork' && t !== 'aroma' && t !== 'distill' && (
+      {t !== 'skip' && t !== 'fork' && t !== 'aroma' && t !== 'distill' && t !== 'age' && (
         <div className={'gauge ' + (t === 'steam' ? 'steam' : '')} role="progressbar" aria-valuenow={Math.round(p * 100)} aria-valuemin="0" aria-valuemax="100"><i style={{ width: p * 100 + '%' }} /></div>)}
+
+      {t === 'age' && (<div className="years" role="progressbar" aria-label="すすんだ時間" aria-valuenow={Math.round(Math.min(1, p) * 100)} aria-valuemin="0" aria-valuemax="100">
+        <div className="ends"><span>いま</span><span><R t="ずっと あと" /></span></div>
+        <ol aria-hidden="true">{['🌸', '🌻', '🍁', '⛄', '🌸', '🌻', '🍁', '⛄'].map((s, i) => <li key={i} className={i < Math.floor(p * 8 + .01) ? 'on' : ''}>{s}</li>)}</ol>
+      </div>)}
 
       {t === 'skip' && (<>
         <div className="pair">{[step.ok, step.ng].map((o, i) => <Btn key={i} kind={'choice' + (done && i === 0 ? ' ok' : '')} style={{ order: (mat.id.length + i) % 2 }} disabled={done}
@@ -197,7 +204,7 @@ function Stage({ mat, step, choices, world, onNext }) {
       {done ? <Btn key="next" onClick={() => onNext()}>つぎへ ▶</Btn>
         : t === 'steam' ? <Btn key="hold" onPointerDown={e => { e.preventDefault(); e.currentTarget.setPointerCapture?.(e.pointerId); holdStart(); }} onPointerUp={holdEnd} onPointerCancel={holdEnd}
             onKeyDown={e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) holdStart(); }} onKeyUp={holdEnd} onContextMenu={e => e.preventDefault()}>{p >= .5 && p <= .9 ? '✨ いま！ はなして' : '♨️ おしつづける'}</Btn>
-        : actions ? <Btn key="act" onClick={actions[1]}><R t={actions[0]} /></Btn> : null}
+        : actions ? <Btn key="act" kind={t === 'age' ? 'main beat' : 'main'} onClick={actions[1]}><R t={actions[0]} /></Btn> : null}
     </div>
   </>);
 }

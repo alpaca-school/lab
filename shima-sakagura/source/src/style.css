@@ -103,7 +103,7 @@ p,li,small,b,h2,h3{line-break:strict;word-break:keep-all;overflow-wrap:anywhere}
 .future.sel{border-color:#c4483c;background:#fff0c9}
 .err{position:absolute;top:35%;width:100%;text-align:center}
 @media (max-height:640px){.title-head h1{font-size:30px}.title-head h1 br{display:none}.btn{min-height:46px;font-size:15px;padding:4px 10px}.panel{gap:5px;padding:8px}.bubble p{font-size:13.5px;line-height:1.8}.face{width:34px;height:34px}.theatre .face{width:84px;height:84px}.growth{margin-top:4px}.panel{max-height:56%}.gesture{bottom:52%}}
-@media (prefers-reduced-motion:reduce){.hand{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.hand,.say .nextsay.go,.btn.beat{animation:none!important}}
 .forks{display:flex;flex-direction:column;gap:6px}
 .fork{width:100%;min-height:50px;background:#fff;border:3px solid #ffb25c;border-radius:16px;padding:4px 8px;cursor:pointer;touch-action:manipulation}
 .fork b{display:block;font-size:15px;line-height:1.9}.fork small{display:block;font-size:11.5px;line-height:1.9;color:#7a634f}
@@ -160,7 +160,16 @@ p,li,small,b,h2,h3{line-break:strict;word-break:keep-all;overflow-wrap:anywhere}
 .say.tail::after{border-top-width:7px;border-bottom-width:7px;border-right-color:#fff;bottom:15px;left:-12px}
 .talk.ojii .say.tail::before,.talk.ojii .say.tail::after{left:auto;right:-17px;border-right:0;border-left:16px solid #c9b899}
 .talk.ojii .say.tail::after{right:-12px;border-left-color:#fff}
-.say.tap{cursor:pointer;min-height:64px}.say .nextsay{display:block;text-align:right;font-size:11px;font-weight:800;color:#c4483c;line-height:1.8}
+.say.tap{cursor:pointer;min-height:64px}.say .nextsay{display:block;text-align:right;font-size:12px;font-weight:800;color:#c4483c;line-height:1.8}
+/* つづきが ある 吹き出し：オレンジの ふちと、ボタンの 形の 合図 */
+.say.wait{border-color:#e8890c}.say.wait.tail::before{border-right-color:#e8890c}.talk.ojii .say.wait.tail::before{border-left-color:#e8890c;border-right-color:transparent}
+.say .nextsay.go{text-align:center;font-size:14px;line-height:2;margin:4px -2px 2px;padding:3px 6px;border-radius:12px;background:#ffd84a;color:#3d2e22;box-shadow:0 3px 0 #e8890c;animation:beat 1.2s infinite}
+.btn.beat:not(:disabled){animation:beat 1.2s infinite}
+@keyframes beat{50%{transform:scale(1.035)}}
+.years .ends{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#2f4f8a;line-height:1.9}
+.years ol{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;list-style:none;margin:0;padding:0}
+.years li{text-align:center;font-size:15px;line-height:28px;border-radius:8px;background:#eadfc8;filter:grayscale(1);opacity:.45}
+.years li.on{background:#ffd84a;filter:none;opacity:1}
 .ctrl{display:flex;flex-direction:column;gap:8px;background:rgba(255,250,238,.96);border-radius:18px;padding:8px;box-shadow:0 4px 14px rgba(60,40,20,.2)}
 .hud .big{margin:6px auto 0;width:fit-content;max-width:100%;background:rgba(255,255,255,.9);border-radius:14px;padding:0 14px;font-size:24px}
 .msg .face{width:40px;height:40px}
