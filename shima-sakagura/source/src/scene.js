@@ -298,6 +298,7 @@ export function createWorld(canvas) {
     },
     distill(g, o) {
       g.add(floor('#d8c3a0', 2.05)); radius = 1.72; lookY = 1.12; camDir.set(0, .3, 1).normalize();
+      const h = harly(.9); h.position.set(-1.12, 0, 1.15); h.rotation.y = .45; g.add(h); fx.speaker = h; // 窯の 左前で 話す
       return still(g, o, fx, camDir);
     },
     press(g, o) {
@@ -329,13 +330,21 @@ export function createWorld(canvas) {
   function set(name, o = {}) {
     const key = name + JSON.stringify(o); if (key === cur) return; cur = key;
     root.traverse(n => { if (n.geometry) n.geometry.dispose(); if (n.material) n.material.dispose(); });
-    scene.remove(root); root = group(); rigs = []; radius = 1.9; lookY = .7; camDir.set(0, .55, 1).normalize(); fx.p = 0; fx.act = 0; fx.spin = 0;
+    scene.remove(root); root = group(); rigs = []; radius = 1.9; lookY = .7; camDir.set(0, .55, 1).normalize(); fx.p = 0; fx.act = 0; fx.spin = 0; fx.speaker = null;
     anim = builders[name](root, o);
     root.traverse(m => { if (m.isMesh && !m.material.transparent) { m.castShadow = true; m.receiveShadow = true; } });
     scene.add(root); fit();
   }
   const clock = new THREE.Clock();
-  let raf; const loop = () => { raf = requestAnimationFrame(loop); const t = clock.getElapsedTime(); fx.act = Math.max(0, fx.act - .016); anim(calm ? t * .25 : t); if (!calm) rigs.forEach((r, i) => animateRig(r, t, !!r.walk, i)); renderer.render(scene, camera); }; loop();
+  let raf; const loop = () => { raf = requestAnimationFrame(loop); const t = clock.getElapsedTime(); fx.act = Math.max(0, fx.act - .016); anim(calm ? t * .25 : t); if (!calm) rigs.forEach((r, i) => animateRig(r, t, !!r.walk, i)); renderer.render(scene, camera); if (fx.speaker) place(); }; 
+  // 吹き出しを つけるため、話し手の 頭の 画面上の 位置を CSS に わたす
+  const head = new THREE.Vector3(); let at = '';
+  function place() {
+    fx.speaker.getWorldPosition(head); head.y += .42; head.project(camera);
+    const x = Math.round((head.x + 1) / 2 * canvas.clientWidth), y = Math.round((1 - head.y) / 2 * canvas.clientHeight);
+    if (at !== x + ',' + y) { at = x + ',' + y; canvas.parentElement.style.setProperty('--ax', x + 'px'); canvas.parentElement.style.setProperty('--ay', y + 'px'); }
+  }
+  loop();
   const ro = new ResizeObserver(fit); ro.observe(canvas);
   return { set, fx, setArea(top, bottom) { if (top !== area.top || bottom !== area.bottom) { area.top = top; area.bottom = bottom; fit(); } }, refresh() { cur = ''; } };
 }

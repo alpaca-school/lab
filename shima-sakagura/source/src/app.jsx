@@ -151,8 +151,9 @@ function Stage({ mat, step, choices, world, onNext }) {
     <div className={'gesture ' + (gestureType ? '' : 'off')} data-mode={step.mode} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
       {gestureType && !done && p === 0 && <div className={'hand ' + gestureType} aria-hidden="true">👆</div>}
     </div>
-    <div className="panel">
-      <Say who={bad ? 'ojii' : 'harly'} t={line} />
+    {t === 'distill' && <div className="speech" role="status"><p><b className="name">{NAMES.harly}</b><R t={line} /></p></div>}
+    <div className={'panel' + (t === 'distill' && done ? ' only' : '')}>
+      {t !== 'distill' && <Say who={bad ? 'ojii' : 'harly'} t={line} />}
       {t !== 'skip' && t !== 'fork' && t !== 'aroma' && t !== 'distill' && (
         <div className={'gauge ' + (t === 'steam' ? 'steam' : '')} role="progressbar" aria-valuenow={Math.round(p * 100)} aria-valuemin="0" aria-valuemax="100"><i style={{ width: p * 100 + '%' }} /></div>)}
 
