@@ -226,7 +226,51 @@
     }
   }
 
+  // 吹き出しは 一度に 1つ。2つ以上の せりふは タップで 次へ。話す人の 立ち姿を 出す
+  // lines: [{ name, text, img, right }]
+  function talk(root, lines) {
+    const fig = root.querySelector(".lab-talk-fig");
+    const bubble = root.querySelector(".lab-talk-bubble");
+    const many = lines.length > 1;
+    let index = 0;
+    const draw = () => {
+      const line = lines[index];
+      root.classList.toggle("is-right", !!line.right);
+      fig.src = line.img;
+      fig.alt = line.name;
+      const name = document.createElement("b");
+      name.className = "lab-talk-name";
+      name.textContent = line.name;
+      const text = document.createElement("span");
+      renderRubyText(text, line.text);
+      bubble.replaceChildren(name, text);
+      if (many) {
+        const next = document.createElement("span");
+        next.className = "lab-talk-next";
+        next.textContent = `${index + 1}/${lines.length}\u3000タップで つづき ▶`;
+        bubble.append(next);
+      }
+    };
+    bubble.classList.toggle("is-tappable", many);
+    bubble.setAttribute("role", many ? "button" : "status");
+    if (many) bubble.tabIndex = 0;
+    else bubble.removeAttribute("tabindex");
+    const step = () => {
+      if (!many) return;
+      index = (index + 1) % lines.length;
+      draw();
+    };
+    bubble.onclick = step;
+    bubble.onkeydown = (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      step();
+    };
+    draw();
+  }
+
   window.LabCore = Object.freeze({
+    talk,
     init,
     showScreen,
     renderRubyText,

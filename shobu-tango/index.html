@@ -30,8 +30,11 @@
   <div class="title-wrap">
     <p class="eyebrow">アルパカすく〜るラボ</p>
     <h1 tabindex="-1" data-r>しょうぶの|力《ちから》</h1>
-    <p class="lead" data-r>5|月《がつ》の おふろの|葉《は》っぱ、|なぜ しょうぶ？</p>
-    <div class="art" data-art="title"></div>
+        <div class="art" data-art="title"></div>
+    <div class="lab-talk" id="title-talk">
+<img class="lab-talk-fig" src="./harly-talk.png" alt="ハーリー">
+<div class="lab-talk-bubble" role="status"></div>
+</div>
     <div class="title-btns">
       <button class="btn btn-primary btn-wide" id="start-btn" type="button">はじめる</button>
       <button class="btn btn-secondary btn-wide" id="adult-btn" type="button"><span data-r>👪 おとなの|方《かた》へ</span></button>
@@ -45,9 +48,12 @@
       <p class="eyebrow" id="intro-count"></p>
       <h2 tabindex="-1" data-r>このゲームの お|話《はなし》</h2>
       <div class="art art-small" id="intro-art"></div>
-      <div id="intro-body" class="story-text"></div>
-    </article>
+      </article>
   </div>
+  <div class="lab-talk" id="intro-talk">
+<img class="lab-talk-fig" src="./harly-talk.png" alt="ハーリー">
+<div class="lab-talk-bubble" role="status"></div>
+</div>
   <nav class="nav nav-sticky nav3 safe-bottom">
     <button class="btn btn-secondary" id="intro-back" type="button">もどる</button>
     <button class="btn btn-secondary" id="intro-skip" type="button">とばす</button>
@@ -57,11 +63,14 @@
 
 <section id="screen-scent" class="screen play" data-screen>
   <header class="task">
-    <p class="eyebrow">1 かおり</p>
-    <h2 tabindex="-1" data-r>|葉《は》っぱを こすって かおりを ひろげよう</h2>
+    <h2 tabindex="-1">1 かおり</h2>
+    <p class="hud-line"><span id="scent-hud"></span></p>
   </header>
   <div class="stage" id="scent-stage"></div>
-  <p class="say" id="scent-say" role="status"></p>
+  <div class="lab-talk" id="scent-say">
+<img class="lab-talk-fig" src="./harly-talk.png" alt="ハーリー">
+<div class="lab-talk-bubble" role="status"></div>
+</div>
   <div class="controls one">
     <button class="btn btn-primary" id="rub-btn" type="button">かおりを ひろげる</button>
     <button class="btn btn-primary" id="scent-next" type="button" hidden>つぎへ</button>
@@ -70,11 +79,14 @@
 
 <section id="screen-sound" class="screen play" data-screen>
   <header class="task">
-    <p class="eyebrow" data-r>2 |音《おと》</p>
-    <h2 tabindex="-1" data-r>「しょうぶ」の ふだを めくろう</h2>
+    <h2 tabindex="-1" data-r>2 |音《おと》の ふだ</h2>
+    <p class="hud-line"><span id="sound-hud"></span></p>
   </header>
   <div class="stage cards" id="cards"></div>
-  <p class="say" id="sound-say" role="status"></p>
+  <div class="lab-talk" id="sound-say">
+<img class="lab-talk-fig" src="./harly-talk.png" alt="ハーリー">
+<div class="lab-talk-bubble" role="status"></div>
+</div>
   <div class="controls one">
     <button class="btn btn-primary" id="sound-next" type="button" disabled>つぎへ</button>
   </div>
@@ -82,15 +94,18 @@
 
 <section id="screen-link" class="screen play" data-screen>
   <header class="task">
-    <p class="eyebrow">3 ひみつを つなげる</p>
-    <h2 tabindex="-1" data-r>|左《ひだり》と |右《みぎ》を じゅんに おして つなげよう</h2>
+    <h2 tabindex="-1">3 ひみつを つなげる</h2>
+    <p class="hud-line"><span id="link-hud"></span></p>
   </header>
   <div class="stage link-stage" id="link-stage">
     <svg class="lines" id="lines" aria-hidden="true"></svg>
     <div class="col" id="col-left"></div>
     <div class="col" id="col-right"></div>
   </div>
-  <p class="say" id="link-say" role="status"></p>
+  <div class="lab-talk" id="link-say">
+<img class="lab-talk-fig" src="./harly-talk.png" alt="ハーリー">
+<div class="lab-talk-bubble" role="status"></div>
+</div>
   <div class="controls one">
     <button class="btn btn-primary" id="link-next" type="button" disabled><span data-r>まとめを |見《み》る</span></button>
   </div>
@@ -104,6 +119,10 @@
       <div id="story-body" class="story-text"></div>
     </article>
   </div>
+  <div class="lab-talk" id="story-talk">
+<img class="lab-talk-fig" src="./harly-talk.png" alt="ハーリー">
+<div class="lab-talk-bubble" role="status"></div>
+</div>
   <nav class="nav nav-sticky safe-bottom">
     <button class="btn btn-secondary" type="button" data-go="screen-link">もどる</button>
     <button class="btn btn-primary" type="button" data-go="screen-final">つぎへ</button>
@@ -114,11 +133,12 @@
   <div class="reading-scroll" data-reading-scroll>
     <article class="reading-card">
       <h2 tabindex="-1" data-r>「そうだったんだ！」</h2>
+      <p class="stars" id="total-stars"></p>
       <div class="art art-small" data-art="goal"></div>
-      <p class="story-text" data-r>お|家《いえ》の|人《ひと》に わけを |話《はな》せたね。</p>
-      <aside class="note-card">
-        <p data-r>|身《み》の|回《まわ》りに、|同《おな》じ |音《おと》で えんぎを かつぐ |物《もの》は あるかな？</p>
-      </aside>
+      <div class="lab-talk" id="final-talk">
+<img class="lab-talk-fig" src="./harly-talk.png" alt="ハーリー">
+<div class="lab-talk-bubble" role="status"></div>
+</div>
       <nav class="nav nav-final">
         <button class="btn btn-primary" id="again-btn" type="button">もういちど あそぶ</button>
         <a class="btn btn-secondary" id="feedback-link" target="_blank" rel="noopener noreferrer"><span data-r>💬 |感想《かんそう》を |送《おく》る</span></a>
@@ -141,6 +161,10 @@
       <div id="adult-body" class="story-text"></div>
     </article>
   </div>
+  <div class="lab-talk" id="adult-talk">
+<img class="lab-talk-fig" src="./harly-talk.png" alt="ハーリー">
+<div class="lab-talk-bubble" role="status"></div>
+</div>
   <nav class="nav nav-sticky one-col safe-bottom">
     <button class="btn btn-primary" type="button" data-go="screen-title">もどる</button>
   </nav>

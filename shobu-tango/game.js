@@ -4,11 +4,15 @@
 // 「|」は見えない区切り（U+200B）に置きかえる。置かないと前のかなもルビの親文字になる。
 const T = (s) => s.replace(/\|/g, "\u200b");
 
+// 吹き出し（starter-kit 第15節）。一度に1つ。続きはタップで送る
 const INTRO = [
-  { art: "bath", text: "5|月《がつ》の おふろに、|長《なが》い |葉《は》っぱが ういていたら、どうする？" },
-  { art: "talk", text: "お|家《いえ》の|人《ひと》「しょうぶ|湯《ゆ》だよ」\nきみ「どうして しょうぶを |入《い》れるの？」" },
-  { art: "bath", text: "ひみつを さがしに いこう！\n1 かおりを ひろげる\n2 |音《おと》の ふだを めくる\n3 ひみつを つなげる\nまちがえても だいじょうぶ。|何回《なんかい》でも ためせるよ。" }
+  { art: "bath", lines: ["5|月《がつ》の おふろに、|長《なが》い |葉《は》っぱが ういていたら、どうする？"] },
+  { art: "bath", lines: [{ home: true, text: "しょうぶ|湯《ゆ》だよ。" }, "きみは きいたよ。「どうして しょうぶを |入《い》れるの？」"] },
+  { art: "bath", lines: ["ひみつを さがして、★を あつめよう！\n1 もやもやを おいはらう\n2 |音《おと》の ふだを そろえる\n3 ひみつを つなげる", "まちがえても だいじょうぶ。|何回《なんかい》でも ためせるよ。"] }
 ];
+
+/* お家の人の 立ち姿（自作の絵） */
+const HOME_FIG = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 100"><path d="M14 100 Q14 58 40 58 Q66 58 66 100Z" fill="#1f6f55"/><circle cx="40" cy="36" r="23" fill="#f7d3b0"/><path d="M17 34 Q18 8 40 9 Q62 8 63 34 Q40 20 17 34Z" fill="#5a3a22"/><circle cx="32" cy="38" r="2.5" fill="#333"/><circle cx="48" cy="38" r="2.5" fill="#333"/><path d="M33 47 q7 6 14 0" stroke="#333" stroke-width="2" fill="none"/></svg>');
 
 const STORY = [
   "<かおり> しょうぶの |葉《は》の |強《つよ》い かおりには、じゃきを はらう |力《ちから》が あると |信《しん》じられてきました。しょうぶの |葉《は》を おふろに |入《い》れる しょうぶ|湯《ゆ》は、|今《いま》も おこなわれています。",
@@ -31,7 +35,8 @@ const ADULT = [
 const SOURCES = [
   ["|日本人形協会《にほんにんぎょうきょうかい》「|端午《たんご》の |節句《せっく》」", "https://www.ningyo-kyokai.or.jp/sekku/tango"],
   ["|小学館《しょうがくかん》 HugKum（|勝負《しょうぶ》と |同《おな》じ |音《おと》）", "https://hugkum.sho.jp/483758"],
-  ["|内閣府《ないかくふ》「|国民《こくみん》の|祝日《しゅくじつ》」について", "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"],
+  ["ないかくふ「|国民《こくみん》の|祝日《しゅくじつ》」について", "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"],
+  ["|沖縄《おきなわ》|観光《かんこう》コンベンションビューロー「|旧《きゅう》れきの |行事《ぎょうじ》」", "https://okinawastory.jp/contents/kurashi/calendar4_6"],
   ["|沖縄《おきなわ》の |行事食《ぎょうじしょく》「グングァチグニチ」", "https://www.okigakkyu-shokuiku.com/ccke6h9d1/06/%E3%82%B0%E3%83%B3%E3%82%B0%E3%82%A1%E3%83%81%E3%82%B0%E3%83%8B%E3%83%81"]
 ];
 
@@ -63,8 +68,6 @@ const leaf = (x, h, tilt) =>
 const leaves = (x = 150) =>
   `<g class="leaves">${leaf(x - 26, 112, -12)}${leaf(x - 6, 148, -3)}${leaf(x + 14, 130, 7)}${leaf(x + 32, 98, 18)}</g>`;
 const tub = '<path d="M50 140 H250 L232 192 Q150 206 68 192Z" fill="#c98f5a"/><ellipse cx="150" cy="140" rx="100" ry="17" fill="#8fd3ea" stroke="#a46d3f" stroke-width="5"/>';
-const face = (x, y, r, hair, smile = true) =>
-  `<circle cx="${x}" cy="${y}" r="${r}" fill="#f7d3b0"/><path d="M${x - r} ${y - 3} Q${x} ${y - r * 1.9} ${x + r} ${y - 3} Q${x} ${y - r * .6} ${x - r} ${y - 3}Z" fill="${hair}"/><circle cx="${x - r * .35}" cy="${y + 2}" r="3" fill="#333"/><circle cx="${x + r * .35}" cy="${y + 2}" r="3" fill="#333"/><path d="M${x - 8} ${y + r * .45} q8 ${smile ? 8 : 0} 16 0" stroke="#333" stroke-width="2.5" fill="none"/>`;
 const kabuto = (x, y) =>
   `<g transform="translate(${x} ${y})"><path d="M-6 -30 C-30 -38 -44 -56 -46 -76 C-30 -62 -14 -52 0 -36 C14 -52 30 -62 46 -76 C44 -56 30 -38 6 -30Z" fill="#e0a100"/><path d="M-42 8 Q-40 -34 0 -34 Q40 -34 42 8Z" fill="#34495e"/><path d="M-58 30 L-42 6 H42 L58 30 Q0 16 -58 30Z" fill="#b63d3d"/><circle cx="0" cy="-28" r="8" fill="#e0a100"/></g>`;
 const svg = (body, label) => `<svg viewBox="0 0 300 210" role="img" aria-label="${label}">${body}</svg>`;
@@ -72,14 +75,11 @@ const svg = (body, label) => `<svg viewBox="0 0 300 210" role="img" aria-label="
 const ART = {
   title: svg(leaves() + tub, "しょうぶの葉がうかぶ おふろ"),
   bath: svg(leaves() + tub, "しょうぶの葉がうかぶ おふろ"),
-  talk: svg(face(90, 100, 42, "#5a3a22") + face(205, 130, 32, "#222", false) + '<text x="240" y="80" font-size="46" fill="#1f6f55">？</text>', "お家の人と話す子ども"),
   goal: svg(`<g transform="translate(-55 0)">${leaves()}${tub}</g>` + kabuto(245, 150), "しょうぶ湯と かぶと")
 };
 
 function moya(i, x, y) {
-  const dx = x < 150 ? -70 : 70;
-  const dy = y < 105 ? -45 : 35;
-  return `<g class="moya" data-i="${i}" style="--dx:${dx}px;--dy:${dy}px"><g fill="#9d93b8" opacity=".9"><circle cx="${x}" cy="${y}" r="19"/><circle cx="${x - 17}" cy="${y + 6}" r="13"/><circle cx="${x + 17}" cy="${y + 6}" r="13"/></g><path d="M${x - 10} ${y - 4} l6 3 M${x + 10} ${y - 4} l-6 3 M${x - 6} ${y + 10} q6 -5 12 0" stroke="#3b3354" stroke-width="2.5" fill="none"/></g>`;
+  return `<g class="moya" data-i="${i}"><g fill="#9d93b8" opacity=".9"><circle cx="${x}" cy="${y}" r="19"/><circle cx="${x - 17}" cy="${y + 6}" r="13"/><circle cx="${x + 17}" cy="${y + 6}" r="13"/></g><path d="M${x - 10} ${y - 4} l6 3 M${x + 10} ${y - 4} l-6 3 M${x - 6} ${y + 10} q6 -5 12 0" stroke="#3b3354" stroke-width="2.5" fill="none"/></g>`;
 }
 
 /* ---------- 音楽（外部素材なし。ゆったりした5音の くりかえし） ---------- */
@@ -131,10 +131,16 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   core.init();
 
+  const say = (id, ...lines) => core.talk($(id), lines.map((line) => line.home
+    ? { name: "おうちのひと", text: T(line.text), img: HOME_FIG, right: true }
+    : { name: "ハーリー", text: T(line), img: "./harly-talk.png" }));
+
   document.querySelectorAll("[data-r]").forEach((n) => put(n, n.textContent));
   document.querySelectorAll("[data-art]").forEach((n) => { n.innerHTML = ART[n.dataset.art]; });
 
   const go = (id) => {
+    if (id === "screen-final") $("total-stars").textContent = `あつめた ★ ${stars.reduce((a, b) => a + b, 0)} / 9`;
+    if (id === "screen-final") say("final-talk", "お|家《いえ》の|人《ひと》に わけを |話《はな》せたね。", "|身《み》の|回《まわ》りに、|同《おな》じ |音《おと》で えんぎを かつぐ |物《もの》は あるかな？");
     core.showScreen(id);
     $("home-btn").hidden = id === "screen-title";
   };
@@ -166,7 +172,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const p = INTRO[page];
     $("intro-count").textContent = `はじめに ${page + 1} / ${INTRO.length}`;
     $("intro-art").innerHTML = ART[p.art];
-    put($("intro-body"), p.text, true);
+    say("intro-talk", ...p.lines);
     put($("intro-next"), page === INTRO.length - 1 ? "スタート" : "つぎへ");
     $("screen-intro").querySelector("[data-reading-scroll]").scrollTop = 0;
   }
@@ -176,85 +182,195 @@ document.addEventListener("DOMContentLoaded", () => {
   $("intro-next").addEventListener("click", () => { core.beep("tap"); if (page === INTRO.length - 1) return startScent(); page += 1; showIntro(); });
   $("intro-skip").addEventListener("click", () => startScent());
 
-  /* 1 かおり：葉を こする／ボタン。もやもやを 5つ おいはらう */
-  const SPOTS = [[45, 45], [255, 50], [40, 125], [262, 128], [230, 22]];
-  let cleared = 0, lastRub = 0;
+  /* ★：3つの 場面で 3こずつ。まちがえても ★1は もらえる */
+  const stars = [0, 0, 0];
+  const starText = (n) => "★".repeat(n) + "☆".repeat(3 - n);
+
+  /* 1 かおり：もやもやが おふろに ちかづく。ひきつけて こすると まとめて おいはらえる */
+  const GOAL = 10, AT_ONCE = 5, REACH = 112, NEAR = 48, WAVE = 600, CX = 150, CY = 100;
+  let game = null, raf = 0;
+  function spawn(far) {
+    const a = game.made * 2.4, dist = far;
+    const node = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    node.innerHTML = moya(game.made, 0, 0);
+    const m = { a, dist, speed: 11 + (game.made % 3) * 4, node };
+    game.made += 1;
+    game.list.push(m);
+    $("scent-stage").querySelector("#moyas").appendChild(node);
+    place(m);
+  }
+  function place(m) {
+    m.x = CX + Math.cos(m.a) * m.dist * 1.15;
+    m.y = CY + Math.sin(m.a) * m.dist * .75;
+    m.node.setAttribute("transform", `translate(${m.x} ${m.y})`);
+  }
+  function hud() {
+    $("scent-hud").textContent = `もやもや ${game.hit}/${GOAL}　${Math.floor(game.time)}びょう`;
+  }
   function startScent() {
-    cleared = 0;
-    lastRub = 0;
+    cancelAnimationFrame(raf);
+    game = { hit: 0, rubs: 0, time: 0, made: 0, list: [], wave: -1, waveHit: 0, last: 0, done: false };
     $("scent-stage").innerHTML = svg(
-      `<g class="leaf-hit">${leaves()}<rect x="90" y="15" width="130" height="150" fill="transparent"/></g>${tub}<g id="rings"></g>${SPOTS.map((s, i) => moya(i, s[0], s[1])).join("")}`,
-      "しょうぶの葉と もやもや");
-    put($("scent-say"), "|葉《は》っぱを こするか、|下《した》の ボタンを おしてね。", true);
+      `<g class="leaf-hit">${leaves()}<rect x="90" y="15" width="130" height="150" fill="transparent"/></g>${tub}<circle id="wave" class="wave" cx="${CX}" cy="${CY}" r="0"/><g id="moyas"></g>`,
+      "しょうぶの葉と ちかづく もやもや");
+    for (let i = 0; i < AT_ONCE; i += 1) spawn(125 + i * 14);
+    hud();
+    say("scent-say", "もやもやを ひきつけて、|葉《は》っぱを こすろう。まとめて おいはらえるよ！");
     $("rub-btn").hidden = false;
     $("scent-next").hidden = true;
     const hit = $("scent-stage").querySelector(".leaf-hit");
     hit.addEventListener("pointerdown", rub);
     hit.addEventListener("pointermove", (e) => { if (e.buttons) rub(); });
     go("screen-scent");
+    let before = 0;
+    const frame = (now) => {
+      if (game.done || !$("screen-scent").classList.contains("active")) return;
+      // 画面を はなれていた ぶんは すすめない
+      const dt = before ? Math.min((now - before) / 1000, .1) : 0;
+      before = now;
+      step(dt);
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+  }
+  function step(dt) {
+    game.time += dt;
+    const wave = $("scent-stage").querySelector("#wave");
+    if (game.wave >= 0) {
+      game.wave += dt * 1000;
+      const r = Math.min(game.wave / WAVE, 1) * REACH;
+      wave.setAttribute("r", String(r));
+      wave.style.opacity = String(1 - game.wave / (WAVE + 150));
+      game.list.filter((m) => m.dist <= r).forEach(catchMoya);
+      if (game.wave > WAVE && !game.done) {
+        game.wave = -1;
+        wave.setAttribute("r", "0");
+        if (game.waveHit >= 2) say("scent-say", `すごい！ ${game.waveHit}つ まとめて おいはらった！`);
+        else if (game.waveHit === 0) say("scent-say", "まだ とどかないよ。ちかくに くるまで まとう。");
+      }
+    }
+    game.list.forEach((m) => {
+      m.dist -= m.speed * dt;
+      if (m.dist < NEAR) {
+        m.dist = 150;
+        say("scent-say", "おっと、ちかづいた！ もやもやは いちど はなれたよ。");
+        core.beep("error");
+      }
+      place(m);
+    });
+    if (!game.done) hud();
+  }
+  function catchMoya(m) {
+    if (game.done) return;
+    game.list.splice(game.list.indexOf(m), 1);
+    m.node.firstElementChild.classList.add("gone");
+    setTimeout(() => m.node.remove(), 1100);
+    game.hit += 1;
+    game.waveHit += 1;
+    core.beep(game.waveHit > 1 ? "success" : "start");
+    if (navigator.vibrate) navigator.vibrate(20);
+    if (game.hit >= GOAL) return finishScent();
+    if (game.made < GOAL) spawn(150);
+  }
+  function finishScent() {
+    game.done = true;
+    stars[0] = game.rubs <= 6 ? 3 : game.rubs <= 9 ? 2 : 1;
+    $("scent-stage").querySelector("#wave").setAttribute("r", "0");
+    hud();
+    $("scent-hud").textContent += `　${starText(stars[0])}`;
+    core.beep("success");
+    say("scent-say", "|強《つよ》い かおりには、じゃきを はらう |力《ちから》が あると |考《かんが》えられてきました。");
+    $("rub-btn").hidden = true;
+    $("scent-next").hidden = false;
   }
   function rub() {
-    const now = Date.now();
-    if (cleared >= SPOTS.length || now - lastRub < 450) return;
-    lastRub = now;
-    const stage = $("scent-stage");
-    const group = stage.querySelector(".leaves");
+    if (game.done || game.wave >= 0 || Date.now() - game.last < 900) return;
+    game.last = Date.now();
+    game.rubs += 1;
+    game.wave = 0;
+    game.waveHit = 0;
+    const group = $("scent-stage").querySelector(".leaves");
     group.classList.remove("shake");
     void group.getBoundingClientRect();
     group.classList.add("shake");
-    const ring = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-    ring.setAttribute("class", "ring");
-    ring.setAttribute("cx", "150");
-    ring.setAttribute("cy", "90");
-    ring.setAttribute("r", "50");
-    ring.addEventListener("animationend", () => ring.remove());
-    stage.querySelector("#rings").appendChild(ring);
-    stage.querySelector(`.moya[data-i="${cleared}"]`).classList.add("gone");
-    cleared += 1;
-    core.beep(cleared === SPOTS.length ? "success" : "tap");
-    if (cleared < SPOTS.length) {
-      put($("scent-say"), `ふわっ！ もやもやは あと ${SPOTS.length - cleared}つ。`);
-      return;
-    }
-    put($("scent-say"), "|強《つよ》い かおりには、じゃきを はらう |力《ちから》が あると |考《かんが》えられてきました。", true);
-    $("rub-btn").hidden = true;
-    $("scent-next").hidden = false;
+    core.beep("tap");
   }
   $("rub-btn").addEventListener("click", rub);
   $("scent-next").addEventListener("click", startSound);
 
-  /* 2 音：3まいの ふだ */
+  /* 2 音：ことばの ふだ（左）と いみの ふだ（右）を そろえる 神経すいじゃく */
+  let flipTimer = 0;
+  const shuffle = (list) => {
+    const a = [...list];
+    for (let i = a.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
   function startSound() {
-    let opened = 0;
+    let first = null, busy = false, found = 0, miss = 0;
+    clearTimeout(flipTimer);
     const box = $("cards");
-    box.replaceChildren();
     $("sound-next").disabled = true;
-    put($("sound-say"), "ふだを タップしてね。|中《なか》は どんな しょうぶかな？", true);
-    CARDS.forEach((c) => {
-      const b = el("button", "card back", "しょうぶ？");
+    const count = () => { $("sound-hud").textContent = `そろった ${found}/3　まちがい ${miss}かい`; };
+    const close = (b) => { b.className = "card back"; put(b, b.dataset.back); };
+    const words = shuffle(CARDS.map((c, i) => ({ i, side: "word", back: "ことば？", face: c.word })));
+    const notes = shuffle(CARDS.map((c, i) => ({ i, side: "note", back: "いみ？", face: c.note })));
+    box.replaceChildren(...words.flatMap((w, n) => [w, notes[n]]).map((c) => {
+      const b = el("button", "card back", c.back);
       b.type = "button";
+      b.dataset.pair = c.i;
+      b.dataset.side = c.side;
+      b.dataset.back = c.back;
       b.addEventListener("click", () => {
-        if (!b.classList.contains("back")) return;
-        b.classList.remove("back");
-        b.replaceChildren(el("span", "", c.word), el("small", "", c.note));
-        opened += 1;
-        core.beep(opened === CARDS.length ? "success" : "tap");
-        if (opened === CARDS.length) {
-          put($("sound-say"), "ぜんぶ |同《おな》じ「しょうぶ」！ |名前《なまえ》にも ひみつが あったね。", true);
-          $("sound-next").disabled = false;
+        if (busy || !b.classList.contains("back")) return;
+        b.className = `card ${c.side}`;
+        b.replaceChildren(el("span", "", c.face));
+        core.beep("tap");
+        if (!first) { first = b; return; }
+        if (first.dataset.side === b.dataset.side) { close(first); first = b; return; }
+        if (first.dataset.pair === b.dataset.pair) {
+          first.classList.add("done");
+          b.classList.add("done");
+          first = null;
+          found += 1;
+          core.beep("success");
+          if (found === CARDS.length) {
+            stars[1] = miss <= 2 ? 3 : miss <= 4 ? 2 : 1;
+            say("sound-say", "ぜんぶ |同《おな》じ「しょうぶ」！ |名前《なまえ》にも ひみつが あったね。");
+            $("sound-next").disabled = false;
+          } else {
+            say("sound-say", "そろった！ つぎも さがそう。");
+          }
+          count();
+          if (found === CARDS.length) $("sound-hud").textContent += `　${starText(stars[1])}`;
+          return;
         }
+        miss += 1;
+        core.beep("error");
+        busy = true;
+        const other = first;
+        first = null;
+        say("sound-say", "おしい！ ばしょを おぼえて おこう。");
+        count();
+        flipTimer = setTimeout(() => { close(other); close(b); busy = false; }, 1200);
       });
-      box.appendChild(b);
-    });
+      return b;
+    }));
+    count();
+    say("sound-say", "ことばと いみの ふだを そろえよう。どれも よみかたは「しょうぶ」だよ。");
     go("screen-sound");
   }
   $("sound-next").addEventListener("click", startLink);
 
   /* 3 つなげる */
-  let picked = null, done = [];
+  let picked = null, done = [], linkMiss = 0;
   function startLink() {
     picked = null;
     done = [];
+    linkMiss = 0;
+    $("link-hud").textContent = "つながり 0/3";
     $("link-next").disabled = true;
     [["col-left", LEFT, "left"], ["col-right", RIGHT, "right"]].forEach(([colId, list, side]) => {
       $(colId).replaceChildren(...list.map((item) => {
@@ -266,7 +382,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return b;
       }));
     });
-    put($("link-say"), "まず、|左《ひだり》の ふだを えらんでね。", true);
+    say("link-say", "|左《ひだり》の ふだ、つぎに |右《みぎ》の ふだを おして つなげよう。");
     go("screen-link");
     drawLines();
   }
@@ -278,16 +394,17 @@ document.addEventListener("DOMContentLoaded", () => {
       picked = b;
       b.classList.add("sel");
       core.beep("tap");
-      put($("link-say"), "つながる |右《みぎ》の ふだは どれ？", true);
+      say("link-say", "つながる |右《みぎ》の ふだは どれ？");
       return;
     }
     if (!picked) {
-      put($("link-say"), "さきに |左《ひだり》の ふだを えらんでね。", true);
+      say("link-say", "さきに |左《ひだり》の ふだを えらんでね。");
       return;
     }
     if (picked.dataset.id !== id) {
+      linkMiss += 1;
       core.beep("error");
-      put($("link-say"), "おしい！ " + HINTS[picked.dataset.id], true);
+      say("link-say", "おしい！ " + HINTS[picked.dataset.id]);
       return;
     }
     picked.classList.remove("sel");
@@ -297,11 +414,14 @@ document.addEventListener("DOMContentLoaded", () => {
     done.push(id);
     core.beep("success");
     drawLines();
+    $("link-hud").textContent = `つながり ${done.length}/3`;
     if (done.length === LEFT.length) {
-      put($("link-say"), "ぜんぶ つながった！ これが しょうぶの ひみつだよ。", true);
+      stars[2] = linkMiss === 0 ? 3 : linkMiss <= 2 ? 2 : 1;
+      $("link-hud").textContent += `　${starText(stars[2])}`;
+      say("link-say", "ぜんぶ つながった！ これが しょうぶの ひみつだよ。");
       $("link-next").disabled = false;
     } else {
-      put($("link-say"), "つながった！ つぎの ふだも つなげよう。", true);
+      say("link-say", "つながった！ つぎの ふだも つなげよう。");
     }
   }
   function drawLines() {
@@ -322,6 +442,9 @@ document.addEventListener("DOMContentLoaded", () => {
   $("link-next").addEventListener("click", () => go("screen-story"));
 
   /* まとめ・おとなの方へ・出典 */
+  say("title-talk", "5|月《がつ》の おふろの |葉《は》っぱ、 なぜ しょうぶ？");
+  say("story-talk", "これが しょうぶの ひみつだよ。");
+  say("adult-talk", "ここは おとなの |人《ひと》と |読《よ》んでね。");
   $("story-body").replaceChildren(...STORY.flatMap((s) => {
     const m = s.match(/^<[^>]+> /);
     const body = el("p", "", m ? s.slice(m[0].length) : s, true);
