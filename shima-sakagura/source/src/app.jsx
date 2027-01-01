@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createWorld, portrait } from './scene.js';
+import { createWorld, portrait, figure } from './scene.js';
 import { sound, startBgm, stopBgm, sfx } from './audio.js';
 import { STATIONS, MATERIALS, DRINKS, resultOf, SKILLS, AROMA, CARDS, ENDS, QUIZ, INTRO, ASK, ADULT, SOURCES } from './data.js';
 import TreeView from './TreeView.jsx';
@@ -30,10 +30,21 @@ function R({ t }) {
 const NAMES = { harly: 'ハーリー', ojii: 'ながみねおじぃ' };
 let ojiiUrl = null;
 const Face = ({ who = 'harly' }) => <img className="face" alt={NAMES[who]} src={who === 'ojii' ? (ojiiUrl ||= portrait()) : harlyFace} />;
-const Say = ({ who = 'harly', t }) => <div className="bubble"><Face who={who} /><p><b className="name">{NAMES[who]}</b><R t={t} /></p></div>;
+// ぜんぶの 画面で 同じ：左に ハーリーが 立ち、吹き出しで 話す。下は ボタンだけ。ほかの 人の ことばは 顔を つけて 同じ 吹き出しに 入れる
+function Talk({ lines, children, stand = true }) {
+  let src = harlyFace; try { src = figure(); } catch {}
+  const mine = lines.some(([who]) => who === 'harly');
+  return (<div className="talk">
+    {stand && <img className="fig" alt="ハーリー" src={src} />}
+    <div className={'say' + (stand && mine ? ' tail' : '')} role="status">
+      {lines.map(([who, t], i) => <div key={i} className="line">{who !== 'harly' && <Face who={who} />}<p><b className="name">{NAMES[who]}</b><R t={t} /></p></div>)}
+      {children}
+    </div>
+  </div>);
+}
 const Btn = ({ children, kind = 'main', ...p }) => <button type="button" className={'btn ' + kind} {...p}><span>{children}</span></button>;
 
-function Sheet({ title, children, nav }) {
+function Sheet({ title, children, nav, talk, extra }) {
   const ref = useRef(null); const [more, setMore] = useState(false);
   const check = () => { const e = ref.current; if (e) setMore(e.scrollHeight - e.scrollTop - e.clientHeight > 1); };
   useEffect(() => { ref.current.scrollTop = 0; check(); const ro = new ResizeObserver(check); ro.observe(ref.current); return () => ro.disconnect(); }, [title]);
@@ -41,6 +52,8 @@ function Sheet({ title, children, nav }) {
     <h2><R t={title} /></h2>
     <div className="scroll" ref={ref} onScroll={check}>{children}</div>
     {more && <div className="more">▼ {'つづきが あるよ'}</div>}
+    {talk && <Talk lines={[['harly', talk]]} />}
+    {extra}
     <nav className="sheet-nav">{nav}</nav>
   </div>);
 }
@@ -151,17 +164,15 @@ function Stage({ mat, step, choices, world, onNext }) {
     <div className={'gesture ' + (gestureType ? '' : 'off')} data-mode={step.mode} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
       {gestureType && !done && p === 0 && <div className={'hand ' + gestureType} aria-hidden="true">👆</div>}
     </div>
-    {t === 'distill' && <div className="speech" role="status"><p><b className="name">{NAMES.harly}</b><R t={line} /></p></div>}
-    <div className={'panel' + (t === 'distill' && done ? ' only' : '')}>
-      {t !== 'distill' && <Say who={bad ? 'ojii' : 'harly'} t={line} />}
+    <div className="panel">
+      <Talk stand={step.mode !== 'mill'} lines={[[bad ? 'ojii' : 'harly', line], ...(t === 'skip' ? [['harly', done ? step.why : step.q]] : [])]} />
+      {(!done || t === 'skip') && <div className="ctrl">
       {t !== 'skip' && t !== 'fork' && t !== 'aroma' && t !== 'distill' && (
         <div className={'gauge ' + (t === 'steam' ? 'steam' : '')} role="progressbar" aria-valuenow={Math.round(p * 100)} aria-valuemin="0" aria-valuemax="100"><i style={{ width: p * 100 + '%' }} /></div>)}
 
       {t === 'skip' && (<>
-        <p className="q"><R t={step.q} /></p>
         {[step.ok, step.ng].map((o, i) => <Btn key={i} kind={'choice' + (done && i === 0 ? ' ok' : '')} style={{ order: (mat.id.length + i) % 2 }} disabled={done}
           onClick={() => { if (i === 0) { prog.current = 1; setP(1); setMsg(''); sfx('good'); } else { setMsg('もう いちど {考|かんが}えてみよう。'); sfx('no'); } }}><R t={o} /></Btn>)}
-        {done && <p className="msg"><R t={step.why} /></p>}
       </>)}
       {t === 'aroma' && !done && <div className="grid2">{AROMA.map(([id, n]) => <Btn key={id} kind={'choice' + (picked.includes(id) ? ' ok' : '')} aria-pressed={picked.includes(id)} onClick={() => choose(id)}><R t={n} /></Btn>)}</div>}
       {t === 'fork' && <div className="forks">{step.options.map((o, i) => <button type="button" key={i} className="fork" onClick={() => { sfx('get'); onNext(o); }}><b><R t={o.label} /></b><small><R t={o.sub} /></small></button>)}</div>}
@@ -172,6 +183,7 @@ function Stage({ mat, step, choices, world, onNext }) {
         <Btn kind="sub small" aria-label="火を強くする" onClick={() => { setFire(f => Math.min(100, f + 10)); sfx('tap'); }}>＋</Btn>
       </div>)}
       {t === 'distill' && !done && <div className="gauge"><i style={{ width: p * 100 + '%' }} /></div>}
+      </div>}
 
       {done ? <Btn key="next" onClick={() => onNext()}>つぎへ ▶</Btn>
         : t === 'steam' ? <Btn key="hold" onPointerDown={e => { e.preventDefault(); e.currentTarget.setPointerCapture?.(e.pointerId); holdStart(); }} onPointerUp={holdEnd} onPointerCancel={holdEnd}
@@ -187,7 +199,7 @@ function Story({ back, go }) {
     return <Sheet title={`📖 お{話|はなし} ${i + 1}/${n}`} nav={<><Btn kind="sub" onClick={() => i ? setI(i - 1) : back()}>◀ もどる</Btn><Btn kind="sub" onClick={() => setI(n)}>とばす</Btn><Btn onClick={() => { sfx('tap'); setI(i + 1); }}>つぎ ▶</Btn></>}>
       <div className="theatre" key={i}><Face who={who} /><b className="name">{NAMES[who]}</b><p className="head"><R t={head} /></p><p><R t={text} /></p></div>
     </Sheet>; }
-  return <Sheet title="🧺 あそびかた" nav={<><Btn kind="sub" onClick={() => setI(n - 1)}>◀ もどる</Btn><Btn onClick={go}>はじめる ▶</Btn></>}>
+  return <Sheet title="🧺 あそびかた" talk="むずかしく ないぜ。{読|よ}んだら はじめよう！" nav={<><Btn kind="sub" onClick={() => setI(n - 1)}>◀ もどる</Btn><Btn onClick={go}>はじめる ▶</Btn></>}>
     <ol>{INTRO.steps.map((s, k) => <li key={k}><R t={s} /></li>)}</ol>
     <p><R t={INTRO.safe} /></p>
     <div className="rule"><strong>✋ やくそく</strong>{INTRO.rules.map((s, k) => <p key={k}><R t={s} /></p>)}</div>
@@ -200,10 +212,9 @@ function Quiz({ back }) {
   if (i >= QUIZ.length) return <Sheet title="クイズ おわり！" nav={<><Btn kind="sub" onClick={() => { setI(0); setScore(0); }}>もういちど</Btn><Btn onClick={back}>しまへ ▶</Btn></>}><p className="big">⭐ {score} / {QUIZ.length}</p><p><R t="1{回目|かいめ}で できた かずだよ。" /></p></Sheet>;
   const [q, opts, why] = QUIZ[i];
   const order = [(i + 1) % 3, (i + 2) % 3, i % 3];
-  return <Sheet title={`くらべる クイズ ${i + 1}/${QUIZ.length}`} nav={<><Btn kind="sub" onClick={back}>しまへ</Btn><Btn disabled={ans !== 0} onClick={() => { setI(i + 1); setAns(null); setMissed(false); }}>つぎへ ▶</Btn></>}>
+  return <Sheet title={`くらべる クイズ ${i + 1}/${QUIZ.length}`} talk={ans === null ? 'くらべて {考|かんが}えて みようぜ！' : ans === 0 ? '⭕ ' + why : 'おしい！ もう いちど えらんでね。'} nav={<><Btn kind="sub" onClick={back}>しまへ</Btn><Btn disabled={ans !== 0} onClick={() => { setI(i + 1); setAns(null); setMissed(false); }}>つぎへ ▶</Btn></>}>
     <p className="q"><R t={q} /></p>
     {order.map(k => <Btn key={k} kind={'choice' + (ans === k ? (k === 0 ? ' ok' : ' ng') : '')} onClick={() => { if (ans === 0) return; setAns(k); if (k === 0) { sfx('good'); if (!missed) setScore(score + 1); } else { sfx('no'); setMissed(true); } }}><R t={opts[k]} /></Btn>)}
-    {ans !== null && <p className="msg" role="status"><R t={ans === 0 ? '⭕ ' + why : 'おしい！ もう いちど えらんでね。'} /></p>}
   </Sheet>;
 }
 
@@ -303,6 +314,7 @@ function App() {
         <h1><small><R t="ミライの 100ねん クース" /></small>しまの<br />さけぐら</h1>
       </div>
       <div className="title-foot">
+        <Talk lines={[['harly', '{島|しま}の お{酒|さけ}づくり、いっしょに {見|み}に {行|い}こうぜ！']]} />
         <Btn onClick={() => go('intro')} disabled={!world && !err}>はじめる ▶</Btn>
         <div className="row"><Btn kind="sub" onClick={() => go('adult')}>👪 おとなの<R t="{方|かた}" />へ</Btn></div>
       </div>
@@ -310,31 +322,29 @@ function App() {
 
     {screen === 'intro' && <Story back={() => go('title')} go={() => go('home')} />}
 
-    {screen === 'adult' && <Sheet title="👪 おとなの{方|かた}へ" nav={<Btn onClick={() => go('title')}>◀ もどる</Btn>}>
+    {screen === 'adult' && <Sheet title="👪 おとなの{方|かた}へ" talk="ここは おとなの {方|かた}への ページだぜ。" nav={<Btn onClick={() => go('title')}>◀ もどる</Btn>}>
       {ADULT.map(([h, b]) => <section key={h}><h3><R t={h} /></h3><p><R t={b} /></p></section>)}
       <Btn kind="sub" onClick={() => go('sources')}>📚 しゅってん</Btn>
     </Sheet>}
 
-    {screen === 'sources' && <Sheet title="📚 しゅってん" nav={<><Btn kind="sub" onClick={() => go('title')}>タイトル</Btn><Btn onClick={() => go('home')}>しまへ ▶</Btn></>}>
+    {screen === 'sources' && <Sheet title="📚 しゅってん" talk="{調|しら}べた もとは ここに あるぜ。" nav={<><Btn kind="sub" onClick={() => go('title')}>タイトル</Btn><Btn onClick={() => go('home')}>しまへ ▶</Btn></>}>
       {SOURCES.map(([name, url]) => <p key={url}><a href={url} target="_blank" rel="noopener noreferrer">{name}</a></p>)}
     </Sheet>}
 
     {screen === 'home' && <>
       <div className="hud"><div className="bar"><Home /><b className="where"><R t="みんなの {島|しま}" /></b><Sound /></div>{meters}</div>
       <div className="panel">
-        <Say who="ojii" t={ask} />
+        <Talk lines={[['ojii', ask], ...(found.length < 3 ? [['harly', '🏺は お{酒|さけ}を 3つ {作|つく}ると ひらくぜ。']] : [])]} />
         <Btn onClick={() => go('select')}>🧺 <R t="{材料|ざいりょう}から {作|つく}る" />（{found.length}/{DRINKS.length}）</Btn>
         <div className="row three">
           <Btn kind="sub" onClick={() => go('zukan')}>📕 ずかん</Btn>
           <Btn kind="sub" onClick={() => go('quiz')}>❓ クイズ</Btn>
           <Btn kind="sub" disabled={found.length < 3} onClick={() => go('jar')}>🏺 100ねん</Btn>
         </div>
-        {found.length < 3 && <p className="hint">🏺は お<ruby>酒<rt>さけ</rt></ruby>を 3つ <ruby>作<rt>つく</rt></ruby>ると ひらくよ</p>}
       </div>
     </>}
 
-    {screen === 'select' && <Sheet title="どの {材料|ざいりょう}で {作|つく}る？" nav={<Btn kind="sub" onClick={() => go('home')}>◀ しまへ</Btn>}>
-      <p><R t="{分|わ}かれ{道|みち}で えらぶと、できる ものが かわるよ。" /></p>
+    {screen === 'select' && <Sheet title="どの {材料|ざいりょう}で {作|つく}る？" talk="どれに する？ {分|わ}かれ{道|みち}で えらぶと、できる ものが かわるぜ。" nav={<Btn kind="sub" onClick={() => go('home')}>◀ しまへ</Btn>}>
       <div className="grid2">{MATERIALS.map(m => <button type="button" key={m.id} className="card" style={{ borderColor: m.color }} onClick={() => begin(m.id)}>
         <span className="ic">{m.icon}</span><b><R t={m.name} /></b><small>はっけん {found.filter(d => d.mat === m.id).length}/{DRINKS.filter(d => d.mat === m.id).length}{m.note ? `・${m.note}` : ''}</small></button>)}</div>
     </Sheet>}
@@ -348,18 +358,15 @@ function App() {
     </>}
 
     {screen === 'done' && drink && <>
-      <div className="hud"><div className="bar"><Home /><b className="where">{isNew ? '✨ はっけん！' : 'できた！'}</b><Sound /></div></div>
+      <div className="hud"><div className="bar"><Home /><b className="where">{isNew ? '✨ はっけん！' : 'できた！'}</b><Sound /></div><p className="big"><R t={drink.name} /></p></div>
       <div className="panel">
-        <p className="big"><R t={drink.name} /></p>
-        <Say who="ojii" t={drink.point} />
-        <Say who="harly" t={['kusu', 'whisky'].includes(result) ? '{待|ま}つと かわるのか…。すげえな！' : isNew ? 'やったぜ！ {新|あたら}しい はっけんだ！' : 'もう {一回|いっかい} できたぜ！'} />
+        <Talk lines={[['ojii', drink.point], ['harly', ['kusu', 'whisky'].includes(result) ? '{待|ま}つと かわるのか…。すげえな！' : isNew ? 'やったぜ！ {新|あたら}しい はっけんだ！' : 'もう {一回|いっかい} できたぜ！']]} />
         <Btn onClick={() => go('future')}><R t="{島|しま}の {未来|みらい}を えらぶ ▶" /></Btn>
         <Btn kind="sub" onClick={() => begin(matId)}>🔀 ちがう {""}<R t="{道|みち}を ためす" /></Btn>
       </div>
     </>}
 
-    {screen === 'future' && <Sheet title="この わざで、{何|なに}を する？" nav={<Btn kind="sub" onClick={() => go('home')}>あとで</Btn>}>
-      <p><R t="{正|ただ}しい こたえは 1つでは ないよ。" /></p>
+    {screen === 'future' && <Sheet title="この わざで、{何|なに}を する？" talk="{正|ただ}しい こたえは 1つじゃ ないぜ。" nav={<Btn kind="sub" onClick={() => go('home')}>あとで</Btn>}>
       {cards.map(c => <button type="button" key={c.id} className="future" onClick={() => choose(c)}>
         <span className="ic">{c.icon}</span><span><b><R t={c.name} /></b><small>😊 <R t={c.good} /></small><small>💦 <R t={c.hard} /></small></span></button>)}
     </Sheet>}
@@ -367,13 +374,14 @@ function App() {
     {screen === 'changed' && <>
       <div className="hud"><div className="bar"><Home /><b className="where"><R t="{島|しま}が かわった！" /></b><Sound /></div>{meters}</div>
       <div className="panel">
-        {gain.length > 0 && <ul className="gain" role="status">{gain.map(g => { const [, i, l] = METERS.find(m => m[0] === g.k); return <li key={g.k}>{i} <b><R t={l} /> +{g.add}</b>：<R t={GROW[g.k](g.before)} /></li>; })}</ul>}
-        <Say who="ojii" t={ask} />
+        <Talk lines={[['ojii', ask]]}>
+          {gain.length > 0 && <ul className="gain">{gain.map(g => { const [, i, l] = METERS.find(m => m[0] === g.k); return <li key={g.k}>{i} <b><R t={l} /> +{g.add}</b>：<R t={GROW[g.k](g.before)} /></li>; })}</ul>}
+        </Talk>
         <Btn onClick={() => go('home')}>しまへ もどる ▶</Btn>
       </div>
     </>}
 
-    {screen === 'zukan' && <Sheet key={ztab} title={ztab === 'tree' ? '🌳 {酒造|さけづく}りの {分|わ}かれ{道|みち}' : '📕 ずかん'} nav={<Btn onClick={() => go('home')}>◀ しまへ</Btn>}>
+    {screen === 'zukan' && <Sheet key={ztab} title={ztab === 'tree' ? '🌳 {酒造|さけづく}りの {分|わ}かれ{道|みち}' : '📕 ずかん'} talk={ztab === 'tree' ? 'ひらくと {道|みち}が {見|み}えるぜ。まだの {道|みち}も ためそう！' : '{見|み}つけた お{酒|さけ}が ならんで いくぜ。'} nav={<Btn onClick={() => go('home')}>◀ しまへ</Btn>}>
       <div className="tabs">{[['list', '📕 お{酒|さけ}の ずかん'], ['tree', '🌳 {分|わ}かれ{道|みち}']].map(([k, l]) => <button type="button" key={k} aria-pressed={ztab === k} onClick={() => { sfx('tap'); setZtab(k); }}><R t={l} /></button>)}</div>
       {ztab === 'tree' ? <TreeView made={save.made} R={R} tap={() => sfx('tap')} onMake={id => world && begin(id)} /> : <>
       <h3><R t="お{酒|さけ}" /></h3>
@@ -386,9 +394,9 @@ function App() {
 
     {screen === 'quiz' && <Quiz back={() => go('home')} />}
 
-    {screen === 'jar' && <Sheet key={save.end || 'open'} title="🏺 100ねんの かめ" nav={<><Btn kind="sub" onClick={() => go('home')}>◀ しまへ</Btn>{save.end && <Btn onClick={() => go('sources')}>しゅってん ▶</Btn>}</>}>
-      {save.end && <><Say who="harly" t="すぐ {開|あ}けないぜ。おれは {待|ま}つ！" /><Say who="ojii" t="いい {顔|かお}に なったね。{島|しま}の あかりが ふえたよ。" /><p className="msg" role="status"><R t="ふたを したよ。{何|なん}{回|かい}でも えらびなおせるよ。" /></p></>}
-      <p><R t="のこしたい {島|しま}を 1つ えらんで、ふたを しよう。" /></p>
+    {screen === 'jar' && <Sheet key={save.end || 'open'} title="🏺 100ねんの かめ" nav={<><Btn kind="sub" onClick={() => go('home')}>◀ しまへ</Btn>{save.end && <Btn onClick={() => go('sources')}>しゅってん ▶</Btn>}</>}
+      talk={save.end ? 'ふたを したぜ。すぐ {開|あ}けないで {待|ま}つ！ {何|なん}{回|かい}でも えらびなおせるぜ。' : 'のこしたい {島|しま}を 1つ えらんで、ふたを しようぜ。'}>
+      {save.end && <p className="msg"><Face who="ojii" /><br /><R t="いい {顔|かお}に なったね。{島|しま}の あかりが ふえたよ。" /></p>}
       {ENDS.map(e => <button type="button" key={e.k} className={'future' + (save.end === e.k ? ' sel' : '')} onClick={() => { sfx('good'); setSave(s => ({ ...s, end: e.k })); }}>
         <span><b><R t={e.name} /></b><small><R t={e.text} /></small></span></button>)}
       {save.end && <Btn kind="sub" onClick={() => { if (!again) { setAgain(true); sfx('tap'); return; } setAgain(false); setSave(fresh()); go('title'); }}>{again ? '🔁 きろくを けして はじめる？ もう いちど おす' : '🔁 もういちど あそぶ'}</Btn>}
