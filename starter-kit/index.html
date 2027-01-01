@@ -23,7 +23,10 @@
       <p class="eyebrow">アルパカすく〜るラボ</p>
       <h1>Starter Kit</h1>
       <p class="lead">ここを新しい教材ゲームのタイトルと説明に置き換えます。</p>
-      <div class="demo-object" aria-hidden="true">🦙</div>
+      <div class="lab-talk">
+      <img class="lab-talk-fig" src="./harly-talk.png" alt="ハーリー">
+      <div class="lab-talk-bubble" role="status"><b class="lab-talk-name">ハーリー</b><span>いっしょに やってみようぜ！</span></div>
+    </div>
       <button class="btn btn-primary btn-wide" id="start-btn" type="button">はじめる</button>
       <button class="btn btn-secondary btn-wide" style="margin-top:12px" type="button" data-go="screen-adult">👪 おとなの方へ</button>
       <p class="microcopy">見える・読める・押せる・最後まで進める・戻れる</p>
@@ -47,6 +50,10 @@
         <p id="intro-safe" class="story-text"></p>
       </article>
     </div>
+    <div class="lab-talk">
+      <img class="lab-talk-fig" src="./harly-talk.png" alt="ハーリー">
+      <div class="lab-talk-bubble" role="status"><b class="lab-talk-name">ハーリー</b><span>よんだら はじめようぜ！</span></div>
+    </div>
     <nav class="nav nav-sticky safe-bottom" aria-label="お話ページの操作">
       <button class="btn btn-secondary" type="button" data-go="screen-title">◀ 戻る</button>
       <button class="btn btn-primary" type="button" id="intro-go">はじめる ▶</button>
@@ -66,6 +73,10 @@
         <p id="adult-note" class="story-text"></p>
       </article>
     </div>
+    <div class="lab-talk">
+      <img class="lab-talk-fig" src="./harly-talk.png" alt="ハーリー">
+      <div class="lab-talk-bubble" role="status"><b class="lab-talk-name">ハーリー</b><span>ここは おとなの <ruby>方<rt>かた</rt></ruby>への ページだぜ。</span></div>
+    </div>
     <nav class="nav nav-sticky safe-bottom" aria-label="おとなの方へページの操作">
       <button class="btn btn-primary" type="button" data-go="screen-title">◀ 戻る</button>
     </nav>
@@ -84,16 +95,15 @@
     </header>
 
     <div class="game-area">
-      <article class="task-card">
-        <p class="task-kicker">やってみよう</p>
-        <h3>中央のボタンを押して、変化を確かめよう。</h3>
-        <p>新作では、ここを「操作 → 動き → 学習上の変化」に置き換えます。</p>
-      </article>
 
       <div class="interactive-stage" aria-label="教材の操作エリア">
         <div class="demo-machine" id="demo-machine" aria-hidden="true">⚙️</div>
-        <p id="feedback" class="feedback" role="status">まだ操作していません。</p>
       </div>
+    </div>
+
+    <div class="lab-talk">
+      <img class="lab-talk-fig" src="./harly-talk.png" alt="ハーリー">
+      <div class="lab-talk-bubble" role="status"><b class="lab-talk-name">ハーリー</b><span id="feedback">ボタンを おして、かわる ところを <ruby>見<rt>み</rt></ruby>てみようぜ。</span></div>
     </div>
 
     <div class="controls safe-bottom-controls">
@@ -116,6 +126,11 @@
       </article>
     </div>
 
+    <div class="lab-talk">
+      <img class="lab-talk-fig" src="./harly-talk.png" alt="ハーリー">
+      <div class="lab-talk-bubble" role="status"><b class="lab-talk-name">ハーリー</b><span>どうして そうなったか、よんでみようぜ。</span></div>
+    </div>
+
     <nav class="nav nav-sticky safe-bottom" aria-label="結果ページの操作">
       <button class="btn btn-secondary" type="button" data-go="screen-play">◀ 戻る</button>
       <button class="btn btn-primary" type="button" data-go="screen-final">もっと知る ▶</button>
@@ -134,6 +149,11 @@
           <h3 id="source-title">📚 出典・参考文献</h3>
           <p>新しい教材で実際に確認した一次資料・公的資料だけを記載します。</p>
         </section>
+
+        <div class="lab-talk">
+      <img class="lab-talk-fig" src="./harly-talk.png" alt="ハーリー">
+      <div class="lab-talk-bubble" role="status"><b class="lab-talk-name">ハーリー</b><span>さいごまで やったな！</span></div>
+    </div>
 
         <nav class="nav nav-final" aria-label="最終ページの操作">
           <button class="btn btn-secondary" type="button" data-go="screen-story">◀ 戻る</button>
@@ -198,8 +218,7 @@ document.addEventListener("DOMContentLoaded", () => {
     machine.classList.remove("is-active");
     void machine.offsetWidth;
     machine.classList.add("is-active");
-    feedback.textContent = "操作 → 動き → フィードバックがつながりました。";
-    feedback.classList.add("good");
+    core.renderRubyText(feedback, "うごいたぜ！ 操作《そうさ》すると、かわるんだ。");
     document.getElementById("complete-btn").disabled = false;
     core.beep("success");
   });

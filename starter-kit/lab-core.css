@@ -288,3 +288,23 @@ rt{font-size:.55em;font-weight:700;color:#60777f}
 .lab-floating-control[data-placement="bottom-right"]{right:14px;left:auto;top:auto;bottom:calc(14px + var(--safe-bottom))}
 .lab-floating-control[data-placement="top-right"]{right:14px;left:auto;top:calc(72px + var(--safe-top));bottom:auto}
 .intro-steps{margin:8px 0 8px 1.4em;padding:0;line-height:1.9}.intro-steps li{margin:4px 0}
+
+/* 案内役の吹き出し（全画面共通・2027-01-01）：左にハーリー、右に吹き出し、下はボタンだけ */
+.lab-talk{flex:none;display:flex;align-items:flex-end;gap:14px;padding:6px var(--content-gutter)}
+.title-content .lab-talk{width:100%;max-width:360px;padding:0;margin:18px 0;text-align:left}
+.reading-card .lab-talk{padding:0;margin-top:14px}
+.lab-talk-fig{width:clamp(56px,18vw,84px);aspect-ratio:4/5;object-fit:contain;flex:none;filter:drop-shadow(0 4px 4px rgba(30,70,70,.25))}
+.lab-talk-bubble{position:relative;flex:1;min-width:0;margin-bottom:6px;padding:8px 12px;border:3px solid var(--line);border-radius:18px;background:#fff;box-shadow:var(--shadow);font-size:15px;font-weight:800;line-height:1.8}
+.lab-talk-bubble::before,.lab-talk-bubble::after{content:"";position:absolute;left:-17px;bottom:12px;border:10px solid transparent;border-left:0;border-right:16px solid var(--line)}
+.lab-talk-bubble::after{left:-12px;bottom:15px;border-width:7px 16px 7px 0;border-right-color:#fff}
+.lab-talk-name{margin-right:6px;font-size:11px;color:#b3261e}
+.lab-talk.is-right{flex-direction:row-reverse}
+.lab-talk.is-right .lab-talk-bubble::before,.lab-talk.is-right .lab-talk-bubble::after{left:auto;right:-17px;border-right:0;border-left:16px solid var(--line)}
+.lab-talk.is-right .lab-talk-bubble::after{right:-12px;border-left-color:#fff}
+.lab-talk-bubble.is-tappable{cursor:pointer;min-height:64px}
+.lab-talk-next{display:block;text-align:right;font-size:11px;color:#b3261e}
+/* 2つから えらぶ ボタンは 左右に ならべる。折り返しは 空白の ところで */
+.lab-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}
+.lab-pair>*{min-width:0;min-height:50px;word-break:keep-all;overflow-wrap:anywhere}
+@media (max-height:650px){.lab-talk-fig{width:52px}.lab-talk-bubble{font-size:13px;line-height:1.65;padding:5px 10px}.title-content .lab-talk{margin:10px 0}}
+@media (max-height:600px){.reading-card .lab-talk{margin-top:6px}.reading-card .nav-final{margin:6px 0 0;padding-bottom:var(--safe-bottom)}}
