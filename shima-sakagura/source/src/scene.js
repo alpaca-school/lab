@@ -38,16 +38,17 @@ export function portrait() { // 長嶺おじぃさんの顔（3D部品を その
   sc.add(makeCharacter('chinen').g); cam.position.set(0, 1.68, 2.1); cam.lookAt(0, 1.64, 0); r.render(sc, cam);
   const url = r.domElement.toDataURL(); r.dispose(); r.forceContextLoss(); return url;
 }
-let figUrl = null;
-export function figure() { // 吹き出しの 横に 立つ ハーリー（全身）。3D部品を 1回だけ 写す
-  if (figUrl) return figUrl;
+export const cast = { ojii: 0 }; // 吹き出しの 横に おじぃが 立つ 間は、3Dの おじぃを かくす（2人に 見せない）
+const figUrls = {};
+export function figure(who = 'harly') { // 吹き出しの 横に 立つ 全身。3D部品を 1回だけ 写す
+  if (figUrls[who]) return figUrls[who];
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(240, 300, false);
   const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, .8, .1, 60); sc.add(new THREE.HemisphereLight('#ffffff', '#b59a7a', 2.6)); const sun = new THREE.DirectionalLight('#ffffff', 1.2); sun.position.set(1, 2, 3); sc.add(sun);
-  const g = makeCharacter('harly').g; g.rotation.y = .45; sc.add(g);
+  const g = makeCharacter(who === 'ojii' ? 'chinen' : 'harly').g; g.rotation.y = who === 'ojii' ? -.4 : .45; sc.add(g);
   const box = new THREE.Box3().setFromObject(g), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
   const d = Math.max(size.y, size.x / .8) / 2 / Math.tan(12 * Math.PI / 180) * 1.04 + size.z / 2;
   cam.position.set(mid.x, mid.y + d * .08, mid.z + d); cam.lookAt(mid); r.render(sc, cam);
-  figUrl = r.domElement.toDataURL(); r.dispose(); r.forceContextLoss(); return figUrl;
+  figUrls[who] = r.domElement.toDataURL(); r.dispose(); r.forceContextLoss(); return figUrls[who];
 }
 export function puku() { const g = group(ball(.24, '#ffe9a8', 0, .24, 0)); eyes(g, .032, .29, .22); g.add(ball(.05, '#fff6d8', 0, .5, 0)); return g; }
 function agavePlant(s = 1) { const g = group(ball(.22, '#7fa35a', 0, .15, 0)); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283, l = mesh(new THREE.ConeGeometry(.09, .8, 6), '#6f9c7a', Math.cos(a) * .24, .36, Math.sin(a) * .24); l.rotation.set(Math.sin(a) * .8, 0, -Math.cos(a) * .8); g.add(l); } g.scale.setScalar(s); return g; }
@@ -271,7 +272,7 @@ export function createWorld(canvas) {
         ship.rotation.set(Math.sin(wave * 1.6) * .07, -th - Math.PI / 2, Math.sin(wave * 1.2) * .045);
         sails.forEach((y, i) => y.scale.x = 1 + Math.sin(wave * 2.2 + i) * .08); pennant.rotation.y = Math.sin(wave * 5) * .3;
         wake.place(th, 3.02, 3.02, -.385, wave);
-        clouds.forEach((c, i) => c.position.x = ((t * .2 + i * 2.2 + 3) % 6.6) - 3.3); k.rotation.y = Math.sin(t) * .2; };
+        clouds.forEach((c, i) => c.position.x = ((t * .2 + i * 2.2 + 3) % 6.6) - 3.3); k.rotation.y = Math.sin(t) * .2; k.visible = !cast.ojii; };
     },
     gather(g, o) {
       const agave = o.item === 'agave'; g.add(floor(agave ? '#d9a870' : '#e9d6b0'));
@@ -320,7 +321,7 @@ export function createWorld(canvas) {
       [-1.35, 1.35].forEach(x => { const s = vessel(o.vessel); s.scale.setScalar(.65); s.position.set(x, 0, -.6); g.add(s); });
       const orbit = ball(.17, '#ffd84a', 0, 2, -.5), k = ojii(); k.position.set(1.1, 0, .8); k.rotation.y = -.4; g.add(orbit, k);
       const stars = [...Array(10)].map((_, i) => { const s = mesh(new THREE.OctahedronGeometry(.08), '#fff3a0', 0, 0, 0); g.add(s); return s; });
-      return t => { orbit.position.set(Math.cos(fx.spin) * 1.5, 1.2 + Math.sin(fx.spin) * .9, -.8); stars.forEach((s, i) => { const a = i * .63 + t; s.visible = i / 10 < fx.p; s.position.set(Math.cos(a) * .95, .9 + Math.sin(a * 2) * .5, Math.sin(a) * .95); s.rotation.y = t * 3; }); v.rotation.y = fx.spin * .15; };
+      return t => { k.visible = !cast.ojii; orbit.position.set(Math.cos(fx.spin) * 1.5, 1.2 + Math.sin(fx.spin) * .9, -.8); stars.forEach((s, i) => { const a = i * .63 + t; s.visible = i / 10 < fx.p; s.position.set(Math.cos(a) * .95, .9 + Math.sin(a * 2) * .5, Math.sin(a) * .95); s.rotation.y = t * 3; }); v.rotation.y = fx.spin * .15; };
     },
     aroma(g) {
       g.add(floor('#d8c3a0'), cyl(.75, .6, .9, '#d88a4a', 0, .45, 0));
@@ -333,7 +334,7 @@ export function createWorld(canvas) {
       g.add(floor('#c9b08a'), vessel('bottle'), ...[-1, 1].map(s => { const p = puku(); p.position.set(s * 1, 0, .3); return p; }));
       const k = ojii(1.1); k.position.set(-.75, 0, -1); g.add(k); g.children[1].add(cyl(.3, .3, .6, o.color || '#fff3c4', 0, .33, .06));
       const stars = [...Array(14)].map(() => { const s = mesh(new THREE.OctahedronGeometry(.09), '#ffd84a', 0, 0, 0); g.add(s); return s; });
-      return t => { stars.forEach((s, i) => { const a = i * .45 + t * .8; s.position.set(Math.cos(a) * 1.4, .7 + Math.sin(a * 3 + i) * .7, Math.sin(a) * .7); s.rotation.y = t * 2; }); g.children[2].position.y = Math.abs(Math.sin(t * 4)) * .3; g.children[3].position.y = Math.abs(Math.cos(t * 4)) * .3; };
+      return t => { k.visible = !cast.ojii; stars.forEach((s, i) => { const a = i * .45 + t * .8; s.position.set(Math.cos(a) * 1.4, .7 + Math.sin(a * 3 + i) * .7, Math.sin(a) * .7); s.rotation.y = t * 2; }); g.children[2].position.y = Math.abs(Math.sin(t * 4)) * .3; g.children[3].position.y = Math.abs(Math.cos(t * 4)) * .3; };
     },
   };
   let cur = '';

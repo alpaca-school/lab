@@ -149,7 +149,8 @@ p,li,small,b,h2,h3{line-break:strict;word-break:keep-all;overflow-wrap:anywhere}
 .leaf-note{background:#f3f8ff;border-radius:12px;padding:6px 10px;margin-top:4px;font-size:13.5px;display:flex;flex-direction:column;gap:6px}
 .gin .from{display:flex;flex-wrap:wrap;gap:4px}
 /* ハーリーの 吹き出し（全画面 共通） */
-.talk{display:flex;align-items:flex-end;gap:12px;flex:none}
+.talks{display:flex;flex-direction:column;gap:6px;flex:none}
+.talk{display:flex;align-items:flex-end;gap:12px;flex:none}.talk.ojii{flex-direction:row-reverse}
 .fig{width:clamp(58px,19vw,88px);aspect-ratio:4/5;flex:none;object-fit:contain;filter:drop-shadow(0 4px 4px rgba(60,40,20,.3))}
 .say{position:relative;flex:1;min-width:0;margin-bottom:6px;background:#fff;border:3px solid #c9b899;border-radius:18px;padding:4px 10px;box-shadow:0 4px 12px rgba(60,40,20,.18)}
 .say p{margin:0;font-size:15px;font-weight:700;line-height:1.95}.say .name{display:inline;margin-right:6px;font-size:11px;color:#c4483c}
@@ -157,7 +158,16 @@ p,li,small,b,h2,h3{line-break:strict;word-break:keep-all;overflow-wrap:anywhere}
 .say .gain{margin:2px 0 4px;font-size:13px}
 .say.tail::before,.say.tail::after{content:"";position:absolute;bottom:12px;border:10px solid transparent;border-left:0;border-right:16px solid #c9b899;left:-17px}
 .say.tail::after{border-top-width:7px;border-bottom-width:7px;border-right-color:#fff;bottom:15px;left:-12px}
+.talk.ojii .say.tail::before,.talk.ojii .say.tail::after{left:auto;right:-17px;border-right:0;border-left:16px solid #c9b899}
+.talk.ojii .say.tail::after{right:-12px;border-left-color:#fff}
+.say.tap{cursor:pointer;min-height:64px}.say .nextsay{display:block;text-align:right;font-size:11px;font-weight:800;color:#c4483c;line-height:1.8}
 .ctrl{display:flex;flex-direction:column;gap:8px;background:rgba(255,250,238,.96);border-radius:18px;padding:8px;box-shadow:0 4px 14px rgba(60,40,20,.2)}
 .hud .big{margin:6px auto 0;width:fit-content;max-width:100%;background:rgba(255,255,255,.9);border-radius:14px;padding:0 14px;font-size:24px}
 .msg .face{width:40px;height:40px}
 @media (max-height:640px){.say p{font-size:13px;line-height:1.75}.say .gain{font-size:12px;line-height:1.75}.say .line .face{width:28px;height:28px}.fig{width:56px}.talk{gap:10px}}
+
+/* 2つから えらぶ ボタンは 左右に ならべる。折り返しは 空白の ところで */
+.forks,.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}
+.pair .btn{height:100%;padding:6px 8px}
+.forks .fork,.pair .btn{word-break:keep-all;overflow-wrap:anywhere}
+.fork{padding:6px}.fork small{line-height:1.8}

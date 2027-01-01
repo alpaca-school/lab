@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createWorld, portrait, figure } from './scene.js';
+import { createWorld, portrait, figure, cast } from './scene.js';
 import { sound, startBgm, stopBgm, sfx } from './audio.js';
 import { STATIONS, MATERIALS, DRINKS, resultOf, SKILLS, AROMA, CARDS, ENDS, QUIZ, INTRO, ASK, ADULT, SOURCES } from './data.js';
 import TreeView from './TreeView.jsx';
@@ -31,14 +31,22 @@ const NAMES = { harly: 'ハーリー', ojii: 'ながみねおじぃ' };
 let ojiiUrl = null;
 const Face = ({ who = 'harly' }) => <img className="face" alt={NAMES[who]} src={who === 'ojii' ? (ojiiUrl ||= portrait()) : harlyFace} />;
 // ぜんぶの 画面で 同じ：左に ハーリーが 立ち、吹き出しで 話す。下は ボタンだけ。ほかの 人の ことばは 顔を つけて 同じ 吹き出しに 入れる
-function Talk({ lines, children, stand = true }) {
-  let src = harlyFace; try { src = figure(); } catch {}
-  const mine = lines.some(([who]) => who === 'harly');
-  return (<div className="talk">
-    {stand && <img className="fig" alt="ハーリー" src={src} />}
-    <div className={'say' + (stand && mine ? ' tail' : '')} role="status">
-      {lines.map(([who, t], i) => <div key={i} className="line">{who !== 'harly' && <Face who={who} />}<p><b className="name">{NAMES[who]}</b><R t={t} /></p></div>)}
-      {children}
+function Talk({ lines, children, stand = true, onEnd }) { // 吹き出しは 一度に 1つ。話す人の 立ち姿から 出す（おじぃは 右、ハーリーは 左）
+  const key = lines.map(l => l.join(':')).join('|');
+  const [at, setAt] = useState({ key, i: 0 });
+  const i = at.key === key ? Math.min(at.i, lines.length - 1) : 0;
+  const [who, t] = lines[i], many = lines.length > 1;
+  useEffect(() => { if (i === lines.length - 1) onEnd?.(); }, [key, i]);
+  useEffect(() => { if (who !== 'ojii') return; cast.ojii++; return () => { cast.ojii--; }; }, [who]);
+  const next = () => { sfx('tap'); setAt({ key, i: (i + 1) % lines.length }); };
+  const show = who === 'ojii' || stand; let src = null; if (show) { try { src = figure(who); } catch { src = who === 'harly' ? harlyFace : null; } }
+  return (<div className={'talk ' + who}>
+    {src && <img className="fig" alt={NAMES[who]} src={src} />}
+    <div className={'say' + (src ? ' tail' : '') + (many ? ' tap' : '')} role={many ? 'button' : 'status'} tabIndex={many ? 0 : undefined}
+      onClick={many ? next : undefined} onKeyDown={many ? e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } } : undefined}>
+      <div className="line" aria-live="polite"><p><b className="name">{NAMES[who]}</b><R t={t} /></p></div>
+      {i === 0 && children}
+      {many && <span className="nextsay">{i + 1}/{lines.length}　タップで つづき ▶</span>}
     </div>
   </div>);
 }
@@ -52,7 +60,7 @@ function Sheet({ title, children, nav, talk, extra }) {
     <h2><R t={title} /></h2>
     <div className="scroll" ref={ref} onScroll={check}>{children}</div>
     {more && <div className="more">▼ {'つづきが あるよ'}</div>}
-    {talk && <Talk lines={[['harly', talk]]} />}
+    {talk && <Talk lines={Array.isArray(talk) ? talk : [['harly', talk]]} />}
     {extra}
     <nav className="sheet-nav">{nav}</nav>
   </div>);
@@ -65,6 +73,7 @@ function Stage({ mat, step, choices, world, onNext }) {
   const [msg, setMsg] = useState('');
   const [fire, setFire] = useState(25);
   const [picked, setPicked] = useState([]);
+  const [asked, setAsked] = useState(false); // 問いが 出てから 選択肢を 出す
     const ptr = useRef(null); const prog = useRef(0); const held = useRef(0); const timer = useRef(null);
   const done = p >= 1;
   const t = step.t;
@@ -165,14 +174,14 @@ function Stage({ mat, step, choices, world, onNext }) {
       {gestureType && !done && p === 0 && <div className={'hand ' + gestureType} aria-hidden="true">👆</div>}
     </div>
     <div className="panel">
-      <Talk stand={step.mode !== 'mill'} lines={[[bad ? 'ojii' : 'harly', line], ...(t === 'skip' ? [['harly', done ? step.why : step.q]] : [])]} />
-      {(!done || t === 'skip') && <div className="ctrl">
+      <Talk stand={step.mode !== 'mill'} lines={t === 'skip' && done ? [['harly', step.why]] : [[bad ? 'ojii' : 'harly', line], ...(t === 'skip' ? [['harly', step.q]] : [])]} onEnd={() => setAsked(true)} />
+      {(t === 'skip' ? asked || done : !done) && <div className="ctrl">
       {t !== 'skip' && t !== 'fork' && t !== 'aroma' && t !== 'distill' && (
         <div className={'gauge ' + (t === 'steam' ? 'steam' : '')} role="progressbar" aria-valuenow={Math.round(p * 100)} aria-valuemin="0" aria-valuemax="100"><i style={{ width: p * 100 + '%' }} /></div>)}
 
       {t === 'skip' && (<>
-        {[step.ok, step.ng].map((o, i) => <Btn key={i} kind={'choice' + (done && i === 0 ? ' ok' : '')} style={{ order: (mat.id.length + i) % 2 }} disabled={done}
-          onClick={() => { if (i === 0) { prog.current = 1; setP(1); setMsg(''); sfx('good'); } else { setMsg('もう いちど {考|かんが}えてみよう。'); sfx('no'); } }}><R t={o} /></Btn>)}
+        <div className="pair">{[step.ok, step.ng].map((o, i) => <Btn key={i} kind={'choice' + (done && i === 0 ? ' ok' : '')} style={{ order: (mat.id.length + i) % 2 }} disabled={done}
+          onClick={() => { if (i === 0) { prog.current = 1; setP(1); setMsg(''); sfx('good'); } else { setMsg('もう いちど {考|かんが}えてみよう。'); sfx('no'); } }}><R t={o} /></Btn>)}</div>
       </>)}
       {t === 'aroma' && !done && <div className="grid2">{AROMA.map(([id, n]) => <Btn key={id} kind={'choice' + (picked.includes(id) ? ' ok' : '')} aria-pressed={picked.includes(id)} onClick={() => choose(id)}><R t={n} /></Btn>)}</div>}
       {t === 'fork' && <div className="forks">{step.options.map((o, i) => <button type="button" key={i} className="fork" onClick={() => { sfx('get'); onNext(o); }}><b><R t={o.label} /></b><small><R t={o.sub} /></small></button>)}</div>}
@@ -395,8 +404,7 @@ function App() {
     {screen === 'quiz' && <Quiz back={() => go('home')} />}
 
     {screen === 'jar' && <Sheet key={save.end || 'open'} title="🏺 100ねんの かめ" nav={<><Btn kind="sub" onClick={() => go('home')}>◀ しまへ</Btn>{save.end && <Btn onClick={() => go('sources')}>しゅってん ▶</Btn>}</>}
-      talk={save.end ? 'ふたを したぜ。すぐ {開|あ}けないで {待|ま}つ！ {何|なん}{回|かい}でも えらびなおせるぜ。' : 'のこしたい {島|しま}を 1つ えらんで、ふたを しようぜ。'}>
-      {save.end && <p className="msg"><Face who="ojii" /><br /><R t="いい {顔|かお}に なったね。{島|しま}の あかりが ふえたよ。" /></p>}
+      talk={save.end ? [['ojii', 'いい {顔|かお}に なったね。{島|しま}の あかりが ふえたよ。'], ['harly', 'ふたを したぜ。すぐ {開|あ}けないで {待|ま}つ！ {何|なん}{回|かい}でも えらびなおせるぜ。']] : 'のこしたい {島|しま}を 1つ えらんで、ふたを しようぜ。'}>
       {ENDS.map(e => <button type="button" key={e.k} className={'future' + (save.end === e.k ? ' sel' : '')} onClick={() => { sfx('good'); setSave(s => ({ ...s, end: e.k })); }}>
         <span><b><R t={e.name} /></b><small><R t={e.text} /></small></span></button>)}
       {save.end && <Btn kind="sub" onClick={() => { if (!again) { setAgain(true); sfx('tap'); return; } setAgain(false); setSave(fresh()); go('title'); }}>{again ? '🔁 きろくを けして はじめる？ もう いちど おす' : '🔁 もういちど あそぶ'}</Btn>}
