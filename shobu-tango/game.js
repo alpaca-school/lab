@@ -5,14 +5,16 @@
 const T = (s) => s.replace(/\|/g, "\u200b");
 
 // 吹き出し（starter-kit 第15節）。一度に1つ。続きはタップで送る
+// お話（作り話）：ハーリーが 長嶺おじぃさんに 勝負を いどむ。act は 3Dの 動き
+const H = (text) => ({ who: "harly", text });
+const O = (text) => ({ who: "oji", text });
 const INTRO = [
-  { art: "bath", lines: ["5|月《がつ》の おふろに、|長《なが》い |葉《は》っぱが ういていたら、どうする？"] },
-  { art: "bath", lines: [{ home: true, text: "しょうぶ|湯《ゆ》だよ。" }, "|君《きみ》は |聞《き》いたよ。「どうして しょうぶを |入《い》れるの？」"] },
-  { art: "bath", lines: ["ひみつを さがして、★を |集《あつ》めよう！\n1 もやもやを |追《お》いはらう\n2 |音《おと》の |札《ふだ》を そろえる\n3 ひみつを つなげる\n4 ちまきを |作《つく》る", "|間《ま》ちがえても だいじょうぶ。|何回《なんかい》でも |試《ため》せるよ。"] }
+  { act: "bath", lines: [H("おふろに |長《なが》い |草《くさ》が ういてるぞ。じゃまだぜ！")] },
+  { act: "throw", lines: [H("ポイッ！ …わっ、もやもやが |出《で》た！ ズコーッ！")] },
+  { act: "oji", lines: [O("その |葉《は》っぱは しょうぶ。|入《い》れるのには、わけが あるんだよ。")] },
+  { act: "duel", lines: [H("しょうぶ？ |勝負《しょうぶ》なら まかせろ！ おじぃ、|勝負《しょうぶ》だ！")] },
+  { act: "rule", lines: [O("よし。3つの ひみつを |見《み》つけて わけを |言《い》えたら、|君《きみ》の |勝《か》ちだ。"), O("1 |香《かお》り 2 |音《おと》 3 つなげる。|間《ま》ちがえても、|何回《なんかい》でも |試《ため》せるよ。")] }
 ];
-
-/* おじーの 立ち姿（自作の絵） */
-const HOME_FIG = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 100"><path d="M12 100 Q12 60 40 60 Q68 60 68 100Z" fill="#1f6f55"/><path d="M33 61 L40 76 L47 61Z" fill="#fff"/><circle cx="40" cy="36" r="24" fill="#efc6a0"/><path d="M16 38 Q12 22 22 20 Q20 30 22 42Z M64 38 Q68 22 58 20 Q60 30 58 42Z" fill="#e8e8e8"/><path d="M27 31 q6 -5 12 0 M41 31 q6 -5 12 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M28 38 q4 -4 8 0 M44 38 q4 -4 8 0" stroke="#333" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M26 49 Q33 43 40 47 Q47 43 54 49 Q47 53 40 50 Q33 53 26 49Z" fill="#fff"/><path d="M34 55 q6 5 12 0" stroke="#333" stroke-width="2" fill="none"/></svg>');
 
 const STORY = [
   "<かおり> しょうぶの |葉《は》の |強《つよ》い |香《かお》りには、じゃきを はらう |力《ちから》が あると |信《しん》じられてきました。しょうぶの |葉《は》を おふろに |入《い》れる しょうぶ|湯《ゆ》は、|今《いま》も |行《おこな》われています。",
@@ -30,7 +32,7 @@ const ADULT = [
   "このゲームは、|端午《たんご》の |節句《せっく》で しょうぶが |使《つか》われる わけを |題材《だいざい》に しています。",
   "|学《まな》べること：|年中《ねんじゅう》の |行事《ぎょうじ》、|言葉《ことば》の |音《おと》の |重《かさ》なり（|国語《こくご》・|生活《せいかつ》の |学習《がくしゅう》の きっかけに）。",
   "|遊《あそ》んだ あとに「うちでは 5|月《がつ》に |何《なに》を する？」と |話《はな》してみてください。",
-  "※ もやもやや |会話《かいわ》の |場面《ばめん》は |作《つく》り|話《ばなし》です。まよけは |昔《むかし》からの |考《かんが》え|方《かた》の しょうかいで、|効《き》き|目《め》を |約束《やくそく》する ものでは ありません。",
+  "※ ハーリーと ながみねおじぃさんの |勝負《しょうぶ》や もやもやは |作《つく》り|話《ばなし》です。まよけは |昔《むかし》からの |考《かんが》え|方《かた》の しょうかいで、|効《き》き|目《め》を |約束《やくそく》する ものでは ありません。",
   "※ ちまきの お|話《はなし》には、|人《ひと》が なくなる |場面《ばめん》が |出《で》てきます。こわがる ときは、くわしく |話《はな》さなくて だいじょうぶです。",
   "※ おふろに |入《い》れる しょうぶは、おとなと いっしょに |用意《ようい》してください。"
 ];
@@ -68,26 +70,6 @@ const HINTS = {
   b: "|同《おな》じ |音《おと》の |言葉《ことば》を さがそう。",
   c: "|武《ぶ》を |大切《たいせつ》にする |音《おと》は、どの |節句《せっく》に つながったかな？"
 };
-
-/* ---------- 絵 ---------- */
-const leaf = (x, h, tilt) =>
-  `<g transform="translate(${x} 0) rotate(${tilt} 0 170)"><path d="M0 170 C-13 ${170 - h * .5} -8 ${170 - h * .85} 2 ${170 - h} C10 ${170 - h * .7} 13 ${170 - h * .35} 0 170Z" fill="#2f8f57"/><path d="M0 168 L2 ${176 - h}" stroke="#a9d9a0" stroke-width="2" fill="none"/></g>`;
-const leaves = (x = 150) =>
-  `<g class="leaves">${leaf(x - 26, 112, -12)}${leaf(x - 6, 148, -3)}${leaf(x + 14, 130, 7)}${leaf(x + 32, 98, 18)}</g>`;
-const tub = '<path d="M50 140 H250 L232 192 Q150 206 68 192Z" fill="#c98f5a"/><ellipse cx="150" cy="140" rx="100" ry="17" fill="#8fd3ea" stroke="#a46d3f" stroke-width="5"/>';
-const kabuto = (x, y) =>
-  `<g transform="translate(${x} ${y})"><path d="M-6 -30 C-30 -38 -44 -56 -46 -76 C-30 -62 -14 -52 0 -36 C14 -52 30 -62 46 -76 C44 -56 30 -38 6 -30Z" fill="#e0a100"/><path d="M-42 8 Q-40 -34 0 -34 Q40 -34 42 8Z" fill="#34495e"/><path d="M-58 30 L-42 6 H42 L58 30 Q0 16 -58 30Z" fill="#b63d3d"/><circle cx="0" cy="-28" r="8" fill="#e0a100"/></g>`;
-const svg = (body, label) => `<svg viewBox="0 0 300 210" role="img" aria-label="${label}">${body}</svg>`;
-
-const ART = {
-  title: svg(leaves() + tub, "しょうぶの葉がうかぶ おふろ"),
-  bath: svg(leaves() + tub, "しょうぶの葉がうかぶ おふろ"),
-  goal: svg(`<g transform="translate(-55 0)">${leaves()}${tub}</g>` + kabuto(245, 150), "しょうぶ湯と かぶと")
-};
-
-function moya(i, x, y) {
-  return `<g class="moya" data-i="${i}"><g fill="#9d93b8" opacity=".9"><circle cx="${x}" cy="${y}" r="19"/><circle cx="${x - 17}" cy="${y + 6}" r="13"/><circle cx="${x + 17}" cy="${y + 6}" r="13"/></g><path d="M${x - 10} ${y - 4} l6 3 M${x + 10} ${y - 4} l-6 3 M${x - 6} ${y + 10} q6 -5 12 0" stroke="#3b3354" stroke-width="2.5" fill="none"/></g>`;
-}
 
 /* ---------- 音楽（外部素材なし。ゆったりした5音の くりかえし） ---------- */
 const bgm = (() => {
@@ -138,16 +120,55 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   core.init();
 
-  const say = (id, ...lines) => core.talk($(id), lines.map((line) => line.home
-    ? { name: "おじー", text: T(line.text), img: HOME_FIG, right: true }
-    : { name: "ハーリー", text: T(line), img: "./harly-talk.png" }));
-
+  const world = window.Stage3D;
+  const face = world ? world.portrait("chinen") : "./harly-talk.png";
+  // 3Dに 本人が 立っている画面では、吹き出しの 顔は 出さない（2人に 見えないように）
+  const SOLID = ["intro-talk", "scent-say", "chimaki-say", "duel-talk", "title-talk"];
+  if (!window.matchMedia("(max-height: 650px)").matches) SOLID.push("final-talk");
+  const say = (id, ...lines) => {
+    const list = lines.map((line) => (typeof line === "string" ? H(line) : line));
+    const noFig = Boolean(world) && SOLID.includes(id);
+    $(id).classList.toggle("no-fig", noFig);
+    core.talk($(id), list.map((line) => line.who === "oji"
+      ? { name: "ながみねおじぃ", text: T(line.text), img: face, right: true }
+      : { name: "ハーリー", text: T(line.text), img: "./harly-talk.png" }));
+    if (world) {
+      world.talk(list[0].who);
+      // 続きの せりふに 合わせて、話している人も かえる
+      const bubble = $(id).querySelector(".lab-talk-bubble");
+      if (list.length > 1) {
+        let n = 0;
+        const next = bubble.onclick;
+        bubble.onclick = () => { next(); n = (n + 1) % list.length; world.talk(list[n].who); };
+      }
+    }
+  };
   document.querySelectorAll("[data-r]").forEach((n) => put(n, n.textContent));
-  document.querySelectorAll("[data-art]").forEach((n) => { n.innerHTML = ART[n.dataset.art]; });
 
+  const totalStars = () => stars.reduce((a, b) => a + b, 0);
+  // 画面ごとの 3Dの 場面と、場面を おさめる わく
+  const SHOT = {
+    "screen-title": ["title", () => document.querySelector('[data-stage="title"]')],
+    "screen-intro": ["intro", () => $("intro-stage")],
+    "screen-scent": ["scent", () => $("scent-stage")],
+    "screen-chimaki": ["chimaki", () => $("chimaki-stage")],
+    "screen-duel": ["intro", () => $("duel-stage")],
+    "screen-final": ["title", () => $("final-stage"), { sunset: true }]
+  };
   const go = (id) => {
-    if (id === "screen-final") put($("total-stars"), `|集《あつ》めた ★ ${stars.reduce((a, b) => a + b, 0)} / 12`);
-    if (id === "screen-final") say("final-talk", "おじーに わけを |話《はな》せたね。", "|身《み》の|回《まわ》りに、|同《おな》じ |音《おと》で えんぎを かつぐ |物《もの》は あるかな？");
+    if (world) {
+      const s = SHOT[id];
+      world.throwLeaves(false);
+      // 舞台の わくが かくれる 低い画面では、うしろの 景色だけに する
+      const hiddenStage = id === "screen-final" && window.matchMedia("(max-height: 650px)").matches;
+      if (s && !hiddenStage) world.set(s[0], s[1](), s[2]);
+      else world.set("back", null, s ? s[2] : undefined);
+    }
+    if (id === "screen-title") say("title-talk", "おじぃ、|勝負《しょうぶ》だ！ …あの |葉《は》っぱ、なぜ しょうぶ？");
+    if (id === "screen-final") {
+      $("total-stars").textContent = `あつめた ★ ${totalStars()} / 12`;
+      say("final-talk", "もう |葉《は》っぱは すてないぜ！ お|家《いえ》でも |話《はな》すんだ。", O("|身《み》の|回《まわ》りに、|同《おな》じ |音《おと》で えんぎを かつぐ |物《もの》は あるかな？"));
+    }
     core.showScreen(id);
     $("home-btn").hidden = id === "screen-title";
   };
@@ -177,13 +198,17 @@ document.addEventListener("DOMContentLoaded", () => {
   let page = 0;
   function showIntro() {
     const p = INTRO[page];
-    put($("intro-count"), `|初《はじ》めに ${page + 1} / ${INTRO.length}`);
-    $("intro-art").innerHTML = ART[p.art];
+    $("intro-count").textContent = `はじめに ${page + 1} / ${INTRO.length}`;
     say("intro-talk", ...p.lines);
-    put($("intro-next"), page === INTRO.length - 1 ? "スタート" : "|次《つぎ》へ");
-    $("screen-intro").querySelector("[data-reading-scroll]").scrollTop = 0;
+    put($("intro-next"), page === INTRO.length - 1 ? "スタート" : "つぎへ");
+    if (!world) return;
+    world.set("intro", $("intro-stage"), { noOji: p.act === "bath" || p.act === "throw" });
+    world.talk(p.lines[0].who);
+    world.throwLeaves(p.act === "throw" || p.act === "oji" || p.act === "duel" || p.act === "rule");
+    if (p.act === "throw") { world.fall(); core.beep("error"); }
+    if (p.act === "duel") world.jump();
   }
-  $("start-btn").addEventListener("click", () => { bgm.start(); core.beep("start"); page = 0; showIntro(); go("screen-intro"); });
+  $("start-btn").addEventListener("click", () => { bgm.start(); core.beep("start"); page = 0; go("screen-intro"); showIntro(); });
   $("adult-btn").addEventListener("click", () => { bgm.start(); go("screen-adult"); });
   $("intro-back").addEventListener("click", () => { if (page === 0) return go("screen-title"); page -= 1; showIntro(); });
   $("intro-next").addEventListener("click", () => { core.beep("tap"); if (page === INTRO.length - 1) return startScent(); page += 1; showIntro(); });
@@ -197,19 +222,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const GOAL = 10, AT_ONCE = 5, REACH = 112, NEAR = 48, WAVE = 600, CX = 150, CY = 100;
   let game = null, raf = 0;
   function spawn(far) {
-    const a = game.made * 2.4, dist = far;
-    const node = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    node.innerHTML = moya(game.made, 0, 0);
-    const m = { a, dist, speed: 11 + (game.made % 3) * 4, node };
+    const m = { id: game.made, a: game.made * 2.4, dist: far, speed: 11 + (game.made % 3) * 4 };
     game.made += 1;
     game.list.push(m);
-    $("scent-stage").querySelector("#moyas").appendChild(node);
     place(m);
   }
   function place(m) {
-    m.x = CX + Math.cos(m.a) * m.dist * 1.15;
-    m.y = CY + Math.sin(m.a) * m.dist * .75;
-    m.node.setAttribute("transform", `translate(${m.x} ${m.y})`);
+    m.x = Math.cos(m.a) * m.dist * .82;
+    m.y = Math.sin(m.a) * m.dist;
+    if (world) world.moya(m.id, m.x, m.y);
   }
   let shown = "";
   function hud(tail = "") {
@@ -221,19 +242,14 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   function startScent() {
     cancelAnimationFrame(raf);
+    go("screen-scent");
+    if (world) world.clearMoyas();
     game = { hit: 0, rubs: 0, time: 0, made: 0, list: [], wave: -1, waveHit: 0, last: 0, done: false };
-    $("scent-stage").innerHTML = svg(
-      `<g class="leaf-hit">${leaves()}<rect x="90" y="15" width="130" height="150" fill="transparent"/></g>${tub}<circle id="wave" class="wave" cx="${CX}" cy="${CY}" r="0"/><g id="moyas"></g>`,
-      "しょうぶの葉と ちかづく もやもや");
     for (let i = 0; i < AT_ONCE; i += 1) spawn(125 + i * 14);
     hud();
-    say("scent-say", "もやもやを |引《ひ》きつけて、|葉《は》っぱを こすろう。まとめて |追《お》いはらえるよ！");
+    say("scent-say", O("すぐ こすらず、ひきつけてからだよ。まとめて |追《お》いはらえる。"));
     $("rub-btn").hidden = false;
     $("scent-next").hidden = true;
-    const hit = $("scent-stage").querySelector(".leaf-hit");
-    hit.addEventListener("pointerdown", rub);
-    hit.addEventListener("pointermove", (e) => { if (e.buttons) rub(); });
-    go("screen-scent");
     let before = 0;
     const frame = (now) => {
       if (game.done || !$("screen-scent").classList.contains("active")) return;
@@ -247,25 +263,23 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   function step(dt) {
     game.time += dt;
-    const wave = $("scent-stage").querySelector("#wave");
     if (game.wave >= 0) {
       game.wave += dt * 1000;
       const r = Math.min(game.wave / WAVE, 1) * REACH;
-      wave.setAttribute("r", String(r));
-      wave.style.opacity = String(1 - game.wave / (WAVE + 150));
+      if (world) world.wave(r, 1 - game.wave / (WAVE + 150));
       game.list.filter((m) => m.dist <= r).forEach(catchMoya);
       if (game.wave > WAVE && !game.done) {
         game.wave = -1;
-        wave.setAttribute("r", "0");
-        if (game.waveHit >= 2) say("scent-say", `すごい！ ${game.waveHit}つ まとめて |追《お》いはらった！`);
-        else if (game.waveHit === 0) say("scent-say", "まだ とどかないよ。|近《ちか》くに |来《く》るまで |待《ま》とう。");
+        if (world) world.wave(0, 0);
+        if (game.waveHit >= 2) { say("scent-say", `どうだ！ ${game.waveHit}つ まとめてだぜ！`); if (world) world.jump(); }
+        else if (game.waveHit === 0) { say("scent-say", "ズコーッ！ まだ とどかないぜ。"); if (world) world.fall(); }
       }
     }
     game.list.forEach((m) => {
       m.dist -= m.speed * dt;
       if (m.dist < NEAR) {
         m.dist = 150;
-        say("scent-say", "おっと、|近《ちか》づいた！ もやもやは |一度《いちど》 はなれたよ。");
+        say("scent-say", O("ちかづいたね。いちど はなれたから、もう|一回《いっかい》。"));
         core.beep("error");
       }
       place(m);
@@ -275,8 +289,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function catchMoya(m) {
     if (game.done) return;
     game.list.splice(game.list.indexOf(m), 1);
-    m.node.firstElementChild.classList.add("gone");
-    setTimeout(() => m.node.remove(), 1100);
+    if (world) world.catchMoya(m.id);
     game.hit += 1;
     game.waveHit += 1;
     core.beep(game.waveHit > 1 ? "success" : "start");
@@ -287,10 +300,10 @@ document.addEventListener("DOMContentLoaded", () => {
   function finishScent() {
     game.done = true;
     stars[0] = game.rubs <= 6 ? 3 : game.rubs <= 9 ? 2 : 1;
-    $("scent-stage").querySelector("#wave").setAttribute("r", "0");
+    if (world) world.wave(0, 0);
     hud(`　${starText(stars[0])}`);
     core.beep("success");
-    say("scent-say", "|強《つよ》い |香《かお》りには、じゃきを はらう |力《ちから》が あると |考《かんが》えられてきました。");
+    say("scent-say", O("1つ|目《め》は |香《かお》り。じゃきを はらう |力《ちから》が あると |考《かんが》えられたんだ。"));
     $("rub-btn").hidden = true;
     $("scent-next").hidden = false;
   }
@@ -300,13 +313,11 @@ document.addEventListener("DOMContentLoaded", () => {
     game.rubs += 1;
     game.wave = 0;
     game.waveHit = 0;
-    const group = $("scent-stage").querySelector(".leaves");
-    group.classList.remove("shake");
-    void group.getBoundingClientRect();
-    group.classList.add("shake");
+    if (world) world.shake();
     core.beep("tap");
   }
   $("rub-btn").addEventListener("click", rub);
+  $("scent-stage").addEventListener("pointerdown", rub);
   $("scent-next").addEventListener("click", startSound);
 
   /* 2 音：ことばの ふだ（左）と いみの ふだ（右）を そろえる 神経すいじゃく */
@@ -349,7 +360,7 @@ document.addEventListener("DOMContentLoaded", () => {
           core.beep("success");
           if (found === CARDS.length) {
             stars[1] = miss <= 2 ? 3 : miss <= 4 ? 2 : 1;
-            say("sound-say", "|全部《ぜんぶ》 |同《おな》じ「しょうぶ」！ |名前《なまえ》にも ひみつが あったね。");
+            say("sound-say", "ぜんぶ「しょうぶ」！ |勝負《しょうぶ》も |同《おな》じ |音《おと》か！");
             $("sound-next").disabled = false;
           } else {
             say("sound-say", "そろった！ |次《つぎ》も さがそう。");
@@ -369,7 +380,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return b;
     }));
     count();
-    say("sound-say", "|言葉《ことば》と |意味《いみ》の |札《ふだ》を そろえよう。どれも |読《よ》み|方《かた》は「しょうぶ」だよ。");
+    say("sound-say", O("2つ|目《め》は |音《おと》。ことばと いみの |札《ふだ》を そろえてごらん。"));
     go("screen-sound");
   }
   $("sound-next").addEventListener("click", startLink);
@@ -392,7 +403,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return b;
       }));
     });
-    say("link-say", "|左《ひだり》の |札《ふだ》、|次《つぎ》に |右《みぎ》の |札《ふだ》を おして つなげよう。");
+    say("link-say", O("|左《ひだり》、つぎに |右《みぎ》を おして、わけを つなげよう。"));
     go("screen-link");
     drawLines();
   }
@@ -428,7 +439,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (done.length === LEFT.length) {
       stars[2] = linkMiss === 0 ? 3 : linkMiss <= 2 ? 2 : 1;
       $("link-hud").textContent += `　${starText(stars[2])}`;
-      say("link-say", "|全部《ぜんぶ》 つながった！ これが しょうぶの ひみつだよ。");
+      say("link-say", O("3つ|目《め》も できた。すじが |通《とお》ったね。"));
       $("link-next").disabled = false;
     } else {
       say("link-say", "つながった！ |次《つぎ》の |札《ふだ》も つなげよう。");
@@ -452,8 +463,8 @@ document.addEventListener("DOMContentLoaded", () => {
   $("link-next").addEventListener("click", startChimaki);
 
   /* まとめ・おとなの方へ・出典 */
-  say("title-talk", "5|月《がつ》の おふろの |葉《は》っぱ、 なぜ しょうぶ？");
-  say("adult-talk", "ここは おとなの |人《ひと》と |読《よ》んでね。");
+  say("title-talk", "おじぃ、|勝負《しょうぶ》だ！ …あの |葉《は》っぱ、なぜ しょうぶ？");
+  say("adult-talk", O("ここは おとなの |人《ひと》と |読《よ》んでね。"));
   /* 4 ちまき：こなを のせる → 葉で まく → むす。2こ 作る */
   const CHIMAKI_GOAL = 2, WRAPS = 3;
   const STEPS = ["|粉《こな》を のせる", "|葉《は》で まく", "むす"];
@@ -470,23 +481,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }));
     $("chimaki-btns").hidden = false;
     $("chimaki-next").hidden = true;
-    say("chimaki-say", "|端午《たんご》の |節句《せっく》には、ちまきも |食《た》べるよ。まず なにを するかな？");
-    drawChimaki();
+    say("chimaki-say", O("ひと|休《やす》みだ。|端午《たんご》の |節句《せっく》の ちまきを |作《つく》ろう。まず なにを する？"));
     go("screen-chimaki");
+    drawChimaki();
   }
   function drawChimaki() {
     const { made, step, wraps } = chimaki;
     const done = made >= CHIMAKI_GOAL;
-    const cone = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 -62 L34 44 Q0 62 -34 44Z" fill="#4e9a51"/><path d="M0 -62 L6 52 M-18 -8 L22 22 M-27 20 L28 42" stroke="#a9d9a0" stroke-width="3" fill="none"/><path d="M-20 6 Q0 18 20 6 M-26 30 Q0 44 26 30" stroke="#e0a100" stroke-width="4" fill="none"/></g>`;
-    const sasa = '<path d="M30 150 Q150 90 270 150 Q150 200 30 150Z" fill="#4e9a51"/><path d="M36 150 Q150 142 264 150" stroke="#a9d9a0" stroke-width="3" fill="none"/>';
-    const dough = '<ellipse cx="150" cy="142" rx="52" ry="24" fill="#fffaf0" stroke="#d8cbb0" stroke-width="3"/>';
-    let body;
-    if (done) body = cone(100, 120, 1.25) + cone(200, 120, 1.25);
-    else if (step === 0) body = sasa;
-    else if (step === 1) body = sasa + dough + Array.from({ length: wraps }, (_, i) => `<path d="M${88 + i * 38} 118 q40 30 10 66 l34 -6 q26 -36 -10 -66Z" fill="#3f8a45" stroke="#a9d9a0" stroke-width="2"/>`).join("");
-    else body = cone(150, 125, 1.4);
-    if (!done && made) body += cone(44, 48, .5);
-    $("chimaki-stage").innerHTML = svg(body, done ? "できあがった ちまき 2こ" : "ちまきを 作る ところ");
+    if (world) world.chimaki(made, step, wraps, CHIMAKI_GOAL);
     put($("chimaki-hud"), `ちまき ${made}/${CHIMAKI_GOAL}　|間《ま》ちがい ${chimaki.miss}|回《かい》${done ? `　${starText(stars[3])}` : ""}`);
   }
   function cook(n) {
@@ -522,7 +524,48 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     drawChimaki();
   }
-  $("chimaki-next").addEventListener("click", () => { storyPage = 0; showStory(); go("screen-story"); });
+  /* さいごの 勝負：しょうぶを 使う わけを 2つ えらぶ */
+  const ANSWERS = [
+    { label: "|強《つよ》い |香《かお》りが あるから", ok: true },
+    { label: "「|尚武《しょうぶ》」と |同《おな》じ |音《おと》だから", ok: true },
+    { label: "お|湯《ゆ》が |緑《みどり》に なるから", ok: false },
+    { label: "|葉《は》で |体《からだ》を ふくから", ok: false }
+  ];
+  function startDuel() {
+    let found = 0;
+    go("screen-duel");
+    if (world) world.throwLeaves(true);
+    say("duel-talk", O("さいごの |勝負《しょうぶ》。|節句《せっく》で しょうぶを |使《つか》う わけは？"));
+    $("duel-next").hidden = true;
+    $("duel-btns").hidden = false;
+    $("duel-btns").replaceChildren(...shuffle(ANSWERS).map((a) => {
+      const b = el("button", "btn btn-secondary", undefined);
+      b.type = "button";
+      b.dataset.ok = a.ok ? "1" : "0";
+      b.appendChild(el("span", "", a.label));
+      b.addEventListener("click", () => {
+        if (!a.ok) {
+          core.beep("error");
+          b.disabled = true;
+          if (world) world.fall();
+          say("duel-talk", "ズコーッ！ ちがったか。もう|一回《いっかい》だ！");
+          return;
+        }
+        if (b.classList.contains("picked")) return;
+        b.classList.add("picked");
+        found += 1;
+        core.beep("success");
+        if (found < 2) { say("duel-talk", O("1つ |正《ただ》しい。もう1つ あるよ。")); return; }
+        $("duel-btns").hidden = true;
+        $("duel-next").hidden = false;
+        if (world) { world.throwLeaves(false); world.jump(); }
+        say("duel-talk", "|香《かお》りと |音《おと》だ！ どうだ！", O("|一本《いっぽん》 とられた。|君《きみ》の |勝《か》ちだよ。しょうぶを おふろに もどそう。"));
+      });
+      return b;
+    }));
+  }
+  $("chimaki-next").addEventListener("click", startDuel);
+  $("duel-next").addEventListener("click", () => { storyPage = 0; showStory(); go("screen-story"); });
 
   /* まとめは 1ページに 1つの わけ。長く スクロールしないように 分ける */
   const STORY_PAGES = [[0], [1], [2, 3], [4], [5], [6]];
@@ -537,11 +580,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }));
     const chimakiPage = STORY_PAGES[storyPage][0] >= 5;
     put($("story-title"), chimakiPage ? "ちまきの わけは？" : "なぜ しょうぶ なの？");
-    say("story-talk", chimakiPage ? "ちまきにも お|話《はなし》が あるんだ。" : "これが しょうぶの ひみつだよ。");
+    say("story-talk", O(chimakiPage ? "ちまきにも お|話《はなし》が あるんだ。" : "|見《み》つけた ひみつを ふりかえろう。"));
     $("screen-story").querySelector("[data-reading-scroll]").scrollTop = 0;
   }
   $("story-back").addEventListener("click", () => {
-    if (storyPage === 0) return go("screen-chimaki");
+    if (storyPage === 0) return startDuel();
     storyPage -= 1;
     showStory();
   });

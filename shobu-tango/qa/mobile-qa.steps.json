@@ -1,6 +1,5 @@
 {
- "file": "index.html",
- "start_wait": 900,
+ "start_wait": 2500,
  "more_hint": ".more.show",
  "steps": [
   {
@@ -19,10 +18,16 @@
    "click": "#start-btn"
   },
   {
+   "wait": 900
+  },
+  {
    "check": "intro1"
   },
   {
    "click": "#intro-next"
+  },
+  {
+   "wait": 900
   },
   {
    "check": "intro2"
@@ -31,7 +36,28 @@
    "click": "#intro-next"
   },
   {
+   "wait": 900
+  },
+  {
    "check": "intro3"
+  },
+  {
+   "click": "#intro-next"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "check": "intro4"
+  },
+  {
+   "click": "#intro-next"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "check": "intro5"
   },
   {
    "click": "#intro-next"
@@ -46,63 +72,63 @@
    "check": "scent-moving"
   },
   {
-   "click": ".leaf-hit",
+   "click": "#scent-stage",
    "force": true
   },
   {
    "wait": 3000
   },
   {
-   "click": ".leaf-hit",
+   "click": "#scent-stage",
    "force": true
   },
   {
    "wait": 3000
   },
   {
-   "click": ".leaf-hit",
+   "click": "#scent-stage",
    "force": true
   },
   {
    "wait": 3000
   },
   {
-   "click": ".leaf-hit",
+   "click": "#scent-stage",
    "force": true
   },
   {
    "wait": 3000
   },
   {
-   "click": ".leaf-hit",
+   "click": "#scent-stage",
    "force": true
   },
   {
    "wait": 3000
   },
   {
-   "click": ".leaf-hit",
+   "click": "#scent-stage",
    "force": true
   },
   {
    "wait": 3000
   },
   {
-   "click": ".leaf-hit",
+   "click": "#scent-stage",
    "force": true
   },
   {
    "wait": 3000
   },
   {
-   "click": ".leaf-hit",
+   "click": "#scent-stage",
    "force": true
   },
   {
    "wait": 3000
   },
   {
-   "click": ".leaf-hit",
+   "click": "#scent-stage",
    "force": true
   },
   {
@@ -235,6 +261,36 @@
    "click": "#chimaki-next"
   },
   {
+   "wait": 900
+  },
+  {
+   "check": "duel"
+  },
+  {
+   "click": "#duel-btns [data-ok='0']"
+  },
+  {
+   "wait": 700
+  },
+  {
+   "check": "duel-miss"
+  },
+  {
+   "click": "#duel-btns [data-ok='1']:not(.picked)"
+  },
+  {
+   "click": "#duel-btns [data-ok='1']:not(.picked)"
+  },
+  {
+   "wait": 700
+  },
+  {
+   "check": "duel-done"
+  },
+  {
+   "click": "#duel-next"
+  },
+  {
    "check": "story"
   },
   {
@@ -285,5 +341,6 @@
   {
    "check": "home"
   }
- ]
+ ],
+ "url": "http://127.0.0.1:8765/shobu-tango/index.html"
 }

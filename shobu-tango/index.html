@@ -11,7 +11,9 @@
 <link rel="stylesheet" href="./lab-core.css">
 <link rel="stylesheet" href="./game.css">
 <script defer src="https://unpkg.com/budoux@0.8.4/bundle/budoux-ja.min.js" integrity="sha384-PbI6LZazoDOX+26JJ+J/YaDtslX5Fmr20xmCtkoOKfTtj5W44QecFnTNPFrTSIUR" crossorigin="anonymous"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script defer src="./lab-core.js"></script>
+<script type="module" src="./scene3d.js"></script>
 <script defer src="./game.js"></script>
 </head>
 <body>
@@ -30,7 +32,7 @@
   <div class="title-wrap">
     <p class="eyebrow">アルパカすく〜るラボ</p>
     <h1 tabindex="-1" data-r>しょうぶの|力《ちから》</h1>
-        <div class="art" data-art="title"></div>
+        <div class="art" data-stage="title"></div>
     <div class="lab-talk" id="title-talk">
 <img class="lab-talk-fig" src="./harly-talk.png" alt="ハーリー">
 <div class="lab-talk-bubble" role="status"></div>
@@ -42,22 +44,20 @@
   </div>
 </section>
 
-<section id="screen-intro" class="screen" data-screen>
-  <div class="reading-scroll" data-reading-scroll>
-    <article class="reading-card">
-      <p class="eyebrow" id="intro-count"></p>
-      <h2 tabindex="-1" data-r>このゲームの お|話《はなし》</h2>
-      <div class="art art-small" id="intro-art"></div>
-      </article>
-  </div>
+<section id="screen-intro" class="screen play" data-screen>
+  <header class="task">
+    <p class="eyebrow" id="intro-count"></p>
+    <h2 tabindex="-1" data-r>このゲームの お|話《はなし》</h2>
+  </header>
+  <div class="stage" id="intro-stage"></div>
   <div class="lab-talk" id="intro-talk">
-<img class="lab-talk-fig" src="./harly-talk.png" alt="ハーリー">
-<div class="lab-talk-bubble" role="status"></div>
-</div>
+    <img class="lab-talk-fig" src="./harly-talk.png" alt="ハーリー">
+    <div class="lab-talk-bubble" role="status"></div>
+  </div>
   <nav class="nav nav-sticky nav3 safe-bottom">
     <button class="btn btn-secondary" id="intro-back" type="button">もどる</button>
-    <button class="btn btn-secondary" id="intro-skip" type="button"><span data-r>|飛《と》ばす</span></button>
-    <button class="btn btn-primary" id="intro-next" type="button"><span data-r>|次《つぎ》へ</span></button>
+    <button class="btn btn-secondary" id="intro-skip" type="button">とばす</button>
+    <button class="btn btn-primary" id="intro-next" type="button">つぎへ</button>
   </nav>
 </section>
 
@@ -127,6 +127,22 @@
   </div>
 </section>
 
+<section id="screen-duel" class="screen play" data-screen>
+  <header class="task">
+    <p class="eyebrow" data-r>さいごの |勝負《しょうぶ》</p>
+    <h2 tabindex="-1" data-r>わけを 2つ えらぼう</h2>
+  </header>
+  <div class="stage" id="duel-stage"></div>
+  <div class="lab-talk" id="duel-talk">
+    <img class="lab-talk-fig" src="./harly-talk.png" alt="ハーリー">
+    <div class="lab-talk-bubble" role="status"></div>
+  </div>
+  <div class="controls one">
+    <div class="lab-pair" id="duel-btns"></div>
+    <button class="btn btn-primary" id="duel-next" type="button" hidden><span data-r>まとめを |見《み》る</span></button>
+  </div>
+</section>
+
 <section id="screen-story" class="screen" data-screen>
   <div class="reading-scroll" data-reading-scroll>
     <article class="reading-card">
@@ -146,15 +162,15 @@
 </section>
 
 <section id="screen-final" class="screen" data-screen>
+  <div class="stage final-stage" id="final-stage"></div>
   <div class="reading-scroll" data-reading-scroll>
     <article class="reading-card">
       <h2 tabindex="-1" data-r>「そうだったんだ！」</h2>
       <p class="stars" id="total-stars"></p>
-      <div class="art art-small" data-art="goal"></div>
       <div class="lab-talk" id="final-talk">
-<img class="lab-talk-fig" src="./harly-talk.png" alt="ハーリー">
-<div class="lab-talk-bubble" role="status"></div>
-</div>
+        <img class="lab-talk-fig" src="./harly-talk.png" alt="ハーリー">
+        <div class="lab-talk-bubble" role="status"></div>
+  </div>
       <nav class="nav nav-final">
         <button class="btn btn-primary" id="again-btn" type="button"><span data-r>もう|一度《いちど》 |遊《あそ》ぶ</span></button>
         <a class="btn btn-secondary" id="feedback-link" target="_blank" rel="noopener noreferrer"><span data-r>💬 |感想《かんそう》を |送《おく》る</span></a>
