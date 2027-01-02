@@ -245,27 +245,26 @@
       renderRubyText(text, line.text);
       bubble.replaceChildren(name, text);
       if (many) {
-        const next = document.createElement("span");
-        next.className = "lab-talk-next";
-        next.textContent = `${index + 1}/${lines.length}\u3000タップで つづき ▶`;
+        // 続きがあることが 分かるように、ふきだしの 中に 大きな ボタンを 置く
+        const next = document.createElement("button");
+        next.type = "button";
+        const more = index + 1 < lines.length;
+        next.className = more ? "lab-talk-next" : "lab-talk-next is-last";
+        const label = document.createElement("span");
+        renderRubyText(label, more ? `つづきを \u200b読《よ》む ▶` : `↺ はじめから`);
+        next.append(label);
+        next.onclick = (event) => { event.stopPropagation(); bubble.onclick(); };
         bubble.append(next);
       }
     };
     bubble.classList.toggle("is-tappable", many);
-    bubble.setAttribute("role", many ? "button" : "status");
-    if (many) bubble.tabIndex = 0;
-    else bubble.removeAttribute("tabindex");
+    bubble.setAttribute("role", "status");
     const step = () => {
       if (!many) return;
       index = (index + 1) % lines.length;
       draw();
     };
     bubble.onclick = step;
-    bubble.onkeydown = (event) => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      step();
-    };
     draw();
   }
 

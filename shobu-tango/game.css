@@ -118,3 +118,19 @@
 #duel-btns .btn.picked{background:#dcf5e9;border-color:var(--primary)}
 .controls.one .lab-pair{grid-column:1/-1}
 @media (max-height:650px){.final-stage{display:none}#duel-btns .btn{font-size:12px;padding:4px 6px}}
+
+/* つづきの ボタン（しまのさけぐらの「つづきを読む ▶」と 同じ 形と色） */
+.lab-talk-next{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin:4px 0 2px;padding:2px 8px;border:0;border-radius:14px;background:#ff7a6b;color:#fff;font-size:17px;font-weight:900;line-height:1.7;box-shadow:0 4px 0 #c4483c;animation:next-beat 1.2s infinite}
+.lab-talk-next span{display:block}
+.lab-talk-next rt{color:inherit}
+.lab-talk-next.is-last{background:none;box-shadow:none;color:#c4483c;font-size:13px;animation:none}
+@keyframes next-beat{50%{transform:scale(1.04)}}
+/* ゆげメーター */
+.meter{flex:none;margin:0 20px;padding:8px 10px;border-radius:16px;background:rgba(255,255,255,.92)}
+.gauge{position:relative;height:20px;border-radius:10px;background:linear-gradient(90deg,#bcd9ee 0 45%,#7fd08a 45% 75%,#ff9a7a 75%)}
+.gauge .zone{position:absolute;left:45%;width:30%;top:-3px;bottom:-3px;border:3px solid #1f6f55;border-radius:8px}
+.gauge i{position:absolute;top:-6px;bottom:-6px;width:8px;margin-left:-4px;border-radius:4px;background:#17313a}
+.cook{height:10px;margin-top:10px;border-radius:5px;background:#e6e6e6;overflow:hidden}
+.cook i{display:block;height:100%;width:0;background:#e0a100}
+#steam-fire{min-height:58px;font-size:18px;touch-action:manipulation}
+.chimaki-btns .btn span{word-break:keep-all}

@@ -123,7 +123,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const world = window.Stage3D;
   const face = world ? world.portrait("chinen") : "./harly-talk.png";
   // 3Dに 本人が 立っている画面では、吹き出しの 顔は 出さない（2人に 見えないように）
-  const SOLID = ["intro-talk", "scent-say", "chimaki-say", "duel-talk", "title-talk"];
+  const SOLID = ["intro-talk", "scent-say", "chimaki-say", "steam-say", "duel-talk", "title-talk"];
   if (!window.matchMedia("(max-height: 650px)").matches) SOLID.push("final-talk");
   const say = (id, ...lines) => {
     const list = lines.map((line) => (typeof line === "string" ? H(line) : line));
@@ -152,6 +152,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "screen-intro": ["intro", () => $("intro-stage")],
     "screen-scent": ["scent", () => $("scent-stage")],
     "screen-chimaki": ["chimaki", () => $("chimaki-stage")],
+    "screen-steam": ["steam", () => $("steam-stage")],
     "screen-duel": ["intro", () => $("duel-stage")],
     "screen-final": ["title", () => $("final-stage"), { sunset: true }]
   };
@@ -467,7 +468,7 @@ document.addEventListener("DOMContentLoaded", () => {
   say("adult-talk", O("ここは おとなの |人《ひと》と |読《よ》んでね。"));
   /* 4 ちまき：こなを のせる → 葉で まく → むす。2こ 作る */
   const CHIMAKI_GOAL = 2, WRAPS = 3;
-  const STEPS = ["|粉《こな》を のせる", "|葉《は》で まく", "むす"];
+  const STEPS = ["|粉《こな》を のせる", "|葉《は》で まく", "せいろに |入《い》れる"];
   let chimaki = null;
   function startChimaki() {
     chimaki = { made: 0, step: 0, wraps: 0, miss: 0 };
@@ -480,7 +481,6 @@ document.addEventListener("DOMContentLoaded", () => {
       return b;
     }));
     $("chimaki-btns").hidden = false;
-    $("chimaki-next").hidden = true;
     say("chimaki-say", O("ひと|休《やす》みだ。|端午《たんご》の |節句《せっく》の ちまきを |作《つく》ろう。まず なにを する？"));
     go("screen-chimaki");
     drawChimaki();
@@ -489,14 +489,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const { made, step, wraps } = chimaki;
     const done = made >= CHIMAKI_GOAL;
     if (world) world.chimaki(made, step, wraps, CHIMAKI_GOAL);
-    put($("chimaki-hud"), `ちまき ${made}/${CHIMAKI_GOAL}　|間《ま》ちがい ${chimaki.miss}|回《かい》${done ? `　${starText(stars[3])}` : ""}`);
+    put($("chimaki-hud"), `ちまき ${made}/${CHIMAKI_GOAL}　|間《ま》ちがい ${chimaki.miss}|回《かい》`);
   }
   function cook(n) {
     if (chimaki.made >= CHIMAKI_GOAL) return;
     if (n !== chimaki.step) {
       chimaki.miss += 1;
       core.beep("error");
-      say("chimaki-say", ["おしい！ まずは |米《こめ》の|粉《こな》を のせよう。", "おしい！ |次《つぎ》は |葉《は》で まこう。", "おしい！ まいたら むすよ。"][chimaki.step]);
+      say("chimaki-say", ["おしい！ まずは |米《こめ》の|粉《こな》を のせよう。", "おしい！ |次《つぎ》は |葉《は》で まこう。", "おしい！ まいたら せいろに |入《い》れるよ。"][chimaki.step]);
       drawChimaki();
       return;
     }
@@ -514,12 +514,11 @@ document.addEventListener("DOMContentLoaded", () => {
       chimaki.step = 0;
       core.beep("success");
       if (chimaki.made < CHIMAKI_GOAL) {
-        say("chimaki-say", "ほかほか、1こ できた！ もう 1こ |作《つく》ろう。");
+        say("chimaki-say", "1こ せいろに |入《い》れた！ もう 1こ |作《つく》ろう。");
       } else {
-        stars[3] = chimaki.miss === 0 ? 3 : chimaki.miss <= 2 ? 2 : 1;
-        say("chimaki-say", "できた！ ちまきも、じゃきを はらうと されているよ。");
-        $("chimaki-btns").hidden = true;
-        $("chimaki-next").hidden = false;
+        drawChimaki();
+        startSteam();
+        return;
       }
     }
     drawChimaki();
@@ -564,7 +563,70 @@ document.addEventListener("DOMContentLoaded", () => {
       return b;
     }));
   }
-  $("chimaki-next").addEventListener("click", startDuel);
+  /* むし器：火を 強めて、湯気メーターを ちょうど よい ところに たもつ。しっぱいで 終わりは ない */
+  const LOW = 45, HIGH = 75, COOK = 5;
+  let steam = null, steamRaf = 0;
+  function startSteam() {
+    cancelAnimationFrame(steamRaf);
+    steam = { heat: 20, cooked: 0, over: 0, zone: "low", done: false, open: false };
+    go("screen-steam");
+    put($("steam-hud"), "ゆげを たもとう");
+    $("steam-fire").hidden = false;
+    $("steam-open").hidden = true;
+    $("steam-next").hidden = true;
+    say("steam-say", O("むし|器《き》の |出番《でばん》だ。|火《ひ》を おして、ゆげを |緑《みどり》の ところに たもとう。"));
+    drawSteam();
+    let before = 0;
+    const frame = (now) => {
+      if (steam.done || !$("screen-steam").classList.contains("active")) return;
+      const dt = before ? Math.min((now - before) / 1000, .1) : 0;
+      before = now;
+      steam.heat = Math.max(0, steam.heat - 13 * dt);
+      const zone = steam.heat < LOW ? "low" : steam.heat > HIGH ? "high" : "good";
+      if (zone !== steam.zone) {
+        if (zone === "high") { steam.over += 1; core.beep("error"); say("steam-say", "わっ、ふたが かたかた！ |少《すこ》し |待《ま》つぜ。"); if (world) world.fall(); }
+        else if (zone === "good") say("steam-say", "いい ゆげだ！ この ままだぜ。");
+        else say("steam-say", "ゆげが |弱《よわ》く なった。|火《ひ》を おそう。");
+        steam.zone = zone;
+      }
+      if (zone === "good") steam.cooked = Math.min(COOK, steam.cooked + dt);
+      if (steam.cooked >= COOK) {
+        steam.done = true;
+        core.beep("success");
+        $("steam-fire").hidden = true;
+        $("steam-open").hidden = false;
+        say("steam-say", O("むし|上《あ》がったよ。ふたを あけてごらん。"));
+      }
+      drawSteam();
+      if (!steam.done) steamRaf = requestAnimationFrame(frame);
+    };
+    steamRaf = requestAnimationFrame(frame);
+  }
+  function drawSteam() {
+    $("steam-needle").style.left = `${Math.min(100, steam.heat)}%`;
+    $("steam-fill").style.width = `${(steam.cooked / COOK) * 100}%`;
+    $("steam-gauge").setAttribute("aria-valuenow", String(Math.round(steam.heat)));
+    if (world) world.steam(steam.heat, steam.open);
+  }
+  $("steam-fire").addEventListener("click", () => {
+    if (!steam || steam.done) return;
+    steam.heat = Math.min(100, steam.heat + 16);
+    core.beep("tap");
+    drawSteam();
+  });
+  $("steam-open").addEventListener("click", () => {
+    steam.open = true;
+    const miss = chimaki.miss + steam.over;
+    stars[3] = miss === 0 ? 3 : miss <= 2 ? 2 : 1;
+    put($("steam-hud"), `できあがり！ ${starText(stars[3])}`);
+    $("steam-open").hidden = true;
+    $("steam-next").hidden = false;
+    core.beep("success");
+    if (world) world.jump();
+    say("steam-say", "ほかほかだ！ ちまきも、じゃきを はらうと されているよ。");
+    drawSteam();
+  });
+  $("steam-next").addEventListener("click", startDuel);
   $("duel-next").addEventListener("click", () => { storyPage = 0; showStory(); go("screen-story"); });
 
   /* まとめは 1ページに 1つの わけ。長く スクロールしないように 分ける */

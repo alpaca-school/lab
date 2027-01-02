@@ -255,10 +255,28 @@
    "click": "#chimaki-btns [data-step='2']"
   },
   {
-   "check": "chimaki-done"
+   "wait": 700
   },
   {
-   "click": "#chimaki-next"
+   "check": "steam"
+  },
+  {
+   "heat": true
+  },
+  {
+   "check": "steam-done"
+  },
+  {
+   "click": "#steam-open"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "check": "steam-open"
+  },
+  {
+   "click": "#steam-next"
   },
   {
    "wait": 900

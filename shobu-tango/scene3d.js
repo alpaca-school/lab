@@ -124,12 +124,71 @@ function create() {
     for (let i = 0; i < made; i += 1) cone(-1 + i * .4, -.5, .55);
   }
 
+  // むし器（なべ＋せいろ）。火の 強さで 炎と 湯気が かわる
+  const steamer = new THREE.Group();
+  scene.add(steamer);
+  [-.5, .5].forEach((x) => mesh(new THREE.BoxGeometry(.3, .4, 1.5), 0x9a9488, x * 1.9, .2, 0, steamer));
+  mesh(new THREE.CylinderGeometry(1.02, .8, .6, 28), 0x4a4e57, 0, .7, 0, steamer);
+  const ring = (y, r, c) => { mesh(new THREE.TorusGeometry(r, .06, 10, 36), c, 0, y, 0, steamer).rotation.x = Math.PI / 2; };
+  mesh(new THREE.CylinderGeometry(1, 1, .42, 28, 1, true), 0xd9ae6b, 0, 1.22, 0, steamer).material.side = THREE.DoubleSide;
+  mesh(new THREE.CircleGeometry(.98, 28), 0xb98a4c, 0, 1.06, 0, steamer).rotation.x = -Math.PI / 2;
+  ring(1.02, 1.02, 0x8a5a35);
+  ring(1.43, 1.02, 0x8a5a35);
+  const inside = new THREE.Group();
+  inside.position.y = 1.08;
+  steamer.add(inside);
+  [-.4, .4].forEach((x) => {
+    mesh(new THREE.ConeGeometry(.3, .8, 16), 0x4e9a51, x, .4, 0, inside);
+    mesh(new THREE.TorusGeometry(.2, .025, 8, 24), 0xe0a100, x, .28, 0, inside).rotation.x = Math.PI / 2;
+  });
+  const lid = new THREE.Group();
+  steamer.add(lid);
+  mesh(new THREE.CylinderGeometry(1.04, 1.04, .14, 28), 0xd9ae6b, 0, 0, 0, lid);
+  mesh(new THREE.ConeGeometry(1, .34, 28), 0xc99a58, 0, .24, 0, lid);
+  ball(.12, 0x8a5a35, 0, .45, 0, lid);
+  const flames = [-.45, 0, .45].map((x, i) => {
+    const m = mesh(new THREE.ConeGeometry(.17, .6, 12), i === 1 ? 0xffd84a : 0xff7a3b, x, .2, .72, steamer);
+    m.material = new THREE.MeshBasicMaterial({ color: i === 1 ? 0xffd84a : 0xff7a3b });
+    return m;
+  });
+  const puffMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .75, depthWrite: false });
+  const puffs = Array.from({ length: 18 }, (_, i) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(.17, 10, 8), puffMat);
+    m.userData.p = i / 18;
+    steamer.add(m);
+    return m;
+  });
+  let heat = 0, open = false;
+  function animateSteamer(dt) {
+    if (!steamer.visible) return;
+    const power = open ? 1 : heat;
+    flames.forEach((m, i) => {
+      const k = .25 + heat * 1.1 + Math.sin(time * 14 + i * 2) * .08;
+      m.scale.set(1, k, 1);
+      m.position.y = .03 + .3 * k;
+    });
+    puffs.forEach((m, i) => {
+      m.userData.p = (m.userData.p + dt * (.25 + power * .9)) % 1;
+      const p = m.userData.p;
+      const a = i * 2.4;
+      m.position.set(Math.cos(a) * (.5 + p * .8), 1.5 + p * 1.6, Math.sin(a) * .6);
+      m.scale.setScalar(power < .2 ? .01 : (.4 + p) * Math.min(1, power + .2) * (1 - p * .5));
+    });
+    // ふたは 強すぎると かたかた、できたら 上へ
+    const goal = open ? 2.75 : 1.53;
+    lid.position.y += (goal - lid.position.y) * Math.min(1, dt * 6);
+    lid.rotation.z = !open && heat > .75 ? Math.sin(time * 38) * .06 : open ? .35 : 0;
+    lid.position.x = open ? -.5 : 0;
+    inside.visible = open;
+  }
+
   /* ---------- 場面 ---------- */
   // look: 見る点 / w,h: おさめたい 半分の はば・高さ / el: 見下ろす角度
   const SHOTS = {
     title: { look: [0, 1, .2], w: 2.35, h: 1.45, el: .22, h1: [-1.6, .5, .45], o1: [1.6, .5, -.45], tub: true },
     intro: { look: [0, 1, .2], w: 2.35, h: 1.45, el: .24, h1: [-1.6, .5, .45], o1: [1.6, .5, -.45], tub: true },
     scent: { look: [0, .3, -.5], w: 3.1, h: 3, el: .82, h1: [-1.9, -3.7, .35], o1: [1.9, -3.7, -.35], tub: true },
+    steam: { look: [0, 1.45, 0], w: 2.4, h: 1.75, el: .3, h1: [-1.85, -.5, .5], o1: [1.85, -.5, -.5], steamer: true },
     chimaki: { look: [0, 1.1, 0], w: 2.4, h: 1.45, el: .42, h1: [-1.75, -.7, .45], o1: [1.75, -.7, -.45], table: true },
     back: { look: [0, 1.4, -4], w: 4, h: 5, el: .3 }
   };
@@ -144,6 +203,9 @@ function create() {
     const s = SHOTS[name];
     tub.visible = Boolean(s.tub);
     table.visible = Boolean(s.table);
+    steamer.visible = Boolean(s.steamer);
+    heat = 0;
+    open = false;
     harly.holder.visible = oji.holder.visible = people;
     if (people) {
       harly.holder.position.set(s.h1[0], 0, s.h1[1]);
@@ -216,6 +278,7 @@ function create() {
         if (g.userData.gone > 1) { scene.remove(g); moyas.delete(id); }
       }
     });
+    animateSteamer(dt);
     frame();
     renderer.render(scene, camera);
   }
@@ -250,6 +313,7 @@ function create() {
     shake() { shakeUntil = performance.now() + 450; },
     throwLeaves(v) { thrown = v ? 1 : 0; },
     chimaki,
+    steam(value, lidOpen) { heat = Math.max(0, Math.min(1, value / 100)); open = Boolean(lidOpen); },
     // 香り場面の もやもや。座標は ゲームの数字を 40で わる
     moya(id, x, z) {
       let g = moyas.get(id);
