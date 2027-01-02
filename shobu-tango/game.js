@@ -156,7 +156,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* 長い画面は「つづき」の合図を出す */
   document.querySelectorAll("[data-reading-scroll]").forEach((box) => {
-    const more = el("button", "more", "▼ したに つづきが あるよ");
+    const more = el("button", "more", "▼ |下《した》に |続《つづ》きが あるよ");
     more.type = "button";
     box.after(more);
     const update = () => more.classList.toggle("show", box.scrollHeight - box.clientHeight - box.scrollTop > 2);
@@ -443,17 +443,37 @@ document.addEventListener("DOMContentLoaded", () => {
     }));
   }
   new ResizeObserver(drawLines).observe($("link-stage"));
-  $("link-next").addEventListener("click", () => go("screen-story"));
+  $("link-next").addEventListener("click", () => { storyPage = 0; showStory(); go("screen-story"); });
 
   /* まとめ・おとなの方へ・出典 */
   say("title-talk", "5|月《がつ》の おふろの |葉《は》っぱ、 なぜ しょうぶ？");
   say("story-talk", "これが しょうぶの ひみつだよ。");
   say("adult-talk", "ここは おとなの |人《ひと》と |読《よ》んでね。");
-  $("story-body").replaceChildren(...STORY.flatMap((s) => {
-    const m = s.match(/^<[^>]+> /);
-    const body = el("p", "", m ? s.slice(m[0].length) : s, true);
-    return m ? [el("h3", "", HEADS[m[0].trim()]), body] : [body];
-  }));
+  /* まとめは 1ページに 1つの わけ。長く スクロールしないように 分ける */
+  const STORY_PAGES = [[0], [1], [2, 3], [4]];
+  let storyPage = 0;
+  function showStory() {
+    $("story-count").textContent = `まとめ ${storyPage + 1} / ${STORY_PAGES.length}`;
+    $("story-body").replaceChildren(...STORY_PAGES[storyPage].flatMap((i) => {
+      const s = STORY[i];
+      const m = s.match(/^<[^>]+> /);
+      const body = el("p", "", m ? s.slice(m[0].length) : s, true);
+      return m ? [el("h3", "", HEADS[m[0].trim()]), body] : [body];
+    }));
+    $("screen-story").querySelector("[data-reading-scroll]").scrollTop = 0;
+  }
+  $("story-back").addEventListener("click", () => {
+    if (storyPage === 0) return go("screen-link");
+    storyPage -= 1;
+    showStory();
+  });
+  $("story-next").addEventListener("click", () => {
+    core.beep("tap");
+    if (storyPage === STORY_PAGES.length - 1) return go("screen-final");
+    storyPage += 1;
+    showStory();
+  });
+  showStory();
   $("adult-body").replaceChildren(...ADULT.map((s) => el("p", "", s, true)));
   $("sources").replaceChildren(...SOURCES.map(([label, url]) => {
     const li = document.createElement("li");

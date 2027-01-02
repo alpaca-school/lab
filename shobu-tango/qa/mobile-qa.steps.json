@@ -190,7 +190,25 @@
    "check": "story"
   },
   {
-   "click": "#screen-story [data-go='screen-final']"
+   "click": "#story-next"
+  },
+  {
+   "check": "story2"
+  },
+  {
+   "click": "#story-next"
+  },
+  {
+   "check": "story3"
+  },
+  {
+   "click": "#story-next"
+  },
+  {
+   "check": "story4"
+  },
+  {
+   "click": "#story-next"
   },
   {
    "check": "final"

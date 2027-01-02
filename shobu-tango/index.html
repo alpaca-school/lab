@@ -36,7 +36,7 @@
 <div class="lab-talk-bubble" role="status"></div>
 </div>
     <div class="title-btns">
-      <button class="btn btn-primary btn-wide" id="start-btn" type="button">はじめる</button>
+      <button class="btn btn-primary btn-wide" id="start-btn" type="button"><span data-r>|始《はじ》める</span></button>
       <button class="btn btn-secondary btn-wide" id="adult-btn" type="button"><span data-r>👪 おとなの|方《かた》へ</span></button>
     </div>
   </div>
@@ -114,7 +114,7 @@
 <section id="screen-story" class="screen" data-screen>
   <div class="reading-scroll" data-reading-scroll>
     <article class="reading-card">
-      <p class="eyebrow">まとめ</p>
+      <p class="eyebrow" id="story-count"></p>
       <h2 tabindex="-1" data-r>なぜ しょうぶ なの？</h2>
       <div id="story-body" class="story-text"></div>
     </article>
@@ -124,8 +124,8 @@
 <div class="lab-talk-bubble" role="status"></div>
 </div>
   <nav class="nav nav-sticky safe-bottom">
-    <button class="btn btn-secondary" type="button" data-go="screen-link">もどる</button>
-    <button class="btn btn-primary" type="button" data-go="screen-final"><span data-r>|次《つぎ》へ</span></button>
+    <button class="btn btn-secondary" id="story-back" type="button">もどる</button>
+    <button class="btn btn-primary" id="story-next" type="button"><span data-r>|次《つぎ》へ</span></button>
   </nav>
 </section>
 
@@ -140,7 +140,7 @@
 <div class="lab-talk-bubble" role="status"></div>
 </div>
       <nav class="nav nav-final">
-        <button class="btn btn-primary" id="again-btn" type="button">もういちど あそぶ</button>
+        <button class="btn btn-primary" id="again-btn" type="button"><span data-r>もう|一度《いちど》 |遊《あそ》ぶ</span></button>
         <a class="btn btn-secondary" id="feedback-link" target="_blank" rel="noopener noreferrer"><span data-r>💬 |感想《かんそう》を |送《おく》る</span></a>
         <button class="btn btn-secondary" type="button" data-go="screen-story">もどる</button>
         <button class="btn btn-secondary" type="button" data-go="screen-title">タイトル</button>
