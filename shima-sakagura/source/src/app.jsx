@@ -47,7 +47,7 @@ function Talk({ lines, children, stand = true, onEnd }) { // 吹き出しは 一
       <div className="line" aria-live="polite"><p><b className="name">{NAMES[who]}</b><R t={t} /></p></div>
       {i === 0 && children}
       {many && (i < lines.length - 1
-        ? <span className="nextsay go">👆 タップで つづき ▶</span>
+        ? <span className="nextsay go">つづきを <ruby>読<rt>よ</rt></ruby>む ▶</span>
         : <span className="nextsay">↺ はじめから</span>)}
     </div>
   </div>);

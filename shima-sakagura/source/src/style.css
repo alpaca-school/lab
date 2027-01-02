@@ -160,7 +160,7 @@ p,li,small,b,h2,h3{line-break:strict;word-break:keep-all;overflow-wrap:anywhere}
 .say.tap{cursor:pointer;min-height:64px}.say .nextsay{display:block;text-align:right;font-size:12px;font-weight:800;color:#c4483c;line-height:1.8}
 /* つづきが ある 吹き出し：オレンジの ふちと、ボタンの 形の 合図 */
 .say.wait{border-color:#e8890c}.say.wait.tail::before{border-right-color:#e8890c}.talk.ojii .say.wait.tail::before{border-left-color:#e8890c;border-right-color:transparent}
-.say .nextsay.go{text-align:center;font-size:14px;line-height:2;margin:4px -2px 2px;padding:3px 6px;border-radius:12px;background:#ffd84a;color:#3d2e22;box-shadow:0 3px 0 #e8890c;animation:beat 1.2s infinite}
+.say .nextsay.go{display:flex;align-items:center;justify-content:center;min-height:46px;text-align:center;font-size:17px;line-height:1.7;margin:4px -2px 6px;padding:2px 8px;border-radius:14px;background:#ff7a6b;color:#fff;box-shadow:0 4px 0 #c4483c;animation:beat 1.2s infinite}
 .btn.beat:not(:disabled){animation:beat 1.2s infinite}
 @keyframes beat{50%{transform:scale(1.035)}}
 .years .ends{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#2f4f8a;line-height:1.9}
