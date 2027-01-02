@@ -107,7 +107,23 @@
 <div class="lab-talk-bubble" role="status"></div>
 </div>
   <div class="controls one">
-    <button class="btn btn-primary" id="link-next" type="button" disabled><span data-r>まとめを |見《み》る</span></button>
+    <button class="btn btn-primary" id="link-next" type="button" disabled><span data-r>|次《つぎ》へ</span></button>
+  </div>
+</section>
+
+<section id="screen-chimaki" class="screen play" data-screen>
+  <header class="task">
+    <h2 tabindex="-1" data-r>4 ちまきを |作《つく》ろう</h2>
+    <p class="hud-line"><span id="chimaki-hud"></span></p>
+  </header>
+  <div class="stage" id="chimaki-stage"></div>
+  <div class="lab-talk" id="chimaki-say">
+<img class="lab-talk-fig" src="./harly-talk.png" alt="ハーリー">
+<div class="lab-talk-bubble" role="status"></div>
+</div>
+  <div class="controls one">
+    <div class="chimaki-btns" id="chimaki-btns"></div>
+    <button class="btn btn-primary" id="chimaki-next" type="button" hidden><span data-r>まとめを |見《み》る</span></button>
   </div>
 </section>
 
@@ -115,7 +131,7 @@
   <div class="reading-scroll" data-reading-scroll>
     <article class="reading-card">
       <p class="eyebrow" id="story-count"></p>
-      <h2 tabindex="-1" data-r>なぜ しょうぶ なの？</h2>
+      <h2 tabindex="-1" id="story-title"></h2>
       <div id="story-body" class="story-text"></div>
     </article>
   </div>

@@ -187,6 +187,54 @@
    "click": "#link-next"
   },
   {
+   "check": "chimaki"
+  },
+  {
+   "click": "#chimaki-btns [data-step='2']"
+  },
+  {
+   "check": "chimaki-miss"
+  },
+  {
+   "click": "#chimaki-btns [data-step='0']"
+  },
+  {
+   "click": "#chimaki-btns [data-step='1']"
+  },
+  {
+   "check": "chimaki-wrap"
+  },
+  {
+   "click": "#chimaki-btns [data-step='1']"
+  },
+  {
+   "click": "#chimaki-btns [data-step='1']"
+  },
+  {
+   "click": "#chimaki-btns [data-step='2']"
+  },
+  {
+   "click": "#chimaki-btns [data-step='0']"
+  },
+  {
+   "click": "#chimaki-btns [data-step='1']"
+  },
+  {
+   "click": "#chimaki-btns [data-step='1']"
+  },
+  {
+   "click": "#chimaki-btns [data-step='1']"
+  },
+  {
+   "click": "#chimaki-btns [data-step='2']"
+  },
+  {
+   "check": "chimaki-done"
+  },
+  {
+   "click": "#chimaki-next"
+  },
+  {
    "check": "story"
   },
   {
@@ -206,6 +254,18 @@
   },
   {
    "check": "story4"
+  },
+  {
+   "click": "#story-next"
+  },
+  {
+   "check": "story5"
+  },
+  {
+   "click": "#story-next"
+  },
+  {
+   "check": "story6"
   },
   {
    "click": "#story-next"

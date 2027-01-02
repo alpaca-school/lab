@@ -94,3 +94,6 @@
 }
 @media (max-width:340px){#screen-final .nav-final{column-gap:8px}#screen-final .nav-final .btn{font-size:12.5px;padding-left:2px;padding-right:2px}}
 .btn rt,.card.back rt{color:inherit}
+.chimaki-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chimaki-btns .btn{min-height:56px;padding:6px 4px;font-size:13px;border-radius:18px}
+@media (min-height:651px) and (max-height:700px){#screen-final .reading-scroll{padding-top:8px;padding-bottom:8px}#screen-final .art-small{height:96px}}

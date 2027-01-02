@@ -8,20 +8,22 @@ const T = (s) => s.replace(/\|/g, "\u200b");
 const INTRO = [
   { art: "bath", lines: ["5|月《がつ》の おふろに、|長《なが》い |葉《は》っぱが ういていたら、どうする？"] },
   { art: "bath", lines: [{ home: true, text: "しょうぶ|湯《ゆ》だよ。" }, "|君《きみ》は |聞《き》いたよ。「どうして しょうぶを |入《い》れるの？」"] },
-  { art: "bath", lines: ["ひみつを さがして、★を |集《あつ》めよう！\n1 もやもやを |追《お》いはらう\n2 |音《おと》の |札《ふだ》を そろえる\n3 ひみつを つなげる", "|間《ま》ちがえても だいじょうぶ。|何回《なんかい》でも |試《ため》せるよ。"] }
+  { art: "bath", lines: ["ひみつを さがして、★を |集《あつ》めよう！\n1 もやもやを |追《お》いはらう\n2 |音《おと》の |札《ふだ》を そろえる\n3 ひみつを つなげる\n4 ちまきを |作《つく》る", "|間《ま》ちがえても だいじょうぶ。|何回《なんかい》でも |試《ため》せるよ。"] }
 ];
 
-/* お家の人の 立ち姿（自作の絵） */
-const HOME_FIG = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 100"><path d="M14 100 Q14 58 40 58 Q66 58 66 100Z" fill="#1f6f55"/><circle cx="40" cy="36" r="23" fill="#f7d3b0"/><path d="M17 34 Q18 8 40 9 Q62 8 63 34 Q40 20 17 34Z" fill="#5a3a22"/><circle cx="32" cy="38" r="2.5" fill="#333"/><circle cx="48" cy="38" r="2.5" fill="#333"/><path d="M33 47 q7 6 14 0" stroke="#333" stroke-width="2" fill="none"/></svg>');
+/* おじーの 立ち姿（自作の絵） */
+const HOME_FIG = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 100"><path d="M12 100 Q12 60 40 60 Q68 60 68 100Z" fill="#1f6f55"/><path d="M33 61 L40 76 L47 61Z" fill="#fff"/><circle cx="40" cy="36" r="24" fill="#efc6a0"/><path d="M16 38 Q12 22 22 20 Q20 30 22 42Z M64 38 Q68 22 58 20 Q60 30 58 42Z" fill="#e8e8e8"/><path d="M27 31 q6 -5 12 0 M41 31 q6 -5 12 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M28 38 q4 -4 8 0 M44 38 q4 -4 8 0" stroke="#333" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M26 49 Q33 43 40 47 Q47 43 54 49 Q47 53 40 50 Q33 53 26 49Z" fill="#fff"/><path d="M34 55 q6 5 12 0" stroke="#333" stroke-width="2" fill="none"/></svg>');
 
 const STORY = [
   "<かおり> しょうぶの |葉《は》の |強《つよ》い |香《かお》りには、じゃきを はらう |力《ちから》が あると |信《しん》じられてきました。しょうぶの |葉《は》を おふろに |入《い》れる しょうぶ|湯《ゆ》は、|今《いま》も |行《おこな》われています。",
   "<音> しょうぶの |音《おと》は、|武《ぶ》を |大切《たいせつ》にする「|尚武《しょうぶ》」と |同《おな》じです。「|勝負《しょうぶ》」とも |同《おな》じ |音《おと》です。",
   "<せっく> 5|月《がつ》5|日《にち》の |端午《たんご》の |節句《せっく》は、|男《おとこ》の|子《こ》の |節句《せっく》として |広《ひろ》まりました。",
   "|今《いま》の 5|月《がつ》5|日《にち》は「こどもの|日《ひ》」。こどもの |幸《しあわ》せを |願《ねが》い、お|母《かあ》さんに |感謝《かんしゃ》する |日《ひ》です。",
-  "<沖縄> |沖縄《おきなわ》では、|旧《きゅう》れきの 5|月《がつ》5|日《にち》（グングヮチグニチ）に、あまがしを しょうぶの |葉《は》の さじで |食《た》べる |習《なら》わしが |伝《つた》えられています。"
+  "<沖縄> |沖縄《おきなわ》では、|旧《きゅう》れきの 5|月《がつ》5|日《にち》（グングヮチグニチ）に、あまがしを しょうぶの |葉《は》の さじで |食《た》べる |習《なら》わしが |伝《つた》えられています。",
+  "<ちまき> |端午《たんご》の |節句《せっく》には、ちまきも |食《た》べます。|米《こめ》の|粉《こな》などを、ササなどの |葉《は》で まいて むした ものです。じゃきを はらうと されています。",
+  "<屈原> むかしの |中国《ちゅうごく》に、|屈原《くつげん》という |詩《し》を |作《つく》る |人《ひと》が いました。|川《かわ》で なくなった |屈原《くつげん》を |思《おも》って、|人《ひと》びとが |川《かわ》に ちまきを |入《い》れたのが、はじまりと いわれています。"
 ];
-const HEADS = { "<かおり>": "🌿 |香《かお》り", "<音>": "🔔 |音《おと》", "<せっく>": "🎏 |節句《せっく》", "<沖縄>": "🌺 |沖縄《おきなわ》では" };
+const HEADS = { "<かおり>": "🌿 |香《かお》り", "<音>": "🔔 |音《おと》", "<せっく>": "🎏 |節句《せっく》", "<沖縄>": "🌺 |沖縄《おきなわ》では", "<ちまき>": "🍃 ちまき", "<屈原>": "📜 |中国《ちゅうごく》の お|話《はなし》" };
 
 const ADULT = [
   "「しょうぶ|湯《ゆ》には なぜ |葉《は》っぱを |入《い》れるの？」と |気《き》になる |小学生《しょうがくせい》に |向《む》けて |作《つく》りました。",
@@ -29,11 +31,15 @@ const ADULT = [
   "|学《まな》べること：|年中《ねんじゅう》の |行事《ぎょうじ》、|言葉《ことば》の |音《おと》の |重《かさ》なり（|国語《こくご》・|生活《せいかつ》の |学習《がくしゅう》の きっかけに）。",
   "|遊《あそ》んだ あとに「うちでは 5|月《がつ》に |何《なに》を する？」と |話《はな》してみてください。",
   "※ もやもやや |会話《かいわ》の |場面《ばめん》は |作《つく》り|話《ばなし》です。まよけは |昔《むかし》からの |考《かんが》え|方《かた》の しょうかいで、|効《き》き|目《め》を |約束《やくそく》する ものでは ありません。",
+  "※ ちまきの お|話《はなし》には、|人《ひと》が なくなる |場面《ばめん》が |出《で》てきます。こわがる ときは、くわしく |話《はな》さなくて だいじょうぶです。",
   "※ おふろに |入《い》れる しょうぶは、おとなと いっしょに |用意《ようい》してください。"
 ];
 
 // 実際に事実の確認に使った資料だけ
 const SOURCES = [
+  ["|世田谷《せたがや》|区《く》「|端午《たんご》の |節句《せっく》」", "https://www.city.setagaya.lg.jp/documents/3022/gosekku_tango.pdf"],
+  ["|川口《かわぐち》|市《し》「|楚《そ》、|厄《やく》よけの|風習《ふうしゅう》」", "https://www.city.kawaguchi.lg.jp/material/files/group/185/010_4tangonohimitu.pdf"],
+  ["|神戸新聞《こうべしんぶん》「こどもの|日《ひ》に ちまき・かしわもち」", "https://www.kobe-np.co.jp/rentoku/keyword/201805/sp/0011217818.shtml"],
   ["|日本人形協会《にほんにんぎょうきょうかい》「|端午《たんご》の |節句《せっく》」", "https://www.ningyo-kyokai.or.jp/sekku/tango"],
   ["|小学館《しょうがくかん》 HugKum（|勝負《しょうぶ》と |同《おな》じ |音《おと》）", "https://hugkum.sho.jp/483758"],
   ["ないかくふ「|国民《こくみん》の|祝日《しゅくじつ》」について", "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"],
@@ -133,15 +139,15 @@ document.addEventListener("DOMContentLoaded", () => {
   core.init();
 
   const say = (id, ...lines) => core.talk($(id), lines.map((line) => line.home
-    ? { name: "お\u200b家《いえ》の\u200b人《ひと》", text: T(line.text), img: HOME_FIG, right: true }
+    ? { name: "おじー", text: T(line.text), img: HOME_FIG, right: true }
     : { name: "ハーリー", text: T(line), img: "./harly-talk.png" }));
 
   document.querySelectorAll("[data-r]").forEach((n) => put(n, n.textContent));
   document.querySelectorAll("[data-art]").forEach((n) => { n.innerHTML = ART[n.dataset.art]; });
 
   const go = (id) => {
-    if (id === "screen-final") put($("total-stars"), `|集《あつ》めた ★ ${stars.reduce((a, b) => a + b, 0)} / 9`);
-    if (id === "screen-final") say("final-talk", "お|家《いえ》の|人《ひと》に わけを |話《はな》せたね。", "|身《み》の|回《まわ》りに、|同《おな》じ |音《おと》で えんぎを かつぐ |物《もの》は あるかな？");
+    if (id === "screen-final") put($("total-stars"), `|集《あつ》めた ★ ${stars.reduce((a, b) => a + b, 0)} / 12`);
+    if (id === "screen-final") say("final-talk", "おじーに わけを |話《はな》せたね。", "|身《み》の|回《まわ》りに、|同《おな》じ |音《おと》で えんぎを かつぐ |物《もの》は あるかな？");
     core.showScreen(id);
     $("home-btn").hidden = id === "screen-title";
   };
@@ -159,7 +165,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const more = el("button", "more", "▼ |下《した》に |続《つづ》きが あるよ");
     more.type = "button";
     box.after(more);
-    const update = () => more.classList.toggle("show", box.scrollHeight - box.clientHeight - box.scrollTop > 2);
+    const update = () => more.classList.toggle("show", box.scrollHeight - box.clientHeight - box.scrollTop > 1);
     more.addEventListener("click", () => box.scrollBy({ top: box.clientHeight * .7, behavior: "smooth" }));
     box.addEventListener("scroll", update, { passive: true });
     const ro = new ResizeObserver(update);
@@ -184,7 +190,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("intro-skip").addEventListener("click", () => startScent());
 
   /* ★：3つの 場面で 3こずつ。まちがえても ★1は もらえる */
-  const stars = [0, 0, 0];
+  const stars = [0, 0, 0, 0];
   const starText = (n) => "★".repeat(n) + "☆".repeat(3 - n);
 
   /* 1 かおり：もやもやが おふろに ちかづく。ひきつけて こすると まとめて おいはらえる */
@@ -443,14 +449,83 @@ document.addEventListener("DOMContentLoaded", () => {
     }));
   }
   new ResizeObserver(drawLines).observe($("link-stage"));
-  $("link-next").addEventListener("click", () => { storyPage = 0; showStory(); go("screen-story"); });
+  $("link-next").addEventListener("click", startChimaki);
 
   /* まとめ・おとなの方へ・出典 */
   say("title-talk", "5|月《がつ》の おふろの |葉《は》っぱ、 なぜ しょうぶ？");
-  say("story-talk", "これが しょうぶの ひみつだよ。");
   say("adult-talk", "ここは おとなの |人《ひと》と |読《よ》んでね。");
+  /* 4 ちまき：こなを のせる → 葉で まく → むす。2こ 作る */
+  const CHIMAKI_GOAL = 2, WRAPS = 3;
+  const STEPS = ["|粉《こな》を のせる", "|葉《は》で まく", "むす"];
+  let chimaki = null;
+  function startChimaki() {
+    chimaki = { made: 0, step: 0, wraps: 0, miss: 0 };
+    $("chimaki-btns").replaceChildren(...shuffle([0, 1, 2]).map((n) => {
+      const b = el("button", "btn btn-primary", undefined);
+      b.type = "button";
+      b.dataset.step = n;
+      b.appendChild(el("span", "", STEPS[n]));
+      b.addEventListener("click", () => cook(n));
+      return b;
+    }));
+    $("chimaki-btns").hidden = false;
+    $("chimaki-next").hidden = true;
+    say("chimaki-say", "|端午《たんご》の |節句《せっく》には、ちまきも |食《た》べるよ。まず なにを するかな？");
+    drawChimaki();
+    go("screen-chimaki");
+  }
+  function drawChimaki() {
+    const { made, step, wraps } = chimaki;
+    const done = made >= CHIMAKI_GOAL;
+    const cone = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 -62 L34 44 Q0 62 -34 44Z" fill="#4e9a51"/><path d="M0 -62 L6 52 M-18 -8 L22 22 M-27 20 L28 42" stroke="#a9d9a0" stroke-width="3" fill="none"/><path d="M-20 6 Q0 18 20 6 M-26 30 Q0 44 26 30" stroke="#e0a100" stroke-width="4" fill="none"/></g>`;
+    const sasa = '<path d="M30 150 Q150 90 270 150 Q150 200 30 150Z" fill="#4e9a51"/><path d="M36 150 Q150 142 264 150" stroke="#a9d9a0" stroke-width="3" fill="none"/>';
+    const dough = '<ellipse cx="150" cy="142" rx="52" ry="24" fill="#fffaf0" stroke="#d8cbb0" stroke-width="3"/>';
+    let body;
+    if (done) body = cone(100, 120, 1.25) + cone(200, 120, 1.25);
+    else if (step === 0) body = sasa;
+    else if (step === 1) body = sasa + dough + Array.from({ length: wraps }, (_, i) => `<path d="M${88 + i * 38} 118 q40 30 10 66 l34 -6 q26 -36 -10 -66Z" fill="#3f8a45" stroke="#a9d9a0" stroke-width="2"/>`).join("");
+    else body = cone(150, 125, 1.4);
+    if (!done && made) body += cone(44, 48, .5);
+    $("chimaki-stage").innerHTML = svg(body, done ? "できあがった ちまき 2こ" : "ちまきを 作る ところ");
+    put($("chimaki-hud"), `ちまき ${made}/${CHIMAKI_GOAL}　|間《ま》ちがい ${chimaki.miss}|回《かい》${done ? `　${starText(stars[3])}` : ""}`);
+  }
+  function cook(n) {
+    if (chimaki.made >= CHIMAKI_GOAL) return;
+    if (n !== chimaki.step) {
+      chimaki.miss += 1;
+      core.beep("error");
+      say("chimaki-say", ["おしい！ まずは |米《こめ》の|粉《こな》を のせよう。", "おしい！ |次《つぎ》は |葉《は》で まこう。", "おしい！ まいたら むすよ。"][chimaki.step]);
+      drawChimaki();
+      return;
+    }
+    core.beep("tap");
+    if (n === 0) {
+      chimaki.step = 1;
+      chimaki.wraps = 0;
+      say("chimaki-say", "のせたね。|次《つぎ》は どうする？");
+    } else if (n === 1) {
+      chimaki.wraps += 1;
+      if (chimaki.wraps < WRAPS) say("chimaki-say", `くるっ。あと ${WRAPS - chimaki.wraps}|回《かい》 まこう。`);
+      else { chimaki.step = 2; say("chimaki-say", "まけた！ さいごは どうする？"); }
+    } else {
+      chimaki.made += 1;
+      chimaki.step = 0;
+      core.beep("success");
+      if (chimaki.made < CHIMAKI_GOAL) {
+        say("chimaki-say", "ほかほか、1こ できた！ もう 1こ |作《つく》ろう。");
+      } else {
+        stars[3] = chimaki.miss === 0 ? 3 : chimaki.miss <= 2 ? 2 : 1;
+        say("chimaki-say", "できた！ ちまきも、じゃきを はらうと されているよ。");
+        $("chimaki-btns").hidden = true;
+        $("chimaki-next").hidden = false;
+      }
+    }
+    drawChimaki();
+  }
+  $("chimaki-next").addEventListener("click", () => { storyPage = 0; showStory(); go("screen-story"); });
+
   /* まとめは 1ページに 1つの わけ。長く スクロールしないように 分ける */
-  const STORY_PAGES = [[0], [1], [2, 3], [4]];
+  const STORY_PAGES = [[0], [1], [2, 3], [4], [5], [6]];
   let storyPage = 0;
   function showStory() {
     $("story-count").textContent = `まとめ ${storyPage + 1} / ${STORY_PAGES.length}`;
@@ -460,10 +535,13 @@ document.addEventListener("DOMContentLoaded", () => {
       const body = el("p", "", m ? s.slice(m[0].length) : s, true);
       return m ? [el("h3", "", HEADS[m[0].trim()]), body] : [body];
     }));
+    const chimakiPage = STORY_PAGES[storyPage][0] >= 5;
+    put($("story-title"), chimakiPage ? "ちまきの わけは？" : "なぜ しょうぶ なの？");
+    say("story-talk", chimakiPage ? "ちまきにも お|話《はなし》が あるんだ。" : "これが しょうぶの ひみつだよ。");
     $("screen-story").querySelector("[data-reading-scroll]").scrollTop = 0;
   }
   $("story-back").addEventListener("click", () => {
-    if (storyPage === 0) return go("screen-link");
+    if (storyPage === 0) return go("screen-chimaki");
     storyPage -= 1;
     showStory();
   });
