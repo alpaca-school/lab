@@ -1,0 +1,364 @@
+{
+ "start_wait": 2500,
+ "more_hint": ".more.show",
+ "steps": [
+  {
+   "check": "title"
+  },
+  {
+   "click": "#adult-btn"
+  },
+  {
+   "check": "adult"
+  },
+  {
+   "click": "#screen-adult [data-go='screen-title']"
+  },
+  {
+   "click": "#start-btn"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "check": "intro1"
+  },
+  {
+   "click": "#intro-next"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "check": "intro2"
+  },
+  {
+   "click": "#intro-next"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "check": "intro3"
+  },
+  {
+   "click": "#intro-next"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "check": "intro4"
+  },
+  {
+   "click": "#intro-next"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "check": "intro5"
+  },
+  {
+   "click": "#intro-next"
+  },
+  {
+   "check": "scent"
+  },
+  {
+   "wait": 2500
+  },
+  {
+   "check": "scent-moving"
+  },
+  {
+   "click": "#scent-stage",
+   "force": true
+  },
+  {
+   "wait": 3000
+  },
+  {
+   "click": "#scent-stage",
+   "force": true
+  },
+  {
+   "wait": 3000
+  },
+  {
+   "click": "#scent-stage",
+   "force": true
+  },
+  {
+   "wait": 3000
+  },
+  {
+   "click": "#scent-stage",
+   "force": true
+  },
+  {
+   "wait": 3000
+  },
+  {
+   "click": "#scent-stage",
+   "force": true
+  },
+  {
+   "wait": 3000
+  },
+  {
+   "click": "#scent-stage",
+   "force": true
+  },
+  {
+   "wait": 3000
+  },
+  {
+   "click": "#scent-stage",
+   "force": true
+  },
+  {
+   "wait": 3000
+  },
+  {
+   "click": "#scent-stage",
+   "force": true
+  },
+  {
+   "wait": 3000
+  },
+  {
+   "click": "#scent-stage",
+   "force": true
+  },
+  {
+   "wait": 3000
+  },
+  {
+   "check": "scent-done"
+  },
+  {
+   "click": "#scent-next"
+  },
+  {
+   "check": "sound"
+  },
+  {
+   "click": ".card[data-side=word][data-pair='0']"
+  },
+  {
+   "click": ".card[data-side=note][data-pair='1']"
+  },
+  {
+   "check": "sound-miss"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "click": ".card[data-side=word][data-pair='0']"
+  },
+  {
+   "click": ".card[data-side=note][data-pair='0']"
+  },
+  {
+   "click": ".card[data-side=word][data-pair='1']"
+  },
+  {
+   "click": ".card[data-side=note][data-pair='1']"
+  },
+  {
+   "click": ".card[data-side=word][data-pair='2']"
+  },
+  {
+   "click": ".card[data-side=note][data-pair='2']"
+  },
+  {
+   "check": "sound-done"
+  },
+  {
+   "click": "#sound-next"
+  },
+  {
+   "check": "link"
+  },
+  {
+   "click": "#col-left [data-id='a']"
+  },
+  {
+   "click": "#col-right [data-id='c']"
+  },
+  {
+   "check": "link-miss"
+  },
+  {
+   "click": "#col-right [data-id='a']"
+  },
+  {
+   "click": "#col-left [data-id='b']"
+  },
+  {
+   "click": "#col-right [data-id='b']"
+  },
+  {
+   "click": "#col-left [data-id='c']"
+  },
+  {
+   "click": "#col-right [data-id='c']"
+  },
+  {
+   "check": "link-done"
+  },
+  {
+   "click": "#link-next"
+  },
+  {
+   "check": "chimaki"
+  },
+  {
+   "click": "#chimaki-btns [data-step='2']"
+  },
+  {
+   "check": "chimaki-miss"
+  },
+  {
+   "click": "#chimaki-btns [data-step='0']"
+  },
+  {
+   "click": "#chimaki-btns [data-step='1']"
+  },
+  {
+   "check": "chimaki-wrap"
+  },
+  {
+   "click": "#chimaki-btns [data-step='1']"
+  },
+  {
+   "click": "#chimaki-btns [data-step='1']"
+  },
+  {
+   "click": "#chimaki-btns [data-step='2']"
+  },
+  {
+   "click": "#chimaki-btns [data-step='0']"
+  },
+  {
+   "click": "#chimaki-btns [data-step='1']"
+  },
+  {
+   "click": "#chimaki-btns [data-step='1']"
+  },
+  {
+   "click": "#chimaki-btns [data-step='1']"
+  },
+  {
+   "click": "#chimaki-btns [data-step='2']"
+  },
+  {
+   "wait": 700
+  },
+  {
+   "check": "steam"
+  },
+  {
+   "heat": true
+  },
+  {
+   "check": "steam-done"
+  },
+  {
+   "click": "#steam-open"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "check": "steam-open"
+  },
+  {
+   "click": "#steam-next"
+  },
+  {
+   "wait": 900
+  },
+  {
+   "check": "duel"
+  },
+  {
+   "click": "#duel-btns [data-ok='0']"
+  },
+  {
+   "wait": 700
+  },
+  {
+   "check": "duel-miss"
+  },
+  {
+   "click": "#duel-btns [data-ok='1']:not(.picked)"
+  },
+  {
+   "click": "#duel-btns [data-ok='1']:not(.picked)"
+  },
+  {
+   "wait": 700
+  },
+  {
+   "check": "duel-done"
+  },
+  {
+   "click": "#duel-next"
+  },
+  {
+   "check": "story"
+  },
+  {
+   "click": "#story-next"
+  },
+  {
+   "check": "story2"
+  },
+  {
+   "click": "#story-next"
+  },
+  {
+   "check": "story3"
+  },
+  {
+   "click": "#story-next"
+  },
+  {
+   "check": "story4"
+  },
+  {
+   "click": "#story-next"
+  },
+  {
+   "check": "story5"
+  },
+  {
+   "click": "#story-next"
+  },
+  {
+   "check": "story6"
+  },
+  {
+   "click": "#story-next"
+  },
+  {
+   "check": "final"
+  },
+  {
+   "click": "#again-btn"
+  },
+  {
+   "check": "again"
+  },
+  {
+   "click": "#home-btn"
+  },
+  {
+   "check": "home"
+  }
+ ],
+ "url": "http://127.0.0.1:8765/shobu-tango/index.html"
+}
