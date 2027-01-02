@@ -38,6 +38,18 @@ export function portrait() { // 長嶺おじぃさんの顔（3D部品を その
   sc.add(makeCharacter('chinen').g); cam.position.set(0, 1.68, 2.1); cam.lookAt(0, 1.64, 0); r.render(sc, cam);
   const url = r.domElement.toDataURL(); r.dispose(); r.forceContextLoss(); return url;
 }
+export const cast = { ojii: 0 }; // 吹き出しの 横に おじぃが 立つ 間は、3Dの おじぃを かくす（2人に 見せない）
+const figUrls = {};
+export function figure(who = 'harly') { // 吹き出しの 横に 立つ 全身。3D部品を 1回だけ 写す
+  if (figUrls[who]) return figUrls[who];
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(240, 300, false);
+  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, .8, .1, 60); sc.add(new THREE.HemisphereLight('#ffffff', '#b59a7a', 2.6)); const sun = new THREE.DirectionalLight('#ffffff', 1.2); sun.position.set(1, 2, 3); sc.add(sun);
+  const g = makeCharacter(who === 'ojii' ? 'chinen' : 'harly').g; g.rotation.y = who === 'ojii' ? -.4 : .45; sc.add(g);
+  const box = new THREE.Box3().setFromObject(g), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
+  const d = Math.max(size.y, size.x / .8) / 2 / Math.tan(12 * Math.PI / 180) * 1.04 + size.z / 2;
+  cam.position.set(mid.x, mid.y + d * .08, mid.z + d); cam.lookAt(mid); r.render(sc, cam);
+  figUrls[who] = r.domElement.toDataURL(); r.dispose(); r.forceContextLoss(); return figUrls[who];
+}
 export function puku() { const g = group(ball(.24, '#ffe9a8', 0, .24, 0)); eyes(g, .032, .29, .22); g.add(ball(.05, '#fff6d8', 0, .5, 0)); return g; }
 function agavePlant(s = 1) { const g = group(ball(.22, '#7fa35a', 0, .15, 0)); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283, l = mesh(new THREE.ConeGeometry(.09, .8, 6), '#6f9c7a', Math.cos(a) * .24, .36, Math.sin(a) * .24); l.rotation.set(Math.sin(a) * .8, 0, -Math.cos(a) * .8); g.add(l); } g.scale.setScalar(s); return g; }
 function plant(kind) {
@@ -64,10 +76,15 @@ function still(g, o, fx, camDir) {
   const glow = new THREE.PointLight('#ff8a3d', 2, 3); glow.position.set(x0, .35, 1); g.add(glow);
   // 銅の かま（手前を あけて 中が 見える）
   const pot = group(lathe([[0, 0], [.46, .01], [.6, .13], [.63, .34], [.56, .56]], '#c9743b', COPPER, .75, Math.PI * 2 - 1.5),
-    lathe([[.56, .56], [.4, .74], [.22, .84], [.19, .9], [.3, 1.04], [.31, 1.16], [.2, 1.28], [.1, 1.36]], '#c9743b', COPPER), ring(.57, .028, '#e0a060', .56, COPPER), ring(.2, .026, '#e0a060', .87, COPPER));
+    ring(.57, .028, '#e0a060', .56, COPPER));
+  const lid = group(lathe([[.56, .56], [.4, .74], [.22, .84], [.19, .9], [.3, 1.04], [.31, 1.16], [.2, 1.28], [.1, 1.36]], '#c9743b', COPPER), ring(.2, .026, '#e0a060', .87, COPPER)); pot.add(lid);
   for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; pot.add(ball(.018, '#f0c090', Math.sin(a) * .595, .56, Math.cos(a) * .595)); }
   const liquid = lathe([[0, .03], [.44, .03], [.57, .14], [.59, .34], [0, .34]], '#e7b84e', { transparent: true, opacity: .82, roughness: .2 }); pot.add(liquid);
   pot.position.set(x0, .7, 0); g.add(pot);
+  // たき口の まき（くべた 本数だけ 見える）
+  const logs = [0, 1, 2, 3].map(i => { const l = cyl(.055, .055, .62, '#8a5a2b', x0 - .17 + (i % 3) * .17 + (i > 2 ? .09 : 0), .11 + (i > 2 ? .11 : 0), .68, 10); l.rotation.x = Math.PI / 2; g.add(l); return l; });
+  const leak = [...Array(8)].map(() => { const p = puff(.34); g.add(p); return p; });
+  const warmPuff = [...Array(5)].map(() => { const p = puff(.24); g.add(p); return p; });
   const boil = [...Array(16)].map((_, i) => { const b = ball(.028 + rnd(i) * .02, '#fff6d0', 0, 0, 0); g.add(b); return b; });
   // 首の くだ
   const neck = new THREE.CatmullRomCurve3([[x0, 2.04, 0], [x0 + .07, 2.24, 0], [x0 + .38, 2.3, 0], [x0 + .9, 2.06, 0], [.62, 1.78, 0], [.78, 1.55, 0]].map(p => new THREE.Vector3(...p)));
@@ -91,7 +108,12 @@ function still(g, o, fx, camDir) {
   const steamTop = [...Array(6)].map(() => { const p = puff(.3); g.add(p); return p; });
   [[1, x0 - .62, .62], [2, x0 + .42, 2.52], [3, 1.34, 1.5], [4, 1.62, .66]].forEach(([n, x, y]) => { const b = badge(n); b.position.set(x, y, .4); g.add(b); });
   return t => {
-    const heat = fx.fire / 100, hot = fx.fire >= 45 || fx.p >= 1;
+    const heat = fx.fire / 100, closed = fx.lid !== false, hot = (fx.fire >= 45 && closed) || fx.p >= 1;
+    lid.position.y += ((closed ? 0 : .34) - lid.position.y) * .18; lid.position.x = lid.position.y * -.5; lid.rotation.z = lid.position.y * .9;
+    logs.forEach((l, i) => l.visible = i < (fx.wood ?? 2));
+    leak.forEach((p, i) => { const u = (t * .6 + i / 8) % 1; p.position.set(x0 + Math.sin(i * 7) * .25 * (1 + u), 1.35 + u * 1.1, .3 + Math.cos(i * 5) * .2); p.material.opacity = !closed && fx.fire >= 25 ? .8 * Math.sin(u * Math.PI) : 0; });
+    water.material.color.set(fx.warm ? '#ff9a5c' : '#4fb4e8'); water.material.opacity = fx.warm ? .42 : .26;
+    warmPuff.forEach((p, i) => { const u = (t * .5 + i / 5) % 1; p.position.set(.78 + Math.sin(i * 9) * .22, 1.5 + u * .6, .2); p.material.opacity = fx.warm ? .7 * Math.sin(u * Math.PI) : 0; });
     flames.forEach((f, i) => { const u = (t * (1.3 + rnd(i)) + rnd(i, 4)) % 1; f.position.set(x0 + (rnd(i, 2) - .5) * .4, .1 + u * .3 * (.5 + heat), .62); f.scale.setScalar((.12 + heat * .3) * (1 - u * .7)); });
     glow.intensity = heat * 3.5 + Math.sin(t * 17) * .3 * heat;
     boil.forEach((b, i) => { const u = (t * (.3 + heat * 1.4) + rnd(i)) % 1; b.position.set(x0 + (rnd(i, 2) - .5) * .7, .74 + u * .3, .25 + rnd(i, 3) * .25); b.visible = fx.fire > 25 && i < heat * 22; });
@@ -99,7 +121,7 @@ function still(g, o, fx, camDir) {
     inner.forEach((p, i) => { const u = (t * .32 + i / 14) % 1; const q = neck.getPointAt(u); p.position.set(q.x, q.y, q.z + .11); p.material.opacity = hot ? .9 * Math.sin(u * Math.PI) : 0; });
     beads.forEach((b, i) => { const u = (t * .2 + i / 9) % 1; b.position.copy(coil.getPointAt(u)); b.visible = hot; });
     fill.scale.y = .05 + fx.p * .95; fill.position.y = .02 + fill.scale.y * .17;
-    const u = (t * 2.2) % 1; drop.visible = hot && fx.fire <= 70; drop.position.set(1.32, .5 - u * u * .4, .32);
+    const u = (t * 2.2) % 1; drop.visible = hot && fx.fire <= 70 && !fx.warm; drop.position.set(1.32, .5 - u * u * .4, .32);
   };
 }
 // しぼる・つめる場面
@@ -250,7 +272,7 @@ export function createWorld(canvas) {
       for (let i = 0; i < Math.min(5, m.c); i++) g.add(vessel('jar', '#8a5a44').translateX(-.9 + i * .34).translateY(.05).translateZ(1.45).rotateY(i)), g.children[g.children.length - 1].scale.setScalar(.25);
       for (let i = 0; i < fx.deco; i++) { const a = i * 2.4; g.add(ball(.07, ['#ff7a6b', '#ffd84a', '#f7a9d0'][i % 3], Math.cos(a) * 2, .1, Math.sin(a) * 2)); }
       const { ship, sails, pennant } = buildShip(), wake = buildWake(); ship.rotation.order = 'YXZ'; ship.scale.setScalar(.9); g.add(ship, ...wake.foam);
-      const kid = harly(.95); kid.position.set(.45, .04, .85); const k = ojii(.95); k.position.set(-.45, .04, .8); g.add(kid, k);
+      const k = ojii(.95); k.position.set(-.45, .04, .8); g.add(k);
       if (fx.lights) for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, l = puff(.28, '#ffd24a', true); l.position.set(Math.cos(a) * 1.85, .35 + rnd(i) * .2, Math.sin(a) * 1.85); g.add(l, ball(.04, '#fff1a8', Math.cos(a) * 1.85, l.position.y, Math.sin(a) * 1.85)); }
       const clouds = [0, 1, 2].map(i => { const c = group(ball(.22, '#ffffff', 0, 0, 0), ball(.17, '#ffffff', .24, -.03, 0), ball(.15, '#ffffff', -.22, -.04, 0)); c.position.set(-2.4 + i * 2.2, 2.1 + (i % 2) * .3, -1.6); g.add(c); return c; });
       return t => {
@@ -260,13 +282,13 @@ export function createWorld(canvas) {
         ship.rotation.set(Math.sin(wave * 1.6) * .07, -th - Math.PI / 2, Math.sin(wave * 1.2) * .045);
         sails.forEach((y, i) => y.scale.x = 1 + Math.sin(wave * 2.2 + i) * .08); pennant.rotation.y = Math.sin(wave * 5) * .3;
         wake.place(th, 3.02, 3.02, -.385, wave);
-        clouds.forEach((c, i) => c.position.x = ((t * .2 + i * 2.2 + 3) % 6.6) - 3.3); kid.position.y = .04 + Math.max(0, Math.sin(t * 3)) * .1; k.rotation.y = Math.sin(t) * .2; };
+        clouds.forEach((c, i) => c.position.x = ((t * .2 + i * 2.2 + 3) % 6.6) - 3.3); k.rotation.y = Math.sin(t) * .2; k.visible = !cast.ojii; };
     },
     gather(g, o) {
       const agave = o.item === 'agave'; g.add(floor(agave ? '#d9a870' : '#e9d6b0'));
       const basket = group(cyl(.55, .4, .45, '#b57a3c', 0, .22, 0), cyl(.6, .6, .07, '#8a5a2b', 0, .46, 0)); basket.position.z = .75;
       const items = []; for (let i = 0; i < o.need; i++) { const p = plant(o.item); p.position.set((i - (o.need - 1) / 2) * .9, 0, -.55); p.userData.home = p.position.clone(); g.add(p); items.push(p); }
-      const k = harly(); k.position.set(-1.3, 0, .7); k.rotation.y = .5; g.add(basket, k);
+      g.add(basket);
       if (agave) [-1.5, 1.5].forEach(x => { const a = agavePlant(.8); a.position.set(x, 0, -1.2); g.add(a); });
       return (t) => { items.forEach((p, i) => { const got = i < Math.floor(fx.p * o.need + .001); const to = got ? new THREE.Vector3((i - 1) * .22, .4, .75) : p.userData.home; p.position.lerp(to, .14); p.scale.setScalar(got ? .55 : 1); p.rotation.z = got ? 0 : Math.sin(t * 2 + i) * .06; }); };
     },
@@ -277,7 +299,7 @@ export function createWorld(canvas) {
       const lid = cyl(.76, .76, .1, '#ffffff', 0, 1.48, 0, 40); lid.material.map = wood(); g.add(lid, box(.9, .09, .14, '#8a5a2b', 0, 1.57, 0));
       const flames = [...Array(7)].map((_, i) => { const f = puff(.3, ['#ff5a1f', '#ff8a2a', '#ffd24a'][i % 3], true); g.add(f); return f; });
       const puffs = [...Array(16)].map(() => { const p = puff(.45); g.add(p); return p; });
-      const k = harly(); k.position.set(-1.35, 0, .5); k.rotation.y = .5; g.add(k);
+      
       return t => { const s = .35 + fx.p; flames.forEach((f, i) => { const u = (t * (1.3 + rnd(i)) + rnd(i, 4)) % 1; f.position.set((rnd(i, 2) - .5) * .6, .08 + u * .3, .68); f.scale.setScalar((fx.hold ? .38 : .24) * (1 - u * .7)); }); puffs.forEach((p, i) => { const u = (t * .45 + i / 16) % 1; p.position.set(Math.sin(i * 7) * (.3 + u * .4), 1.55 + u * 1.1, Math.cos(i * 5) * .3); p.scale.setScalar(s * (.3 + u * .6)); p.material.opacity = .85 * Math.sin(u * Math.PI); }); };
     },
     koji(g, o) {
@@ -285,8 +307,8 @@ export function createWorld(canvas) {
       const target = new THREE.Color(o.sprout ? '#d9a33a' : o.kind === 'kuro' ? '#4d4a44' : '#d8d779');
       const grains = []; for (let i = 0; i < 110; i++) { const a = ball(.075, '#fffdf2', -1.1 + (i % 11) * .22 + Math.sin(i * 9) * .04, .25, -.72 + Math.floor(i / 11) * .16); a.scale.set(1.2, .7, .9); a.userData.o = (i * 37 % 110) / 110; g.add(a); grains.push(a); }
       const buds = []; if (o.sprout) grains.forEach((a, i) => { if (i % 3 === 0) { const b = cyl(.012, .02, .3, '#6fbf4a', a.position.x, .4, a.position.z, 5); b.scale.y = .01; g.add(b); buds.push([b, a.userData.o]); } });
-      const k = harly(1.05); k.position.set(0, .1, -1.35); g.add(k); const white = new THREE.Color('#fffdf2');
-      return t => { grains.forEach(a => a.material.color.copy(a.userData.o < fx.p ? target : white)); buds.forEach(([b, u]) => b.scale.y += ((u < fx.p ? 1 : .01) - b.scale.y) * .1); k.position.y = .1 + (fx.p > .99 ? Math.abs(Math.sin(t * 5)) * .25 : 0); };
+      const white = new THREE.Color('#fffdf2');
+      return t => { grains.forEach(a => a.material.color.copy(a.userData.o < fx.p ? target : white)); buds.forEach(([b, u]) => b.scale.y += ((u < fx.p ? 1 : .01) - b.scale.y) * .1); };
     },
     stir(g) {
       g.add(floor('#d8c3a0'), mesh(new THREE.CylinderGeometry(1.15, .95, 1, 32, 1, true), '#ffffff', 0, .5, 0, { side: THREE.DoubleSide, map: wood() }), ring(1.0, .035, '#4a4a50', .18, IRON), ring(1.1, .035, '#4a4a50', .7, IRON));
@@ -309,7 +331,7 @@ export function createWorld(canvas) {
       [-1.35, 1.35].forEach(x => { const s = vessel(o.vessel); s.scale.setScalar(.65); s.position.set(x, 0, -.6); g.add(s); });
       const orbit = ball(.17, '#ffd84a', 0, 2, -.5), k = ojii(); k.position.set(1.1, 0, .8); k.rotation.y = -.4; g.add(orbit, k);
       const stars = [...Array(10)].map((_, i) => { const s = mesh(new THREE.OctahedronGeometry(.08), '#fff3a0', 0, 0, 0); g.add(s); return s; });
-      return t => { orbit.position.set(Math.cos(fx.spin) * 1.5, 1.2 + Math.sin(fx.spin) * .9, -.8); stars.forEach((s, i) => { const a = i * .63 + t; s.visible = i / 10 < fx.p; s.position.set(Math.cos(a) * .95, .9 + Math.sin(a * 2) * .5, Math.sin(a) * .95); s.rotation.y = t * 3; }); v.rotation.y = fx.spin * .15; };
+      return t => { k.visible = !cast.ojii; orbit.position.set(Math.cos(fx.spin) * 1.5, 1.2 + Math.sin(fx.spin) * .9, -.8); stars.forEach((s, i) => { const a = i * .63 + t; s.visible = i / 10 < fx.p; s.position.set(Math.cos(a) * .95, .9 + Math.sin(a * 2) * .5, Math.sin(a) * .95); s.rotation.y = t * 3; }); v.rotation.y = fx.spin * .15; };
     },
     aroma(g) {
       g.add(floor('#d8c3a0'), cyl(.75, .6, .9, '#d88a4a', 0, .45, 0));
@@ -320,16 +342,16 @@ export function createWorld(canvas) {
     },
     bottle(g, o) {
       g.add(floor('#c9b08a'), vessel('bottle'), ...[-1, 1].map(s => { const p = puku(); p.position.set(s * 1, 0, .3); return p; }));
-      const k = ojii(1.1); k.position.set(-.75, 0, -1); g.add(k); g.children[1].add(cyl(.3, .3, .6, o.color || '#fff3c4', 0, .33, .06)); const h = harly(1.1); h.position.set(.8, 0, -.9); g.add(h);
+      const k = ojii(1.1); k.position.set(-.75, 0, -1); g.add(k); g.children[1].add(cyl(.3, .3, .6, o.color || '#fff3c4', 0, .33, .06));
       const stars = [...Array(14)].map(() => { const s = mesh(new THREE.OctahedronGeometry(.09), '#ffd84a', 0, 0, 0); g.add(s); return s; });
-      return t => { stars.forEach((s, i) => { const a = i * .45 + t * .8; s.position.set(Math.cos(a) * 1.4, .7 + Math.sin(a * 3 + i) * .7, Math.sin(a) * .7); s.rotation.y = t * 2; }); g.children[2].position.y = Math.abs(Math.sin(t * 4)) * .3; g.children[3].position.y = Math.abs(Math.cos(t * 4)) * .3; };
+      return t => { k.visible = !cast.ojii; stars.forEach((s, i) => { const a = i * .45 + t * .8; s.position.set(Math.cos(a) * 1.4, .7 + Math.sin(a * 3 + i) * .7, Math.sin(a) * .7); s.rotation.y = t * 2; }); g.children[2].position.y = Math.abs(Math.sin(t * 4)) * .3; g.children[3].position.y = Math.abs(Math.cos(t * 4)) * .3; };
     },
   };
   let cur = '';
   function set(name, o = {}) {
     const key = name + JSON.stringify(o); if (key === cur) return; cur = key;
     root.traverse(n => { if (n.geometry) n.geometry.dispose(); if (n.material) n.material.dispose(); });
-    scene.remove(root); root = group(); rigs = []; radius = 1.9; lookY = .7; camDir.set(0, .55, 1).normalize(); fx.p = 0; fx.act = 0; fx.spin = 0;
+    scene.remove(root); root = group(); rigs = []; radius = 1.9; lookY = .7; camDir.set(0, .55, 1).normalize(); fx.lid = true; fx.warm = false; fx.wood = 2; fx.p = 0; fx.act = 0; fx.spin = 0;
     anim = builders[name](root, o);
     root.traverse(m => { if (m.isMesh && !m.material.transparent) { m.castShadow = true; m.receiveShadow = true; } });
     scene.add(root); fit();
@@ -337,5 +359,7 @@ export function createWorld(canvas) {
   const clock = new THREE.Clock();
   let raf; const loop = () => { raf = requestAnimationFrame(loop); const t = clock.getElapsedTime(); fx.act = Math.max(0, fx.act - .016); anim(calm ? t * .25 : t); if (!calm) rigs.forEach((r, i) => animateRig(r, t, !!r.walk, i)); renderer.render(scene, camera); }; loop();
   const ro = new ResizeObserver(fit); ro.observe(canvas);
-  return { set, fx, setArea(top, bottom) { if (top !== area.top || bottom !== area.bottom) { area.top = top; area.bottom = bottom; fit(); } }, refresh() { cur = ''; } };
+  // 3Dの 場所が 画面の どこに 見えるか（道具の ボタンを 重ねる）
+  const project = p => { const v = new THREE.Vector3(...p).project(camera); return { x: (v.x + 1) / 2 * canvas.clientWidth, y: (1 - v.y) / 2 * canvas.clientHeight }; };
+  return { set, fx, project, setArea(top, bottom) { if (top !== area.top || bottom !== area.bottom) { area.top = top; area.bottom = bottom; fit(); } }, refresh() { cur = ''; } };
 }
