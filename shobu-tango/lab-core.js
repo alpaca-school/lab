@@ -237,10 +237,10 @@
       const line = lines[index];
       root.classList.toggle("is-right", !!line.right);
       fig.src = line.img;
-      fig.alt = line.name;
+      fig.alt = line.name.replace(/《[^》]*》|\u200b/g, "");
       const name = document.createElement("b");
       name.className = "lab-talk-name";
-      name.textContent = line.name;
+      renderRubyText(name, line.name);
       const text = document.createElement("span");
       renderRubyText(text, line.text);
       bubble.replaceChildren(name, text);

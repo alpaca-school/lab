@@ -7,27 +7,28 @@ const T = (s) => s.replace(/\|/g, "\u200b");
 // 吹き出し（starter-kit 第15節）。一度に1つ。続きはタップで送る
 const INTRO = [
   { art: "bath", lines: ["5|月《がつ》の おふろに、|長《なが》い |葉《は》っぱが ういていたら、どうする？"] },
-  { art: "bath", lines: [{ home: true, text: "しょうぶ|湯《ゆ》だよ。" }, "きみは きいたよ。「どうして しょうぶを |入《い》れるの？」"] },
-  { art: "bath", lines: ["ひみつを さがして、★を あつめよう！\n1 もやもやを おいはらう\n2 |音《おと》の ふだを そろえる\n3 ひみつを つなげる", "まちがえても だいじょうぶ。|何回《なんかい》でも ためせるよ。"] }
+  { art: "bath", lines: [{ home: true, text: "しょうぶ|湯《ゆ》だよ。" }, "|君《きみ》は |聞《き》いたよ。「どうして しょうぶを |入《い》れるの？」"] },
+  { art: "bath", lines: ["ひみつを さがして、★を |集《あつ》めよう！\n1 もやもやを |追《お》いはらう\n2 |音《おと》の |札《ふだ》を そろえる\n3 ひみつを つなげる", "|間《ま》ちがえても だいじょうぶ。|何回《なんかい》でも |試《ため》せるよ。"] }
 ];
 
 /* お家の人の 立ち姿（自作の絵） */
 const HOME_FIG = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 100"><path d="M14 100 Q14 58 40 58 Q66 58 66 100Z" fill="#1f6f55"/><circle cx="40" cy="36" r="23" fill="#f7d3b0"/><path d="M17 34 Q18 8 40 9 Q62 8 63 34 Q40 20 17 34Z" fill="#5a3a22"/><circle cx="32" cy="38" r="2.5" fill="#333"/><circle cx="48" cy="38" r="2.5" fill="#333"/><path d="M33 47 q7 6 14 0" stroke="#333" stroke-width="2" fill="none"/></svg>');
 
 const STORY = [
-  "<かおり> しょうぶの |葉《は》の |強《つよ》い かおりには、じゃきを はらう |力《ちから》が あると |信《しん》じられてきました。しょうぶの |葉《は》を おふろに |入《い》れる しょうぶ|湯《ゆ》は、|今《いま》も おこなわれています。",
+  "<かおり> しょうぶの |葉《は》の |強《つよ》い |香《かお》りには、じゃきを はらう |力《ちから》が あると |信《しん》じられてきました。しょうぶの |葉《は》を おふろに |入《い》れる しょうぶ|湯《ゆ》は、|今《いま》も |行《おこな》われています。",
   "<音> しょうぶの |音《おと》は、|武《ぶ》を |大切《たいせつ》にする「|尚武《しょうぶ》」と |同《おな》じです。「|勝負《しょうぶ》」とも |同《おな》じ |音《おと》です。",
   "<せっく> 5|月《がつ》5|日《にち》の |端午《たんご》の |節句《せっく》は、|男《おとこ》の|子《こ》の |節句《せっく》として |広《ひろ》まりました。",
-  "|今《いま》の 5|月《がつ》5|日《にち》は「こどもの|日《ひ》」。こどもの しあわせを ねがい、お|母《かあ》さんに |感謝《かんしゃ》する |日《ひ》です。",
-  "<沖縄> |沖縄《おきなわ》では、|旧《きゅう》れきの 5|月《がつ》5|日《にち》（グングヮチグニチ）に、あまがしを しょうぶの |葉《は》の さじで |食《た》べる ならわしが |伝《つた》えられています。"
+  "|今《いま》の 5|月《がつ》5|日《にち》は「こどもの|日《ひ》」。こどもの |幸《しあわ》せを |願《ねが》い、お|母《かあ》さんに |感謝《かんしゃ》する |日《ひ》です。",
+  "<沖縄> |沖縄《おきなわ》では、|旧《きゅう》れきの 5|月《がつ》5|日《にち》（グングヮチグニチ）に、あまがしを しょうぶの |葉《は》の さじで |食《た》べる |習《なら》わしが |伝《つた》えられています。"
 ];
-const HEADS = { "<かおり>": "🌿 かおり", "<音>": "🔔 |音《おと》", "<せっく>": "🎏 せっく", "<沖縄>": "🌺 |沖縄《おきなわ》では" };
+const HEADS = { "<かおり>": "🌿 |香《かお》り", "<音>": "🔔 |音《おと》", "<せっく>": "🎏 |節句《せっく》", "<沖縄>": "🌺 |沖縄《おきなわ》では" };
 
 const ADULT = [
+  "「しょうぶ|湯《ゆ》には なぜ |葉《は》っぱを |入《い》れるの？」と |気《き》になる |小学生《しょうがくせい》に |向《む》けて |作《つく》りました。",
   "このゲームは、|端午《たんご》の |節句《せっく》で しょうぶが |使《つか》われる わけを |題材《だいざい》に しています。",
   "|学《まな》べること：|年中《ねんじゅう》の |行事《ぎょうじ》、|言葉《ことば》の |音《おと》の |重《かさ》なり（|国語《こくご》・|生活《せいかつ》の |学習《がくしゅう》の きっかけに）。",
   "|遊《あそ》んだ あとに「うちでは 5|月《がつ》に |何《なに》を する？」と |話《はな》してみてください。",
-  "※ もやもやや |会話《かいわ》の |場面《ばめん》は |作《つく》り|話《ばなし》です。まよけは |昔《むかし》からの |考《かんが》え|方《かた》の しょうかいで、ききめを やくそくする ものでは ありません。",
+  "※ もやもやや |会話《かいわ》の |場面《ばめん》は |作《つく》り|話《ばなし》です。まよけは |昔《むかし》からの |考《かんが》え|方《かた》の しょうかいで、|効《き》き|目《め》を |約束《やくそく》する ものでは ありません。",
   "※ おふろに |入《い》れる しょうぶは、おとなと いっしょに |用意《ようい》してください。"
 ];
 
@@ -41,13 +42,13 @@ const SOURCES = [
 ];
 
 const CARDS = [
-  { word: "|菖蒲《しょうぶ》", note: "かおりの |強《つよ》い |葉《は》っぱ" },
+  { word: "|菖蒲《しょうぶ》", note: "|香《かお》りの |強《つよ》い |葉《は》っぱ" },
   { word: "|尚武《しょうぶ》", note: "|武《ぶ》を |大切《たいせつ》にする こと" },
-  { word: "|勝負《しょうぶ》", note: "かちまけを きめる こと" }
+  { word: "|勝負《しょうぶ》", note: "|勝《か》ち|負《ま》けを |決《き》める こと" }
 ];
 
 const LEFT = [
-  { id: "a", label: "|強《つよ》い かおり" },
+  { id: "a", label: "|強《つよ》い |香《かお》り" },
   { id: "b", label: "「しょうぶ」という |音《おと》" },
   { id: "c", label: "|尚武《しょうぶ》と |同《おな》じ |音《おと》" }
 ];
@@ -57,9 +58,9 @@ const RIGHT = [
   { id: "b", label: "「|尚武《しょうぶ》」「|勝負《しょうぶ》」" }
 ];
 const HINTS = {
-  a: "かおりは、|何《なに》を おいはらうと |考《かんが》えられたかな？",
+  a: "|香《かお》りは、|何《なに》を |追《お》いはらうと |考《かんが》えられたかな？",
   b: "|同《おな》じ |音《おと》の |言葉《ことば》を さがそう。",
-  c: "|武《ぶ》を |大切《たいせつ》にする |音《おと》は、どの せっくに つながったかな？"
+  c: "|武《ぶ》を |大切《たいせつ》にする |音《おと》は、どの |節句《せっく》に つながったかな？"
 };
 
 /* ---------- 絵 ---------- */
@@ -132,14 +133,14 @@ document.addEventListener("DOMContentLoaded", () => {
   core.init();
 
   const say = (id, ...lines) => core.talk($(id), lines.map((line) => line.home
-    ? { name: "おうちのひと", text: T(line.text), img: HOME_FIG, right: true }
+    ? { name: "お\u200b家《いえ》の\u200b人《ひと》", text: T(line.text), img: HOME_FIG, right: true }
     : { name: "ハーリー", text: T(line), img: "./harly-talk.png" }));
 
   document.querySelectorAll("[data-r]").forEach((n) => put(n, n.textContent));
   document.querySelectorAll("[data-art]").forEach((n) => { n.innerHTML = ART[n.dataset.art]; });
 
   const go = (id) => {
-    if (id === "screen-final") $("total-stars").textContent = `あつめた ★ ${stars.reduce((a, b) => a + b, 0)} / 9`;
+    if (id === "screen-final") put($("total-stars"), `|集《あつ》めた ★ ${stars.reduce((a, b) => a + b, 0)} / 9`);
     if (id === "screen-final") say("final-talk", "お|家《いえ》の|人《ひと》に わけを |話《はな》せたね。", "|身《み》の|回《まわ》りに、|同《おな》じ |音《おと》で えんぎを かつぐ |物《もの》は あるかな？");
     core.showScreen(id);
     $("home-btn").hidden = id === "screen-title";
@@ -170,10 +171,10 @@ document.addEventListener("DOMContentLoaded", () => {
   let page = 0;
   function showIntro() {
     const p = INTRO[page];
-    $("intro-count").textContent = `はじめに ${page + 1} / ${INTRO.length}`;
+    put($("intro-count"), `|初《はじ》めに ${page + 1} / ${INTRO.length}`);
     $("intro-art").innerHTML = ART[p.art];
     say("intro-talk", ...p.lines);
-    put($("intro-next"), page === INTRO.length - 1 ? "スタート" : "つぎへ");
+    put($("intro-next"), page === INTRO.length - 1 ? "スタート" : "|次《つぎ》へ");
     $("screen-intro").querySelector("[data-reading-scroll]").scrollTop = 0;
   }
   $("start-btn").addEventListener("click", () => { bgm.start(); core.beep("start"); page = 0; showIntro(); go("screen-intro"); });
@@ -204,8 +205,13 @@ document.addEventListener("DOMContentLoaded", () => {
     m.y = CY + Math.sin(m.a) * m.dist * .75;
     m.node.setAttribute("transform", `translate(${m.x} ${m.y})`);
   }
-  function hud() {
-    $("scent-hud").textContent = `もやもや ${game.hit}/${GOAL}　${Math.floor(game.time)}びょう`;
+  let shown = "";
+  function hud(tail = "") {
+    const text = `もやもや ${game.hit}/${GOAL}　${Math.floor(game.time)}|秒《びょう》${tail}`;
+    // 毎フレーム 作り直さない（ふりがなの ちらつきを ふせぐ）
+    if (text === shown && $("scent-hud").firstChild) return;
+    shown = text;
+    put($("scent-hud"), text);
   }
   function startScent() {
     cancelAnimationFrame(raf);
@@ -215,7 +221,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "しょうぶの葉と ちかづく もやもや");
     for (let i = 0; i < AT_ONCE; i += 1) spawn(125 + i * 14);
     hud();
-    say("scent-say", "もやもやを ひきつけて、|葉《は》っぱを こすろう。まとめて おいはらえるよ！");
+    say("scent-say", "もやもやを |引《ひ》きつけて、|葉《は》っぱを こすろう。まとめて |追《お》いはらえるよ！");
     $("rub-btn").hidden = false;
     $("scent-next").hidden = true;
     const hit = $("scent-stage").querySelector(".leaf-hit");
@@ -245,15 +251,15 @@ document.addEventListener("DOMContentLoaded", () => {
       if (game.wave > WAVE && !game.done) {
         game.wave = -1;
         wave.setAttribute("r", "0");
-        if (game.waveHit >= 2) say("scent-say", `すごい！ ${game.waveHit}つ まとめて おいはらった！`);
-        else if (game.waveHit === 0) say("scent-say", "まだ とどかないよ。ちかくに くるまで まとう。");
+        if (game.waveHit >= 2) say("scent-say", `すごい！ ${game.waveHit}つ まとめて |追《お》いはらった！`);
+        else if (game.waveHit === 0) say("scent-say", "まだ とどかないよ。|近《ちか》くに |来《く》るまで |待《ま》とう。");
       }
     }
     game.list.forEach((m) => {
       m.dist -= m.speed * dt;
       if (m.dist < NEAR) {
         m.dist = 150;
-        say("scent-say", "おっと、ちかづいた！ もやもやは いちど はなれたよ。");
+        say("scent-say", "おっと、|近《ちか》づいた！ もやもやは |一度《いちど》 はなれたよ。");
         core.beep("error");
       }
       place(m);
@@ -276,10 +282,9 @@ document.addEventListener("DOMContentLoaded", () => {
     game.done = true;
     stars[0] = game.rubs <= 6 ? 3 : game.rubs <= 9 ? 2 : 1;
     $("scent-stage").querySelector("#wave").setAttribute("r", "0");
-    hud();
-    $("scent-hud").textContent += `　${starText(stars[0])}`;
+    hud(`　${starText(stars[0])}`);
     core.beep("success");
-    say("scent-say", "|強《つよ》い かおりには、じゃきを はらう |力《ちから》が あると |考《かんが》えられてきました。");
+    say("scent-say", "|強《つよ》い |香《かお》りには、じゃきを はらう |力《ちから》が あると |考《かんが》えられてきました。");
     $("rub-btn").hidden = true;
     $("scent-next").hidden = false;
   }
@@ -313,10 +318,10 @@ document.addEventListener("DOMContentLoaded", () => {
     clearTimeout(flipTimer);
     const box = $("cards");
     $("sound-next").disabled = true;
-    const count = () => { $("sound-hud").textContent = `そろった ${found}/3　まちがい ${miss}かい`; };
+    const count = (tail = "") => put($("sound-hud"), `そろった ${found}/3　|間《ま》ちがい ${miss}|回《かい》${tail}`);
     const close = (b) => { b.className = "card back"; put(b, b.dataset.back); };
-    const words = shuffle(CARDS.map((c, i) => ({ i, side: "word", back: "ことば？", face: c.word })));
-    const notes = shuffle(CARDS.map((c, i) => ({ i, side: "note", back: "いみ？", face: c.note })));
+    const words = shuffle(CARDS.map((c, i) => ({ i, side: "word", back: "|言葉《ことば》？", face: c.word })));
+    const notes = shuffle(CARDS.map((c, i) => ({ i, side: "note", back: "|意味《いみ》？", face: c.note })));
     box.replaceChildren(...words.flatMap((w, n) => [w, notes[n]]).map((c) => {
       const b = el("button", "card back", c.back);
       b.type = "button";
@@ -338,13 +343,12 @@ document.addEventListener("DOMContentLoaded", () => {
           core.beep("success");
           if (found === CARDS.length) {
             stars[1] = miss <= 2 ? 3 : miss <= 4 ? 2 : 1;
-            say("sound-say", "ぜんぶ |同《おな》じ「しょうぶ」！ |名前《なまえ》にも ひみつが あったね。");
+            say("sound-say", "|全部《ぜんぶ》 |同《おな》じ「しょうぶ」！ |名前《なまえ》にも ひみつが あったね。");
             $("sound-next").disabled = false;
           } else {
-            say("sound-say", "そろった！ つぎも さがそう。");
+            say("sound-say", "そろった！ |次《つぎ》も さがそう。");
           }
-          count();
-          if (found === CARDS.length) $("sound-hud").textContent += `　${starText(stars[1])}`;
+          count(found === CARDS.length ? `　${starText(stars[1])}` : "");
           return;
         }
         miss += 1;
@@ -352,14 +356,14 @@ document.addEventListener("DOMContentLoaded", () => {
         busy = true;
         const other = first;
         first = null;
-        say("sound-say", "おしい！ ばしょを おぼえて おこう。");
+        say("sound-say", "おしい！ |場所《ばしょ》を |覚《おぼ》えて おこう。");
         count();
         flipTimer = setTimeout(() => { close(other); close(b); busy = false; }, 1200);
       });
       return b;
     }));
     count();
-    say("sound-say", "ことばと いみの ふだを そろえよう。どれも よみかたは「しょうぶ」だよ。");
+    say("sound-say", "|言葉《ことば》と |意味《いみ》の |札《ふだ》を そろえよう。どれも |読《よ》み|方《かた》は「しょうぶ」だよ。");
     go("screen-sound");
   }
   $("sound-next").addEventListener("click", startLink);
@@ -382,7 +386,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return b;
       }));
     });
-    say("link-say", "|左《ひだり》の ふだ、つぎに |右《みぎ》の ふだを おして つなげよう。");
+    say("link-say", "|左《ひだり》の |札《ふだ》、|次《つぎ》に |右《みぎ》の |札《ふだ》を おして つなげよう。");
     go("screen-link");
     drawLines();
   }
@@ -394,11 +398,11 @@ document.addEventListener("DOMContentLoaded", () => {
       picked = b;
       b.classList.add("sel");
       core.beep("tap");
-      say("link-say", "つながる |右《みぎ》の ふだは どれ？");
+      say("link-say", "つながる |右《みぎ》の |札《ふだ》は どれ？");
       return;
     }
     if (!picked) {
-      say("link-say", "さきに |左《ひだり》の ふだを えらんでね。");
+      say("link-say", "|先《さき》に |左《ひだり》の |札《ふだ》を |選《えら》んでね。");
       return;
     }
     if (picked.dataset.id !== id) {
@@ -418,10 +422,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (done.length === LEFT.length) {
       stars[2] = linkMiss === 0 ? 3 : linkMiss <= 2 ? 2 : 1;
       $("link-hud").textContent += `　${starText(stars[2])}`;
-      say("link-say", "ぜんぶ つながった！ これが しょうぶの ひみつだよ。");
+      say("link-say", "|全部《ぜんぶ》 つながった！ これが しょうぶの ひみつだよ。");
       $("link-next").disabled = false;
     } else {
-      say("link-say", "つながった！ つぎの ふだも つなげよう。");
+      say("link-say", "つながった！ |次《つぎ》の |札《ふだ》も つなげよう。");
     }
   }
   function drawLines() {
